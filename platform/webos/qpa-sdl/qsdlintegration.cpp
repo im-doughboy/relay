@@ -39,6 +39,32 @@ bool g_onScreen = true;
 // before SDL had read the TV's answers, and LG's SDL crashed in Wayland.
 int g_textWanted = -1;
 
+// LG's SDL opens the TV's keyboard in WebOSShowScreenKeyboard. The first
+// time, it asks the compositor for its registry, reads events once
+// (wl_display_dispatch) and goes on as if the text model factory had come
+// with them. When that one read brings something else first (a frame, the
+// shell's state; Relay's video window has SDL reading events on another
+// thread too), there is no factory, no text model, and SDL crashed in
+// wl_proxy_marshal_flags / wl_proxy_get_version ("Can't make Text-Model!"
+// in the TV's log just before). For this call only, SDL's dispatch is a
+// roundtrip instead: it returns once everything the compositor sent in
+// answer, the factory included, has been handled. SDL keeps these function
+// pointers in exported variables (WAYLAND_wl_display_*).
+void startTextInput()
+{
+    using Call = int (*)(void *display);
+    static Call *dispatch = reinterpret_cast<Call *>(dlsym(RTLD_DEFAULT, "WAYLAND_wl_display_dispatch"));
+    static Call *roundtrip = reinterpret_cast<Call *>(dlsym(RTLD_DEFAULT, "WAYLAND_wl_display_roundtrip"));
+    if (!dispatch || !roundtrip || !*dispatch || !*roundtrip) {
+        SDL_StartTextInput();
+        return;
+    }
+    const Call saved = *dispatch;
+    *dispatch = *roundtrip;
+    SDL_StartTextInput();
+    *dispatch = saved;
+}
+
 // The object (by default the focused one) takes typed text: a text field.
 bool takesText(QObject *object = QGuiApplication::focusObject())
 {
@@ -327,7 +353,7 @@ private:
             SDL_PumpEvents();   // SDL reads what the TV has answered so far first
             const bool on = g_textWanted == 1;
             g_textWanted = -1;
-            if (on != bool(SDL_IsTextInputActive())) on ? SDL_StartTextInput() : SDL_StopTextInput();
+            if (on != bool(SDL_IsTextInputActive())) on ? startTextInput() : SDL_StopTextInput();
         }
         while (SDL_PollEvent(&e)) {
             QWindow *w = target();

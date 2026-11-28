@@ -42,6 +42,23 @@ Still open:
 - Switching to another source automatically is ROADMAP 0.7 ("Switch to a working copy", movies
   and episodes across playlists, decided). Not before 0.6.
 
+## TV keyboard crash (28 November): fixed
+
+Relay crashed in LG's SDL (`WebOSShowScreenKeyboard`, then `wl_proxy_marshal_flags` or
+`wl_proxy_get_version` in libwayland-client) the first time the keyboard opened after a start, now
+and then (the Search crash of 26 November too). The TV's system log (`/var/log/messages`, UTC) has
+SDL's own lines: "[ensureTextModel] called", then "Can't make Text-Model!". The first time, SDL asks
+for the registry and reads events once (`wl_display_dispatch`); when that read brings something
+else first, the text model factory isn't bound and SDL uses a NULL text model. `startTextInput()`
+in `qpa-sdl` points SDL's exported `WAYLAND_wl_display_dispatch` at `WAYLAND_wl_display_roundtrip`
+for that call. Since then every open logs "SDL VKB Bind complete!!" first; 6 restarts with Search
+at once, no crash.
+
+Core dumps: every crash had written a core file (100 to 600 MB) into the app's folder, and they
+filled the app storage (3.2 GB, installs failed). Relay turns them off at start
+(`setrlimit(RLIMIT_CORE)` in `TvPlatform.cpp`). The owner agreed to delete the old ones;
+`core.3308` (the 28 November crash) is kept in the app folder for now.
+
 ## 0.6 (set up from your phone): where it stands
 
 Step 1 is done: before the first playlist, the first screen shows `PhoneSetup` (QR code, the

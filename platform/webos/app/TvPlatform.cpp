@@ -24,6 +24,7 @@
 #include <fcntl.h>
 #include <string>
 #include <sys/prctl.h>
+#include <sys/resource.h>
 #include <sys/stat.h>
 #include <ucontext.h>
 #include <unistd.h>
@@ -134,6 +135,12 @@ bool tvPrepare()
         std::fputs("1000", oom);
         std::fclose(oom);
     }
+    // No core dumps: the TV wrote a whole copy of Relay's memory (100 to 600 MB)
+    // into the app's folder at every crash, kept them across updates, and
+    // filled its app storage (3.2 GB) until apps couldn't be installed.
+    // crash.log, below, says what's needed.
+    const struct rlimit noCore{0, 0};
+    setrlimit(RLIMIT_CORE, &noCore);
     g_crashStack.open();
     struct sigaction sa{};
     sa.sa_sigaction = onCrash;
