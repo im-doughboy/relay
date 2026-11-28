@@ -77,6 +77,9 @@ The webOS build lives in WSL (`Ubuntu-24.04`) under `/opt/relay-webos`:
 - `sdk-path`: a file holding the path of the openlgtv buildroot-nc4 SDK (unpacked in `sdk-unpack/`).
 - `qt-settled/qt-target` and `qt-settled/qt-host`: static Qt 6.12.0 for the TV and its host tools
   (built by `build-qt.sh`; the Qt source is in `qtbase-src-6.12.0/`).
+- `qt-6.12.1/qt-target` and `qt-6.12.1/qt-host`: Qt 6.12.1 for the TV (28 November), the version
+  MSYS2 and CI moved to. Builds and plays on the TV (live TV, movies through the relay, Search);
+  `out-app-6121/` holds the Relay built with it. Use these from now on.
 - `out-app/`: the TV build: `build/`, `relay.debug` (unstripped, for addresses in crash and freeze
   logs) and `com.imdoughboy.relay_<version>_arm.ipk`.
 
