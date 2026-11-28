@@ -95,8 +95,22 @@ passphrase.
 
 ## Later
 
-Sports and My teams (live scores, a page per game, scores in a corner), your own media (SMB, DLNA,
-WebDAV), user profiles, radio channels, waking the PC for recordings, matching the screen's frame
+**Sports, My teams and My area (agreed, ship together):**
+
+- *Sports and My teams:* today's games with live scores, each tied to the channel that has it, a
+  page per game, and your teams' scores in a corner while you watch something else. Builds on
+  0.9's event channels.
+- *My area:* a page for your city next to Sports. Your local stations with what's on; local
+  newscasts on now and next, from the guide; today's weather and a 5-day forecast, with shortcuts
+  to weather channels in the playlist; and severe weather alerts for your county as a corner notice
+  over whatever is playing, with one press to the station covering it (warnings only, never a
+  channel change by itself). Set by city or ZIP code, kept on the device; weather services only
+  get that rough location. US first (National Weather Service alerts), forecasts everywhere
+  (Open-Meteo). Shares 0.9's local-station matching and My teams' corner alerts. Later on:
+  breaking-news alerts from the guide, the temperature in the info bar, a morning view and an idle
+  screen.
+
+Other ideas: your own media (SMB, DLNA, WebDAV), user profiles, radio channels, waking the PC for recordings, matching the screen's frame
 rate, subtitles when casting, and movie details without a TMDB token (needs a decision about
 running a service).
 
