@@ -63,7 +63,12 @@ login). `POST /setup/provider` (paired, setup on, checked by `PhoneRemote::check
 (settings set aside and put back, the test playlist's folder removed): a missing file shows
 "didn't load" on the phone and the reason on the screen; the real one is added and the phone says so.
 
-Next: step 3, a provider's whole get.php link fills in the server, username and password.
+Step 3 is done: a whole get.php (or player_api.php) link in the Server box fills in the server,
+username and password, and the HLS switch from its `output`: on the phone (`splitLink` in
+`remote.html`) and in Relay's form (`Session.splitXtreamLink`, `XtreamParser::credentialsFromPastedLink`).
+Checked on the TV in Settings → Add another playlist with a made-up link (nothing saved).
+
+Next: step 4, **Test**: Relay signs in and answers on the phone in plain words.
 
 ## Where things are
 

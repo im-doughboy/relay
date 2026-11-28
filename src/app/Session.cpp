@@ -459,6 +459,14 @@ void Session::removePlaylistById(const QString &id)
 
 void Session::clearError() { setError(QString()); }
 
+QVariantMap Session::splitXtreamLink(const QString &text) const
+{
+    XtreamParser::Credentials c;
+    if (!XtreamParser::credentialsFromPastedLink(text, &c)) return {};
+    return {{QStringLiteral("server"), c.server}, {QStringLiteral("user"), c.username},
+            {QStringLiteral("pass"), c.password}, {QStringLiteral("output"), c.output}};
+}
+
 void Session::setError(const QString &e)
 {
     if (m_lastError == e) return;

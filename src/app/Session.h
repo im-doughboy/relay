@@ -4,6 +4,7 @@
 #include <QDateTime>
 #include <QObject>
 #include <QSet>
+#include <QVariantMap>
 
 class QTimer;
 class AppSettings;
@@ -60,6 +61,9 @@ public:
     Q_INVOKABLE void removePlaylist();  // the active one
     Q_INVOKABLE void removePlaylistById(const QString &id);
     Q_INVOKABLE void clearError();
+    // A provider's whole get.php link, pasted where the server goes:
+    // {server, user, pass, output}, or {} when it isn't one.
+    Q_INVOKABLE QVariantMap splitXtreamLink(const QString &text) const;
     Q_INVOKABLE void refreshGuide();   // re-download the guide now
     // Automatic playlist refresh: true when the playlist was loaded longer
     // ago than the setting allows; reloadQuietly() then re-downloads it

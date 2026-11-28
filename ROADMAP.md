@@ -41,7 +41,7 @@ option in Settings.
 
 Done when:
 - [ ] A new install on Windows and on the TV is set up without typing on the TV.
-- [ ] A get.php link fills in all three fields.
+- [x] A get.php link fills in all three fields.
 - [ ] **Test** reports wrong logins, unreachable servers and expired accounts in plain words.
 - [ ] A backup restores from the phone.
 - [ ] After setup Relay offers a backup, and a second device is set up from it in under two minutes.

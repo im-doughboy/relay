@@ -39,6 +39,10 @@ public:
     // The login inside such a get.php link, so movies and series can be read
     // from the same server's API. False for any other URL.
     static bool credentialsFromPlaylistUrl(const QUrl &playlistUrl, Credentials *out);
+    // The same from what someone pasted: with or without http://, a get.php
+    // or player_api.php link, its output (ts / m3u8) when it says. False for
+    // anything else, a link without both a username and a password included.
+    static bool credentialsFromPastedLink(const QString &text, Credentials *out);
 
     static AuthResult parseAuth(const QByteArray &json);
     // stream_id -> days of archive, for channels with tv_archive = 1.

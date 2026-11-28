@@ -11,6 +11,9 @@ under **What's new** when it offers the update. Write it for the people using Re
   adds it. The phone says when it's added, or when it didn't load (Relay's screen says why). On a
   computer, open the address shown and enter the code. The QR code pairs one phone, changes every
   15 minutes, and only works on your home network.
+- **Paste the whole link:** a provider's get.php link pasted where the server goes (on the phone,
+  or in Relay's Xtream Codes form) fills in the server, username and password, and turns on HLS
+  when the link asks for it.
 - **On the LG TV, the keyboard opens when you press OK** in a text box instead of as soon as one
   is selected, so it no longer covers the screen. Search still opens it straight away.
 

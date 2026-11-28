@@ -359,7 +359,7 @@ void PhoneRemote::onRequest(QTcpSocket *socket, const QByteArray &method, const 
         if (!m_setup) { reply(socket, 409, "text/plain", "Relay isn't waiting for a playlist now."); return; }
         const QJsonObject o = QJsonDocument::fromJson(body).object();
         QVariantMap p;
-        for (const char *k : {"kind", "name", "server", "user", "pass", "link", "portal", "mac"})
+        for (const char *k : {"kind", "name", "server", "user", "pass", "link", "portal", "mac", "output"})
             p.insert(QLatin1String(k), o.value(QLatin1String(k)).toString());
         const QString wrong = checkProvider(p);
         if (!wrong.isEmpty()) { reply(socket, 400, "text/plain", wrong.toUtf8()); return; }

@@ -103,6 +103,7 @@ FocusScope {
             serverField.text = p.kind === "xtream" ? p.server : ""
             userField.text = p.kind === "xtream" ? p.user : ""
             passField.text = p.kind === "xtream" ? p.pass : ""
+            if (p.kind === "xtream" && p.output) hlsToggle.checked = p.output === "m3u8"
             portalField.text = p.kind === "portal" ? p.portal : ""
             macField.text = p.kind === "portal" ? p.mac : ""
             Session.clearError()
@@ -590,9 +591,19 @@ FocusScope {
 
                 FieldInput {
                     id: serverField
-                    label: qsTr("Server address")
+                    label: qsTr("Server address · or paste the provider's whole get.php link")
                     placeholder: "http://provider.example:8080"
                     onAccepted: userField.field.forceActiveFocus()
+                    // The whole link: server, username and password from it.
+                    onTextChanged: {
+                        if (text.indexOf(".php") < 0) return
+                        const p = Session.splitXtreamLink(text)
+                        if (!p.server) return
+                        text = p.server
+                        userField.text = p.user
+                        passField.text = p.pass
+                        hlsToggle.checked = p.output === "m3u8"
+                    }
                     KeyNavigation.tab: userField.field
                 }
                 Row {

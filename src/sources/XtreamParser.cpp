@@ -29,6 +29,24 @@ QUrl XtreamParser::normalizeServer(const QString &server)
     return QUrl(s);
 }
 
+bool XtreamParser::credentialsFromPastedLink(const QString &text, Credentials *out)
+{
+    QString t = text.trimmed();
+    if (t.isEmpty() || t.contains(QLatin1Char(' '))) return false;
+    if (!t.contains(QLatin1String("://"))) t.prepend(QStringLiteral("http://"));
+    QUrl url(t, QUrl::TolerantMode);
+    if (!url.isValid() || url.host().isEmpty()) return false;
+    QString path = url.path();
+    if (path.endsWith(QLatin1String("/player_api.php"), Qt::CaseInsensitive))
+        url.setPath(path.left(path.size() - 15) + QStringLiteral("/get.php"));
+    Credentials c;
+    if (!credentialsFromPlaylistUrl(url, &c)) return false;
+    const QString output = QUrlQuery(url).queryItemValue(QStringLiteral("output")).toLower();
+    c.output = output == QLatin1String("m3u8") || output == QLatin1String("hls") ? QStringLiteral("m3u8") : QStringLiteral("ts");
+    if (out) *out = c;
+    return true;
+}
+
 QUrl XtreamParser::apiUrl(const Credentials &c, const QString &action)
 {
     QUrl url = normalizeServer(c.server);

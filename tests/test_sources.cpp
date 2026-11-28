@@ -348,6 +348,34 @@ private slots:
 
     // ---- Xtream ----
 
+    // 0.6: a provider's whole link pasted where the server goes.
+    void xtream_pasted_link()
+    {
+        XtreamParser::Credentials c;
+        QVERIFY(XtreamParser::credentialsFromPastedLink(
+            QStringLiteral("  http://line.example.tv:8080/get.php?username=ann&password=p%26w%201&type=m3u_plus&output=ts "), &c));
+        QCOMPARE(c.server, QStringLiteral("http://line.example.tv:8080"));
+        QCOMPARE(c.username, QStringLiteral("ann"));
+        QCOMPARE(c.password, QStringLiteral("p&w 1"));
+        QCOMPARE(c.output, QStringLiteral("ts"));
+        // No http://, a path before get.php, HLS.
+        QVERIFY(XtreamParser::credentialsFromPastedLink(
+            QStringLiteral("line.example.tv/iptv/get.php?username=ann&password=x&output=m3u8"), &c));
+        QCOMPARE(c.server, QStringLiteral("http://line.example.tv/iptv"));
+        QCOMPARE(c.output, QStringLiteral("m3u8"));
+        // player_api.php works too; https is kept.
+        QVERIFY(XtreamParser::credentialsFromPastedLink(
+            QStringLiteral("https://line.example.tv/player_api.php?username=ann&password=x"), &c));
+        QCOMPARE(c.server, QStringLiteral("https://line.example.tv"));
+        // Not one: no password, another file, two links, a plain server, empty.
+        QVERIFY(!XtreamParser::credentialsFromPastedLink(QStringLiteral("http://line.example.tv/get.php?username=ann"), &c));
+        QVERIFY(!XtreamParser::credentialsFromPastedLink(QStringLiteral("http://line.example.tv/list.m3u?username=a&password=b"), &c));
+        QVERIFY(!XtreamParser::credentialsFromPastedLink(QStringLiteral("http://a/get.php?username=a&password=b http://b"), &c));
+        QVERIFY(!XtreamParser::credentialsFromPastedLink(QStringLiteral("http://line.example.tv:8080"), &c));
+        QVERIFY(!XtreamParser::credentialsFromPastedLink(QString(), &c));
+        QVERIFY(!XtreamParser::credentialsFromPastedLink(QStringLiteral("ftp://line.example.tv/get.php?username=a&password=b"), &c));
+    }
+
     void xtream_urls()
     {
         XtreamParser::Credentials c{QStringLiteral("example.com:8080/"), QStringLiteral("u@1"),

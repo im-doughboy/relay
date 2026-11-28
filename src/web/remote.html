@@ -71,6 +71,7 @@
   #provider .field { font: 17px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: normal;
     text-align: left; padding: 12px 14px; user-select: text; -webkit-user-select: text; }
   #provider .fields { display: flex; flex-direction: column; gap: 12px; }
+  #provider .hint { font-size: 12px; color: var(--muted); }
   .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .seg button { min-height: 44px; font-size: 14px; padding: 0 6px; }
   .seg button.on { background: var(--accent); color: var(--accent-text); border-color: transparent; font-weight: 650; }
@@ -104,7 +105,8 @@
       <form id="providerForm" class="fields" autocomplete="off" novalidate>
         <label>Name (optional)<input class="field" id="pName" placeholder="e.g. Main provider" autocapitalize="words"></label>
         <div class="fields" data-for="xtream">
-          <label>Server<input class="field" id="pServer" inputmode="url" placeholder="http://provider.example:8080" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+          <label>Server<input class="field" id="pServer" inputmode="url" placeholder="http://provider.example:8080" autocapitalize="off" autocorrect="off" spellcheck="false">
+            <span class="hint">Or paste the provider's whole get.php link here: it fills in all three.</span></label>
           <label>Username<input class="field" id="pUser" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
           <label>Password<input class="field" id="pPass" type="password" autocomplete="new-password"></label>
         </div>
@@ -295,6 +297,26 @@
     $("pErr").textContent = "";
   }
   document.querySelectorAll("[data-kind]").forEach((b) => b.addEventListener("click", () => setKind(b.dataset.kind)));
+  // A whole get.php (or player_api.php) link in the Server box: server, username, password.
+  let output = "";
+  function splitLink(text) {
+    const t = text.trim();
+    if (!/\.php/i.test(t) || /\s/.test(t)) return null;
+    let u;
+    try { u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(t) ? t : "http://" + t); } catch (e) { return null; }
+    if (!/^https?:$/.test(u.protocol) || !/\/(get|player_api)\.php$/i.test(u.pathname)) return null;
+    const user = u.searchParams.get("username"), pass = u.searchParams.get("password");
+    if (!user || !pass) return null;
+    const out = (u.searchParams.get("output") || "").toLowerCase();
+    return { server: u.origin + u.pathname.replace(/\/(get|player_api)\.php$/i, ""), user, pass,
+             output: out === "m3u8" || out === "hls" ? "m3u8" : "ts" };
+  }
+  $("pServer").addEventListener("input", () => {
+    const p = splitLink($("pServer").value);
+    if (!p) return;
+    $("pServer").value = p.server; $("pUser").value = p.user; $("pPass").value = p.pass; output = p.output;
+    $("pErr").textContent = "";
+  });
   setKind(kind);
   function showSetup(s) {
     const on = !!(s && s.paired && s.setup);
@@ -311,7 +333,7 @@
     e.preventDefault();
     const v = (id) => $(id).value.trim();
     const body = { kind, name: v("pName"), server: v("pServer"), user: v("pUser"), pass: $("pPass").value,
-                   link: v("pLink"), portal: v("pPortal"), mac: v("pMac") };
+                   link: v("pLink"), portal: v("pPortal"), mac: v("pMac"), output };
     const need = kind === "xtream" ? ["server", "user", "pass"] : kind === "m3u" ? ["link"] : ["portal", "mac"];
     if (need.some((k) => !body[k])) { $("pErr").textContent = "Fill in every box."; return; }
     $("pErr").textContent = "";
