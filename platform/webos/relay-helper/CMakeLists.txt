@@ -7,6 +7,7 @@ find_package(Qt6 REQUIRED COMPONENTS Core Network)
 set(CAST ${CMAKE_CURRENT_SOURCE_DIR}/../../../src/cast)
 qt_add_executable(relay-helper main.cpp
     ${CAST}/CastRelay.h ${CAST}/CastRelay.cpp
+    ${CAST}/MkvFrontInfo.h ${CAST}/MkvFrontInfo.cpp
     ${CAST}/HlsJoiner.h ${CAST}/HlsJoiner.cpp
     ${CAST}/TsSegmenter.h ${CAST}/TsSegmenter.cpp)
 target_include_directories(relay-helper PRIVATE ${CAST})
