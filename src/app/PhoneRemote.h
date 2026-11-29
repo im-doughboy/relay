@@ -42,6 +42,9 @@ class PhoneRemote : public QObject
     // With it, in plain words: the progress, "Added: …", or why it didn't load.
     // Addresses are taken out before it goes to the phone (they can hold the login).
     Q_PROPERTY(QString setupText READ setupText WRITE setSetupText NOTIFY changed)
+    // After setup: the phone page offers "Download a backup". Like setup, it
+    // keeps the server running and setupUrl pairs a phone with a one-time key.
+    Q_PROPERTY(bool offerBackup READ offerBackup WRITE setOfferBackup NOTIFY changed)
 
 public:
     explicit PhoneRemote(RemoteInput *remote, QObject *parent = nullptr);
@@ -58,6 +61,8 @@ public:
     void setNowShowing(const QString &text);
     bool setup() const { return m_setup; }
     void setSetup(bool on);
+    bool offerBackup() const { return m_offerBackup; }
+    void setOfferBackup(bool on);
     QString setupUrl() const;
     QString setupKey() const { return QString::fromLatin1(m_setupKey); }   // in setupUrl after #k=
     QString setupStatus() const { return m_setupStatus; }
@@ -76,6 +81,8 @@ public:
     // what's wrong, as Backup::restoreFrom), and starting Relay again.
     void setBackupHandlers(std::function<QVariantMap(const QString &)> describe,
                            std::function<QString(const QString &)> restore, std::function<void()> restart);
+    // The backup file for "Download a backup" (empty when it couldn't be made).
+    void setBackupMaker(std::function<QByteArray()> make);
     // How long a setup key lasts (15 minutes; tests use less).
     void setSetupKeyLifetime(int ms);
 
@@ -91,6 +98,7 @@ signals:
     void phonePaired();
     void providerSubmitted(const QVariantMap &provider);
     void testRequested(const QVariantMap &provider);   // Test on the phone: answer with setTestResult
+    void backupDownloaded();
 
 private:
     void start();
@@ -106,8 +114,12 @@ private:
     int m_portTries = 0;
     void newCode();
     void newSetupKey();
-    bool wanted() const { return enabled() || m_setup; }   // the server runs for either
+    bool keyed() const { return m_setup || m_offerBackup; }   // a QR code can pair a phone
+    bool wanted() const { return enabled() || keyed(); }      // the server runs for any of them
+    void keyedChanged(bool was);
     bool m_setup = false;
+    bool m_offerBackup = false;
+    std::function<QByteArray()> m_makeBackup;
     QString m_setupStatus;
     QString m_setupText;
     QJsonObject m_test;   // the phone's Test: {busy} or {ok, message}

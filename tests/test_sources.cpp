@@ -1600,6 +1600,46 @@ private slots:
         QSettings().remove("playlists");
     }
 
+    // After setup Relay offers a backup; a week later, with still none, it reminds once.
+    void backup_offer_reminds_once()
+    {
+        QTemporaryDir dir;
+        QSettings().clear();
+        AppSettings settings;
+        settings.saveM3u(QStringLiteral("http://provider.example/list.m3u"));
+        Backup backup(&settings, nullptr, dir.path());
+        QSignalSpy changed(&backup, &Backup::savedChanged);
+        QVERIFY(!backup.saved());
+        QVERIFY(!backup.reminderDue());                       // never offered
+        backup.offered();
+        QVERIFY(!backup.reminderDue());                       // not a week yet
+        settings.store().setValue(QStringLiteral("backup/offeredAt"), QDateTime::currentDateTime().addDays(-8));
+        backup.offered();                                     // the first offer counts
+        QVERIFY(backup.reminderDue());
+        backup.reminded();
+        QVERIFY(!backup.reminderDue());                       // once only
+        QCOMPARE(changed.count(), 1);
+        backup.reminded();
+        QCOMPARE(changed.count(), 1);
+
+        // A backup made: saved here, and a device restored from it has one too.
+        settings.store().remove(QStringLiteral("backup/reminded"));
+        QVERIFY(backup.reminderDue());
+        const QJsonObject made = QJsonDocument::fromJson(backup.contents()).object();
+        QVERIFY(backup.saved());
+        QVERIFY(!backup.reminderDue());
+        QCOMPARE(changed.count(), 2);
+        const QJsonObject kept = made.value("settings").toObject();
+        QVERIFY(kept.contains("backup/lastSaved"));
+        QVERIFY(!kept.contains("backup/offeredAt"));
+        QVERIFY(kept.contains("playlists/" + settings.activeId() + "/m3u"));
+        // Saving to a file counts the same; a second one changes nothing to say.
+        QCOMPARE(backup.saveTo(dir.filePath("b.relaybackup")), QString());
+        QCOMPARE(changed.count(), 2);
+        settings.clearSource();
+        QSettings().clear();
+    }
+
     void backup_round_trip()
     {
         QTemporaryDir dir;
@@ -3187,7 +3227,44 @@ private slots:
         phone.setSetup(true);
         phone.setSetup(false);
         QVERIFY(phone.running());
+
+        // After setup: a backup downloaded to a paired phone, only while Relay offers it.
+        const QString here = QStringLiteral("http://127.0.0.1:%1").arg(phone.port());
+        auto get = [&](const QByteArray &path, const QByteArray &tok) {
+            QNetworkRequest req{QUrl(here + path)};
+            if (!tok.isEmpty()) req.setRawHeader("X-Relay-Token", tok);
+            QNetworkReply *r = net.get(req);
+            QSignalSpy done(r, &QNetworkReply::finished);
+            done.wait(5000);
+            r->deleteLater();
+            return qMakePair(r->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), r->readAll());
+        };
+        int made = 0;
+        phone.setBackupMaker([&] { ++made; return QByteArray("{\"relayBackup\":1}"); });
+        QSignalSpy downloaded(&phone, &PhoneRemote::backupDownloaded);
+        QCOMPARE(get("/backup.relaybackup", token).first, 409);            // not offered
+        QVERIFY(!get("/state", token).second.contains("offerBackup"));
+        QVERIFY(phone.setupUrl().isEmpty());
+        phone.setOfferBackup(true);
+        QVERIFY(!phone.setupUrl().isEmpty());     // a QR code pairs a phone that hasn't the page open
+        QVERIFY(get("/state", token).second.contains("\"offerBackup\":true"));
+        QCOMPARE(get("/backup.relaybackup", {}).first, 403);              // paired phones only
+        QCOMPARE(get("/backup.relaybackup", "nope").first, 403);
+        QCOMPARE(made, 0);
+        const auto file = get("/backup.relaybackup", token);
+        QCOMPARE(file.first, 200);
+        QCOMPARE(file.second, QByteArray("{\"relayBackup\":1}"));
+        QCOMPARE(made, 1);
+        QCOMPARE(downloaded.count(), 1);
+        phone.setOfferBackup(false);
+        QVERIFY(phone.setupUrl().isEmpty());
+        QVERIFY(phone.running());                 // the phone remote is still on
         phone.setEnabled(false);
+        QVERIFY(!phone.running());
+        // Offered with the phone remote off: the page runs for it, then stops.
+        phone.setOfferBackup(true);
+        QVERIFY(phone.running());
+        phone.setOfferBackup(false);
         QVERIFY(!phone.running());
         QSettings().remove("phone");
     }

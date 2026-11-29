@@ -9,6 +9,16 @@ Window {
     property bool startFullscreen: false
     property bool showSetup: !Settings.hasSource && !Session.ready
     property string playbackError: ""
+    // A dialog over everything has the keyboard (the PIN, the backup offer).
+    readonly property bool dialogOpen: pinDialog.opened || backupOffer.opened
+    // The first playlist is in: once its channels have loaded, offer a backup.
+    property bool backupAfterSetup: false
+    onShowSetupChanged: if (!showSetup && setupScreen.firstRun) { setupScreen.firstRun = false; backupAfterSetup = true }
+    readonly property bool backupOfferDue: backupAfterSetup && Session.ready && !Playlists.busy && !showSetup && !dialogOpen
+    onBackupOfferDueChanged: if (backupOfferDue) {
+        backupAfterSetup = false
+        if (Settings.hasSource && !Backup.saved) backupOffer.open(false)
+    }
 
     width: 1280
     height: 720
@@ -24,7 +34,7 @@ Window {
     function toggleFullscreen() {
         win.visibility = win.visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen
     }
-    function returnFocus() { if (!showSetup && !pinDialog.opened) keyHandler.forceActiveFocus() }
+    function returnFocus() { if (!showSetup && !win.dialogOpen) keyHandler.forceActiveFocus() }
 
     // ---- Parental PIN ----
     function requestPin(reason, onOk, onCancel) {
@@ -301,7 +311,7 @@ Window {
         onTriggered: {
             if (!Session.playlistDue()) return
             if (Player.vodActive || multiView.opened || pip.active || guide.opened || channelPanel.opened || search.opened
-                || vodBrowser.opened || recordings.opened || win.showSetup || playlistPicker.opened || pinDialog.opened) return
+                || vodBrowser.opened || recordings.opened || win.showSetup || playlistPicker.opened || win.dialogOpen) return
             Session.reloadQuietly()
         }
     }
@@ -879,7 +889,7 @@ Window {
         z: 6
         mouseActive: mouse.containsMouse && cursorTimer.running
         allowed: !guide.opened && !channelPanel.opened && !vodBrowser.opened && !recordings.opened && !win.showSetup
-                 && !multiView.opened && !search.opened && !shortcuts.opened && !playlistPicker.opened && !pinDialog.opened
+                 && !multiView.opened && !search.opened && !shortcuts.opened && !playlistPicker.opened && !win.dialogOpen
                  && !playerOptions.opened
         bottomInset: infoBar.shown ? infoBar.height + 40 : 0
         onMessage: (text) => toast.show(text)
@@ -891,7 +901,7 @@ Window {
         z: 7
         wanted: mouse.containsMouse && cursorTimer.running
         allowed: !Player.vodActive && !guide.opened && !vodBrowser.opened && !recordings.opened && !multiView.opened
-                 && !search.opened && !win.showSetup && !shortcuts.opened && !playlistPicker.opened && !pinDialog.opened
+                 && !search.opened && !win.showSetup && !shortcuts.opened && !playlistPicker.opened && !win.dialogOpen
                  && !channelPanel.opened && !playerOptions.opened
         fullscreen: win.visibility === Window.FullScreen
         muted: video.muted
@@ -979,7 +989,7 @@ Window {
     }
     // Leave Settings and anything open over the picture (not a PIN prompt), then go.
     function jumpTo(name) {
-        if (pinDialog.opened) return
+        if (win.dialogOpen) return
         if (win.showSetup) {
             if (!setupScreen.canClose) return       // no playlist yet: nowhere to go
             win.showSetup = false
@@ -1016,14 +1026,14 @@ Window {
         if (liveMenu.opened) { liveMenu.close(); return }
         if (playerOptions.opened) { playerOptions.close(); return }
         if (win.showSetup) {
-            if (pinDialog.opened || !setupScreen.canClose) return
+            if (win.dialogOpen || !setupScreen.canClose) return
             win.showSetup = false
         }
         win.openMenu()
     }
     // Home: back to live TV, whatever is open.
     function goHome() {
-        if (pinDialog.opened || win.showSetup) return
+        if (win.dialogOpen || win.showSetup) return
         castPicker.close(); playerOptions.close(); search.close(); shortcuts.opened = false
         guide.close(); channelPanel.close(); recordings.close()
         if (multiView.opened) multiView.close()
@@ -1035,7 +1045,7 @@ Window {
     // Menu: what right-click offers there.
     function openMenu() {
         if (Player.vodActive && !win.vodOnTv) { vodOsd.show(); openPlayerOptions(); return }
-        if (win.showSetup || pinDialog.opened) return
+        if (win.showSetup || win.dialogOpen) return
         // Anywhere else: the menu (it's how a controller gets to Movies and Settings).
         liveMenu.popup(win.width / 2 - 130, win.height / 2 - 170)
     }
@@ -1355,15 +1365,16 @@ Window {
         visible: win.showSetup
         focus: win.showSetup
         onCloseRequested: { win.showSetup = false; win.returnFocus() }
+        onBackupRequested: backupOffer.open(Backup.reminderDue)
         onPinRequested: (mode, reason, ok) => pinDialog.open(mode, reason, ok)
-        focusGuard: !pinDialog.opened
+        focusGuard: !win.dialogOpen
     }
 
     // Esc always gets out of settings, even if keyboard focus went astray.
     Shortcut {
         sequences: ["Esc"]
         context: Qt.WindowShortcut
-        enabled: win.showSetup && !pinDialog.opened
+        enabled: win.showSetup && !win.dialogOpen
         onActivated: setupScreen.goBack()
     }
 
@@ -1371,5 +1382,13 @@ Window {
         id: pinDialog
         z: 50
         onFinished: win.restoreFocusAfterPin()
+    }
+
+    // After the first playlist: make a backup (and once more a week later).
+    BackupOffer {
+        id: backupOffer
+        z: 49
+        onFinished: win.restoreFocusAfterPin()
+        onMessage: (text) => toast.show(text)
     }
 }

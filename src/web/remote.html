@@ -149,6 +149,13 @@
       <div class="error" id="rErr"></div>
       <button type="button" class="accent hidden" id="rGo">Restore and start again</button>
     </section>
+    <section class="card hidden" id="backup">
+      <h1>Download a backup</h1>
+      <p>One file with your playlists (and their logins), favorites and settings. Open it on another computer or TV to set it up in one step. Keep it private.</p>
+      <div class="error" id="bErr"></div>
+      <div id="bDone"></div>
+      <button type="button" class="accent" id="bGo">Download the backup</button>
+    </section>
     <section class="card hidden" id="typing">
       <label for="text" id="textHint">Type in Relay</label>
       <form id="textForm" autocomplete="off">
@@ -405,8 +412,27 @@
     } catch (e) { $("rErr").textContent = "Can't reach Relay."; $("rGo").disabled = false; }
   });
 
+  // Download a backup (Relay offers it after setup): the file is saved on the phone.
+  $("bGo").addEventListener("click", async () => {
+    $("bErr").textContent = ""; $("bGo").disabled = true;
+    try {
+      const r = await fetch("/backup.relaybackup", { headers: { "X-Relay-Token": token } });
+      if (!r.ok) { $("bErr").textContent = await r.text(); $("bGo").disabled = false; return; }
+      const url = URL.createObjectURL(await r.blob());
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Relay backup " + new Date().toISOString().slice(0, 10) + ".relaybackup";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      $("bDone").textContent = "✓ Saved to your phone's downloads. To set up another computer or TV, choose Restore a backup there and pick this file.";
+      $("bGo").classList.add("hidden");
+    } catch (e) { $("bErr").textContent = "Can't reach Relay."; $("bGo").disabled = false; }
+  });
+
   function showSetup(s) {
     showTest(s && s.setupTest);
+    const offer = !!(s && s.paired && s.offerBackup);
+    if (offer || $("bDone").textContent === "") $("backup").classList.toggle("hidden", !offer);
     const on = !!(s && s.paired && s.setup);
     $("provider").classList.toggle("hidden", !on);
     $("restore").classList.toggle("hidden", !on);

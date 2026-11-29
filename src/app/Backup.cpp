@@ -72,11 +72,69 @@ QString Backup::suggestedName() const
     return QStringLiteral("Relay backup %1.relaybackup").arg(QDate::currentDate().toString(Qt::ISODate));
 }
 
+namespace {
+const char kSavedKey[] = "backup/lastSaved";
+const char kOfferedKey[] = "backup/offeredAt";
+const char kRemindedKey[] = "backup/reminded";
+}
+
+bool Backup::saved() const
+{
+    return m_settings->store().contains(QLatin1String(kSavedKey));
+}
+
+bool Backup::reminderDue() const
+{
+    QSettings &s = m_settings->store();
+    if (saved() || s.value(QLatin1String(kRemindedKey)).toBool()) return false;
+    const QDateTime at = s.value(QLatin1String(kOfferedKey)).toDateTime();
+    return at.isValid() && at.addDays(7) <= QDateTime::currentDateTime();
+}
+
+void Backup::offered()
+{
+    QSettings &s = m_settings->store();
+    if (!s.contains(QLatin1String(kOfferedKey))) s.setValue(QLatin1String(kOfferedKey), QDateTime::currentDateTime());
+}
+
+void Backup::reminded()
+{
+    if (!reminderDue()) return;
+    m_settings->store().setValue(QLatin1String(kRemindedKey), true);
+    emit savedChanged();
+}
+
+void Backup::markSaved()
+{
+    const bool was = saved();
+    m_settings->store().setValue(QLatin1String(kSavedKey), QDateTime::currentDateTime());
+    if (!was) emit savedChanged();
+}
+
+QByteArray Backup::contents()
+{
+    const QByteArray data = build();
+    markSaved();
+    qInfo() << "Backup: sent to the phone";
+    return data;
+}
+
 QString Backup::saveTo(const QString &file)
 {
     QString path = localPath(file);
     if (path.isEmpty()) return tr("No file chosen.");
     if (QFileInfo(path).suffix().isEmpty()) path += QStringLiteral(".relaybackup");
+    QSaveFile out(path);
+    if (!out.open(QIODevice::WriteOnly)) return tr("Couldn't write to that location.");
+    out.write(build());
+    if (!out.commit()) return tr("Couldn't write to that location.");
+    markSaved();
+    qInfo().noquote() << "Backup: saved to" << QDir::toNativeSeparators(path);
+    return QString();
+}
+
+QByteArray Backup::build()
+{
     if (m_library) m_library->saveNow();
 
     QSettings &s = m_settings->store();
@@ -87,10 +145,12 @@ QString Backup::saveTo(const QString &file)
         // credential store on this computer.
         if (key.endsWith(QLatin1String("/m3uSecure")) || key.endsWith(QLatin1String("/xtreamPasswordSecure"))
             || key.endsWith(QLatin1String("/m3u")) || key.endsWith(QLatin1String("/xtreamPassword"))
-            || key.startsWith(QLatin1String("tmdb/key")))
+            || key.startsWith(QLatin1String("tmdb/key")) || key.startsWith(QLatin1String("backup/")))
             continue;
         settings.insert(key, QJsonValue::fromVariant(s.value(key)));
     }
+    // A device set up from this file has a backup already.
+    settings.insert(QLatin1String(kSavedKey), QDateTime::currentDateTime().toString(Qt::ISODate));
     if (!m_settings->tmdbKey().isEmpty()) settings.insert(QStringLiteral("tmdb/key"), m_settings->tmdbKey());
     for (const QString &id : m_settings->playlistIds()) {
         const AppSettings::Source src = m_settings->source(id);
@@ -118,13 +178,7 @@ QString Backup::saveTo(const QString &file)
     root.insert(QStringLiteral("playlistNames"), playlistNames);
     root.insert(QStringLiteral("settings"), settings);
     root.insert(QStringLiteral("files"), files);
-
-    QSaveFile out(path);
-    if (!out.open(QIODevice::WriteOnly)) return tr("Couldn't write to that location.");
-    out.write(QJsonDocument(root).toJson(QJsonDocument::Indented));
-    if (!out.commit()) return tr("Couldn't write to that location.");
-    qInfo().noquote() << "Backup: saved to" << QDir::toNativeSeparators(path);
-    return QString();
+    return QJsonDocument(root).toJson(QJsonDocument::Indented);
 }
 
 QVariantMap Backup::describe(const QString &file) const

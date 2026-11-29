@@ -137,7 +137,20 @@ owner's TV favorites, Continue watching, hidden channels, names/order and schedu
 were deleted (no copy). For any TV test that can write or delete Relay data, set aside the whole
 `relay/` state (`config` and `data`) and check both are back afterwards.
 
-Next: step 7, **Then a backup**: after setup Relay offers to make one (on the PC or to the phone).
+Step 7 is done: when the first-run setup screen goes away and the channels have loaded, Main
+opens `BackupOffer.qml` (Save on this computer, not on the TV; Download it to my phone; Not now).
+"To my phone" sets `Phone.offerBackup`, which keeps the phone page running and gives
+`setupUrl` a one-time key like setup; `/state` says `offerBackup` and a paired phone gets the file
+from `GET /backup.relaybackup` (`Backup::contents`). `Backup` keeps `backup/lastSaved`,
+`offeredAt` and `reminded`; a backup file carries `lastSaved`, so a device restored from one isn't
+offered again. A week after the offer with still no backup, Settings shows a reminder once (both
+buttons mark it reminded). Checked on the TV with the real `relay/config` and `relay/data` set
+aside (copied first, compared after): offer, QR, download, and a fresh TV restored from that file
+had its channels 11 s after starting. Not checked: the download in a real phone browser, and
+"Save on this computer" in the Windows app.
+
+Next: "Works on an iPhone and an Android phone" (manual), then logins in Relay's private data
+folder on the TV, then Trakt with a built-in app code.
 
 ## Where things are
 

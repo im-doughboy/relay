@@ -210,6 +210,7 @@ set(RELAY_QML_FILES
         qml/UpdateBanner.qml
         qml/CastBar.qml
     qml/PinDialog.qml
+    qml/BackupOffer.qml
     qml/PlaylistPicker.qml
     qml/Icons.qml
     qml/Icon.qml

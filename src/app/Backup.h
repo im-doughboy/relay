@@ -18,6 +18,10 @@ class UserLibrary;
 class Backup : public QObject
 {
     Q_OBJECT
+    // A backup has been saved or downloaded on this device (or came with a restore).
+    Q_PROPERTY(bool saved READ saved NOTIFY savedChanged)
+    // Still no backup a week after Relay offered one, and not reminded yet.
+    Q_PROPERTY(bool reminderDue READ reminderDue NOTIFY savedChanged)
 public:
     Backup(AppSettings *settings, UserLibrary *library, const QString &dataDir, QObject *parent = nullptr);
 
@@ -33,12 +37,27 @@ public:
     // How to start again where the system has its own way (the TV's app manager).
     static void setRestart(std::function<void()> restart);
     Q_INVOKABLE QString suggestedName() const;
+    // The backup file itself, for a download to the phone; empty on failure.
+    QByteArray contents();
+
+    bool saved() const;
+    bool reminderDue() const;
+    // Relay offered a backup after setup / reminded once more.
+    Q_INVOKABLE void offered();
+    Q_INVOKABLE void reminded();
+
+signals:
+    void savedChanged();
+
+public:
 
     // Returns true when a restore was waiting and has been applied.
     static bool applyPending(const QString &dataDir);
 
 private:
     static QString localPath(const QString &file);
+    QByteArray build();
+    void markSaved();
     AppSettings *m_settings;
     UserLibrary *m_library;
     QString m_dataDir;

@@ -48,24 +48,42 @@ void PhoneRemote::setEnabled(bool on)
 void PhoneRemote::setSetup(bool on)
 {
     if (on == m_setup) return;
+    const bool was = keyed();
     m_setup = on;
+    qInfo().noquote() << "Phone remote: setup from the phone is" << (on ? "on" : "off");
+    keyedChanged(was);
+    emit changed();
+}
+
+void PhoneRemote::setOfferBackup(bool on)
+{
+    if (on == m_offerBackup) return;
+    const bool was = keyed();
+    m_offerBackup = on;
+    qInfo().noquote() << "Phone remote: backup to the phone is" << (on ? "offered" : "off");
+    keyedChanged(was);
+    emit changed();
+}
+
+void PhoneRemote::keyedChanged(bool was)
+{
+    if (keyed() == was) return;
     if (!m_setupTimer) {
         m_setupTimer = new QTimer(this);
         m_setupTimer->setInterval(m_setupLifetimeMs);
         connect(m_setupTimer, &QTimer::timeout, this, [this] { newSetupKey(); emit changed(); });
     }
-    if (on) {
+    if (keyed()) {
         newSetupKey();
-        qInfo().noquote() << "Phone remote: setup from the phone is on";
         start();
     } else {
         m_setupTimer->stop();
         m_setupKey.clear();
-        qInfo().noquote() << "Phone remote: setup from the phone is off";
         if (!wanted()) stop();
     }
-    emit changed();
 }
+
+void PhoneRemote::setBackupMaker(std::function<QByteArray()> make) { m_makeBackup = std::move(make); }
 
 void PhoneRemote::setSetupStatus(const QString &status)
 {
@@ -140,7 +158,7 @@ void PhoneRemote::newSetupKey()
 QString PhoneRemote::setupUrl() const
 {
     const QString base = url();
-    return m_setup && !base.isEmpty() && !m_setupKey.isEmpty() ? base + QStringLiteral("/#k=") + QString::fromLatin1(m_setupKey) : QString();
+    return keyed() && !base.isEmpty() && !m_setupKey.isEmpty() ? base + QStringLiteral("/#k=") + QString::fromLatin1(m_setupKey) : QString();
 }
 
 bool PhoneRemote::running() const { return m_server && m_server->isListening(); }
@@ -341,6 +359,7 @@ void PhoneRemote::onRequest(QTcpSocket *socket, const QByteArray &method, const 
         if (ok) {
             o.insert(QStringLiteral("now"), m_nowShowing);
             o.insert(QStringLiteral("setup"), m_setup);
+            if (m_offerBackup) o.insert(QStringLiteral("offerBackup"), true);
             o.insert(QStringLiteral("setupStatus"), m_setupStatus);
             if (!m_setupText.isEmpty()) o.insert(QStringLiteral("setupText"), withoutAddresses(m_setupText));
             if (!m_test.isEmpty()) o.insert(QStringLiteral("setupTest"), m_test);
@@ -441,6 +460,18 @@ void PhoneRemote::onRequest(QTcpSocket *socket, const QByteArray &method, const 
         qInfo().noquote() << "Phone remote: restoring the backup from the phone; Relay starts again";
         reply(socket, 202, QByteArray(), QByteArray());
         if (m_restart) QTimer::singleShot(1500, this, m_restart);   // the phone hears it first
+        return;
+    }
+    // Download a backup (offered after setup). The file holds the logins, so
+    // only a paired phone gets it, and only while Relay offers it.
+    if (method == "GET" && path == QLatin1String("/backup.relaybackup")) {
+        if (!tokenValid(token)) { refused(socket, token); return; }
+        if (!m_offerBackup || !m_makeBackup) { reply(socket, 409, "text/plain", "Relay isn't offering a backup now."); return; }
+        const QByteArray file = m_makeBackup();
+        if (file.isEmpty()) { reply(socket, 400, "text/plain", "Relay couldn't make the backup."); return; }
+        qInfo().noquote() << "Phone remote: a backup went to the phone";
+        reply(socket, 200, "application/octet-stream", file);
+        emit backupDownloaded();
         return;
     }
     // Add a provider (setup): the login goes to Relay and is never sent back or logged.

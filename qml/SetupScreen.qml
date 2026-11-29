@@ -64,6 +64,9 @@ FocusScope {
         { label: "Русский", value: "ru" }, { label: "العربية", value: "ar" }, { label: "हिन्दी", value: "hi" } ]
     signal closeRequested()
     signal pinRequested(string mode, string reason, var onOk)
+    signal backupRequested()   // the backup offer (Main shows it)
+    // Opened with no playlist: when it closes with one, Relay offers a backup.
+    property bool firstRun: false
 
     // ---- Sections ------------------------------------------------------------------------
     // Once there's a playlist, Settings is a list of sections on the left and
@@ -229,8 +232,8 @@ FocusScope {
         confirmRestore = ""
         Qt.callLater(focusStart)
     }
-    onVisibleChanged: if (visible) prepare()
-    Component.onCompleted: if (visible) prepare()
+    onVisibleChanged: if (visible) { firstRun = !Settings.hasSource; prepare() }
+    Component.onCompleted: { firstRun = visible && !Settings.hasSource; if (visible) prepare() }
 
     property bool showHidden: false
     // Esc: leave the Hidden list first, then settings (when there's a
@@ -397,6 +400,37 @@ FocusScope {
                       : qsTr("Settings · %1").arg(Settings.activeName)
                 color: Theme.textSecondary
                 font.pixelSize: Theme.fontLarge
+            }
+        }
+
+        // A week after setup with still no backup: reminded once, here.
+        Rectangle {
+            visible: root.sidebar && Backup.reminderDue
+            width: card.width
+            height: reminderCol.implicitHeight + 32
+            radius: Theme.radius
+            color: Theme.raised
+            border.width: 1
+            border.color: Theme.accent
+            Column {
+                id: reminderCol
+                x: 16; y: 16
+                width: parent.width - 32
+                spacing: 12
+                Text {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: qsTr("There's no backup of Relay yet. With one, another computer or TV is set up in one step, and nothing is lost if this one is reset.")
+                    color: Theme.text
+                    font.pixelSize: Theme.fontSmall
+                    lineHeight: 1.15
+                }
+                Flow {
+                    width: parent.width
+                    spacing: 8
+                    ActionButton { primary: true; text: qsTr("Make a backup"); onClicked: root.backupRequested() }
+                    ActionButton { text: qsTr("Not now"); onClicked: Backup.reminded() }
+                }
             }
         }
 
@@ -1507,6 +1541,20 @@ FocusScope {
                 }
             }
 
+            // On the TV: a backup goes to the phone (restoring is on the phone, in setup).
+            Column {
+                visible: Settings.tv && Settings.playlists.length > 0
+                width: card.width
+                spacing: 8
+                Text {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: qsTr("Backup: your playlists (with their logins), favorites, hidden and locked channels, names, order, Continue watching, reminders and settings in one file, downloaded to your phone. Keep it private.")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall
+                }
+                ActionButton { text: qsTr("Back up to my phone…"); onClicked: root.backupRequested() }
+            }
             // Backup and restore
             Column {
                 visible: !Settings.tv   // needs a file picker
@@ -1528,6 +1576,11 @@ FocusScope {
                         visible: !root.confirmRestore.length && Settings.playlists.length > 0
                         text: qsTr("Back up…")
                         onClicked: { backupDialog.currentFile = backupDialog.currentFolder + "/" + Backup.suggestedName(); backupDialog.open() }
+                    }
+                    ActionButton {
+                        visible: !root.confirmRestore.length && Settings.playlists.length > 0
+                        text: qsTr("To my phone…")
+                        onClicked: root.backupRequested()
                     }
                     ActionButton {
                         visible: !root.confirmRestore.length

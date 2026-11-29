@@ -300,6 +300,7 @@ int main(int argc, char *argv[])
     phone->setBackupHandlers([backup](const QString &f) { return backup->describe(f); },
                              [backup](const QString &f) { return backup->restoreFrom(f); },
                              [backup] { backup->restart(); });
+    phone->setBackupMaker([backup] { return backup->contents(); });
     qmlRegisterUncreatableType<VodModel>("Relay.Core", 1, 0, "VodModel", QStringLiteral("Use Vod.items"));
 
     // Declared before the engine so it outlives it.

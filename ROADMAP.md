@@ -44,7 +44,7 @@ Done when:
 - [x] A get.php link fills in all three fields.
 - [x] **Test** reports wrong logins, unreachable servers and expired accounts in plain words.
 - [ ] A backup restores from the phone.
-- [ ] After setup Relay offers a backup, and a second device is set up from it in under two minutes.
+- [x] After setup Relay offers a backup, and a second device is set up from it in under two minutes.
 - [ ] Works on an iPhone and an Android phone with no app to install.
 - [ ] On the TV, logins are stored only in Relay's private data folder.
 - [ ] Trakt connects on Windows and the TV by entering a code, without creating a Trakt app.
