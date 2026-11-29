@@ -363,12 +363,27 @@
     const on = !!(s && s.paired && s.setup);
     $("provider").classList.toggle("hidden", !on);
     if (on) $("typing").classList.add("hidden");   // the form takes the typing
-    if (!on && sent && s && s.paired) { sent = false; note = "Added. Relay is loading the channels."; status(note); }
+    // Added: setup ends, and the form gives way to the remote with what Relay found.
+    if (!on && sent && s && s.paired) {
+      sent = false;
+      note = s.setupStatus === "added" && s.setupText ? "✓ " + s.setupText : "Added. Relay is loading the channels.";
+      status(note);
+    }
     if (!on) return;
     const busy = s.setupStatus === "busy";
     $("pAdd").disabled = busy;
+    $("pTry").disabled = busy || testing;
     $("pAdd").textContent = busy ? "Adding it…" : "Add to Relay";
-    if (sent && s.setupStatus === "failed") $("pErr").textContent = "It didn't load. Relay's screen says why: check the details and try again.";
+    if (!sent) return;
+    if (busy) {   // the progress, as Relay's screen shows it
+      $("pTest").className = "";
+      $("pTest").textContent = s.setupText || "Adding it…";
+      setTimeout(state, 700);
+    } else if (s.setupStatus === "failed") {
+      $("pTest").className = "bad";
+      const why = (s.setupText || "Relay's screen says why").replace(/[.!?]?$/, (p) => p || ".");
+      $("pTest").textContent = "✗ It didn't load: " + why + " Check the details and try again.";
+    }
   }
   $("providerForm").addEventListener("submit", async (e) => {
     e.preventDefault();

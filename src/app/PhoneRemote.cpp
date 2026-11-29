@@ -9,6 +9,7 @@
 #include <QJsonObject>
 #include <QNetworkInterface>
 #include <QRandomGenerator>
+#include <QRegularExpression>
 #include <QSettings>
 #include <QTcpServer>
 #include <QTcpSocket>
@@ -84,6 +85,20 @@ QString PhoneRemote::checkProvider(const QVariantMap &p)
     for (const QString &k : need)
         if (p.value(k).toString().trimmed().isEmpty()) return QStringLiteral("Fill in every box.");
     return QString();
+}
+
+void PhoneRemote::setSetupText(const QString &text)
+{
+    if (text == m_setupText) return;
+    m_setupText = text;
+    emit changed();
+}
+
+QString PhoneRemote::withoutAddresses(const QString &text)
+{
+    static const QRegularExpression address(QStringLiteral(R"(\b[a-zA-Z][a-zA-Z0-9+.-]*://\S+)"));
+    QString out = text;
+    return out.replace(address, tr("the address"));
 }
 
 void PhoneRemote::setTestResult(bool ok, const QString &message)
@@ -310,6 +325,7 @@ void PhoneRemote::onRequest(QTcpSocket *socket, const QByteArray &method, const 
             o.insert(QStringLiteral("now"), m_nowShowing);
             o.insert(QStringLiteral("setup"), m_setup);
             o.insert(QStringLiteral("setupStatus"), m_setupStatus);
+            if (!m_setupText.isEmpty()) o.insert(QStringLiteral("setupText"), withoutAddresses(m_setupText));
             if (!m_test.isEmpty()) o.insert(QStringLiteral("setupTest"), m_test);
             o.insert(QStringLiteral("field"), QJsonObject::fromVariantMap(RemoteInput::fieldState()));
         }

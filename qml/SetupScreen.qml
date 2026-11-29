@@ -89,10 +89,22 @@ FocusScope {
     readonly property bool phoneBeside: phoneSetup && scroller.width >= 560 + 48 + phonePanelWidth + 64
     Binding { target: Phone; property: "setup"; value: root.visible && root.phoneSetup }
     // A provider sent from the phone's Add a provider form: into this form,
-    // then Add playlist, as if typed here. The phone hears "busy" while it
-    // loads and "failed" if it doesn't (the reason shows here).
+    // then Add playlist, as if typed here. The phone follows it: the progress
+    // while it loads, then "Added: …" or why it didn't (the same shows here).
     property bool phoneSent: false
-    Binding { target: Phone; property: "setupStatus"; value: !root.phoneSent ? "" : Playlists.busy ? "busy" : Session.lastError.length ? "failed" : "busy" }
+    Binding {
+        target: Phone; property: "setupStatus"
+        value: !root.phoneSent ? "" : Playlists.busy ? "busy" : Session.lastError.length ? "failed"
+             : Settings.hasSource ? "added" : "busy"
+    }
+    Binding {
+        target: Phone; property: "setupText"
+        value: !root.phoneSent ? "" : Playlists.busy ? (Playlists.status || qsTr("Adding it…"))
+             : Session.lastError.length ? Session.lastError
+             : Settings.hasSource ? (Channels.totalCount === 1 ? qsTr("Added: 1 channel")
+                                    : qsTr("Added: %1 channels").arg(Channels.totalCount.toLocaleString(Qt.locale(), "f", 0)))
+             : qsTr("Adding it…")
+    }
     Connections {
         target: Phone
         function onProviderSubmitted(p) {

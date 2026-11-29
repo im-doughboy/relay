@@ -3080,6 +3080,13 @@ private slots:
         const auto tested = send("/state", {}, token).second;
         QVERIFY(tested.contains("Wrong username or password.") && tested.contains("\"ok\":false"));
         QVERIFY(!tested.contains("s3cret-pass"));
+        // Adding it: the progress or the reason goes to the phone, without addresses (they can hold the login).
+        phone.setSetupStatus("failed");
+        phone.setSetupText("Error transferring http://p.example:8080/player_api.php?username=viewer&password=s3cret-pass - server replied: Forbidden");
+        const auto failed = send("/state", {}, token).second;
+        QVERIFY(failed.contains("Error transferring the address - server replied: Forbidden"));
+        QVERIFY(!failed.contains("s3cret-pass") && !failed.contains("p.example"));
+        QCOMPARE(PhoneRemote::withoutAddresses("Downloading playlist… 40.0 MB"), QString("Downloading playlist… 40.0 MB"));
         // Too old: replaced after its lifetime.
         phone.setSetupKeyLifetime(200);
         QVERIFY(pair({{"key", phone.setupKey()}}).first == 200);   // (this one restarts the clock)

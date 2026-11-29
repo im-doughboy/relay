@@ -117,7 +117,14 @@ links (and files) are checked and counted; portals sign in through `PortalClient
 stand-in server in the tests and on the TV (an address that can't answer, a host that doesn't
 exist, a test M3U file); not yet with a real provider's login.
 
-Next: step 5, **Save**: progress of adding shown on the screen and on the phone.
+Step 5 is done: while a provider from the phone loads, `Phone.setupStatus` (busy, failed,
+added) and `Phone.setupText` (the progress line, the error, or "Added: N channels") are bound in
+`SetupScreen.qml`; `/state` sends the text with any address replaced by "the address" (an error
+can hold the login in a URL). The phone shows it under the form and then on the remote; the
+screen shows it in `PhoneSetup` (red border when it failed). Checked on the TV with a missing
+file and a test M3U.
+
+Next: step 6, **Extras** on the phone: a guide address, the user agent, and Restore a backup.
 
 ## Where things are
 

@@ -11,6 +11,9 @@ under **What's new** when it offers the update. Write it for the people using Re
   adds it. The phone says when it's added, or when it didn't load (Relay's screen says why). On a
   computer, open the address shown and enter the code. The QR code pairs one phone, changes every
   15 minutes, and only works on your home network.
+- **Follow it from the phone:** after **Add to Relay**, the phone shows how it's going
+  ("Downloading playlist… 40 MB", "Loading channels…"), then "Added: 9,391 channels", or why it
+  didn't load. Relay's screen shows the same beside the form.
 - **Test before adding:** on the phone, **Test** signs in with what you typed and answers in plain
   words: how many channels, movies and series there are, whether there's a guide, until when the
   account runs and how many screens it allows, or what's wrong (wrong username or password, the

@@ -37,6 +37,9 @@ class PhoneRemote : public QObject
     Q_PROPERTY(QString setupUrl READ setupUrl NOTIFY changed)
     // What the phone shows after sending a provider: "busy", "failed" or "".
     Q_PROPERTY(QString setupStatus READ setupStatus WRITE setSetupStatus NOTIFY changed)
+    // With it, in plain words: the progress, "Added: …", or why it didn't load.
+    // Addresses are taken out before it goes to the phone (they can hold the login).
+    Q_PROPERTY(QString setupText READ setupText WRITE setSetupText NOTIFY changed)
 
 public:
     explicit PhoneRemote(RemoteInput *remote, QObject *parent = nullptr);
@@ -57,6 +60,10 @@ public:
     QString setupKey() const { return QString::fromLatin1(m_setupKey); }   // in setupUrl after #k=
     QString setupStatus() const { return m_setupStatus; }
     void setSetupStatus(const QString &status);
+    QString setupText() const { return m_setupText; }
+    void setSetupText(const QString &text);
+    // "Error transferring http://host/…?password=…" -> "Error transferring the address"
+    static QString withoutAddresses(const QString &text);
     // A provider from the phone's Add a provider form, checked: kind (xtream,
     // m3u, portal), name, and server/user/pass, link, or portal/mac.
     static QString checkProvider(const QVariantMap &p);   // what's wrong, or empty
@@ -95,6 +102,7 @@ private:
     bool wanted() const { return enabled() || m_setup; }   // the server runs for either
     bool m_setup = false;
     QString m_setupStatus;
+    QString m_setupText;
     QJsonObject m_test;   // the phone's Test: {busy} or {ok, message}
     QByteArray m_setupKey;
     QTimer *m_setupTimer = nullptr;

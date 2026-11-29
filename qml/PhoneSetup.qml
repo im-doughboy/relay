@@ -16,6 +16,27 @@ Column {
         font.pixelSize: Theme.fontLarge
         font.weight: Font.DemiBold
     }
+    // A provider sent from the phone: how adding it goes (the phone shows the same).
+    Rectangle {
+        visible: Phone.setupStatus === "busy" || Phone.setupStatus === "failed"
+        width: parent.width
+        height: progressText.implicitHeight + 24
+        radius: Theme.radius
+        color: Theme.raised
+        border.width: 1
+        border.color: Phone.setupStatus === "failed" ? Theme.danger : Theme.accent
+        Text {
+            id: progressText
+            anchors.fill: parent
+            anchors.margins: 12
+            wrapMode: Text.Wrap
+            text: Phone.setupStatus === "failed" ? qsTr("From your phone: it didn't load. %1").arg(Phone.setupText)
+                                                 : qsTr("Adding the provider from your phone… %1").arg(Phone.setupText)
+            color: Theme.text
+            font.pixelSize: Theme.fontSmall
+            lineHeight: 1.15
+        }
+    }
     Text {
         width: parent.width
         wrapMode: Text.Wrap
