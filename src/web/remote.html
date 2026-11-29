@@ -104,7 +104,7 @@
 
   <section id="remote" class="hidden" style="display:flex;flex-direction:column;gap:14px">
     <section class="card hidden" id="provider">
-      <h1>Add a provider</h1>
+      <h1 id="pTitle">Add a provider</h1>
       <p>Relay adds it and loads the channels. The login stays in Relay: it isn't shown here again.</p>
       <div class="seg">
         <button type="button" data-kind="xtream">Xtream Codes</button>
@@ -433,6 +433,9 @@
 
   function showSetup(s) {
     showTest(s && s.setupTest);
+    // From Relay's Settings: another playlist, or a change to the one it names.
+    const goal = (s && s.setupGoal) || "";
+    $("pTitle").textContent = goal === "add" ? "Add a playlist to Relay" : goal ? "Change \u201c" + goal + "\u201d" : "Add a provider";
     const offer = !!(s && s.paired && s.offerBackup);
     if (offer || $("bDone").textContent === "") $("backup").classList.toggle("hidden", !offer);
     const on = !!(s && s.paired && s.setup);

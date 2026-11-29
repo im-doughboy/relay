@@ -25,7 +25,8 @@ Adding a provider becomes a phone job, built on the phone remote's web server an
    or downloaded to the phone), so another PC or TV is set up in one step. Skipping is allowed;
    Settings reminds once more after a week if there is still no backup.
 
-Later, Settings → **Add or change a playlist on your phone** shows the same QR code.
+Later, Settings → **Add or change a playlist on your phone** shows the same QR code. (Done:
+**Add one from your phone** and **Change this one from your phone** in Settings → Playlist.)
 
 **Also in 0.6, on the TV (agreed 29 November): multi-view and picture-in-picture.** The TV gives an
 app one video decoder, so the selected picture plays on the TV's player and Relay decodes the other

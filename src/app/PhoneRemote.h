@@ -42,6 +42,9 @@ class PhoneRemote : public QObject
     // With it, in plain words: the progress, "Added: …", or why it didn't load.
     // Addresses are taken out before it goes to the phone (they can hold the login).
     Q_PROPERTY(QString setupText READ setupText WRITE setSetupText NOTIFY changed)
+    // What the phone's form is for, for its heading: "" (the first playlist),
+    // "add" (another one), or the name of the playlist it changes.
+    Q_PROPERTY(QString setupGoal READ setupGoal WRITE setSetupGoal NOTIFY changed)
     // After setup: the phone page offers "Download a backup". Like setup, it
     // keeps the server running and setupUrl pairs a phone with a one-time key.
     Q_PROPERTY(bool offerBackup READ offerBackup WRITE setOfferBackup NOTIFY changed)
@@ -68,6 +71,8 @@ public:
     QString setupStatus() const { return m_setupStatus; }
     void setSetupStatus(const QString &status);
     QString setupText() const { return m_setupText; }
+    QString setupGoal() const { return m_setupGoal; }
+    void setSetupGoal(const QString &goal) { if (goal != m_setupGoal) { m_setupGoal = goal; emit changed(); } }
     void setSetupText(const QString &text);
     // "Error transferring http://host/…?password=…" -> "Error transferring the address"
     static QString withoutAddresses(const QString &text);
@@ -122,6 +127,7 @@ private:
     std::function<QByteArray()> m_makeBackup;
     QString m_setupStatus;
     QString m_setupText;
+    QString m_setupGoal;
     QJsonObject m_test;   // the phone's Test: {busy} or {ok, message}
     std::function<QVariantMap(const QString &)> m_describeBackup;
     std::function<QString(const QString &)> m_restoreBackup;

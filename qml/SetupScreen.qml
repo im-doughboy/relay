@@ -87,24 +87,36 @@ FocusScope {
     // Before the first playlist: set up from a phone (ROADMAP 0.6). The phone's
     // page runs while this screen shows, and stops once a playlist is saved
     // (unless the phone remote is on in Settings).
-    readonly property bool phoneSetup: !Settings.hasSource
+    // Later, from Settings > Playlist: add another playlist, or change this
+    // one, from the phone (the same QR code; the phone's form fills this one).
+    property bool phoneOpen: false
+    readonly property bool phoneSetup: !Settings.hasSource || phoneOpen
+    readonly property string phoneTitle: !Settings.hasSource ? qsTr("Set it up from your phone")
+                                       : newPlaylist ? qsTr("Add a playlist from your phone")
+                                       : qsTr("Change \u201c%1\u201d from your phone").arg(Settings.activeName)
     readonly property real phonePanelWidth: 300
-    readonly property bool phoneBeside: phoneSetup && scroller.width >= 560 + 48 + phonePanelWidth + 64
+    readonly property bool phoneBeside: phoneSetup && !sidebar && scroller.width >= 560 + 48 + phonePanelWidth + 64
     Binding { target: Phone; property: "setup"; value: root.visible && root.phoneSetup }
+    Binding {
+        target: Phone; property: "setupGoal"
+        value: !Settings.hasSource || !root.phoneOpen ? "" : root.newPlaylist ? "add" : Settings.activeName
+    }
     // A provider sent from the phone's Add a provider form: into this form,
     // then Add playlist, as if typed here. The phone follows it: the progress
     // while it loads, then "Added: …" or why it didn't (the same shows here).
     property bool phoneSent: false
+    property bool phoneLoading: false   // loading began after the phone sent it (a playlist may already be there)
+    Connections { target: Playlists; function onBusyChanged() { if (Playlists.busy && root.phoneSent) root.phoneLoading = true } }
     Binding {
         target: Phone; property: "setupStatus"
         value: !root.phoneSent ? "" : Playlists.busy ? "busy" : Session.lastError.length ? "failed"
-             : Settings.hasSource ? "added" : "busy"
+             : root.phoneLoading && Settings.hasSource ? "added" : "busy"
     }
     Binding {
         target: Phone; property: "setupText"
         value: !root.phoneSent ? "" : Playlists.busy ? (Playlists.status || qsTr("Adding it…"))
              : Session.lastError.length ? Session.lastError
-             : Settings.hasSource ? (Channels.totalCount === 1 ? qsTr("Added: 1 channel")
+             : root.phoneLoading && Settings.hasSource ? (Channels.totalCount === 1 ? qsTr("Added: 1 channel")
                                     : qsTr("Added: %1 channels").arg(Channels.totalCount.toLocaleString(Qt.locale(), "f", 0)))
              : qsTr("Adding it…")
     }
@@ -125,6 +137,7 @@ FocusScope {
             uaField.text = p.ua || ""
             Session.clearError()
             root.phoneSent = true
+            root.phoneLoading = false
             root.submit()
         }
     }
@@ -216,6 +229,7 @@ FocusScope {
     function prepare() {
         if (!Playlists.busy) Session.clearError()
         newPlaylist = false
+        phoneOpen = false
         confirmRemove = ""
         mode = savedIsPortal ? 2 : Settings.sourceType === "xtream" ? 1 : 0
         nameField.text = Settings.activeName
@@ -434,10 +448,11 @@ FocusScope {
             }
         }
 
-        // Set up from the phone, above the form when the window is narrow.
+        // Set up from the phone, above the form when the window is narrow (or in Settings).
         PhoneSetup {
-            visible: root.phoneSetup && !root.phoneBeside
+            visible: root.phoneSetup && !root.phoneBeside && root.shown === "playlist"
             width: card.width
+            title: root.phoneTitle
         }
 
         // On a TV, typing a playlist address with the remote is slow: the
@@ -550,10 +565,32 @@ FocusScope {
                         }
                     }
                 }
-                ActionButton {
-                    visible: !root.newPlaylist && Settings.hasSource
-                    text: qsTr("+  Add another playlist")
-                    onClicked: root.startNewPlaylist()
+                Flow {
+                    width: card.width
+                    spacing: 8
+                    visible: Settings.hasSource
+                    ActionButton {
+                        visible: !root.newPlaylist && !root.phoneOpen
+                        text: qsTr("+  Add another playlist")
+                        onClicked: root.startNewPlaylist()
+                    }
+                    ActionButton {
+                        visible: !root.phoneOpen && !root.newPlaylist
+                        text: qsTr("Add one from your phone")
+                        onClicked: { root.startNewPlaylist(); root.phoneOpen = true }
+                    }
+                    ActionButton {
+                        visible: !root.phoneOpen && !root.newPlaylist
+                        text: qsTr("Change this one from your phone")
+                        // This button goes away: the keys go to Hide (not to whatever is near, like Remove).
+                        onClicked: { root.phoneOpen = true; Qt.callLater(() => hidePhoneButton.forceActiveFocus()) }
+                    }
+                    ActionButton {
+                        id: hidePhoneButton
+                        visible: root.phoneOpen
+                        text: qsTr("Hide the phone's code")
+                        onClicked: root.phoneOpen = false
+                    }
                 }
             }
 
@@ -1653,6 +1690,7 @@ FocusScope {
     // Set up from the phone, beside the form when there's room.
     PhoneSetup {
         visible: root.phoneBeside
+        title: root.phoneTitle
         x: card.x + card.width + 48
         y: Math.max(card.y, 32)
         width: root.phonePanelWidth

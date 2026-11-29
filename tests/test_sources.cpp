@@ -3204,6 +3204,10 @@ private slots:
         const auto st = send("/state", {}, token);
         QVERIFY(st.second.contains("\"setup\":true"));
         QVERIFY(st.second.contains("\"setupStatus\":\"busy\""));
+        QVERIFY(!st.second.contains("setupGoal"));                            // the first playlist
+        phone.setSetupGoal("Main provider");                                  // from Settings: change this one
+        QVERIFY(send("/state", {}, token).second.contains("\"setupGoal\":\"Main provider\""));
+        phone.setSetupGoal("");
         QVERIFY(!st.second.contains("s3cret-pass") && !st.second.contains("viewer"));
         QVERIFY(PhoneRemote::checkProvider({{"kind", "portal"}, {"portal", "http://x/c/"}, {"mac", "00:1A:79:00:00:01"}}).isEmpty());
         QVERIFY(!PhoneRemote::checkProvider({{"kind", "m3u"}, {"link", QString(3000, 'x')}}).isEmpty());

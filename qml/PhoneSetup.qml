@@ -7,11 +7,12 @@ import Relay.Core
 Column {
     id: root
     spacing: 14
+    property string title: qsTr("Set it up from your phone")
 
     Text {
         width: parent.width
         wrapMode: Text.Wrap
-        text: qsTr("Set it up from your phone")
+        text: root.title
         color: Theme.text
         font.pixelSize: Theme.fontLarge
         font.weight: Font.DemiBold

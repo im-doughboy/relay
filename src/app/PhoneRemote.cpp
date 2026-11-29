@@ -362,6 +362,7 @@ void PhoneRemote::onRequest(QTcpSocket *socket, const QByteArray &method, const 
             if (m_offerBackup) o.insert(QStringLiteral("offerBackup"), true);
             o.insert(QStringLiteral("setupStatus"), m_setupStatus);
             if (!m_setupText.isEmpty()) o.insert(QStringLiteral("setupText"), withoutAddresses(m_setupText));
+            if (m_setup && !m_setupGoal.isEmpty()) o.insert(QStringLiteral("setupGoal"), m_setupGoal);
             if (!m_test.isEmpty()) o.insert(QStringLiteral("setupTest"), m_test);
             o.insert(QStringLiteral("field"), QJsonObject::fromVariantMap(RemoteInput::fieldState()));
         }

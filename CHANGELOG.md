@@ -21,6 +21,9 @@ under **What's new** when it offers the update. Write it for the people using Re
   fine; if there's still no backup a week later, Settings reminds you once. On the TV,
   **Settings → Updates & backup → Back up to my phone** makes one any time.
   A backup an iPhone saved as `.relay-backup` restores too.
+- **Add or change a playlist from your phone later:** Settings → Playlist has **Add one from your
+  phone** and **Change this one from your phone**. Each shows the same QR code, and the phone's
+  page says which it's for ("Add a playlist to Relay" or "Change *its name*").
 - **Follow it from the phone:** after **Add to Relay**, the phone shows how it's going
   ("Downloading playlist… 40 MB", "Loading channels…"), then "Added: 9,391 channels", or why it
   didn't load. Relay's screen shows the same beside the form.
