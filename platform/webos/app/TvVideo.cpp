@@ -348,7 +348,7 @@ void TvVideo::onEnded()
 
 void TvVideo::onFailed(const QString &message)
 {
-    qWarning().noquote() << "TV player:" << message;
+    qWarning().noquote() << (m_software ? "Tile:" : "TV player:") << message;
     // The TV's player reports one failure twice ("server error", then
     // "Network Error"). With a retry already waiting, the second report is
     // the same failure: taken as the retry failing, it showed the error and
@@ -364,7 +364,7 @@ void TvVideo::onFailed(const QString &message)
         setReconnecting(m_everStarted);
         setBuffering(true);
         m_reconnectTimer.start(1000 * m_attempt);
-        qInfo().noquote() << "TV player: trying" << safeAddress(m_url) << "again (" << m_attempt << "of" << limit << ")";
+        qInfo().noquote() << (m_software ? "Tile: trying" : "TV player: trying") << safeAddress(m_url) << "again (" << m_attempt << "of" << limit << ")";
         return;
     }
     setReconnecting(false);

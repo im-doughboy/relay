@@ -1,6 +1,7 @@
 #include "TvSoftDecoder.h"
 
 #include <QElapsedTimer>
+#include <QList>
 #include <QMutexLocker>
 #include <QThread>
 #include <QUrl>
@@ -23,9 +24,16 @@ QString safeAddress(const QString &url)
     return u.isValid() ? u.scheme() + QStringLiteral("://") + u.host() + QStringLiteral("/…") : QStringLiteral("(invalid)");
 }
 
+// Tiles decoding right now, in the order they started. The TV's processor
+// decodes every picture of the first two; with more, each tile skips the
+// pictures no others depend on (it keeps moving, a little less smoothly).
+QMutex g_activeMutex;
+QList<const void *> g_active;
+constexpr int kMoving = 2;
+
 const char *skipName(AVDiscard d)
 {
-    return d == AVDISCARD_NONKEY ? "key frames only" : d == AVDISCARD_NONREF ? "skipping some pictures" : "every picture";
+    return d == AVDISCARD_NONREF ? "skipping some pictures" : "every picture";
 }
 } // namespace
 
@@ -66,19 +74,41 @@ int TvSoftDecoder::interrupted(void *self)
 void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds)
 {
     QThread::currentThread()->setObjectName(QStringLiteral("tile decoder"));
-    AVFormatContext *fmt = avformat_alloc_context();
-    fmt->interrupt_callback = {&TvSoftDecoder::interrupted, this};
-    AVDictionary *opts = nullptr;
-    if (!userAgent.isEmpty()) av_dict_set(&opts, "user_agent", userAgent.toUtf8().constData(), 0);
-    av_dict_set(&opts, "rw_timeout", "10000000", 0);        // 10 s without data: stopped
-    av_dict_set(&opts, "probesize", "1000000", 0);          // start quickly
-    av_dict_set(&opts, "analyzeduration", "1500000", 0);
+    {
+        QMutexLocker lock(&g_activeMutex);
+        g_active.append(this);
+    }
+    struct Leave {
+        const void *who;
+        ~Leave() { QMutexLocker lock(&g_activeMutex); g_active.removeAll(who); }
+    } leave{this};
+    bool crowded;
+    {
+        QMutexLocker lock(&g_activeMutex);
+        crowded = g_active.size() > kMoving;
+        qInfo().noquote() << "Tile: decoder" << g_active.indexOf(this) + 1 << "of" << g_active.size();
+    }
     const QByteArray address = url.toUtf8();
-    int r = avformat_open_input(&fmt, address.constData(), nullptr, &opts);
-    av_dict_free(&opts);
+    AVFormatContext *fmt = nullptr;
+    int r = -1;
+    // A channel just added to the relay can refuse the first request while the
+    // relay connects to the provider: a few quick tries before giving up.
+    for (int attempt = 0; attempt < 4 && !m_stop; ++attempt) {
+        if (attempt > 0) std::this_thread::sleep_for(std::chrono::milliseconds(600));
+        fmt = avformat_alloc_context();
+        fmt->interrupt_callback = {&TvSoftDecoder::interrupted, this};
+        AVDictionary *opts = nullptr;
+        if (!userAgent.isEmpty()) av_dict_set(&opts, "user_agent", userAgent.toUtf8().constData(), 0);
+        av_dict_set(&opts, "rw_timeout", "10000000", 0);        // 10 s without data: stopped
+        av_dict_set(&opts, "probesize", "1000000", 0);          // start quickly
+        av_dict_set(&opts, "analyzeduration", "1500000", 0);
+        r = avformat_open_input(&fmt, address.constData(), nullptr, &opts);   // frees fmt when it fails
+        av_dict_free(&opts);
+        if (r >= 0) break;
+    }
     if (r < 0) {
         if (!m_stop) emit failed(tr("The channel didn't open."));
-        return;   // avformat_open_input frees fmt on failure
+        return;
     }
 
     AVCodecContext *ctx = nullptr;
@@ -126,12 +156,17 @@ void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds)
     qInfo().noquote() << "Tile: decoding" << safeAddress(url) << "on the TV's processor ·" << codec->name
                       << ctx->width << "x" << ctx->height << "at" << fps << "fps";
     emit opened(ctx->width, ctx->height, fps, QString::fromLatin1(codec->name));
+    if (crowded) qInfo().noquote() << "Tile: more than" << kMoving << "tiles decoding; skipping some pictures";
+    QElapsedTimer showClock;        // pacing what's shown (never restarted)
+    showClock.start();
 
     const double tb = av_q2d(stream->time_base);
     QElapsedTimer clock;            // wall time since the first picture
     double firstPts = NAN;
     qint64 lastShownMs = -1000;
-    AVDiscard skip = AVDISCARD_DEFAULT;
+    AVDiscard least = crowded ? AVDISCARD_NONREF : AVDISCARD_DEFAULT;   // never decodes more than this
+    AVDiscard skip = least;
+    ctx->skip_frame = skip;
     // Every 10 s: how it keeps up (for measuring on the TV).
     QElapsedTimer statsClock;
     statsClock.start();
@@ -139,17 +174,38 @@ void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds)
     double worstLag = 0;
 
     QElapsedTimer readClock;
+    bool catchingUp = false, caughtUp = false;
     while (!m_stop) {
         readClock.restart();
         r = av_read_frame(fmt, pkt);
         // It had to wait for the channel: decoding keeps up. Count from here
         // (after a gap, the time it waited isn't time it's behind).
-        if (readClock.elapsed() > 30) firstPts = NAN;
+        if (readClock.elapsed() > 30) { firstPts = NAN; caughtUp = true; }
         if (r < 0) {
             if (!m_stop) emit failed(tr("The channel stopped sending."));
             break;
         }
         if (pkt->stream_index != vs) { av_packet_unref(pkt); continue; }
+        // Tiles opened or closed: decode every picture again, or fewer.
+        bool nowCrowded;
+        {
+            QMutexLocker lock(&g_activeMutex);
+            nowCrowded = g_active.size() > kMoving;
+        }
+        if (nowCrowded != crowded) {
+            crowded = nowCrowded;
+            least = crowded ? AVDISCARD_NONREF : AVDISCARD_DEFAULT;
+            if (skip < least || !crowded) { skip = least; ctx->skip_frame = skip; }
+        }
+        // Far behind: read through to the live point without decoding, and
+        // carry on from the next key frame there (a jump, not a freeze).
+        if (catchingUp) {
+            if (!caughtUp || !(pkt->flags & AV_PKT_FLAG_KEY)) { av_packet_unref(pkt); continue; }
+            catchingUp = false;
+            avcodec_flush_buffers(ctx);
+            firstPts = NAN;
+            qInfo().noquote() << "Tile: caught up with the channel";
+        }
         r = avcodec_send_packet(ctx, pkt);
         av_packet_unref(pkt);
         if (r < 0 && r != AVERROR(EAGAIN)) continue;   // a damaged packet: carry on
@@ -169,16 +225,22 @@ void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds)
             }
             worstLag = qMax(worstLag, lag);
             // Falling behind: decode less, until it has caught up again.
-            const AVDiscard want = lag > 4 ? AVDISCARD_NONKEY : lag > 1.5 ? AVDISCARD_NONREF : lag < 0.3 ? AVDISCARD_DEFAULT : skip;
+            if (lag > 3 && !catchingUp) {
+                qInfo().noquote() << "Tile:" << QString::number(lag, 'f', 1) << "s behind; jumping to the live point";
+                catchingUp = true;
+                caughtUp = false;   // until a read has to wait for the channel
+                break;
+            }
+            AVDiscard want = lag > 1.5 ? AVDISCARD_NONREF : lag < 0.3 ? AVDISCARD_DEFAULT : skip;
+            if (want < least) want = least;
             if (want != skip) {
                 qInfo().noquote() << "Tile:" << QString::number(lag, 'f', 1) << "s behind;" << skipName(want);
                 skip = want;
                 ctx->skip_frame = skip;
-                if (lag > 8) { firstPts = NAN; }   // far behind: start counting again from here
             }
 
             const int maxFps = qMax(1, m_maxFps.load());
-            const qint64 now = clock.elapsed();
+            const qint64 now = showClock.elapsed();
             if (now - lastShownMs < 1000 / maxFps - 5) continue;
             lastShownMs = now;
 
