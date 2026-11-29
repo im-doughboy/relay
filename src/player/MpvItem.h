@@ -54,6 +54,8 @@ class MpvItem : public QQuickFramebufferObject
     Q_PROPERTY(QString pictureShape READ pictureShape WRITE setPictureShape NOTIFY pictureChanged)
     Q_PROPERTY(QString deinterlace READ deinterlace WRITE setDeinterlace NOTIFY pictureChanged)
     Q_PROPERTY(bool hardwareDecoding READ hardwareDecoding WRITE setHardwareDecoding NOTIFY pictureChanged)
+    // The TV's player has it (multi-view's other tiles, decoded by Relay); on a computer mpv does everything.
+    Q_PROPERTY(bool software MEMBER m_software NOTIFY softwareChanged)
     Q_PROPERTY(int audioDelayMs READ audioDelayMs WRITE setAudioDelayMs NOTIFY pictureChanged)
     Q_PROPERTY(double speed READ speed WRITE setSpeed NOTIFY speedChanged)
     // Settings: the languages to start in ("" = what the video says; a code
@@ -129,6 +131,7 @@ public:
     std::shared_ptr<MpvCore> core() const { return m_core; }
 
 signals:
+    void softwareChanged();
     void bufferingChanged();
     void reconnectingChanged();
     void playingChanged();
@@ -188,6 +191,7 @@ private:
     QString m_shape = QStringLiteral("auto");
     QString m_deinterlace = QStringLiteral("auto");
     bool m_hwdec = true;
+    bool m_software = false;
     QString hwdecMode() const;
     void hardwareDecoderFailed();
     int m_audioDelayMs = 0;

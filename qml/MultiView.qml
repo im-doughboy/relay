@@ -86,8 +86,8 @@ FocusScope {
             }
             list.push(t)
         }
+        selected = 0   // first: each tile is made knowing whether it's the selected one (on the TV, which player it uses)
         for (const t of list) tiles.append(t)
-        selected = 0
         opened = true
         grid.forceActiveFocus()
         hints.flash()
@@ -413,6 +413,8 @@ FocusScope {
                     timeshiftMb: tile.isVod ? 64 : 0     // no pause buffer for channels
                     deinterlace: Settings.deinterlace
                     hardwareDecoding: Settings.hardwareDecoding
+                    // On the TV only the selected tile plays on the TV's player; the others are decoded by Relay.
+                    software: Settings.tv && !tile.isSelected
                     preferredAudio: Settings.audioLanguage
                     muted: !tile.isSelected || root.mainVideo.muted
                     volume: root.mainVideo.volume

@@ -61,6 +61,10 @@ class AppSettings : public QObject
     Q_PROPERTY(QString activeName READ activeName NOTIFY playlistsChanged)
     // Relay on a TV (webOS): screens hide what the TV can't do, such as file pickers.
     Q_PROPERTY(bool tv READ tv CONSTANT)
+    // Multi-view on the TV, being tried out (experimental/tvMultiview=true in
+    // the settings file): the selected tile on the TV's player, the others
+    // decoded by Relay. Off: multi-view stays out of the TV's menus.
+    Q_PROPERTY(bool tvMultiview READ tvMultiview CONSTANT)
 
 public:
     explicit AppSettings(QObject *parent = nullptr);
@@ -70,6 +74,7 @@ public:
 #else
     static constexpr bool tv() { return false; }
 #endif
+    bool tvMultiview() const { return tv() && m_s.value(QStringLiteral("experimental/tvMultiview")).toBool(); }
 
     // ---- the active playlist ----
     bool hasSource() const;

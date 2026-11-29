@@ -147,7 +147,7 @@ jobs:
       - name: Relay for the TV
         id: app
         run: |
-          platform/webos/build-app.sh "$SDK" dist-app ~/webos-qt/qt-target ~/webos-qt/qt-host
+          platform/webos/build-app.sh "$SDK" dist-app ~/webos-qt/qt-target ~/webos-qt/qt-host ~/webos-ffmpeg
           version=$(sed -nE 's/^project\(Relay VERSION ([0-9.]+).*/\1/p' CMakeLists.txt)
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
