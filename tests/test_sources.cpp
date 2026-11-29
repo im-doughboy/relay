@@ -3263,7 +3263,7 @@ private slots:
         QVERIFY(!phone.running());
         // Offered with the phone remote off: the page runs for it, then stops.
         phone.setOfferBackup(true);
-        QVERIFY(phone.running());
+        QTRY_VERIFY_WITH_TIMEOUT(phone.running(), 12000);   // (another Relay may hold the port: it tries again)
         phone.setOfferBackup(false);
         QVERIFY(!phone.running());
         QSettings().remove("phone");

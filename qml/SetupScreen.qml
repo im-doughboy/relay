@@ -1627,7 +1627,7 @@ FocusScope {
             FileDialog {
                 id: restoreDialog
                 title: qsTr("Choose a Relay backup")
-                nameFilters: [qsTr("Relay backups (*.relaybackup)"), qsTr("All files (*)")]
+                nameFilters: [qsTr("Relay backups (*.relaybackup *.relay-backup)"), qsTr("All files (*)")]
                 onAccepted: {
                     const d = Backup.describe(selectedFile.toString())
                     if (!d.ok) { root.backupFailed = true; root.backupStatus = d.error; return }

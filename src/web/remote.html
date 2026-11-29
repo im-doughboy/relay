@@ -144,7 +144,9 @@
     <section class="card hidden" id="restore">
       <h1>Restore a backup</h1>
       <p>Have a Relay backup (.relaybackup) from another computer or TV? Its playlists, favorites and settings come back here.</p>
-      <input type="file" id="rFile" accept=".relaybackup">
+      <!-- No accept filter: phones can rename a download (iOS saved one as .relay-backup) and grey out
+           names a filter doesn't know. Relay checks what's inside. -->
+      <input type="file" id="rFile">
       <div id="rWhat"></div>
       <div class="error" id="rErr"></div>
       <button type="button" class="accent hidden" id="rGo">Restore and start again</button>
