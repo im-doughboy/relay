@@ -359,7 +359,7 @@ Item {
                     // The same as on live TV: multi-view and cast.
                     BarButton {
                         id: multiViewButton
-                        visible: !Settings.tv   // one picture at a time on the TV
+                        visible: Settings.twoPictures
                         anchors.verticalCenter: parent.verticalCenter
                         icon: Icons.multiview
                         label: qsTr("Multi-view (back to live TV)"); shortcut: Keymap.label("multiview"); showLabel: false

@@ -134,7 +134,7 @@ FocusScope {
         out.push({ id: "favorite", icon: Icons.heart, filled: !!info.favorite,
                    label: info.favorite ? qsTr("In your favorites") : qsTr("Add to favorites") })
         if (!isSeries) out.push({ id: "watched", icon: Icons.recordings, label: info.watched ? qsTr("Mark as not watched") : qsTr("Mark as watched") })
-        if (!Settings.tv) out.push({ id: "multiview", icon: Icons.multiview, label: qsTr("Watch in multi-view") })
+        if (Settings.twoPictures) out.push({ id: "multiview", icon: Icons.multiview, label: qsTr("Watch in multi-view") })
         out.push({ id: "credits", icon: Icons.info, label: qsTr("Credits & more info") })
         return out
     }

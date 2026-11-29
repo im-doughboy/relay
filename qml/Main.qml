@@ -71,7 +71,7 @@ Window {
     // is free for the tiles (many providers limit connections).
     function openMultiView(withoutChannel) {
         // The TV gives Relay one picture: a second tile would stay black.
-        if (Settings.tv && !Settings.tvMultiview) { toast.show(qsTr("Multi-view needs a computer: the TV shows one picture at a time"), true); return }
+        if (!Settings.twoPictures) { toast.show(qsTr("Multi-view needs a computer: the TV shows one picture at a time"), true); return }
         if (!Player.hasChannel && !withoutChannel) return
         channelPanel.close(); guide.close(); search.close(); infoBar.hide()
         shortcuts.opened = false
@@ -96,7 +96,7 @@ Window {
     function togglePip() {
         if (pip.active) { pip.close(); toast.show(qsTr("Picture-in-picture closed")); return }
         // The TV gives Relay one picture: a second channel would take it from the first.
-        if (Settings.tv && !Settings.tvMultiview) { toast.show(qsTr("Picture-in-picture needs a computer: the TV shows one picture at a time"), true); return }
+        if (!Settings.twoPictures) { toast.show(qsTr("Picture-in-picture needs a computer: the TV shows one picture at a time"), true); return }
         if (!Player.hasChannel) return
         pip.open(Player.currentIndex)
         if (Player.vodActive) { toast.show(qsTr("%1 in the corner · W closes it").arg(Player.currentName)); return }
@@ -689,6 +689,10 @@ Window {
                 if (e.modifiers & Qt.ShiftModifier) { if (pip.active) pip.moveCorner(1) }
                 else win.togglePip()
                 break
+            case Qt.Key_Yellow:   // the TV remote
+                win.togglePip(); break
+            case Qt.Key_Blue:
+                win.multiViewFromVod(); break
             case Qt.Key_X:
                 win.swapPip(); break
             case Qt.Key_H:
@@ -758,6 +762,15 @@ Window {
             }
             if (reminderPopup.shown && e.key === Qt.Key_Escape) { reminderPopup.dismiss(); e.accepted = true; return }
             if (ctrl && e.key === Qt.Key_F) { win.openSearch(); e.accepted = true; return }
+            // Search still on screen without the keys (the TV's keyboard closing
+            // took them): Back closes it, anything else goes back to it, not to
+            // the picture behind (Up and Down changed channel there).
+            if (search.opened) {
+                if (e.key === Qt.Key_Escape || e.key === Qt.Key_Back) search.close()
+                else search.forceActiveFocus()
+                e.accepted = true
+                return
+            }
             if (e.key >= Qt.Key_0 && e.key <= Qt.Key_9 && !ctrl) {
                 Player.typeDigit(e.key - Qt.Key_0)
             } else switch (e.key) {
@@ -821,7 +834,10 @@ Window {
             case Qt.Key_V:
                 win.openVod(); break
             case Qt.Key_Q:
+            case Qt.Key_Blue:     // the TV remote
                 win.openMultiView(); break
+            case Qt.Key_Yellow:
+                win.togglePip(); break
             case Qt.Key_C:
                 toast.show(vodOsd.cycleTrack("sub")); break
             case Qt.Key_A:
@@ -1071,9 +1087,9 @@ Window {
         RelayMenuItem { text: qsTr("Channel list"); onTriggered: channelPanel.open() }
         RelayMenuItem { text: qsTr("TV guide"); onTriggered: win.openGuide() }
         RelayMenuItem { text: qsTr("Search"); visible: Settings.tv; enabled: visible; onTriggered: win.openSearch() }
-        // A TV has one video decoder for apps and nothing to cast to.
-        RelayMenuItem { text: qsTr("Multi-view"); visible: !Settings.tv; enabled: visible && Player.hasChannel; onTriggered: win.openMultiView() }
-        RelayMenuItem { text: pip.active ? qsTr("Close picture-in-picture") : qsTr("Picture-in-picture"); visible: !Settings.tv; enabled: visible && Player.hasChannel; onTriggered: win.togglePip() }
+        // The TV's remote reaches them here (and with blue and yellow); a TV has nothing to cast to.
+        RelayMenuItem { text: Settings.tv ? qsTr("Multi-view (blue)") : qsTr("Multi-view"); visible: Settings.twoPictures; enabled: visible && Player.hasChannel; onTriggered: win.openMultiView() }
+        RelayMenuItem { text: (pip.active ? qsTr("Close picture-in-picture") : qsTr("Picture-in-picture")) + (Settings.tv ? qsTr(" (yellow)") : ""); visible: Settings.twoPictures; enabled: visible && Player.hasChannel; onTriggered: win.togglePip() }
         RelayMenuItem { text: Cast.active ? qsTr("Casting…") : qsTr("Cast to a TV…"); visible: !Settings.tv; enabled: visible; onTriggered: castPicker.open() }
         RelayMenuItem {
             text: Player.currentIndex >= 0 && Channels.isFavorite(Player.currentIndex) ? qsTr("Remove from Favorites") : qsTr("Add to Favorites")

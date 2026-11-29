@@ -27,6 +27,12 @@ Adding a provider becomes a phone job, built on the phone remote's web server an
 
 Later, Settings → **Add or change a playlist on your phone** shows the same QR code.
 
+**Also in 0.6, on the TV (agreed 29 November): multi-view and picture-in-picture.** The TV gives an
+app one video decoder, so the selected picture plays on the TV's player and Relay decodes the other
+on the TV's processor (FFmpeg, up to 60 pictures a second, shown evenly). Two channels at most: a
+third kept the TV 96% busy and the pictures jumping. The remote reaches both from the Back menu
+and with the blue and yellow buttons.
+
 Safety (decided): local network only, no access from outside. A one-time pairing code per QR code,
 expiring after 15 minutes or once used. Logins go from the phone to Relay and are never shown back;
 they stay in the system's credential store on Windows and Mac. Setup mode turns itself off once a
@@ -48,6 +54,8 @@ Done when:
 - [ ] Works on an iPhone and an Android phone with no app to install.
 - [x] On the TV, logins are stored only in Relay's private data folder.
 - [ ] Trakt connects on Windows and the TV by entering a code, without creating a Trakt app.
+- [x] On the TV, multi-view shows two channels and picture-in-picture a second one, both moving
+      smoothly, and the remote gets to them from the Back menu.
 
 ## 0.7: Reliability and trust
 

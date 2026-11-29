@@ -223,9 +223,13 @@ Parts that needed a TV answer, and where they stand:
 
 - **The player.** Done: `app/TvVideo` and `app/TvPlayer` (see above). Left:
   pausing live TV, sound and subtitle tracks, picture shape.
-- **Multi-view, picture-in-picture and casting.** The TV gives an app one
-  video decoder, and casting from a TV isn't useful: all three are left out
-  of Relay's menu on the TV.
+- **Multi-view and picture-in-picture.** Done: the TV gives an app one video
+  decoder (a second player silently takes it from the first), so the selected
+  picture plays on the TV's player and `app/TvSoftDecoder` decodes the other
+  on the TV's processor with FFmpeg (`TvVideo`'s software mode). Two channels
+  at most. Needs FFmpeg with its video decoders (`build-ffmpeg.sh`, passed to
+  `build-app.sh`); without them both stay hidden.
+- **Casting** from a TV isn't useful: left out of Relay's menu on the TV.
 - **Trailers** run yt-dlp, which won't run on the TV: off.
 - **The updater** installs Windows and macOS setup files. The TV updates with
   a new IPK; the check still runs and has to be hidden.

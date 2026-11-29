@@ -173,8 +173,13 @@ plays alone (decoder port 3), but loading the other drops the first without any 
 `videoSinkType`/`audioSinkType` "sub" is ignored. So: one hardware decoder per app. The window
 can be placed anywhere (a corner works). TiviBro (a webOS web app) does two boxes by decoding the
 second in software with ffmpeg and sending JPEG frames. Relay's way would be FFmpeg decoding the
-extra tiles into textures directly (no JPEG step), at tile size and a lower rate. The owner wants
-that tried; it goes on the roadmap once it works. Test streams through the relay must be live
+extra tiles into textures directly (no JPEG step), at tile size and a lower rate. Done the
+same day and on the roadmap (0.6, "on the TV"): `TvSoftDecoder` decodes the second picture on
+three cores, paced to its timestamps half a second behind live (pictures shown as decoded came
+in clumps), up to 60 a second; a third tile (a 1080p HEVC channel) kept the TV 96% busy, so the
+TV shows two. `Settings.twoPictures` is false only in a TV build without FFmpeg's decoders. The
+remote: the Back menu lists Multi-view (blue) and Picture-in-picture (yellow), and the blue and
+yellow buttons open them (scancodes come through as Qt::Key_Blue/Key_Yellow). Test streams through the relay must be live
 (`shareLive`): as a plain file, the TV's player asks for a range at the end and fails.
 
 Next: "Works on an iPhone and an Android phone" (Android still to try), then Trakt with a built-in
