@@ -3126,6 +3126,51 @@ private slots:
         QVERIFY(failed.contains("Error transferring the address - server replied: Forbidden"));
         QVERIFY(!failed.contains("s3cret-pass") && !failed.contains("p.example"));
         QCOMPARE(PhoneRemote::withoutAddresses("Downloading playlist… 40.0 MB"), QString("Downloading playlist… 40.0 MB"));
+
+        // More options: the guide address and user agent go along.
+        QSignalSpy more(&phone, &PhoneRemote::providerSubmitted);
+        QJsonObject withMore = xtream;
+        withMore.insert("epg", "http://guide.example/epg.xml");
+        withMore.insert("ua", "VLC/3.0");
+        QCOMPARE(send("/setup/provider", withMore, token).first, 204);
+        QCOMPARE(more.first().first().toMap().value("epg").toString(), QString("http://guide.example/epg.xml"));
+        QCOMPARE(more.first().first().toMap().value("ua").toString(), QString("VLC/3.0"));
+
+        // Restore a backup: up (bigger than other requests may be), what's in it, then restored and started again.
+        QString described, restored;
+        int restarts = 0;
+        phone.setBackupHandlers(
+            [&](const QString &f) {
+                described = f;
+                QFile file(f);
+                file.open(QIODevice::ReadOnly);
+                return file.readAll().startsWith("RELAY")
+                    ? QVariantMap{{"ok", true}, {"created", "28/11/2026"}, {"playlists", QStringList{"Main", "Spare"}}}
+                    : QVariantMap{{"ok", false}, {"error", "That isn't a Relay backup."}};
+            },
+            [&](const QString &f) { restored = f; return QString(); },
+            [&] { ++restarts; });
+        auto upload = [&](const QByteArray &path, const QByteArray &body) {
+            QNetworkRequest req{QUrl(base + path)};
+            req.setHeader(QNetworkRequest::ContentTypeHeader, "application/octet-stream");
+            req.setRawHeader("X-Relay-Token", token);
+            QNetworkReply *r = net.post(req, body);
+            QSignalSpy done(r, &QNetworkReply::finished);
+            done.wait(5000);
+            r->deleteLater();
+            return qMakePair(r->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), r->readAll());
+        };
+        auto bad = upload("/setup/backup", "not a backup");
+        QCOMPARE(bad.first, 400);
+        QCOMPARE(bad.second, QByteArray("That isn't a Relay backup."));
+        QCOMPARE(upload("/setup/backup/restore", {}).first, 409);           // nothing sent yet
+        auto good = upload("/setup/backup", "RELAY" + QByteArray(200 * 1024, 'x'));   // 200 KB
+        QCOMPARE(good.first, 200);
+        QVERIFY(good.second.contains("28/11/2026") && good.second.contains("Spare"));
+        QCOMPARE(upload("/setup/backup/restore", {}).first, 202);
+        QCOMPARE(restored, described);
+        QVERIFY(!QFile::exists(described));                                // the copy is gone
+        QTRY_COMPARE_WITH_TIMEOUT(restarts, 1, 4000);
         // Too old: replaced after its lifetime.
         phone.setSetupKeyLifetime(200);
         QVERIFY(pair({{"key", phone.setupKey()}}).first == 200);   // (this one restarts the clock)

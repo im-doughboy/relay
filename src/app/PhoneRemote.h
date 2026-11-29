@@ -9,6 +9,8 @@
 #include <QStringList>
 #include <QVariantMap>
 
+#include <functional>
+
 class QTcpServer;
 class QTimer;
 class QTcpSocket;
@@ -69,6 +71,11 @@ public:
     static QString checkProvider(const QVariantMap &p);   // what's wrong, or empty
     // The answer to the phone's Test, in plain words (never the login).
     void setTestResult(bool ok, const QString &message);
+    // Restore a backup from the phone (setup): what a backup holds ({ok,
+    // created, playlists, error}, as Backup::describe), restoring it ("" or
+    // what's wrong, as Backup::restoreFrom), and starting Relay again.
+    void setBackupHandlers(std::function<QVariantMap(const QString &)> describe,
+                           std::function<QString(const QString &)> restore, std::function<void()> restart);
     // How long a setup key lasts (15 minutes; tests use less).
     void setSetupKeyLifetime(int ms);
 
@@ -104,6 +111,10 @@ private:
     QString m_setupStatus;
     QString m_setupText;
     QJsonObject m_test;   // the phone's Test: {busy} or {ok, message}
+    std::function<QVariantMap(const QString &)> m_describeBackup;
+    std::function<QString(const QString &)> m_restoreBackup;
+    std::function<void()> m_restart;
+    QString backupPath() const;   // where an uploaded backup waits
     QByteArray m_setupKey;
     QTimer *m_setupTimer = nullptr;
     int m_setupLifetimeMs = 15 * 60 * 1000;

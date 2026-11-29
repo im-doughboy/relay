@@ -153,8 +153,13 @@ QString Backup::restoreFrom(const QString &file)
     return QString();
 }
 
+namespace { std::function<void()> g_restart; }
+
+void Backup::setRestart(std::function<void()> restart) { g_restart = std::move(restart); }
+
 void Backup::restart()
 {
+    if (g_restart) { g_restart(); return; }
     QStringList args = QCoreApplication::arguments();
     args.removeFirst();
     QProcess::startDetached(QCoreApplication::applicationFilePath(), args);

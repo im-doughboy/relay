@@ -11,6 +11,10 @@ under **What's new** when it offers the update. Write it for the people using Re
   adds it. The phone says when it's added, or when it didn't load (Relay's screen says why). On a
   computer, open the address shown and enter the code. The QR code pairs one phone, changes every
   15 minutes, and only works on your home network.
+- **More options and backups from the phone:** the phone's Add a provider form has a guide
+  address and a user agent under **More options**, and **Restore a backup** sends a
+  `.relaybackup` from the phone: Relay says what's in it, restores it and starts again (on the TV
+  too).
 - **Follow it from the phone:** after **Add to Relay**, the phone shows how it's going
   ("Downloading playlist… 40 MB", "Loading channels…"), then "Added: 9,391 channels", or why it
   didn't load. Relay's screen shows the same beside the form.

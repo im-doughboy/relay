@@ -12,3 +12,9 @@ bool tvPrepare();
 // The folder Relay keeps its files in on the TV (settings, guide, logs,
 // crash.log, freeze.log); set by tvPrepare().
 QByteArray tvDataBase();
+
+// Close Relay and have the TV start it again (after a backup is restored).
+// A process Relay started itself would have no use of the TV's services
+// (its player among them): the TV's activity manager launches Relay through
+// the app manager three seconds later, and Relay quits.
+void tvRestartApp();

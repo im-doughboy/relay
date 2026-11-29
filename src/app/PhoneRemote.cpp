@@ -4,6 +4,8 @@
 #include "third_party/qrcodegen/qrcodegen.hpp"
 
 #include <QCryptographicHash>
+#include <QDir>
+#include <QJsonArray>
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -99,6 +101,19 @@ QString PhoneRemote::withoutAddresses(const QString &text)
     static const QRegularExpression address(QStringLiteral(R"(\b[a-zA-Z][a-zA-Z0-9+.-]*://\S+)"));
     QString out = text;
     return out.replace(address, tr("the address"));
+}
+
+void PhoneRemote::setBackupHandlers(std::function<QVariantMap(const QString &)> describe,
+                                    std::function<QString(const QString &)> restore, std::function<void()> restart)
+{
+    m_describeBackup = std::move(describe);
+    m_restoreBackup = std::move(restore);
+    m_restart = std::move(restart);
+}
+
+QString PhoneRemote::backupPath() const
+{
+    return QDir::temp().filePath(QStringLiteral("relay-from-phone.relaybackup"));
 }
 
 void PhoneRemote::setTestResult(bool ok, const QString &message)
@@ -234,7 +249,9 @@ void PhoneRemote::start()
                 auto buffer = std::make_shared<QByteArray>();
                 connect(socket, &QTcpSocket::readyRead, this, [this, socket, buffer] {
                     buffer->append(socket->readAll());
-                    if (buffer->size() > 64 * 1024) { socket->abort(); return; }
+                    // A backup from the phone may be bigger; anything else stays small.
+                    const qint64 limit = buffer->startsWith("POST /setup/backup ") ? 16 * 1024 * 1024 : 64 * 1024;
+                    if (buffer->size() > limit) { socket->abort(); return; }
                     const int end = buffer->indexOf("\r\n\r\n");
                     if (end < 0) return;
                     const QList<QByteArray> lines = buffer->left(end).split('\n');
@@ -392,13 +409,47 @@ void PhoneRemote::onRequest(QTcpSocket *socket, const QByteArray &method, const 
         reply(socket, 202, QByteArray(), QByteArray());
         return;
     }
+    // Restore a backup (setup): the file comes up, Relay says what's in it;
+    // then, when asked, restores it and starts again.
+    if (method == "POST" && (path == QLatin1String("/setup/backup") || path == QLatin1String("/setup/backup/restore"))) {
+        if (!tokenValid(token)) { refused(socket, token); return; }
+        if (!m_setup) { reply(socket, 409, "text/plain", "Relay isn't waiting for a playlist now."); return; }
+        if (!m_describeBackup || !m_restoreBackup) { reply(socket, 404, "text/plain", "Not here."); return; }
+        if (path == QLatin1String("/setup/backup")) {
+            QFile f(backupPath());
+            if (body.isEmpty() || !f.open(QIODevice::WriteOnly) || f.write(body) != body.size()) {
+                reply(socket, 400, "text/plain", "Relay couldn't take that file.");
+                return;
+            }
+            f.close();
+            const QVariantMap d = m_describeBackup(f.fileName());
+            if (!d.value(QStringLiteral("ok")).toBool()) {
+                QFile::remove(f.fileName());
+                reply(socket, 400, "text/plain", d.value(QStringLiteral("error")).toString().toUtf8());
+                return;
+            }
+            qInfo().noquote() << "Phone remote: a backup came from the phone";
+            const QJsonObject o{{QStringLiteral("created"), d.value(QStringLiteral("created")).toString()},
+                                {QStringLiteral("playlists"), QJsonArray::fromStringList(d.value(QStringLiteral("playlists")).toStringList())}};
+            reply(socket, 200, "application/json", QJsonDocument(o).toJson(QJsonDocument::Compact));
+            return;
+        }
+        if (!QFile::exists(backupPath())) { reply(socket, 409, "text/plain", "Send the backup first."); return; }
+        const QString error = m_restoreBackup(backupPath());
+        QFile::remove(backupPath());
+        if (!error.isEmpty()) { reply(socket, 400, "text/plain", error.toUtf8()); return; }
+        qInfo().noquote() << "Phone remote: restoring the backup from the phone; Relay starts again";
+        reply(socket, 202, QByteArray(), QByteArray());
+        if (m_restart) QTimer::singleShot(1500, this, m_restart);   // the phone hears it first
+        return;
+    }
     // Add a provider (setup): the login goes to Relay and is never sent back or logged.
     if (method == "POST" && path == QLatin1String("/setup/provider")) {
         if (!tokenValid(token)) { refused(socket, token); return; }
         if (!m_setup) { reply(socket, 409, "text/plain", "Relay isn't waiting for a playlist now."); return; }
         const QJsonObject o = QJsonDocument::fromJson(body).object();
         QVariantMap p;
-        for (const char *k : {"kind", "name", "server", "user", "pass", "link", "portal", "mac", "output"})
+        for (const char *k : {"kind", "name", "server", "user", "pass", "link", "portal", "mac", "output", "epg", "ua"})
             p.insert(QLatin1String(k), o.value(QLatin1String(k)).toString());
         const QString wrong = checkProvider(p);
         if (!wrong.isEmpty()) { reply(socket, 400, "text/plain", wrong.toUtf8()); return; }

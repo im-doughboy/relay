@@ -3,6 +3,8 @@
 #include <QObject>
 #include <QString>
 
+#include <functional>
+
 class AppSettings;
 class UserLibrary;
 
@@ -28,6 +30,8 @@ public:
     Q_INVOKABLE QVariantMap describe(const QString &file) const;
     // Close Relay and start it again (after restoreFrom).
     Q_INVOKABLE void restart();
+    // How to start again where the system has its own way (the TV's app manager).
+    static void setRestart(std::function<void()> restart);
     Q_INVOKABLE QString suggestedName() const;
 
     // Returns true when a restore was waiting and has been applied.

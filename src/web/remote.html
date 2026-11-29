@@ -72,6 +72,11 @@
     text-align: left; padding: 12px 14px; user-select: text; -webkit-user-select: text; }
   #provider .fields { display: flex; flex-direction: column; gap: 12px; }
   #provider .hint { font-size: 12px; color: var(--muted); }
+  #restore input[type=file] { font: 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: normal;
+    text-align: left; padding: 10px; }
+  #rWhat { font-size: 14px; }
+  #pMore summary { color: var(--muted); font-size: 14px; padding: 6px 0; cursor: pointer; }
+  #pMore .fields { margin-top: 10px; }
   #provider .buttons { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
   #pTest { font-size: 14px; min-height: 1.3em; }
   #pTest.ok { color: #7BD88F; }
@@ -121,6 +126,13 @@
           <label>Portal address<input class="field" id="pPortal" inputmode="url" placeholder="http://portal.example/c/" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
           <label>MAC address<input class="field" id="pMac" placeholder="00:1A:79:00:00:00" autocapitalize="characters" autocorrect="off" spellcheck="false"></label>
         </div>
+        <details id="pMore">
+          <summary>More options</summary>
+          <div class="fields">
+            <label>Guide (EPG) address, if the provider gave one<input class="field" id="pEpg" inputmode="url" placeholder="Leave empty to use the playlist's own guide" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+            <label>User agent, only if the provider asks for one<input class="field" id="pUa" placeholder="Leave empty unless the provider asks" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+          </div>
+        </details>
         <div class="error" id="pErr"></div>
         <div id="pTest"></div>
         <div class="buttons">
@@ -128,6 +140,14 @@
           <button type="submit" class="accent" id="pAdd">Add to Relay</button>
         </div>
       </form>
+    </section>
+    <section class="card hidden" id="restore">
+      <h1>Restore a backup</h1>
+      <p>Have a Relay backup (.relaybackup) from another computer or TV? Its playlists, favorites and settings come back here.</p>
+      <input type="file" id="rFile" accept=".relaybackup">
+      <div id="rWhat"></div>
+      <div class="error" id="rErr"></div>
+      <button type="button" class="accent hidden" id="rGo">Restore and start again</button>
     </section>
     <section class="card hidden" id="typing">
       <label for="text" id="textHint">Type in Relay</label>
@@ -331,7 +351,7 @@
   function provider() {
     const v = (id) => $(id).value.trim();
     return { kind, name: v("pName"), server: v("pServer"), user: v("pUser"), pass: $("pPass").value,
-             link: v("pLink"), portal: v("pPortal"), mac: v("pMac"), output };
+             link: v("pLink"), portal: v("pPortal"), mac: v("pMac"), output, epg: v("pEpg"), ua: v("pUa") };
   }
   function missing(body) {
     const need = kind === "xtream" ? ["server", "user", "pass"] : kind === "m3u" ? ["link"] : ["portal", "mac"];
@@ -358,10 +378,38 @@
     $("pTest").className = t.ok ? "ok" : "bad";
     $("pTest").textContent = (t.ok ? "✓ " : "✗ ") + t.message;
   }
+  // Restore a backup: the file goes up, Relay says what's in it, then restores and starts again.
+  $("rFile").addEventListener("change", async () => {
+    const file = $("rFile").files[0];
+    $("rErr").textContent = ""; $("rWhat").textContent = ""; $("rGo").classList.add("hidden");
+    if (!file) return;
+    if (file.size > 16 * 1024 * 1024) { $("rErr").textContent = "That file is too big for a Relay backup."; return; }
+    $("rWhat").textContent = "Sending it to Relay…";
+    try {
+      const r = await fetch("/setup/backup", { method: "POST", headers: { "X-Relay-Token": token, "Content-Type": "application/octet-stream" },
+                                               body: await file.arrayBuffer() });
+      if (!r.ok) { $("rWhat").textContent = ""; $("rErr").textContent = await r.text(); return; }
+      const d = await r.json();
+      $("rWhat").textContent = "A backup from " + d.created + " with " + (d.playlists.length ? d.playlists.join(", ") : "no playlists")
+                             + ". Restoring it replaces what Relay has now.";
+      $("rGo").classList.remove("hidden");
+    } catch (e) { $("rWhat").textContent = ""; $("rErr").textContent = "Can't reach Relay."; }
+  });
+  $("rGo").addEventListener("click", async () => {
+    $("rGo").disabled = true;
+    try {
+      const r = await fetch("/setup/backup/restore", { method: "POST", headers: { "X-Relay-Token": token } });
+      if (!r.ok) { $("rErr").textContent = await r.text(); $("rGo").disabled = false; return; }
+      $("rWhat").textContent = "Restored. Relay is starting again with it.";
+      $("rGo").classList.add("hidden");
+    } catch (e) { $("rErr").textContent = "Can't reach Relay."; $("rGo").disabled = false; }
+  });
+
   function showSetup(s) {
     showTest(s && s.setupTest);
     const on = !!(s && s.paired && s.setup);
     $("provider").classList.toggle("hidden", !on);
+    $("restore").classList.toggle("hidden", !on);
     if (on) $("typing").classList.add("hidden");   // the form takes the typing
     // Added: setup ends, and the form gives way to the remote with what Relay found.
     if (!on && sent && s && s.paired) {

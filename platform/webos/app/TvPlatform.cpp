@@ -7,7 +7,12 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_webOS.h>
 
+#include <luna-service2/lunaservice.h>
+
 #include <QByteArray>
+#include <QDateTime>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QElapsedTimer>
@@ -37,6 +42,40 @@ QByteArray g_base;   // see tvDataBase()
 } // namespace
 
 QByteArray tvDataBase() { return g_base; }
+
+namespace {
+bool onRestartScheduled(LSHandle *, LSMessage *msg, void *)
+{
+    const QByteArray payload(LSMessageGetPayload(msg));
+    qInfo().noquote() << "TV: start again in 3 s:" << (payload.contains("\"returnValue\":true") ? QByteArray("scheduled") : payload.left(200));
+    QMetaObject::invokeMethod(qApp, &QCoreApplication::quit, Qt::QueuedConnection);   // the bus has its own thread
+    return true;
+}
+} // namespace
+
+void tvRestartApp()
+{
+    const QByteArray env = qgetenv("APPID");
+    const QString id = env.isEmpty() ? QStringLiteral("com.imdoughboy.relay") : QString::fromLatin1(env);
+    const QJsonObject activity{
+        {QStringLiteral("name"), QStringLiteral("relay-start-again")},
+        {QStringLiteral("description"), QStringLiteral("Start Relay again after a restore")},
+        {QStringLiteral("type"), QJsonObject{{QStringLiteral("foreground"), true}}},
+        {QStringLiteral("schedule"), QJsonObject{{QStringLiteral("start"), QDateTime::currentDateTimeUtc().addSecs(3).toString(QStringLiteral("yyyy-MM-dd HH:mm:ss"))},
+                                                 {QStringLiteral("local"), false}}},
+        {QStringLiteral("callback"), QJsonObject{{QStringLiteral("method"), QStringLiteral("luna://com.webos.service.applicationmanager/launch")},
+                                                 {QStringLiteral("params"), QJsonObject{{QStringLiteral("id"), id}}}}}};
+    const QByteArray payload = QJsonDocument(QJsonObject{{QStringLiteral("activity"), activity}, {QStringLiteral("start"), true},
+                                                         {QStringLiteral("replace"), true}}).toJson(QJsonDocument::Compact);
+    LSHandle *ls = tvLuna();
+    LSError err;
+    LSErrorInit(&err);
+    if (!ls || !LSCallOneReply(ls, "luna://com.webos.service.activitymanager/create", payload.constData(), onRestartScheduled, nullptr, nullptr, &err)) {
+        qWarning().noquote() << "TV: couldn't ask the TV to start Relay again:" << (err.message ? err.message : "no bus");
+        LSErrorFree(&err);
+    }
+    QTimer::singleShot(2000, qApp, &QCoreApplication::quit);   // whatever the answer
+}
 
 namespace {
 // Before Relay's own log exists (it starts once Qt does).

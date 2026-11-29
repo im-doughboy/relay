@@ -118,6 +118,8 @@ FocusScope {
             if (p.kind === "xtream" && p.output) hlsToggle.checked = p.output === "m3u8"
             portalField.text = p.kind === "portal" ? p.portal : ""
             macField.text = p.kind === "portal" ? p.mac : ""
+            epgField.text = p.epg || ""      // More options on the phone
+            uaField.text = p.ua || ""
             Session.clearError()
             root.phoneSent = true
             root.submit()

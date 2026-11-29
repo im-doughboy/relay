@@ -124,7 +124,20 @@ can hold the login in a URL). The phone shows it under the form and then on the 
 screen shows it in `PhoneSetup` (red border when it failed). Checked on the TV with a missing
 file and a test M3U.
 
-Next: step 6, **Extras** on the phone: a guide address, the user agent, and Restore a backup.
+Step 6 is done: More options (guide address, user agent) on the phone form; Restore a backup
+(`POST /setup/backup` up to 16 MB, then `/setup/backup/restore`, during setup and for paired
+phones only) uses `Backup::describe` / `restoreFrom` / `restart`. On the TV a process Relay starts
+itself can't use the TV's services (the player said "couldn't reach the TV's player"), so
+`Backup::restart` there is `tvRestartApp()`: an activity (`com.webos.service.activitymanager/create`)
+launches Relay through the app manager 3 s later and Relay quits. Checked on the TV.
+
+**Careful, 28 November:** restoring deletes `data/Relay/Relay/playlists/` and `schedule.json`
+before writing the backup's files. A test restore ran with only `relay/config` set aside, and the
+owner's TV favorites, Continue watching, hidden channels, names/order and scheduled recordings
+were deleted (no copy). For any TV test that can write or delete Relay data, set aside the whole
+`relay/` state (`config` and `data`) and check both are back afterwards.
+
+Next: step 7, **Then a backup**: after setup Relay offers to make one (on the PC or to the phone).
 
 ## Where things are
 

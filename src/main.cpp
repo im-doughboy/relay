@@ -102,6 +102,7 @@ int main(int argc, char *argv[])
 {
 #ifdef RELAY_WEBOS
     if (!tvPrepare()) return 1;
+    Backup::setRestart(tvRestartApp);
 #endif
     // libmpv renders through OpenGL, so the scene graph must use OpenGL too
     // (Qt 6 defaults to Direct3D on Windows and Metal on macOS).
@@ -294,7 +295,11 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Schedule", schedule);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Parental", parental);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "OtherPlaylists", others);
-    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Backup", new Backup(settings, library, dataDir, &app));
+    auto *backup = new Backup(settings, library, dataDir, &app);
+    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Backup", backup);
+    phone->setBackupHandlers([backup](const QString &f) { return backup->describe(f); },
+                             [backup](const QString &f) { return backup->restoreFrom(f); },
+                             [backup] { backup->restart(); });
     qmlRegisterUncreatableType<VodModel>("Relay.Core", 1, 0, "VodModel", QStringLiteral("Use Vod.items"));
 
     // Declared before the engine so it outlives it.
