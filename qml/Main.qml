@@ -10,7 +10,7 @@ Window {
     property bool showSetup: !Settings.hasSource && !Session.ready
     property string playbackError: ""
     // A dialog over everything has the keyboard (the PIN, the backup offer).
-    readonly property bool dialogOpen: pinDialog.opened || backupOffer.opened
+    readonly property bool dialogOpen: pinDialog.opened || backupOffer.opened || stillWatching.opened
     // The first playlist is in: once its channels have loaded, offer a backup.
     property bool backupAfterSetup: false
     onShowSetupChanged: if (!showSetup && setupScreen.firstRun) { setupScreen.firstRun = false; backupAfterSetup = true }
@@ -218,27 +218,58 @@ Window {
         }
     }
     // After a movie or episode: what's queued, else the next episode.
-    function playWhatsNext() {
+    // `after`: "end" (it played to the end here), "castEnd" (on the TV), or "manual".
+    function playWhatsNext(after) {
         const queued = Vod.takeNext()
         if (queued.url) {
             Player.playVod(queued)
             toast.show(qsTr("Up next: %1").arg(queued.title + (queued.kind === "episode" ? " · " + queued.subtitle : "")))
             return true
         }
-        return Player.vod.kind === "episode" && win.playNextEpisode()
+        return Player.vod.kind === "episode" && win.playNextEpisode(after || "manual")
     }
     // The movie's or episode's length: the player's, or the catalogue's
     // running time when the player has none it can be trusted with (the TV's).
     readonly property real vodLength: video.duration > 0 ? video.duration
                                       : Player.vodActive && Player.vod.length > 0 ? Player.vod.length : 0
     function vodPercent() { return win.vodLength > 0 ? 100 * video.position / win.vodLength : 0 }
-    function playNextEpisode() {
-        const next = Vod.nextEpisode(Player.vod)
-        if (!next.url) { toast.show(qsTr("That was the last episode")); return false }
-        saveVodProgress()
+    // The next episode, the next season's first after a season's last. Vod
+    // finds it (loading the series' episodes if they aren't, from whichever
+    // playlist has the series), then onNextEpisodeFound plays it.
+    property string nextAfter: ""        // who asked, while Vod looks ("" when nothing's pending)
+    property int autoEpisodes: 0         // episodes started by themselves since anyone pressed anything
+    property double lastAutoStart: 0
+    function playNextEpisode(after) {
+        if (nextAfter) return true
+        nextAfter = after || "manual"
+        if (nextAfter === "manual") saveVodProgress()
+        Vod.requestNextEpisode(Object.assign({}, Player.vod))
+        return true
+    }
+    function startEpisode(next) {
         Player.playVod(next)
         toast.show(qsTr("Playing %1").arg(next.subtitle))
-        return true
+    }
+    Connections {
+        target: Vod
+        function onNextEpisodeFound(next) {
+            const after = win.nextAfter
+            win.nextAfter = ""
+            if (!after) return
+            if (!next.url) {
+                toast.show(qsTr("That was the last episode"))
+                if (after === "end") win.leaveVod()
+                else if (after === "castEnd") Cast.stop()
+                return
+            }
+            if (after === "manual") { win.autoEpisodes = 0; win.startEpisode(next); return }
+            // Played by itself: after three in a row with nobody pressing anything, ask first.
+            if (Activity.lastInput() > win.lastAutoStart) win.autoEpisodes = 0
+            if (Settings.askStillWatching && win.autoEpisodes >= 3) { stillWatching.open(next); return }
+            win.autoEpisodes++
+            win.lastAutoStart = Date.now()
+            win.startEpisode(next)
+        }
     }
     function openSearch() {
         channelPanel.close()
@@ -301,7 +332,7 @@ Window {
             }
             Vod.saveProgress(Player.vod, win.vodLength, win.vodLength)   // watched
             Trakt.scrobble("stop", Player.vod, 100)
-            if (win.playWhatsNext()) return
+            if (win.playWhatsNext("end")) return
             win.leaveVod()
         }
     }
@@ -368,7 +399,7 @@ Window {
             if (!Player.vodActive) { Cast.stop(); return }
             if (Player.vod.kind === "movie" || Player.vod.kind === "episode")
                 Vod.saveProgress(Player.vod, Math.max(1, Cast.duration), Math.max(1, Cast.duration))   // watched
-            if (win.playWhatsNext()) return
+            if (win.playWhatsNext("castEnd")) return
             toast.show(qsTr("That was the end"))
             Cast.stop()
         }
@@ -394,7 +425,7 @@ Window {
         z: 28
         shown: vodBrowser.opened || guide.opened || recordings.opened || channelPanel.opened || search.opened || multiView.opened
         onStopRequested: win.stopCasting()
-        onNextRequested: { win.saveVodProgress(); win.playWhatsNext() }
+        onNextRequested: { win.saveVodProgress(); win.playWhatsNext("manual") }
         onBackRequested: {
             vodBrowser.close(); guide.close(); recordings.close(); channelPanel.close(); search.close()
             if (multiView.opened) multiView.close()
@@ -412,7 +443,7 @@ Window {
         z: 6.5   // over the movie controls and live bar, under the menu bar
         onStopRequested: win.stopCasting()
         onPickRequested: castPicker.open()
-        onNextRequested: { win.saveVodProgress(); win.playWhatsNext() }
+        onNextRequested: { win.saveVodProgress(); win.playWhatsNext("manual") }
     }
     CastPicker {
         id: castPicker
@@ -657,7 +688,7 @@ Window {
             case Qt.Key_O: win.openPlayerOptions(); break
             case Qt.Key_N:
             case Qt.Key_MediaNext:
-                if (Player.vod.kind === "episode") win.playNextEpisode(); break
+                if (Player.vod.kind === "episode") win.playNextEpisode("manual"); break
             case Qt.Key_Escape:
             case Qt.Key_Backspace:
             case Qt.Key_Back:
@@ -716,7 +747,7 @@ Window {
                                : ev.key === Qt.Key_Right || ev.key === Qt.Key_AudioForward ? 30
                                : ev.key === Qt.Key_Down ? -60 : ev.key === Qt.Key_Up ? 60 : 0
                     if (step) { Cast.seekBy(step); ev.accepted = true; return }
-                    if (ev.key === Qt.Key_N && Player.vod.kind === "episode") { win.saveVodProgress(); win.playWhatsNext(); ev.accepted = true; return }
+                    if (ev.key === Qt.Key_N && Player.vod.kind === "episode") { win.saveVodProgress(); win.playWhatsNext("manual"); ev.accepted = true; return }
                 }
                 if (ev.key === Qt.Key_Escape) { win.stopCasting(); ev.accepted = true; return }
             }
@@ -890,7 +921,7 @@ Window {
         id: vodOsd
         video: video
         z: 5
-        onNextRequested: win.playNextEpisode()
+        onNextRequested: win.playNextEpisode("manual")
         onLiveRequested: win.leaveVod()
         onBackRequested: win.leaveVod()
         onOptionsRequested: win.openPlayerOptions()
@@ -1402,6 +1433,21 @@ Window {
         id: pinDialog
         z: 50
         onFinished: win.restoreFocusAfterPin()
+    }
+
+    // "Are you still watching?" before the next episode.
+    StillWatching {
+        id: stillWatching
+        z: 49
+        onAnswered: (choice) => {
+            const next = stillWatching.next
+            win.restoreFocusAfterPin()
+            if (choice === "done") { win.autoEpisodes = 0; win.leaveVod(); return }
+            if (choice === "always") Settings.askStillWatching = false
+            win.autoEpisodes = 1
+            win.lastAutoStart = Date.now()
+            if (next) win.startEpisode(next)
+        }
     }
 
     // After the first playlist: make a backup (and once more a week later).

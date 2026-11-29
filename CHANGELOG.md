@@ -21,6 +21,15 @@ under **What's new** when it offers the update. Write it for the people using Re
   fine; if there's still no backup a week later, Settings reminds you once. On the TV,
   **Settings → Updates & backup → Back up to my phone** makes one any time.
   A backup an iPhone saved as `.relay-backup` restores too.
+- **The next episode plays by itself again**, into the next season, including series from your
+  second playlist and ones started from Continue watching (it went back to live TV instead).
+  After three episodes in a row with nobody pressing anything, Relay asks **"Are you still
+  watching?"**: **Ask again later**, **Play without asking again** (Settings → Movies & series
+  turns the question back on) or **I'm done**.
+- **Restore a backup from your phone, any time:** Settings → Updates & backup → **Restore from my
+  phone…** shows the code; the phone's page then shows only **Restore a backup**.
+- **The phone remote's arrows stay put:** the "Type in Relay" box now appears below the buttons
+  instead of pushing the arrows down while you're pressing them.
 - **Add or change a playlist from your phone later:** Settings → Playlist has **Add one from your
   phone** and **Change this one from your phone**. Each shows the same QR code, and the phone's
   page says which it's for ("Add a playlist to Relay" or "Change *its name*").

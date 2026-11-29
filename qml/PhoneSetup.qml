@@ -8,6 +8,7 @@ Column {
     id: root
     spacing: 14
     property string title: qsTr("Set it up from your phone")
+    property bool restoring: false   // the phone's page shows only Restore a backup
 
     Text {
         width: parent.width
@@ -42,7 +43,8 @@ Column {
         width: parent.width
         wrapMode: Text.Wrap
         text: Phone.setupUrl.length
-              ? qsTr("Scan the code with your phone's camera. Relay's page opens on the phone, already paired: what you type there goes into the box with the orange border.")
+              ? (root.restoring ? qsTr("Scan the code with your phone's camera. Relay's page opens on the phone, already paired: choose the backup file under Restore a backup.")
+                                : qsTr("Scan the code with your phone's camera. Relay's page opens on the phone, already paired: what you type there goes into the box with the orange border."))
               : Settings.tv ? qsTr("This TV isn't on a home network right now.")
                             : qsTr("This computer isn't on a home network right now.")
         color: Theme.textSecondary

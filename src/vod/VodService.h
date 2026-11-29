@@ -177,8 +177,16 @@ public:
     static double lengthFromText(const QString &text);
     Q_INVOKABLE QVariantMap playback(const QVariantMap &details, int episodeIndex = -1,
                                      bool fromStart = false) const;
-    // The episode after the one in `descriptor`, or {} at the end.
+    // The episode after the one in `descriptor`, or {} at the end (or when
+    // the series' episodes aren't loaded: requestNextEpisode loads them).
     Q_INVOKABLE QVariantMap nextEpisode(const QVariantMap &descriptor) const;
+    // The same, loading the series' episodes first if they aren't (from
+    // whichever playlist has the series): answers with nextEpisodeFound.
+    Q_INVOKABLE void requestNextEpisode(const QVariantMap &descriptor);
+    // In a series' details: the episode after `descriptor`'s (the next season's
+    // first after a season's last), matched by its id or else its season and
+    // number (another playlist's copy of the series names episodes differently).
+    QVariantMap episodeAfter(const QVariantMap &details, const QVariantMap &descriptor) const;
     Q_INVOKABLE void saveProgress(const QVariantMap &descriptor, double position, double duration);
     Q_INVOKABLE void forgetProgress(const QString &key);   // remove from Continue watching
     Q_INVOKABLE void setWatched(const QVariantMap &descriptor, bool watched);
@@ -205,6 +213,7 @@ signals:
     void filterChanged();
     void sortChanged();
     void detailsReady(const QVariantMap &details);
+    void nextEpisodeFound(const QVariantMap &next);   // {} when there's none
     void detailsFailed(const QString &kind, const QString &id, const QString &message);
     void tmdbChecked(bool ok, const QString &message);
     void tmdbKeyRejected();

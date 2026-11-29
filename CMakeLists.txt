@@ -83,6 +83,7 @@ add_library(relay_core STATIC
     src/app/Parental.h             src/app/Parental.cpp
     src/app/OtherPlaylists.h       src/app/OtherPlaylists.cpp
     src/app/Backup.h               src/app/Backup.cpp
+    src/app/Activity.h             src/app/Activity.cpp
     src/app/Fonts.h                src/app/Fonts.cpp
     src/app/Languages.h            src/app/Languages.cpp
     src/epg/Programme.h
@@ -211,6 +212,7 @@ set(RELAY_QML_FILES
         qml/CastBar.qml
     qml/PinDialog.qml
     qml/BackupOffer.qml
+    qml/StillWatching.qml
     qml/PlaylistPicker.qml
     qml/Icons.qml
     qml/Icon.qml

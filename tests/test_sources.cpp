@@ -451,6 +451,23 @@ private slots:
         UserLibrary lib(dir.filePath("library.json"));
         VodService vod(&lib, dir.filePath("vod"));
         QCOMPARE(vod.playback(movie).value("length").toDouble(), 5400.0);
+
+        // The episode after: into the next season; by id, or by season and
+        // number when another playlist's copy names it differently; none after the last.
+        auto ep = [](const char *id, int s, int e) {
+            return QVariant(QVariantMap{{"id", id}, {"season", s}, {"episode", e}, {"url", QString("http://x/") + id}});
+        };
+        const QVariantMap series{{"kind", "series"}, {"id", "s9"}, {"title", "Show"},
+                                 {"episodes", QVariantList{ep("a", 1, 1), ep("b", 1, 2), ep("c", 2, 1)}}};
+        QCOMPARE(vod.episodeAfter(series, {{"id", "a"}, {"season", 1}, {"episode", 1}}).value("id").toString(), QString("b"));
+        QCOMPARE(vod.episodeAfter(series, {{"id", "b"}, {"season", 1}, {"episode", 2}}).value("id").toString(), QString("c"));
+        const QVariantMap other = vod.episodeAfter(series, {{"id", "elsewhere-12"}, {"season", 1}, {"episode", 2}});
+        QCOMPARE(other.value("id").toString(), QString("c"));
+        QCOMPARE(other.value("season").toInt(), 2);
+        QCOMPARE(other.value("seriesId").toString(), QString("s9"));
+        QCOMPARE(other.value("start").toDouble(), 0.0);
+        QVERIFY(vod.episodeAfter(series, {{"id", "c"}, {"season", 2}, {"episode", 1}}).isEmpty());
+        QVERIFY(vod.episodeAfter(series, {{"id", "zz"}, {"season", 5}, {"episode", 9}}).isEmpty());
     }
 
     // 0.6: a provider's whole link pasted where the server goes.

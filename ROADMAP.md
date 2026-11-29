@@ -28,6 +28,11 @@ Adding a provider becomes a phone job, built on the phone remote's web server an
 Later, Settings → **Add or change a playlist on your phone** shows the same QR code. (Done:
 **Add one from your phone** and **Change this one from your phone** in Settings → Playlist.)
 
+**Also in 0.6 (agreed 29 November): "Are you still watching?"** Series play the next episode by
+themselves, into the next season. After three in a row with nobody pressing anything, Relay asks
+"Are you still watching *show*?": **Ask again later**, **Play without asking again** (switched back
+on in Settings → Movies & series) or **I'm done** (back to the show's page).
+
 **Also in 0.6, on the TV (agreed 29 November): multi-view and picture-in-picture.** The TV gives an
 app one video decoder, so the selected picture plays on the TV's player and Relay decodes the other
 on the TV's processor (FFmpeg, up to 60 pictures a second, shown evenly). Two channels at most: a
@@ -55,6 +60,8 @@ Done when:
 - [ ] Works on an iPhone and an Android phone with no app to install.
 - [x] On the TV, logins are stored only in Relay's private data folder.
 - [ ] Trakt connects on Windows and the TV by entering a code, without creating a Trakt app.
+- [ ] The next episode plays by itself on Windows and the TV (into the next season too), and after
+      three in a row Relay asks "Are you still watching?".
 - [x] On the TV, multi-view shows two channels and picture-in-picture a second one, both moving
       smoothly, and the remote gets to them from the Back menu.
 

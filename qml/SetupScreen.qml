@@ -90,8 +90,17 @@ FocusScope {
     // Later, from Settings > Playlist: add another playlist, or change this
     // one, from the phone (the same QR code; the phone's form fills this one).
     property bool phoneOpen: false
+    property bool phoneRestore: false   // the phone's page shows only Restore a backup (from Updates & backup)
+    onPhoneOpenChanged: if (!phoneOpen) phoneRestore = false
+    function openPhoneRestore() {
+        phoneRestore = true
+        phoneOpen = true
+        scroller.contentY = 0   // the code shows at the top
+        Qt.callLater(() => hideRestoreButton.forceActiveFocus())
+    }
     readonly property bool phoneSetup: !Settings.hasSource || phoneOpen
-    readonly property string phoneTitle: !Settings.hasSource ? qsTr("Set it up from your phone")
+    readonly property string phoneTitle: phoneRestore ? qsTr("Restore a backup from your phone")
+                                       : !Settings.hasSource ? qsTr("Set it up from your phone")
                                        : newPlaylist ? qsTr("Add a playlist from your phone")
                                        : qsTr("Change \u201c%1\u201d from your phone").arg(Settings.activeName)
     readonly property real phonePanelWidth: 300
@@ -99,7 +108,7 @@ FocusScope {
     Binding { target: Phone; property: "setup"; value: root.visible && root.phoneSetup }
     Binding {
         target: Phone; property: "setupGoal"
-        value: !Settings.hasSource || !root.phoneOpen ? "" : root.newPlaylist ? "add" : Settings.activeName
+        value: root.phoneRestore ? "restore" : !Settings.hasSource || !root.phoneOpen ? "" : root.newPlaylist ? "add" : Settings.activeName
     }
     // A provider sent from the phone's Add a provider form: into this form,
     // then Add playlist, as if typed here. The phone follows it: the progress
@@ -450,9 +459,16 @@ FocusScope {
 
         // Set up from the phone, above the form when the window is narrow (or in Settings).
         PhoneSetup {
-            visible: root.phoneSetup && !root.phoneBeside && root.shown === "playlist"
+            visible: root.phoneSetup && !root.phoneBeside && (root.phoneRestore ? root.shown === "about" : root.shown === "playlist")
             width: card.width
             title: root.phoneTitle
+            restoring: root.phoneRestore
+        }
+        ActionButton {
+            id: hideRestoreButton
+            visible: root.phoneRestore && root.shown === "about"
+            text: qsTr("Hide the phone's code")
+            onClicked: root.phoneOpen = false
         }
 
         // On a TV, typing a playlist address with the remote is slow: the
@@ -1157,6 +1173,21 @@ FocusScope {
                 Text {
                     width: parent.width
                     wrapMode: Text.Wrap
+                    text: qsTr("Series play the next episode by themselves, into the next season. After three in a row with nobody pressing anything, Relay asks whether you're still watching.")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall
+                }
+                ActionButton {
+                    text: Settings.askStillWatching ? qsTr("Ask “Are you still watching?”: on") : qsTr("Ask “Are you still watching?”: off")
+                    onClicked: Settings.askStillWatching = !Settings.askStillWatching
+                }
+            }
+            Column {
+                width: card.width
+                spacing: 8
+                Text {
+                    width: parent.width
+                    wrapMode: Text.Wrap
                     text: qsTr("All playlists together: the movies and series of every playlist show as one list, each title once. It plays from the best source (4K before FHD before HD); a title's page and the player can switch to another, and if one won't play Relay offers the others.")
                     color: Theme.textSecondary
                     font.pixelSize: Theme.fontSmall
@@ -1590,7 +1621,12 @@ FocusScope {
                     color: Theme.textSecondary
                     font.pixelSize: Theme.fontSmall
                 }
-                ActionButton { text: qsTr("Back up to my phone…"); onClicked: root.backupRequested() }
+                Flow {
+                    width: parent.width
+                    spacing: 8
+                    ActionButton { visible: !root.phoneRestore; text: qsTr("Back up to my phone…"); onClicked: root.backupRequested() }
+                    ActionButton { visible: !root.phoneRestore; text: qsTr("Restore from my phone…"); onClicked: root.openPhoneRestore() }
+                }
             }
             // Backup and restore
             Column {
@@ -1623,6 +1659,11 @@ FocusScope {
                         visible: !root.confirmRestore.length
                         text: qsTr("Restore…")
                         onClicked: restoreDialog.open()
+                    }
+                    ActionButton {
+                        visible: !root.confirmRestore.length && !root.phoneRestore
+                        text: qsTr("From my phone…")
+                        onClicked: root.openPhoneRestore()
                     }
                     ActionButton {
                         visible: root.confirmRestore.length > 0

@@ -158,16 +158,6 @@
       <div id="bDone"></div>
       <button type="button" class="accent" id="bGo">Download the backup</button>
     </section>
-    <section class="card hidden" id="typing">
-      <label for="text" id="textHint">Type in Relay</label>
-      <form id="textForm" autocomplete="off">
-        <input id="text" type="text" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type here">
-      </form>
-      <div class="row">
-        <button type="button" id="clearText">Clear</button>
-        <button type="button" class="accent" id="enterText">Enter</button>
-      </div>
-    </section>
 
     <div class="row r4">
       <button class="small" data-a="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
@@ -214,6 +204,17 @@
         <button data-a="chdown"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
       </div>
     </div>
+    <!-- Below the buttons: appearing here, it doesn't move the arrows under your thumb. -->
+    <section class="card hidden" id="typing">
+      <label for="text" id="textHint">Type in Relay</label>
+      <form id="textForm" autocomplete="off">
+        <input id="text" type="text" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type here">
+      </form>
+      <div class="row">
+        <button type="button" id="clearText">Clear</button>
+        <button type="button" class="accent" id="enterText">Enter</button>
+      </div>
+    </section>
     <div class="status" id="status"></div>
   </section>
 </main>
@@ -435,11 +436,11 @@
     showTest(s && s.setupTest);
     // From Relay's Settings: another playlist, or a change to the one it names.
     const goal = (s && s.setupGoal) || "";
-    $("pTitle").textContent = goal === "add" ? "Add a playlist to Relay" : goal ? "Change \u201c" + goal + "\u201d" : "Add a provider";
+    $("pTitle").textContent = goal === "add" ? "Add a playlist to Relay" : goal && goal !== "restore" ? "Change \u201c" + goal + "\u201d" : "Add a provider";
     const offer = !!(s && s.paired && s.offerBackup);
     if (offer || $("bDone").textContent === "") $("backup").classList.toggle("hidden", !offer);
     const on = !!(s && s.paired && s.setup);
-    $("provider").classList.toggle("hidden", !on);
+    $("provider").classList.toggle("hidden", !on || goal === "restore");   // from Updates & backup: restoring only
     $("restore").classList.toggle("hidden", !on);
     if (on) $("typing").classList.add("hidden");   // the form takes the typing
     // Added: setup ends, and the form gives way to the remote with what Relay found.

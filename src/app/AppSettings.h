@@ -61,6 +61,9 @@ class AppSettings : public QObject
     Q_PROPERTY(QString activeName READ activeName NOTIFY playlistsChanged)
     // Relay on a TV (webOS): screens hide what the TV can't do, such as file pickers.
     Q_PROPERTY(bool tv READ tv CONSTANT)
+    // "Are you still watching?" after three episodes in a row that started by
+    // themselves with nobody pressing anything. Off: "Play without asking again".
+    Q_PROPERTY(bool askStillWatching READ askStillWatching WRITE setAskStillWatching NOTIFY askStillWatchingChanged)
     // A second picture (multi-view, picture-in-picture). On the TV the main one
     // plays on the TV's player and Relay decodes the other, in a build with
     // FFmpeg's decoders (RELAY_TV_SOFTVIDEO); without them, both stay hidden.
@@ -74,6 +77,13 @@ public:
 #else
     static constexpr bool tv() { return false; }
 #endif
+    bool askStillWatching() const { return m_s.value(QStringLiteral("vod/askStillWatching"), true).toBool(); }
+    void setAskStillWatching(bool on)
+    {
+        if (on == askStillWatching()) return;
+        m_s.setValue(QStringLiteral("vod/askStillWatching"), on);
+        emit askStillWatchingChanged();
+    }
 #if defined(RELAY_WEBOS) && !defined(RELAY_TV_SOFTVIDEO)
     static constexpr bool twoPictures() { return false; }
 #else
@@ -175,6 +185,7 @@ public:
     QSettings &store() { return m_s; }   // backup / restore
 
 signals:
+    void askStillWatchingChanged();
     void timeshiftMbChanged();
     void optionsChanged();
     void keysChanged();

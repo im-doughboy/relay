@@ -1,5 +1,6 @@
 #include "app/AppSettings.h"
 #include "app/Backup.h"
+#include "app/Activity.h"
 #include "app/SecretStore.h"
 #include "app/Fonts.h"
 #include "app/Log.h"
@@ -299,6 +300,7 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "OtherPlaylists", others);
     auto *backup = new Backup(settings, library, dataDir, &app);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Backup", backup);
+    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Activity", new Activity(&app));
     phone->setBackupHandlers([backup](const QString &f) { return backup->describe(f); },
                              [backup](const QString &f) { return backup->restoreFrom(f); },
                              [backup] { backup->restart(); });

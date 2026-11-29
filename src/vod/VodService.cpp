@@ -1682,13 +1682,56 @@ QVariantMap VodService::nextEpisode(const QVariantMap &descriptor) const
         item.title = descriptor.value(QStringLiteral("seriesTitle")).toString();
         item.poster = descriptor.value(QStringLiteral("seriesPoster")).toString();
     }
-    const QVariantMap d = decorate(m_seriesDetails.value(sid), QStringLiteral("series"), item);
-    const QVariantList episodes = d.value(QStringLiteral("episodes")).toList();
+    return episodeAfter(decorate(m_seriesDetails.value(sid), QStringLiteral("series"), item), descriptor);
+}
+
+QVariantMap VodService::episodeAfter(const QVariantMap &details, const QVariantMap &descriptor) const
+{
+    const QVariantList episodes = details.value(QStringLiteral("episodes")).toList();
     const QString id = descriptor.value(QStringLiteral("id")).toString();
-    for (int i = 0; i + 1 < episodes.size(); ++i)
-        if (episodes[i].toMap().value(QStringLiteral("id")).toString() == id)
-            return playback(d, i + 1, true);
-    return {};
+    const int season = descriptor.value(QStringLiteral("season")).toInt();
+    const int number = descriptor.value(QStringLiteral("episode")).toInt();
+    int at = -1;
+    for (int i = 0; i < episodes.size() && at < 0; ++i)
+        if (!id.isEmpty() && episodes[i].toMap().value(QStringLiteral("id")).toString() == id) at = i;
+    for (int i = 0; i < episodes.size() && at < 0; ++i) {
+        const QVariantMap e = episodes[i].toMap();
+        if (number > 0 && e.value(QStringLiteral("season")).toInt() == season && e.value(QStringLiteral("episode")).toInt() == number) at = i;
+    }
+    if (at < 0 || at + 1 >= episodes.size()) return {};
+    return playback(details, at + 1, true);
+}
+
+void VodService::requestNextEpisode(const QVariantMap &descriptor)
+{
+    const QVariantMap known = nextEpisode(descriptor);
+    if (!known.value(QStringLiteral("url")).toString().isEmpty()) {
+        QMetaObject::invokeMethod(this, [this, known] { emit nextEpisodeFound(known); }, Qt::QueuedConnection);
+        return;
+    }
+    const QString sid = descriptor.value(QStringLiteral("seriesId")).toString();
+    if (descriptor.value(QStringLiteral("kind")).toString() != QLatin1String("episode") || sid.isEmpty()) {
+        QMetaObject::invokeMethod(this, [this] { emit nextEpisodeFound({}); }, Qt::QueuedConnection);
+        return;
+    }
+    // The series' episodes, as its page loads them (from whichever playlist has it).
+    auto conns = std::make_shared<QList<QMetaObject::Connection>>();
+    auto finish = [this, conns](const QVariantMap &next) {
+        if (conns->isEmpty()) return;   // answered already
+        for (const auto &c : std::as_const(*conns)) QObject::disconnect(c);
+        conns->clear();
+        emit nextEpisodeFound(next);
+    };
+    conns->append(connect(this, &VodService::detailsReady, this, [this, sid, descriptor, finish](const QVariantMap &d) {
+        if (d.value(QStringLiteral("kind")).toString() == QLatin1String("series") && d.value(QStringLiteral("id")).toString() == sid)
+            finish(episodeAfter(d, descriptor));
+    }));
+    conns->append(connect(this, &VodService::detailsFailed, this, [sid, finish](const QString &kind, const QString &id, const QString &) {
+        if (kind == QLatin1String("series") && id == sid) finish({});
+    }));
+    QTimer::singleShot(20000, this, [finish] { finish({}); });   // no answer: as if it were the last
+    qInfo().noquote() << "VOD: loading the series' episodes to find the next one";
+    requestDetails(QStringLiteral("series"), sid);
 }
 
 void VodService::saveProgress(const QVariantMap &descriptor, double position, double duration)
