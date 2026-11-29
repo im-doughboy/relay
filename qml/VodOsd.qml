@@ -313,7 +313,7 @@ Item {
                     spacing: 8
                     // Width with the long names (the short ones are used when it doesn't fit).
                     readonly property real fullWidth: {
-                        let w = multiViewButton.width + castButton.width + 2 * spacing
+                        let w = castButton.width + spacing + (multiViewButton.visible ? multiViewButton.width + spacing : 0)
                               + (fullscreenButton.visible ? fullscreenButton.width + spacing : 0)
                         for (let i = 0; i < buttonsRepeater.count; ++i) {
                             const b = buttonsRepeater.itemAt(i)
@@ -359,6 +359,7 @@ Item {
                     // The same as on live TV: multi-view and cast.
                     BarButton {
                         id: multiViewButton
+                        visible: !Settings.tv   // one picture at a time on the TV
                         anchors.verticalCenter: parent.verticalCenter
                         icon: Icons.multiview
                         label: qsTr("Multi-view (back to live TV)"); shortcut: Keymap.label("multiview"); showLabel: false

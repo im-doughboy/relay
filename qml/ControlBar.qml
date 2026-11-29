@@ -43,7 +43,7 @@ Item {
         { label: qsTr("Recordings"), key: "" },
         { label: qsTr("Multi-view"), key: Keymap.label("multiview") },
         { label: qsTr("Search"), key: Keymap.label("search") },
-    ]
+    ].filter(it => !Settings.tv || it.label !== qsTr("Multi-view"))
     readonly property real navSpace: tools.x - 16 - (brand.x + brand.width + 12)
     function navWidth(withKeys) {
         let w = (navItems.length - 1) * 4
@@ -136,7 +136,7 @@ Item {
         BarButton { icon: Icons.guide; label: qsTr("Guide"); shortcut: Keymap.label("guide"); showLabel: bar.roomForLabels; showShortcut: bar.roomForKeys; onClicked: bar.guideClicked() }
         BarButton { icon: Icons.movies; label: qsTr("Movies & Series"); shortcut: Keymap.label("movies"); showLabel: bar.roomForLabels; showShortcut: bar.roomForKeys; onClicked: bar.moviesClicked() }
         BarButton { icon: Icons.recordings; label: qsTr("Recordings"); showLabel: bar.roomForLabels; showShortcut: bar.roomForKeys; onClicked: bar.recordingsClicked() }
-        BarButton { icon: Icons.multiview; label: qsTr("Multi-view"); shortcut: Keymap.label("multiview"); showLabel: bar.roomForLabels; showShortcut: bar.roomForKeys; onClicked: bar.multiViewClicked() }
+        BarButton { visible: !Settings.tv; icon: Icons.multiview; label: qsTr("Multi-view"); shortcut: Keymap.label("multiview"); showLabel: bar.roomForLabels; showShortcut: bar.roomForKeys; onClicked: bar.multiViewClicked() }
         BarButton { icon: Icons.search; label: qsTr("Search"); shortcut: Keymap.label("search"); showLabel: bar.roomForLabels; showShortcut: bar.roomForKeys; onClicked: bar.searchClicked() }
     }
 

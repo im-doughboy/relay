@@ -70,6 +70,8 @@ Window {
     // Q: several channels at once. The main picture stops so its connection
     // is free for the tiles (many providers limit connections).
     function openMultiView(withoutChannel) {
+        // The TV gives Relay one picture: a second tile would stay black.
+        if (Settings.tv) { toast.show(qsTr("Multi-view needs a computer: the TV shows one picture at a time"), true); return }
         if (!Player.hasChannel && !withoutChannel) return
         channelPanel.close(); guide.close(); search.close(); infoBar.hide()
         shortcuts.opened = false
