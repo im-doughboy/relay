@@ -83,7 +83,7 @@ bool profile()
     static bool active = false;
     const bool on = access(g_profileFlag, F_OK) == 0;
     if (on && !active) {
-        if (fd < 0) fd = open(g_profilePath, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+        if (fd < 0) fd = open(g_profilePath, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
         else if (ftruncate(fd, 0) == 0) lseek(fd, 0, SEEK_SET);
         if (fd < 0) return false;
         const int maps = open("/proc/self/maps", O_RDONLY | O_CLOEXEC);
@@ -144,7 +144,7 @@ void watch()
 void startWatchdog()
 {
     const QByteArray path = tvDataBase() + "/freeze.log";
-    g_fd = open(path.constData(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+    g_fd = open(path.constData(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
     g_sampleFd = g_fd;
     snprintf(g_profileFlag, sizeof g_profileFlag, "%s/profile-on", tvDataBase().constData());
     snprintf(g_profilePath, sizeof g_profilePath, "%s/profile.log", tvDataBase().constData());

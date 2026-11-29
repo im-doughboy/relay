@@ -42,6 +42,13 @@ Updater::Updater(QObject *parent) : QObject(parent), m_net(new QNetworkAccessMan
         if (autoCheck() && QDateTime::currentSecsSinceEpoch() - last >= kEverySecs) check(false);
     });
     m_timer.start();
+    // A token saved in the settings file before there was a store here (the TV): move it in.
+    const QString plain = QSettings().value(QStringLiteral("updates/token")).toString();
+    if (!plain.isEmpty() && SecretStore::available() && SecretStore::write(QLatin1String(kTokenKey), plain)) {
+        QSettings s;
+        s.remove(QStringLiteral("updates/token"));
+        s.setValue(QStringLiteral("updates/tokenSecure"), true);
+    }
 }
 
 QString Updater::currentVersion() const { return QCoreApplication::applicationVersion(); }

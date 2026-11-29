@@ -1,5 +1,6 @@
 #include "app/AppSettings.h"
 #include "app/Backup.h"
+#include "app/SecretStore.h"
 #include "app/Fonts.h"
 #include "app/Log.h"
 #include "app/Session.h"
@@ -103,6 +104,7 @@ int main(int argc, char *argv[])
 #ifdef RELAY_WEBOS
     if (!tvPrepare()) return 1;
     Backup::setRestart(tvRestartApp);
+    SecretStore::useFile(QString::fromLocal8Bit(tvLoginsFile()));   // no system store on the TV
 #endif
     // libmpv renders through OpenGL, so the scene graph must use OpenGL too
     // (Qt 6 defaults to Direct3D on Windows and Metal on macOS).

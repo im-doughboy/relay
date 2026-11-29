@@ -153,8 +153,19 @@ had its channels 11 s after starting. Not checked: the download in a real phone 
 `.relay-backup`; restore accepts that since 7ce6634) and restored a fresh TV from the phone page: 22 s
 from the file arriving to 9,391 channels. Android not tried yet.
 
-Next: "Works on an iPhone and an Android phone" (manual), then logins in Relay's private data
-folder on the TV, then Trakt with a built-in app code.
+Logins on the TV are done: `SecretStore::useFile()` (set in main.cpp from `tvLoginsFile()`) keeps
+them in `<base>/private/logins.json` (0600), and the existing move-over (`moveSecretsToStore`, and
+now Trakt's and the update token's) takes them out of `Relay.conf` at the first start. `tvPrepare`
+makes `config`, `data`, `cache` and `private` 0700 and Relay's logs 0600 (`videos` stays as it was).
+Every TV app runs as its own user (Relay is 5122, kept in `/var/palm/data/jailusers`); if a TV
+update ever gave Relay a new one, a folder it can't open is replaced by `<name>-<uid>` (start again,
+restore a backup). Root over SSH still reads everything, so the test scripts work as before.
+Checked on the TV with the owner's setup (a copy kept first, root-only, in
+`/media/developer/temp/relay-real-copy`): two playlist links, the TMDB key and Trakt moved, 9,391
+channels loaded, Trakt synced.
+
+Next: "Works on an iPhone and an Android phone" (Android still to try), then Trakt with a built-in
+app code.
 
 ## Where things are
 

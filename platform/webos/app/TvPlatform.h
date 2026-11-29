@@ -12,6 +12,9 @@ bool tvPrepare();
 // The folder Relay keeps its files in on the TV (settings, guide, logs,
 // crash.log, freeze.log); set by tvPrepare().
 QByteArray tvDataBase();
+// The logins (playlist links and passwords, the TMDB key, Trakt's sign-in):
+// <base>/private/logins.json, which only Relay can open. Set by tvPrepare().
+QByteArray tvLoginsFile();
 
 // Close Relay and have the TV start it again (after a backup is restored).
 // A process Relay started itself would have no use of the TV's services

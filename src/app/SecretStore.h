@@ -15,4 +15,9 @@ bool write(const QString &name, const QString &value);
 QString read(const QString &name, bool *found = nullptr);
 bool remove(const QString &name);
 
+// Where there's no system store (the TV): a file only Relay can read, in its
+// private folder. Set first thing; used instead of the system store from then
+// on ("" goes back to it).
+void useFile(const QString &path);
+
 } // namespace SecretStore

@@ -1,6 +1,12 @@
 #include "SecretStore.h"
 
 #include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSaveFile>
 #include <QtGlobal>
 
 #if defined(Q_OS_WIN)
@@ -25,6 +31,7 @@ namespace {
 }
 
 namespace SecretStore {
+namespace sys {   // the system's own store
 
 #if defined(Q_OS_WIN)
 
@@ -141,5 +148,61 @@ QString read(const QString &, bool *found) { if (found) *found = false; return Q
 bool remove(const QString &) { return true; }
 
 #endif
+
+} // namespace sys
+
+namespace {
+QString g_file;   // useFile()
+
+QJsonObject loadFile()
+{
+    QFile f(g_file);
+    if (!f.open(QIODevice::ReadOnly)) return {};
+    return QJsonDocument::fromJson(f.readAll()).object();
+}
+
+bool saveFile(const QJsonObject &o)
+{
+    const QFileInfo info(g_file);
+    if (!QDir().mkpath(info.absolutePath())) return false;
+    QFile::setPermissions(info.absolutePath(), QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+    QSaveFile out(g_file);
+    if (!out.open(QIODevice::WriteOnly)) return false;
+    out.setPermissions(QFile::ReadOwner | QFile::WriteOwner);   // before anything is written
+    out.write(QJsonDocument(o).toJson(QJsonDocument::Indented));
+    if (!out.commit()) return false;
+    QFile::setPermissions(g_file, QFile::ReadOwner | QFile::WriteOwner);
+    return true;
+}
+} // namespace
+
+void useFile(const QString &path) { g_file = path; }
+
+bool available() { return !g_file.isEmpty() || sys::available(); }
+
+bool write(const QString &name, const QString &value)
+{
+    if (g_file.isEmpty()) return sys::write(name, value);
+    QJsonObject o = loadFile();
+    o.insert(name, value);
+    return saveFile(o);
+}
+
+QString read(const QString &name, bool *found)
+{
+    if (g_file.isEmpty()) return sys::read(name, found);
+    const QJsonObject o = loadFile();
+    if (found) *found = o.contains(name);
+    return o.value(name).toString();
+}
+
+bool remove(const QString &name)
+{
+    if (g_file.isEmpty()) return sys::remove(name);
+    QJsonObject o = loadFile();
+    if (!o.contains(name)) return true;
+    o.remove(name);
+    return saveFile(o);
+}
 
 } // namespace SecretStore

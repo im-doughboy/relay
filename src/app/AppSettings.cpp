@@ -125,7 +125,7 @@ void AppSettings::moveSecretsToStore()
             if (SecretStore::write(secretName(id, name), v)) {
                 m_s.remove(key(id, plain));
                 m_s.setValue(key(id, flag), true);
-                qInfo().noquote() << "Settings: moved a playlist login to the system credential store";
+                qInfo().noquote() << "Settings: moved a playlist login out of the settings file";
             } else {
                 qWarning().noquote() << "Settings: couldn't use the system credential store";
             }

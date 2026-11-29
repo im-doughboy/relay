@@ -42,6 +42,12 @@ TraktService::TraktService(QObject *parent) : QObject(parent), m_net(new QNetwor
     m_secret = secret("secret");
     m_access = secret("access");
     m_refresh = secret("refresh");
+    // Saved in the settings file before there was a store here (the TV): move it in.
+    if (!s.value(QStringLiteral("trakt/secure")).toBool() && SecretStore::available()
+        && !(m_secret.isEmpty() && m_access.isEmpty() && m_refresh.isEmpty())) {
+        saveTokens();
+        qInfo().noquote() << "Trakt: moved the sign-in out of the settings file";
+    }
 
     m_pollTimer.setSingleShot(true);
     connect(&m_pollTimer, &QTimer::timeout, this, &TraktService::poll);

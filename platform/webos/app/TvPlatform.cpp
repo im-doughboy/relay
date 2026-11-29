@@ -42,6 +42,8 @@ QByteArray g_base;   // see tvDataBase()
 } // namespace
 
 QByteArray tvDataBase() { return g_base; }
+QByteArray g_logins;   // see tvLoginsFile()
+QByteArray tvLoginsFile() { return g_logins; }
 
 namespace {
 bool onRestartScheduled(LSHandle *, LSMessage *msg, void *)
@@ -93,7 +95,7 @@ void writeAll(int fd, const char *s) { if (write(fd, s, strlen(s)) < 0) {} }
 
 void onCrash(int sig, siginfo_t *, void *context)
 {
-    const int fd = open(g_crashPath, O_WRONLY | O_CREAT | O_APPEND, 0644);
+    const int fd = open(g_crashPath, O_WRONLY | O_CREAT | O_APPEND, 0600);
     if (fd >= 0) {
         const auto *uc = static_cast<const ucontext_t *>(context);
         char thread[17] = "";
@@ -127,6 +129,32 @@ void makeDir(const std::string &path)
 {
     for (size_t i = 1; i <= path.size(); ++i)
         if (i == path.size() || path[i] == '/') mkdir(path.substr(0, i).c_str(), 0755);
+}
+
+// A folder only Relay can open: every app on the TV runs as its own user, so
+// the others can't read what's in it (settings and logins, and the channel
+// lists, whose addresses carry the login). Returns the folder to use.
+std::string privateDir(const std::string &base, const char *sub)
+{
+    std::string path = base + sub;
+    makeDir(path);
+    struct stat st{};
+    if (stat(path.c_str(), &st) == 0 && st.st_uid == getuid()) {
+        chmod(path.c_str(), 0700);
+        return path;
+    }
+    // Made under another user ID (a TV update can give apps new ones). Still
+    // open to Relay: use it as it is. Closed: start again beside it (a backup
+    // brings everything back).
+    if (access(path.c_str(), R_OK | W_OK | X_OK) == 0) {
+        early("this folder belongs to another app user and can't be made private", path.c_str());
+        return path;
+    }
+    path += "-" + std::to_string(getuid());
+    makeDir(path);
+    chmod(path.c_str(), 0700);
+    early("the folder before belongs to another app user; starting again in", path.c_str());
+    return path;
 }
 
 // OpenSSL sets each part of itself up the first time it's used: its digests
@@ -167,7 +195,17 @@ bool tvPrepare()
     const char *override = std::getenv("RELAY_DATA");
     const std::string base = override && *override ? override : "/media/developer/temp/relay";
     g_base = QByteArray::fromStdString(base);
-    for (const char *sub : { "/config", "/data", "/cache", "/videos" }) makeDir(base + sub);
+    makeDir(base + "/videos");   // recordings: as they were
+    const std::string config = privateDir(base, "/config");
+    const std::string data = privateDir(base, "/data");
+    const std::string cache = privateDir(base, "/cache");
+    g_logins = QByteArray::fromStdString(privateDir(base, "/private") + "/logins.json");
+    // The logs beside them (and one an earlier test left) can name the provider: Relay's alone too.
+    for (const char *log : { "/crash.log", "/freeze.log", "/profile.log", "/stderr.log" }) {
+        struct stat st{};
+        const std::string path = base + log;
+        if (stat(path.c_str(), &st) == 0 && st.st_uid == getuid()) chmod(path.c_str(), 0600);
+    }
     snprintf(g_crashPath, sizeof g_crashPath, "%s/crash.log", base.c_str());
     // If the TV runs out of memory, Relay is the first to go, rather than one
     // of the TV's own services (losing those can restart the whole TV).
@@ -207,9 +245,9 @@ bool tvPrepare()
     sa.sa_sigaction = onCrash;
     sa.sa_flags = SA_SIGINFO;
     for (int sig : { SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT }) sigaction(sig, &sa, nullptr);
-    setenv("XDG_CONFIG_HOME", (base + "/config").c_str(), 1);
-    setenv("XDG_DATA_HOME", (base + "/data").c_str(), 1);
-    setenv("XDG_CACHE_HOME", (base + "/cache").c_str(), 1);
+    setenv("XDG_CONFIG_HOME", config.c_str(), 1);
+    setenv("XDG_DATA_HOME", data.c_str(), 1);
+    setenv("XDG_CACHE_HOME", cache.c_str(), 1);
     setenv("XDG_VIDEOS_DIR", (base + "/videos").c_str(), 1);
     // The TV starts apps in the plain "C" locale; Qt needs UTF-8 for file
     // names and text (glibc has C.UTF-8 built in).

@@ -1,5 +1,6 @@
 #include "app/AppSettings.h"
 #include "app/Backup.h"
+#include "app/SecretStore.h"
 #include "app/Log.h"
 #include "app/UserLibrary.h"
 #include "app/Parental.h"
@@ -1598,6 +1599,63 @@ private slots:
         settings.removePlaylist(p2);
         QVERIFY(others.state(p2).isEmpty());
         QSettings().remove("playlists");
+    }
+
+    // Where there's no system store (the TV): logins in a file only Relay can
+    // open, and the ones saved in the settings file before move into it.
+    void logins_in_a_private_file()
+    {
+        QTemporaryDir dir;
+        const QString file = dir.filePath(QStringLiteral("private/logins.json"));
+        QSettings().clear();
+        SecretStore::useFile(file);
+        QVERIFY(SecretStore::available());
+        auto inFile = [&](const QString &text) {
+            QFile f(file);
+            return f.open(QIODevice::ReadOnly) && f.readAll().contains(text.toUtf8());
+        };
+        const QString link = QStringLiteral("http://provider.example/get.php?username=viewer&password=s3cret-pass");
+        QString id;
+        {
+            AppSettings s;
+            s.saveM3u(link);
+            id = s.activeId();
+            QVERIFY(!QSettings().contains("playlists/" + id + "/m3u"));   // not in the settings file
+            QVERIFY(inFile("s3cret-pass"));
+        }
+        QCOMPARE(AppSettings().m3uLocation(), link);
+#ifndef Q_OS_WIN
+        QCOMPARE(QFile::permissions(file) & 0x0077, QFileDevice::Permissions());   // nobody else's
+#endif
+        // Saved by a version before this one, in the settings file: moved in at the next start.
+        const QString older = QStringLiteral("http://provider.example/get.php?username=viewer&password=older-pass");
+        {
+            QSettings s;
+            s.setValue("playlists/" + id + "/m3u", older);
+            s.remove("playlists/" + id + "/m3uSecure");
+            s.setValue("updates/token", "ghp_test-token");
+            s.setValue("trakt/access", "trakt-access-token");
+            s.setValue("trakt/refresh", "trakt-refresh-token");
+            s.setValue("trakt/secure", false);
+        }
+        {
+            AppSettings s;
+            QCOMPARE(s.m3uLocation(), older);
+        }
+        { Updater u; QVERIFY(u.property("hasToken").toBool()); }
+        { TraktService t; Q_UNUSED(t); }
+        QSettings s;
+        for (const char *k : {"m3u", "xtreamPassword"}) QVERIFY(!s.contains("playlists/" + id + "/" + k));
+        QVERIFY(!s.contains("updates/token"));
+        QVERIFY(!s.contains("trakt/access") && !s.contains("trakt/refresh"));
+        QVERIFY(inFile("older-pass") && !inFile("s3cret-pass"));
+        QVERIFY(inFile("ghp_test-token") && inFile("trakt-access-token") && inFile("trakt-refresh-token"));
+        QCOMPARE(TraktService().connected(), true);   // still signed in, from the file
+        // A playlist removed: its login goes too.
+        AppSettings(nullptr).clearSource();
+        QVERIFY(!inFile("older-pass"));
+        SecretStore::useFile(QString());
+        QSettings().clear();
     }
 
     // After setup Relay offers a backup; a week later, with still none, it reminds once.
