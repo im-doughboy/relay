@@ -149,6 +149,10 @@ aside (copied first, compared after): offer, QR, download, and a fresh TV restor
 had its channels 11 s after starting. Not checked: the download in a real phone browser, and
 "Save on this computer" in the Windows app.
 
+29 November, on a real iPhone (iOS 27): the backup downloaded from the TV (iOS saved it as
+`.relay-backup`; restore accepts that since 7ce6634) and restored a fresh TV from the phone page: 22 s
+from the file arriving to 9,391 channels. Android not tried yet.
+
 Next: "Works on an iPhone and an Android phone" (manual), then logins in Relay's private data
 folder on the TV, then Trakt with a built-in app code.
 
