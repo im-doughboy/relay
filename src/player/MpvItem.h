@@ -198,6 +198,7 @@ private:
     double m_speed = 1;
     QString m_defaultUserAgent;
     QString m_lastError;   // last mpv error log line, shown with failures
+    int m_httpStatus = 0;  // the provider's last HTTP error for this stream (407: too many devices…)
 
     // What's playing, kept so a dropped stream can be reopened.
     QString m_url, m_userAgent, m_referrer;

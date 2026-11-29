@@ -14,7 +14,8 @@ import Relay.Video
 //    selected card widens into a 16:9 picture that plays the trailer after
 //    a moment, and what the title is shows under the row.
 //
-// Keys: arrows move, Enter opens (or plays from the spotlight), P plays,
+// Keys: arrows move (right from a row's end goes round to its start, down
+// from the last row back to the top), Enter opens (or plays from the spotlight), P plays,
 // F adds to favorites, M turns the trailer's sound on or off. Up from the
 // spotlight reaches the tabs.
 FocusScope {
@@ -299,7 +300,10 @@ FocusScope {
             if (!e) return
             if (e.type === "hero") { heroButtons.move(dc); return }
             const n = e.type === "chips" ? root.chips.length - 1 : e.shelf.items.length   // the last: See all
-            setCol(currentIndex, Math.max(0, Math.min(n, col(currentIndex) + dc)))
+            // A row of titles goes round: right from its end (See all) is its
+            // first again; left stops at the first.
+            const c = col(currentIndex) + dc
+            setCol(currentIndex, e.type === "shelf" && c > n ? 0 : Math.max(0, Math.min(n, c)))
             root.syncSelection()
         }
         function activate() {
@@ -321,7 +325,7 @@ FocusScope {
             case Qt.Key_Left: step(-1); break
             case Qt.Key_Right: step(1); break
             case Qt.Key_Up: if (currentIndex > 0) go(currentIndex - 1); else root.upFromTop(); break
-            case Qt.Key_Down: go(currentIndex + 1); break
+            case Qt.Key_Down: go(rows.currentIndex + 1 < rows.count ? rows.currentIndex + 1 : 0); break   // the last row: back to the top
             case Qt.Key_PageUp: go(Math.max(0, currentIndex - 3)); break
             case Qt.Key_PageDown: go(Math.min(count - 1, currentIndex + 3)); break
             case Qt.Key_Home: setCol(currentIndex, 0); root.syncSelection(); break

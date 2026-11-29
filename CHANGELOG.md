@@ -29,6 +29,11 @@ under **What's new** when it offers the update. Write it for the people using Re
 - **Continue watching is back, with movies and series together:** the same row on the Movies and
   Series pages, each card with a bar showing how far you got. A series whose episode you finished
   shows **Start next episode** (before, a series from your second playlist dropped out of the row).
+- **Rows go round:** in Movies & series, right from the end of a row goes back to its start, and
+  down from the last row goes back to the top.
+- **When the provider refuses a stream, Relay says why:** for example that the most devices
+  allowed on your login are already watching (HTTP 407 and similar), or that the login was refused.
+  The message no longer shows the stream's address (it can hold the login).
 - **Restore a backup from your phone, any time:** Settings → Updates & backup → **Restore from my
   phone…** shows the code; the phone's page then shows only **Restore a backup**.
 - **The phone remote's arrows stay put:** the "Type in Relay" box now appears below the buttons

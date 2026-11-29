@@ -971,7 +971,19 @@ void MpvItem::handleStreamEnd(bool error)
                                          : tr("This video can't be played right now."))
                         : m_everStarted ? tr("Lost the connection to this channel.")
                                         : tr("This channel isn't playing right now.");
-    if (error && !m_lastError.isEmpty()) msg += QStringLiteral(" (%1)").arg(m_lastError);
+    // What the provider said, in plain words. mpv's own last line is shown
+    // only when it holds no address: those carry the login.
+    const int s = m_httpStatus;
+    if (s == 407 || s == 429 || s == 458 || s == 509)
+        msg += QLatin1Char(' ') + tr("The provider turned it away: the most devices allowed on your login are already watching. Stop it on the other device (the TV, say) and try again.");
+    else if (s == 401 || s == 403)
+        msg += QLatin1Char(' ') + tr("The provider refused the login. Check that it hasn't expired.");
+    else if (s == 404)
+        msg += QLatin1Char(' ') + tr("The provider doesn't have it right now.");
+    else if (s >= 400)
+        msg += QLatin1Char(' ') + tr("The provider answered with error %1.").arg(s);
+    else if (error && !m_lastError.isEmpty() && !m_lastError.contains(QLatin1String("://")))
+        msg += QStringLiteral(" (%1)").arg(m_lastError);
     emit playbackError(msg);
 }
 
@@ -1117,6 +1129,7 @@ void MpvItem::processEvents()
         }
         case MPV_EVENT_START_FILE:
             m_lastError.clear();
+            m_httpStatus = 0;
             break;
         case MPV_EVENT_PLAYBACK_RESTART:
             if (m_liveSeekTarget >= 0) {       // a live jump has landed
@@ -1171,6 +1184,7 @@ void MpvItem::processEvents()
             auto *msg = static_cast<mpv_event_log_message *>(ev->data);
             m_lastError = QString::fromUtf8(msg->text).trimmed();
             qWarning().noquote() << "mpv[" << msg->prefix << "]" << m_lastError;
+            if (m_lastError.startsWith(QLatin1String("HTTP error "))) m_httpStatus = m_lastError.mid(11, 3).toInt();
             if (m_hwdec && (m_lastError.contains(QLatin1String("hardware accelerator failed"))
                             || m_lastError.contains(QLatin1String("Could not copy back hardware decoded frame"))
                             || m_lastError.contains(QLatin1String("Unable to lock D3D11VA surface"))))
