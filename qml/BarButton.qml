@@ -8,6 +8,9 @@ Rectangle {
     id: root
     property string icon
     property bool iconFilled: false
+    // Turns the icon only (Icons.back at 180 is "next"): turning the whole
+    // button would turn its tip upside down too.
+    property real iconRotation: 0
     property string label
     property string shortcut
     property bool showLabel: true
@@ -45,6 +48,7 @@ Rectangle {
             width: root.size >= 40 ? 20 : 18
             height: width
             path: root.icon
+            rotation: root.iconRotation
             filled: root.iconFilled
             visible: root.icon.length > 0
             color: root.accent ? Theme.accentText : (root.active ? Theme.accent : Theme.text)

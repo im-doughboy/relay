@@ -212,7 +212,7 @@ FocusScope {
             }
             Item {
                 width: 36; height: 36
-                BarButton { anchors.fill: parent; size: 36; rotation: 180; icon: Icons.back; showLabel: false; onClicked: root.shift(30) }
+                BarButton { anchors.fill: parent; size: 36; iconRotation: 180; icon: Icons.back; showLabel: false; onClicked: root.shift(30) }
             }
         }
     }

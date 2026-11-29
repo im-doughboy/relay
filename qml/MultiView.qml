@@ -542,7 +542,7 @@ FocusScope {
                 onClicked: root.zap(-1)
             }
             BarButton {
-                icon: Icons.back; rotation: 180; label: qsTr("Next channel"); shortcut: "Page Up"; showLabel: false
+                icon: Icons.back; iconRotation: 180; label: qsTr("Next channel"); shortcut: "Page Up"; showLabel: false
                 visible: hints.hasTile && !hints.onVod
                 onClicked: root.zap(1)
             }

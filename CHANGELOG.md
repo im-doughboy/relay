@@ -32,6 +32,7 @@ under **What's new** when it offers the update. Write it for the people using Re
 - **Paste the whole link:** a provider's get.php link pasted where the server goes (on the phone,
   or in Relay's Xtream Codes form) fills in the server, username and password, and turns on HLS
   when the link asks for it.
+- **Multiview:** the tip over the **Next channel** button is the right way up again.
 - **On the LG TV, your logins are private:** playlist links and passwords, the TMDB key and
   Trakt's sign-in move out of the settings file into one only Relay can open, and Relay's
   settings, channel lists and logs can't be read by other apps on the TV. It happens by itself
