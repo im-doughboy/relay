@@ -25,8 +25,9 @@ FocusScope {
     signal pinRequested(string reason, var onOk)
 
     // On the TV the selected tile plays on the TV's player and Relay decodes the
-    // others on its processor, which keeps two of them moving smoothly.
-    readonly property int maxTiles: Settings.tv ? 3 : 4
+    // other on the TV's processor: a third (a 1080p HEVC channel, say) kept the
+    // TV 96% busy and the tiles jumping.
+    readonly property int maxTiles: Settings.tv ? 2 : 4
     readonly property var layouts: ["auto", "stack", "row", "grid", "focus"]
     readonly property string layout: layouts.indexOf(Settings.multiviewLayout) >= 0 ? Settings.multiviewLayout : "auto"
     // Tile rectangles, plus one for the "add" slot when there's a free cell.
@@ -143,7 +144,7 @@ FocusScope {
         return tileRepeater.itemAt(selected)
     }
     function addTile() {
-        if (tiles.count >= maxTiles) { message(Settings.tv ? qsTr("Multi-view on the TV shows up to three channels") : qsTr("Multi-view shows up to four channels")); return }
+        if (tiles.count >= maxTiles) { message(Settings.tv ? qsTr("Multi-view on the TV shows two channels") : qsTr("Multi-view shows up to four channels")); return }
         picker.open(-1)
     }
     function changeTile() {

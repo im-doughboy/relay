@@ -47,7 +47,7 @@ private:
     std::thread m_thread;
     std::atomic<bool> m_stop{false};
     std::atomic<int> m_targetW{640}, m_targetH{360};
-    std::atomic<int> m_maxFps{30};
+    std::atomic<int> m_maxFps{60};
     QMutex m_mutex;
     QImage m_frame;
 };

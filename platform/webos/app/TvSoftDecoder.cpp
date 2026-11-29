@@ -140,7 +140,7 @@ void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds)
     avcodec_parameters_to_context(ctx, stream->codecpar);
     // Two of the TV's four cores; the rest stay with Relay and the TV. Faster,
     // slightly softer pictures: no deblocking (too small to see in a tile).
-    ctx->thread_count = 2;
+    ctx->thread_count = crowded ? 2 : 3;   // alone: three of the four cores
     ctx->thread_type = FF_THREAD_FRAME | FF_THREAD_SLICE;
     ctx->skip_loop_filter = AVDISCARD_ALL;
     ctx->flags2 |= AV_CODEC_FLAG2_FAST;
@@ -157,12 +157,16 @@ void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds)
                       << ctx->width << "x" << ctx->height << "at" << fps << "fps";
     emit opened(ctx->width, ctx->height, fps, QString::fromLatin1(codec->name));
     if (crowded) qInfo().noquote() << "Tile: more than" << kMoving << "tiles decoding; skipping some pictures";
-    QElapsedTimer showClock;        // pacing what's shown (never restarted)
+    // Each picture is shown at its own time, half a second after it arrives:
+    // the channel comes in bursts, and shown as soon as decoded the pictures
+    // came in clumps (judder). The tile has no sound, so the delay is unseen.
+    constexpr qint64 kDelayMs = 500;
+    QElapsedTimer showClock;        // never restarted
     showClock.start();
+    double anchorPts = NAN;         // this picture time…
+    qint64 anchorMs = 0;            // …is due at this showClock time (before the delay)
 
     const double tb = av_q2d(stream->time_base);
-    QElapsedTimer clock;            // wall time since the first picture
-    double firstPts = NAN;
     qint64 lastShownMs = -1000;
     AVDiscard least = crowded ? AVDISCARD_NONREF : AVDISCARD_DEFAULT;   // never decodes more than this
     AVDiscard skip = least;
@@ -178,9 +182,10 @@ void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds)
     while (!m_stop) {
         readClock.restart();
         r = av_read_frame(fmt, pkt);
-        // It had to wait for the channel: decoding keeps up. Count from here
-        // (after a gap, the time it waited isn't time it's behind).
-        if (readClock.elapsed() > 30) { firstPts = NAN; caughtUp = true; }
+        // It had to wait for the channel: decoding keeps up (late pictures
+        // after that are the channel's pause, not the decoder's).
+        const bool readWaited = readClock.elapsed() > 30;
+        if (readWaited) caughtUp = true;
         if (r < 0) {
             if (!m_stop) emit failed(tr("The channel stopped sending."));
             break;
@@ -203,7 +208,7 @@ void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds)
             if (!caughtUp || !(pkt->flags & AV_PKT_FLAG_KEY)) { av_packet_unref(pkt); continue; }
             catchingUp = false;
             avcodec_flush_buffers(ctx);
-            firstPts = NAN;
+            anchorPts = NAN;
             qInfo().noquote() << "Tile: caught up with the channel";
         }
         r = avcodec_send_packet(ctx, pkt);
@@ -213,15 +218,24 @@ void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds)
             ++decoded;
             const int64_t ts = frame->best_effort_timestamp;
             const double pts = ts == AV_NOPTS_VALUE ? NAN : ts * tb;
-            double lag = 0;
+            double lag = 0;   // seconds past this picture's time
             if (!std::isnan(pts)) {
-                if (std::isnan(firstPts) || std::fabs(pts - firstPts - clock.elapsed() / 1000.0) > 10) {
-                    firstPts = pts;      // the start, or the stream's clock jumped
-                    clock.restart();
+                const qint64 nowMs = showClock.elapsed();
+                if (std::isnan(anchorPts) || std::fabs((pts - anchorPts) - (nowMs - anchorMs) / 1000.0) > 10) {
+                    anchorPts = pts;     // the start, or the stream's clock jumped
+                    anchorMs = nowMs;
                 }
-                lag = clock.elapsed() / 1000.0 - (pts - firstPts);   // > 0: behind the channel
-                // Ahead (a movie read from a file, or a burst at the start): wait for its time.
-                if (lag < -0.02) std::this_thread::sleep_for(std::chrono::milliseconds(int(qMin(-lag, 0.5) * 1000)));
+                const qint64 due = anchorMs + qint64((pts - anchorPts) * 1000) + kDelayMs;
+                lag = (nowMs - due) / 1000.0;
+                // Late because the channel paused (the provider reconnecting):
+                // carry on from here rather than counting the pause as behind.
+                if (lag > 0.05 && readWaited) {
+                    anchorMs += qint64(lag * 1000);
+                    lag = 0;
+                }
+                // Early: wait for its time, so pictures come evenly.
+                if (lag < -0.002) std::this_thread::sleep_for(std::chrono::milliseconds(qint64(qMin(-lag, 1.0) * 1000)));
+                if (m_stop) break;
             }
             worstLag = qMax(worstLag, lag);
             // Falling behind: decode less, until it has caught up again.
@@ -239,9 +253,11 @@ void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds)
                 ctx->skip_frame = skip;
             }
 
-            const int maxFps = qMax(1, m_maxFps.load());
+            // A little late: skip showing it (the next is due soon). More tiles: at most 30 a second.
+            if (lag > 0.1) continue;
+            const int maxFps = qMax(1, crowded ? qMin(30, m_maxFps.load()) : m_maxFps.load());
             const qint64 now = showClock.elapsed();
-            if (now - lastShownMs < 1000 / maxFps - 5) continue;
+            if (now - lastShownMs < 1000 / maxFps - 3) continue;
             lastShownMs = now;
 
             // Fit the tile, keeping the picture's shape, never larger than the source.
