@@ -26,6 +26,9 @@ under **What's new** when it offers the update. Write it for the people using Re
   After three episodes in a row with nobody pressing anything, Relay asks **"Are you still
   watching?"**: **Ask again later**, **Play without asking again** (Settings → Movies & series
   turns the question back on) or **I'm done**.
+- **Continue watching is back, with movies and series together:** the same row on the Movies and
+  Series pages, each card with a bar showing how far you got. A series whose episode you finished
+  shows **Start next episode** (before, a series from your second playlist dropped out of the row).
 - **Restore a backup from your phone, any time:** Settings → Updates & backup → **Restore from my
   phone…** shows the code; the phone's page then shows only **Restore a backup**.
 - **The phone remote's arrows stay put:** the "Type in Relay" box now appears below the buttons

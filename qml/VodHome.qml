@@ -8,7 +8,8 @@ import Relay.Video
 //  - a spotlight card on top (a featured title, its trailer playing in it,
 //    Play and More info), the page tinted by its picture;
 //  - the provider's categories as a row of chips;
-//  - rows of posters: Continue watching, Favorites, Recently added, Top
+//  - rows of posters: Continue watching (movies and episodes together, the
+//    same on both pages, each with how far it got), Favorites, Recently added, Top
 //    rated, then the categories. The selected row rises to the top, its
 //    selected card widens into a 16:9 picture that plays the trailer after
 //    a moment, and what the title is shows under the row.
@@ -43,6 +44,7 @@ FocusScope {
     readonly property bool active: visible && root.Window.visibility !== Window.Minimized && root.Window.visibility !== Window.Hidden
                                    && Qt.application.state !== Qt.ApplicationHidden && Qt.application.state !== Qt.ApplicationSuspended
     readonly property var chips: (Vod.categories || []).filter(c => String(c.id).startsWith("c:"))
+    // The spotlight, the category chips, then the rows (Continue watching first).
     readonly property var entries: {
         const out = [{ type: "hero" }]
         if (chips.length) out.push({ type: "chips" })
@@ -176,6 +178,7 @@ FocusScope {
         function onStateChanged() { reloadTimer.restart() }
         function onSectionChanged() { root.featured = null; root.selected = null; reloadTimer.restart() }
         function onCategoriesChanged() { reloadTimer.restart() }
+        function onContinueChanged() { reloadTimer.restart() }   // the next episode was queued
     }
     Connections {
         target: Trailers
@@ -653,6 +656,7 @@ FocusScope {
             readonly property int at: rows.col(row)
             readonly property var current: items[at] || null
             readonly property var currentInfo: keys ? root.infoOf(current) : null
+            readonly property bool isContinue: data_.id === "continue"
             width: parent.width
             spacing: 10
             bottomPadding: 14
@@ -841,13 +845,14 @@ FocusScope {
                                 }
                             }
                         }
-                        // Watched part.
+                        // Watched part: in Continue watching on every card (the track
+                        // too when it's the next episode, not started yet).
                         Rectangle {
-                            visible: !card.isMore && card.item && card.item.progress > 0
+                            visible: !card.isMore && card.item && (card.item.progress > 0 || shelf.isContinue)
                             anchors.bottom: parent.bottom
                             width: parent.width
-                            height: 5
-                            color: "#99000000"
+                            height: shelf.isContinue ? 6 : 5
+                            color: shelf.isContinue ? "#80808080" : "#99000000"
                             Rectangle { width: parent.width * (card.item ? Math.max(0, card.item.progress) : 0); height: parent.height; color: Theme.accent }
                         }
                         Rectangle {   // watched
@@ -920,7 +925,9 @@ FocusScope {
                     }
                     Text {
                         width: parent.width
-                        text: shelf.current && shelf.current.progress > 0 ? qsTr("Resume") : root.metaLine(shelf.current, shelf.currentInfo)
+                        text: shelf.current && shelf.current.progress > 0 ? qsTr("Resume")
+                              : shelf.current && shelf.current.upNext ? qsTr("Start next episode")
+                              : root.metaLine(shelf.current, shelf.currentInfo)
                         color: Theme.text
                         font.pixelSize: root.font1 - 1
                         font.weight: Font.DemiBold
@@ -928,7 +935,7 @@ FocusScope {
                     }
                     Text {
                         width: parent.width
-                        visible: text.length > 0 && !(shelf.current && shelf.current.progress > 0)
+                        visible: text.length > 0 && !(shelf.current && (shelf.current.progress > 0 || shelf.current.upNext))
                         text: shelf.currentInfo ? shelf.currentInfo.plot || "" : ""
                         color: Theme.textSecondary
                         font.pixelSize: root.font1 - 1

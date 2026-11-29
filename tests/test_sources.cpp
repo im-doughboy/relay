@@ -1117,10 +1117,14 @@ private slots:
         const QVariantMap ep2 = vod.nextEpisode(ep1);
         QCOMPARE(ep2.value("episode").toInt(), 2);
         QVERIFY(vod.nextEpisode(ep2).isEmpty());
-        vod.saveProgress(ep1, 1300, 1400);   // finished: E2 is queued
+        QSignalSpy queued(&vod, &VodService::continueChanged);
+        vod.saveProgress(ep1, 1300, 1400);   // finished: E2 is queued (once the lookup answers)
         vod.setCategory(QStringLiteral("continue"));
         QCOMPARE(vod.items()->count(), 1);
+        QCOMPARE(vod.rowAt(0).value("subtitle").toString(), QStringLiteral("Next episode"));   // until then
+        QTRY_COMPARE(queued.count(), 1);
         QCOMPARE(vod.rowAt(0).value("subtitle").toString(), QStringLiteral("Next: S1 E2"));
+        QVERIFY(vod.shelves(10).value(0).toMap().value("items").toList().value(0).toMap().value("upNext").toBool());
         vod.requestDetails(QStringLiteral("series"), show);
         QTRY_COMPARE(details.count(), 1);
         QCOMPARE(details.takeFirst().first().toMap().value("resumeIndex").toInt(), 1);

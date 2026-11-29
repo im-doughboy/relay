@@ -1162,8 +1162,8 @@ QVector<VodModel::Row> VodService::continueRows() const
     QVector<VodModel::Row> rows;
     QVector<qint64> times;
     const auto &all = m_library->allVodProgress();
-    const bool movies = m_section == 0;
-    if (movies) {
+    // Movies and series together, on both pages (newest first).
+    {
         for (auto it = all.cbegin(); it != all.cend(); ++it) {
             const QVariantMap &p = it.value();
             if (p.value(QStringLiteral("kind")).toString() != QLatin1String("movie")
@@ -1184,7 +1184,8 @@ QVector<VodModel::Row> VodService::continueRows() const
             rows.append(r);
             times.append(p.value(QStringLiteral("t")).toLongLong());
         }
-    } else {
+    }
+    {
         // One poster per series, for its most recently watched episode.
         QHash<QString, QString> latest;   // series id -> progress key
         for (auto it = all.cbegin(); it != all.cend(); ++it) {
@@ -1198,7 +1199,12 @@ QVector<VodModel::Row> VodService::continueRows() const
         }
         for (auto it = latest.cbegin(); it != latest.cend(); ++it) {
             const QVariantMap p = all.value(it.value());
-            if (p.value(QStringLiteral("watched")).toBool()) continue;   // finished, nothing queued
+            // Its latest episode finished with nothing queued after it (before
+            // the next one could be found from another playlist): kept two
+            // weeks as "Next episode"; its page knows which.
+            const bool finished = p.value(QStringLiteral("watched")).toBool();
+            if (finished && p.value(QStringLiteral("t")).toLongLong() < QDateTime::currentMSecsSinceEpoch() - 14LL * 24 * 3600 * 1000)
+                continue;
             VodModel::Row r;
             if (const VodItem *known = find(QStringLiteral("series"), it.key())) r.item = *known;
             else {
@@ -1210,7 +1216,8 @@ QVector<VodModel::Row> VodService::continueRows() const
             r.progressKey = it.value();
             const QString code = episodeCode(p.value(QStringLiteral("season")).toInt(),
                                              p.value(QStringLiteral("episode")).toInt());
-            r.subtitle = p.value(QStringLiteral("upNext")).toBool()
+            r.subtitle = finished ? tr("Next episode")
+                : p.value(QStringLiteral("upNext")).toBool()
                 ? tr("Next: %1").arg(code)
                 : code + QStringLiteral(" · ") + minutesLeft(p.value(QStringLiteral("pos")).toDouble(),
                                                              p.value(QStringLiteral("dur")).toDouble());
@@ -1311,9 +1318,16 @@ QVariantMap VodService::shelfItem(const VodModel::Row &r) const
         ? QStringLiteral("movie:") + r.item.id : r.progressKey;
     const QVariantMap p = m_library && !key.isEmpty() ? m_library->vodProgress(key) : QVariantMap();
     const double dur = p.value(QStringLiteral("dur")).toDouble();
-    const bool watched = p.value(QStringLiteral("watched")).toBool();
+    // A series in Continue watching waiting on its next episode (queued, or
+    // its latest finished): "Start next episode", not a watched mark.
+    const bool upNext = r.kind == QLatin1String("series") && !r.progressKey.isEmpty()
+        && (p.value(QStringLiteral("upNext")).toBool() || p.value(QStringLiteral("watched")).toBool());
+    const bool watched = !upNext && p.value(QStringLiteral("watched")).toBool();
+    m.insert(QStringLiteral("upNext"), upNext);
     m.insert(QStringLiteral("watched"), watched);
-    m.insert(QStringLiteral("progress"), watched || dur <= 0 ? -1.0 : qBound(0.0, p.value(QStringLiteral("pos")).toDouble() / dur, 1.0));
+    // The next episode hasn't started: an empty bar (not the finished one's full bar).
+    m.insert(QStringLiteral("progress"), upNext ? 0.0
+             : watched || dur <= 0 ? -1.0 : qBound(0.0, p.value(QStringLiteral("pos")).toDouble() / dur, 1.0));
     return m;
 }
 
@@ -1333,7 +1347,7 @@ QVariantList VodService::shelves(int perRow) const
     auto fromRows = [&](const QVector<VodModel::Row> &rows) {
         QVariantList list;
         for (const VodModel::Row &r : rows) {
-            if (blockedItem(m_section, r.item)) continue;
+            if (blockedItem(r.kind == QLatin1String("movie") ? 0 : 1, r.item)) continue;   // Continue watching has both
             list.append(shelfItem(r));
             if (list.size() >= perRow) break;
         }
@@ -1704,23 +1718,28 @@ QVariantMap VodService::episodeAfter(const QVariantMap &details, const QVariantM
 
 void VodService::requestNextEpisode(const QVariantMap &descriptor)
 {
+    findNextEpisode(descriptor, [this](const QVariantMap &next) { emit nextEpisodeFound(next); });
+}
+
+void VodService::findNextEpisode(const QVariantMap &descriptor, std::function<void(const QVariantMap &)> done)
+{
     const QVariantMap known = nextEpisode(descriptor);
     if (!known.value(QStringLiteral("url")).toString().isEmpty()) {
-        QMetaObject::invokeMethod(this, [this, known] { emit nextEpisodeFound(known); }, Qt::QueuedConnection);
+        QMetaObject::invokeMethod(this, [known, done] { done(known); }, Qt::QueuedConnection);
         return;
     }
     const QString sid = descriptor.value(QStringLiteral("seriesId")).toString();
     if (descriptor.value(QStringLiteral("kind")).toString() != QLatin1String("episode") || sid.isEmpty()) {
-        QMetaObject::invokeMethod(this, [this] { emit nextEpisodeFound({}); }, Qt::QueuedConnection);
+        QMetaObject::invokeMethod(this, [done] { done({}); }, Qt::QueuedConnection);
         return;
     }
     // The series' episodes, as its page loads them (from whichever playlist has it).
     auto conns = std::make_shared<QList<QMetaObject::Connection>>();
-    auto finish = [this, conns](const QVariantMap &next) {
+    auto finish = [conns, done](const QVariantMap &next) {
         if (conns->isEmpty()) return;   // answered already
         for (const auto &c : std::as_const(*conns)) QObject::disconnect(c);
         conns->clear();
-        emit nextEpisodeFound(next);
+        done(next);
     };
     conns->append(connect(this, &VodService::detailsReady, this, [this, sid, descriptor, finish](const QVariantMap &d) {
         if (d.value(QStringLiteral("kind")).toString() == QLatin1String("series") && d.value(QStringLiteral("id")).toString() == sid)
@@ -1754,9 +1773,10 @@ void VodService::saveProgress(const QVariantMap &descriptor, double position, do
     entry.insert(QStringLiteral("watched"), watched);
     m_library->setVodProgress(key, entry);
 
-    // Finished an episode: queue the next one in Continue watching.
-    if (watched) {
-        const QVariantMap next = nextEpisode(descriptor);
+    // Finished an episode: queue the next one in Continue watching (found as
+    // playing it does: from whichever playlist has the series).
+    if (watched && descriptor.value(QStringLiteral("kind")).toString() == QLatin1String("episode"))
+        findNextEpisode(descriptor, [this](const QVariantMap &next) {
         const QString nextKey = next.value(QStringLiteral("key")).toString();
         if (!nextKey.isEmpty() && m_library->vodProgress(nextKey).isEmpty()) {
             QVariantMap n;
@@ -1769,8 +1789,11 @@ void VodService::saveProgress(const QVariantMap &descriptor, double position, do
             n.insert(QStringLiteral("watched"), false);
             n.insert(QStringLiteral("upNext"), true);
             m_library->setVodProgress(nextKey, n);
+            rebuildCategories();
+            if (m_category == QLatin1String("continue")) rebuild();
+            emit continueChanged();
         }
-    }
+    });
 
     m_items->refreshMarks();
     rebuildCategories();

@@ -183,6 +183,7 @@ public:
     // The same, loading the series' episodes first if they aren't (from
     // whichever playlist has the series): answers with nextEpisodeFound.
     Q_INVOKABLE void requestNextEpisode(const QVariantMap &descriptor);
+    void findNextEpisode(const QVariantMap &descriptor, std::function<void(const QVariantMap &)> done);
     // In a series' details: the episode after `descriptor`'s (the next season's
     // first after a season's last), matched by its id or else its season and
     // number (another playlist's copy of the series names episodes differently).
@@ -214,6 +215,7 @@ signals:
     void sortChanged();
     void detailsReady(const QVariantMap &details);
     void nextEpisodeFound(const QVariantMap &next);   // {} when there's none
+    void continueChanged();                           // Continue watching gained the next episode
     void detailsFailed(const QString &kind, const QString &id, const QString &message);
     void tmdbChecked(bool ok, const QString &message);
     void tmdbKeyRejected();

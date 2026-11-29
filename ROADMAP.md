@@ -61,7 +61,8 @@ Done when:
 - [x] On the TV, logins are stored only in Relay's private data folder.
 - [ ] Trakt connects on Windows and the TV by entering a code, without creating a Trakt app.
 - [ ] The next episode plays by itself on Windows and the TV (into the next season too), and after
-      three in a row Relay asks "Are you still watching?".
+      three in a row Relay asks "Are you still watching?". (Next episode checked on the TV;
+      the question not seen yet.)
 - [x] On the TV, multi-view shows two channels and picture-in-picture a second one, both moving
       smoothly, and the remote gets to them from the Back menu.
 
