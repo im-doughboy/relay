@@ -2251,6 +2251,45 @@ private slots:
         Q_UNUSED(sps);
     }
 
+    // A TV that stops reading a shared live channel is let go, and the relay
+    // says so: the TV's player behind it has no source now (TvPlayer opens
+    // the channel again; the TV's player sometimes froze without a word).
+    void cast_shared_live_reports_a_stalled_tv()
+    {
+        QTcpServer provider;
+        QVERIFY(provider.listen(QHostAddress::LocalHost));
+        connect(&provider, &QTcpServer::newConnection, this, [&] {
+            QTcpSocket *s = provider.nextPendingConnection();
+            connect(s, &QTcpSocket::readyRead, s, [s] {
+                if (!s->readAll().contains("\r\n\r\n") || s->property("going").toBool()) return;
+                s->setProperty("going", true);
+                s->write("HTTP/1.1 200 OK\r\nContent-Type: video/mp2t\r\nConnection: close\r\n\r\n");
+                // Video as fast as it goes, until 20 MB (far more than this relay keeps for a TV).
+                const QByteArray video = h264Stream(25 * 8, 50, 3, 90000 * 1000);
+                auto sent = std::make_shared<qint64>(0);
+                auto more = [s, video, sent] {
+                    while (s->bytesToWrite() < 4 * 1024 * 1024 && *sent < 20LL * 1024 * 1024) { s->write(video); *sent += video.size(); }
+                };
+                connect(s, &QTcpSocket::bytesWritten, s, more);
+                more();
+            });
+        });
+        CastRelay relay;
+        relay.setListenerHighWater(1024 * 1024);
+        CastRelay::Source tv;
+        tv.url = QStringLiteral("http://127.0.0.1:%1/live/u/p/9.ts").arg(provider.serverPort());
+        tv.shareLive = true;
+        const QString path = relay.add(tv);
+        QSignalSpy dropped(&relay, &CastRelay::listenerDropped);
+        QTcpSocket player;
+        player.setReadBufferSize(1);   // asks, then reads nothing
+        player.connectToHost(QHostAddress::LocalHost, relay.port());
+        QVERIFY(player.waitForConnected(3000));
+        player.write("GET " + path.toLatin1() + " HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n");
+        QTRY_VERIFY_WITH_TIMEOUT(dropped.count() >= 1, 20000);
+        QVERIFY(path.contains(dropped.first().first().toString()));
+    }
+
     void cast_shared_live()
     {
         // A live channel for a TV: one provider connection however many times

@@ -67,6 +67,9 @@ public:
     // How long a provider gets to start answering before the relay asks
     // again (10 s; tests use less).
     void setAnswerTimeout(int ms) { m_answerTimeoutMs = ms; }
+    // How far behind a TV on a shared live channel may fall before its
+    // request is let go (24 MB; tests use less).
+    void setListenerHighWater(qint64 bytes) { m_listenerHighWater = bytes; }
 
     // HLS playlist lines pointing elsewhere -> through the relay. `register_`
     // gets each absolute address and returns the path to use instead.
@@ -77,6 +80,9 @@ public:
 signals:
     // An MKV check (MkvFrontInfo) has its answer: requests holding their start resume.
     void mkvResolved(const QString &token);
+    // A shared live stream let a request go that stopped reading: the
+    // player behind it has no source now and may not say so.
+    void listenerDropped(const QString &token);
 private:
     struct Entry {
         Source source;
@@ -131,6 +137,7 @@ private:
     QTcpServer *m_server;
     QNetworkAccessManager *m_net;
     int m_answerTimeoutMs = 10000;
+    qint64 m_listenerHighWater = 24 * 1024 * 1024;   // a TV this far behind has stopped reading
     QHash<QString, Entry> m_entries;   // token -> stream
     struct MkvKnown { Entry::Mkv result; qint64 at; QByteArray patch; };
     QHash<QString, MkvKnown> m_mkvKnown;   // address -> what its check found (while Relay runs)

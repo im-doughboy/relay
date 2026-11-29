@@ -22,7 +22,6 @@ namespace {
 constexpr quint16 kFirstPort = 8790;
 constexpr qint64 kSocketHighWater = 4 * 1024 * 1024;
 constexpr qint64 kWaitForSegmentsMs = 25000;
-constexpr qint64 kListenerHighWater = 24 * 1024 * 1024;   // a TV this far behind has stopped reading
 // Remux: how far ahead of the receiver to make (HLS segments of ~4 s), what
 // to keep from the start for a TV that asks again, and when a TV has enough.
 constexpr int kRemuxSegmentsAhead = 6;
@@ -675,10 +674,11 @@ void CastRelay::startFeed(const QString &token)
         for (int i = int(e->listeners.size()) - 1; i >= 0; --i) {
             QTcpSocket *l = e->listeners.at(i);
             if (!l || l->state() != QAbstractSocket::ConnectedState) { e->listeners.removeAt(i); continue; }
-            if (l->bytesToWrite() > kListenerHighWater) {
+            if (l->bytesToWrite() > m_listenerHighWater) {
                 qWarning().noquote() << "Cast: the TV stopped reading; letting that request go";
                 l->abort();
                 e->listeners.removeAt(i);
+                emit listenerDropped(token);
                 continue;
             }
             l->write(data);

@@ -22,6 +22,8 @@ under **What's new** when it offers the update. Write it for the people using Re
 - **Paste the whole link:** a provider's get.php link pasted where the server goes (on the phone,
   or in Relay's Xtream Codes form) fills in the server, username and password, and turns on HLS
   when the link asks for it.
+- **On the LG TV, a live channel no longer freezes** on the last picture when the provider drops
+  the stream for a moment: Relay notices and opens the channel again.
 - **On the LG TV, opening the keyboard no longer closes Relay** now and then (the first time
   after a start was the risky one), and a crash no longer leaves a copy of Relay's memory behind:
   hundreds of megabytes each, they had filled the TV's app storage. Ones left from before are

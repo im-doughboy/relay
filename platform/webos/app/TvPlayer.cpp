@@ -134,6 +134,14 @@ void TvPlayer::load(QObject *owner, const QString &url, const QString &userAgent
         if (!m_relay) {
             m_relay = new CastRelay(this);
             m_relay->setListenAddress(QHostAddress::LocalHost);   // only the TV's own player connects
+            // The relay let the TV's request go (it had stopped reading, after
+            // the provider ended the stream and the relay reconnected): the TV's
+            // player is left without a source and sometimes just shows the last
+            // picture without saying so. Live TV opens the channel again.
+            connect(m_relay, &CastRelay::listenerDropped, this, [this](const QString &token) {
+                if (m_vod || m_relayPath.isEmpty() || !m_relayPath.contains(token)) return;
+                emit failed(tr("The channel stopped sending."));
+            });
         }
         CastRelay::Source source;
         source.url = url;
