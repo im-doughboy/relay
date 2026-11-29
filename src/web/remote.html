@@ -72,6 +72,10 @@
     text-align: left; padding: 12px 14px; user-select: text; -webkit-user-select: text; }
   #provider .fields { display: flex; flex-direction: column; gap: 12px; }
   #provider .hint { font-size: 12px; color: var(--muted); }
+  #provider .buttons { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+  #pTest { font-size: 14px; min-height: 1.3em; }
+  #pTest.ok { color: #7BD88F; }
+  #pTest.bad { color: var(--danger); }
   .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .seg button { min-height: 44px; font-size: 14px; padding: 0 6px; }
   .seg button.on { background: var(--accent); color: var(--accent-text); border-color: transparent; font-weight: 650; }
@@ -118,7 +122,11 @@
           <label>MAC address<input class="field" id="pMac" placeholder="00:1A:79:00:00:00" autocapitalize="characters" autocorrect="off" spellcheck="false"></label>
         </div>
         <div class="error" id="pErr"></div>
-        <button type="submit" class="accent" id="pAdd">Add to Relay</button>
+        <div id="pTest"></div>
+        <div class="buttons">
+          <button type="button" id="pTry">Test</button>
+          <button type="submit" class="accent" id="pAdd">Add to Relay</button>
+        </div>
       </form>
     </section>
     <section class="card hidden" id="typing">
@@ -318,7 +326,40 @@
     $("pErr").textContent = "";
   });
   setKind(kind);
+  // Test: Relay signs in with what's in the form and answers here.
+  let testing = false;
+  function provider() {
+    const v = (id) => $(id).value.trim();
+    return { kind, name: v("pName"), server: v("pServer"), user: v("pUser"), pass: $("pPass").value,
+             link: v("pLink"), portal: v("pPortal"), mac: v("pMac"), output };
+  }
+  function missing(body) {
+    const need = kind === "xtream" ? ["server", "user", "pass"] : kind === "m3u" ? ["link"] : ["portal", "mac"];
+    return need.some((k) => !body[k]);
+  }
+  $("pTry").addEventListener("click", async () => {
+    const body = provider();
+    if (missing(body)) { $("pErr").textContent = "Fill in every box."; return; }
+    $("pErr").textContent = "";
+    $("pTest").className = ""; $("pTest").textContent = "Testing… Relay is signing in.";
+    try {
+      const r = await fetch("/setup/test", { method: "POST", headers: { "X-Relay-Token": token, "Content-Type": "application/json" },
+                                             body: JSON.stringify(body) });
+      if (!r.ok) { $("pTest").textContent = ""; $("pErr").textContent = await r.text(); return; }
+      testing = true;
+      setTimeout(state, 700);
+    } catch (e) { $("pTest").textContent = ""; $("pErr").textContent = "Can't reach Relay."; }
+  });
+  function showTest(t) {
+    if (!testing || !t) return;
+    if (t.busy) { $("pTry").disabled = true; setTimeout(state, 700); return; }
+    testing = false;
+    $("pTry").disabled = false;
+    $("pTest").className = t.ok ? "ok" : "bad";
+    $("pTest").textContent = (t.ok ? "✓ " : "✗ ") + t.message;
+  }
   function showSetup(s) {
+    showTest(s && s.setupTest);
     const on = !!(s && s.paired && s.setup);
     $("provider").classList.toggle("hidden", !on);
     if (on) $("typing").classList.add("hidden");   // the form takes the typing
@@ -331,11 +372,8 @@
   }
   $("providerForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const v = (id) => $(id).value.trim();
-    const body = { kind, name: v("pName"), server: v("pServer"), user: v("pUser"), pass: $("pPass").value,
-                   link: v("pLink"), portal: v("pPortal"), mac: v("pMac"), output };
-    const need = kind === "xtream" ? ["server", "user", "pass"] : kind === "m3u" ? ["link"] : ["portal", "mac"];
-    if (need.some((k) => !body[k])) { $("pErr").textContent = "Fill in every box."; return; }
+    const body = provider();
+    if (missing(body)) { $("pErr").textContent = "Fill in every box."; return; }
     $("pErr").textContent = "";
     try {
       const r = await fetch("/setup/provider", { method: "POST", headers: { "X-Relay-Token": token, "Content-Type": "application/json" },

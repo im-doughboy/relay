@@ -3,6 +3,7 @@
 #include <QDateTime>
 #include <QHash>
 #include <QHostAddress>
+#include <QJsonObject>
 #include <QObject>
 #include <QSet>
 #include <QStringList>
@@ -59,6 +60,8 @@ public:
     // A provider from the phone's Add a provider form, checked: kind (xtream,
     // m3u, portal), name, and server/user/pass, link, or portal/mac.
     static QString checkProvider(const QVariantMap &p);   // what's wrong, or empty
+    // The answer to the phone's Test, in plain words (never the login).
+    void setTestResult(bool ok, const QString &message);
     // How long a setup key lasts (15 minutes; tests use less).
     void setSetupKeyLifetime(int ms);
 
@@ -73,6 +76,7 @@ signals:
     void nowShowingChanged();
     void phonePaired();
     void providerSubmitted(const QVariantMap &provider);
+    void testRequested(const QVariantMap &provider);   // Test on the phone: answer with setTestResult
 
 private:
     void start();
@@ -91,6 +95,7 @@ private:
     bool wanted() const { return enabled() || m_setup; }   // the server runs for either
     bool m_setup = false;
     QString m_setupStatus;
+    QJsonObject m_test;   // the phone's Test: {busy} or {ok, message}
     QByteArray m_setupKey;
     QTimer *m_setupTimer = nullptr;
     int m_setupLifetimeMs = 15 * 60 * 1000;

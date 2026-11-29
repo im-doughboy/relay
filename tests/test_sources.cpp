@@ -11,6 +11,7 @@
 #include "sources/SavedPlaylist.h"
 #include "sources/XtreamParser.h"
 #include "sources/PortalClient.h"
+#include "sources/ProviderTest.h"
 #include "sources/Catchup.h"
 #include "vod/Tmdb.h"
 #include "app/Trakt.h"
@@ -348,6 +349,92 @@ private slots:
     }
 
     // ---- Xtream ----
+
+    // 0.6 step 4: Test signs in and answers in plain words.
+    void provider_test_plain_words()
+    {
+        QLocale::setDefault(QLocale(QLocale::English, QLocale::UnitedStates));
+        QTcpServer server;
+        QVERIFY(server.listen(QHostAddress::LocalHost));
+        connect(&server, &QTcpServer::newConnection, this, [&] {
+            QTcpSocket *sock = server.nextPendingConnection();
+            connect(sock, &QTcpSocket::readyRead, sock, [sock] {
+                const QByteArray req = sock->readAll();
+                const QUrl url(QString::fromLatin1("http://x" + req.split(' ').value(1)));
+                const QUrlQuery q(url);
+                const QString user = q.queryItemValue("username"), action = q.queryItemValue("action");
+                QByteArray status = "200 OK", body;
+                if (url.path() == "/player_api.php" && action.isEmpty()) {
+                    if (user == "good") body = R"({"user_info":{"auth":1,"status":"Active","exp_date":"1893456000","max_connections":"2"},"server_info":{}})";
+                    else if (user == "old") body = R"({"user_info":{"auth":1,"status":"Expired","exp_date":"1700000000"}})";
+                    else if (user == "banned") body = R"({"user_info":{"auth":1,"status":"Banned"}})";
+                    else body = R"({"user_info":{"auth":0}})";
+                } else if (action == "get_live_streams") body = R"([{"stream_id":1},{"stream_id":2},{"stream_id":3}])";
+                else if (action == "get_vod_streams") body = R"([{"stream_id":7},{"stream_id":8}])";
+                else if (action == "get_series") body = R"([{"series_id":4}])";
+                else if (url.path() == "/xmltv.php") body = R"(<?xml version="1.0"?><tv><programme/></tv>)";
+                else if (url.path() == "/web/player_api.php" || url.path() == "/page.m3u") body = "<html><body>Hello</body></html>";
+                else if (url.path() == "/list.m3u") body = "#EXTM3U\n#EXTINF:-1,A\nhttp://a/1\n#EXTINF:-1,B\nhttp://a/2\n";
+                else status = "404 Not Found";
+                sock->write("HTTP/1.1 " + status + "\r\nContent-Length: " + QByteArray::number(body.size())
+                            + "\r\nConnection: close\r\n\r\n" + body);
+                sock->disconnectFromHost();
+            });
+        });
+        const QString base = QStringLiteral("http://127.0.0.1:%1").arg(server.serverPort());
+        ProviderTest tester;
+        auto test = [&](const QVariantMap &p) {
+            ProviderTest::Result got;
+            bool done = false;
+            tester.run(p, [&](const ProviderTest::Result &r) { got = r; done = true; });
+            [&] { QTRY_VERIFY_WITH_TIMEOUT(done, 10000); }();
+            return got;
+        };
+        auto xtream = [&](const QString &user, const QString &server = QString()) {
+            return test({{"kind", "xtream"}, {"server", server.isEmpty() ? base : server}, {"user", user}, {"pass", "pw"}});
+        };
+        ProviderTest::Result r = xtream("good");
+        QVERIFY2(r.ok, qPrintable(r.message));
+        for (const char *part : {"3 channels", "2 movies", "1 series", "guide found", "2030", "2 screens at a time"})
+            QVERIFY2(r.message.contains(QLatin1String(part)), qPrintable(r.message));
+        QVERIFY(!r.message.contains("pw"));                                  // never the login
+        r = xtream("someone");
+        QVERIFY(!r.ok);
+        QCOMPARE(r.message, QString("Wrong username or password."));
+        r = xtream("old");
+        QVERIFY(!r.ok);
+        QVERIFY2(r.message.contains("expired") && r.message.contains("2023"), qPrintable(r.message));
+        QVERIFY2(xtream("banned").message.contains("blocked"), "banned");
+        QVERIFY2(xtream("good", base + "/web").message.contains("not like an Xtream Codes server"), "html");
+        QTcpServer gone;
+        QVERIFY(gone.listen(QHostAddress::LocalHost));
+        const quint16 nobody = gone.serverPort();
+        gone.close();
+        r = xtream("good", QStringLiteral("http://127.0.0.1:%1").arg(nobody));
+        QVERIFY(!r.ok);
+        QVERIFY2(r.message.contains("refused"), qPrintable(r.message));
+
+        // M3U links: a playlist, a web page, nothing there, and a get.php link (tested as Xtream).
+        r = test({{"kind", "m3u"}, {"link", base + "/list.m3u"}});
+        QVERIFY2(r.ok && r.message.contains("2 channels"), qPrintable(r.message));
+        QVERIFY2(test({{"kind", "m3u"}, {"link", base + "/page.m3u"}}).message.contains("didn't give a playlist"), "page");
+        QVERIFY2(test({{"kind", "m3u"}, {"link", base + "/nothing.m3u"}}).message.contains("Nothing was found"), "404");
+        QTemporaryDir dir;
+        QFile local(dir.filePath("local.m3u"));
+        QVERIFY(local.open(QIODevice::WriteOnly));
+        local.write("#EXTM3U\n#EXTINF:-1,A\nhttp://a/1\n");
+        local.close();
+        r = test({{"kind", "m3u"}, {"link", local.fileName()}});             // a file, as the form accepts
+        QVERIFY2(r.ok && r.message.contains("1 channel or video"), qPrintable(r.message));
+        r = test({{"kind", "m3u"}, {"link", base + "/get.php?username=good&password=pw&type=m3u_plus"}});
+        QVERIFY2(r.ok && r.message.contains("3 channels"), qPrintable(r.message));
+
+        // Account checks on their own: an end date already past counts as expired.
+        const ProviderTest::Account a = ProviderTest::account(R"({"user_info":{"auth":1,"status":"Active","exp_date":"1000"}})");
+        QVERIFY(!a.ok);
+        QVERIFY(a.problem.contains("expired"));
+        QLocale::setDefault(QLocale::system());
+    }
 
     // The catalogue's running time, for a player that misreads a file's length.
     void vod_length_from_text()
@@ -2983,6 +3070,16 @@ private slots:
         QVERIFY(!st.second.contains("s3cret-pass") && !st.second.contains("viewer"));
         QVERIFY(PhoneRemote::checkProvider({{"kind", "portal"}, {"portal", "http://x/c/"}, {"mac", "00:1A:79:00:00:01"}}).isEmpty());
         QVERIFY(!PhoneRemote::checkProvider({{"kind", "m3u"}, {"link", QString(3000, 'x')}}).isEmpty());
+        // Test: paired phones only; busy until Relay answers, then the answer (never the login).
+        QSignalSpy testAsked(&phone, &PhoneRemote::testRequested);
+        QCOMPARE(send("/setup/test", xtream, {}).first, 403);
+        QCOMPARE(send("/setup/test", xtream, token).first, 202);
+        QCOMPARE(testAsked.count(), 1);
+        QVERIFY(send("/state", {}, token).second.contains("\"setupTest\":{\"busy\":true}"));
+        phone.setTestResult(false, "Wrong username or password.");
+        const auto tested = send("/state", {}, token).second;
+        QVERIFY(tested.contains("Wrong username or password.") && tested.contains("\"ok\":false"));
+        QVERIFY(!tested.contains("s3cret-pass"));
         // Too old: replaced after its lifetime.
         phone.setSetupKeyLifetime(200);
         QVERIFY(pair({{"key", phone.setupKey()}}).first == 200);   // (this one restarts the clock)

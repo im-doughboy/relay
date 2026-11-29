@@ -109,7 +109,15 @@ username and password, and the HLS switch from its `output`: on the phone (`spli
 `remote.html`) and in Relay's form (`Session.splitXtreamLink`, `XtreamParser::credentialsFromPastedLink`).
 Checked on the TV in Settings → Add another playlist with a made-up link (nothing saved).
 
-Next: step 4, **Test**: Relay signs in and answers on the phone in plain words.
+Step 4 is done: the phone's **Test** (`POST /setup/test`, answer in `/state` as `setupTest`) runs
+`ProviderTest` (`src/sources`): Xtream sign-in sorted into plain words (wrong login, expired with
+the date, blocked, disabled, not reachable, not found, not Xtream Codes), then the lists counted
+as they stream (nothing kept) and the guide checked; a get.php link is tested as Xtream; other M3U
+links (and files) are checked and counted; portals sign in through `PortalClient`. Checked with a
+stand-in server in the tests and on the TV (an address that can't answer, a host that doesn't
+exist, a test M3U file); not yet with a real provider's login.
+
+Next: step 5, **Save**: progress of adding shown on the screen and on the phone.
 
 ## Where things are
 

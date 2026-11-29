@@ -23,6 +23,7 @@
 #endif
 #include "player/PlayerController.h"
 #include "sources/PlaylistService.h"
+#include "sources/ProviderTest.h"
 #include "sources/XtreamParser.h"
 #include "vod/VodService.h"
 #include "sources/CatchupService.h"
@@ -279,7 +280,13 @@ int main(int argc, char *argv[])
     app.installEventFilter(remote);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Remote", remote);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Gamepads", new Gamepads(remote, &app));
-    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Phone", new PhoneRemote(remote, &app));
+    auto *phone = new PhoneRemote(remote, &app);
+    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Phone", phone);
+    // The phone's Test (setup): sign in with the provider, answer in plain words.
+    auto *providerTest = new ProviderTest(&app);
+    QObject::connect(phone, &PhoneRemote::testRequested, providerTest, [phone, providerTest](const QVariantMap &p) {
+        providerTest->run(p, [phone](const ProviderTest::Result &r) { phone->setTestResult(r.ok, r.message); });
+    });
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Trailers", new Trailers(&app));
     auto *cast = new CastService(&app);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Cast", cast);

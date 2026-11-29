@@ -86,6 +86,12 @@ QString PhoneRemote::checkProvider(const QVariantMap &p)
     return QString();
 }
 
+void PhoneRemote::setTestResult(bool ok, const QString &message)
+{
+    m_test = QJsonObject{{QStringLiteral("ok"), ok}, {QStringLiteral("message"), message}};
+    qInfo().noquote() << "Phone remote: test" << (ok ? "passed" : "failed");
+}
+
 void PhoneRemote::setSetupKeyLifetime(int ms)
 {
     m_setupLifetimeMs = ms;
@@ -277,7 +283,7 @@ void PhoneRemote::stop()
 
 void PhoneRemote::reply(QTcpSocket *socket, int status, const QByteArray &type, const QByteArray &body)
 {
-    const QByteArray text = status == 200 ? "OK" : status == 204 ? "No Content" : status == 403 ? "Forbidden"
+    const QByteArray text = status == 200 ? "OK" : status == 202 ? "Accepted" : status == 204 ? "No Content" : status == 403 ? "Forbidden"
                           : status == 429 ? "Too Many Requests" : status == 400 ? "Bad Request" : status == 409 ? "Conflict" : "Not Found";
     QByteArray h = "HTTP/1.1 " + QByteArray::number(status) + ' ' + text + "\r\n";
     if (!type.isEmpty()) h += "Content-Type: " + type + "\r\n";
@@ -304,6 +310,7 @@ void PhoneRemote::onRequest(QTcpSocket *socket, const QByteArray &method, const 
             o.insert(QStringLiteral("now"), m_nowShowing);
             o.insert(QStringLiteral("setup"), m_setup);
             o.insert(QStringLiteral("setupStatus"), m_setupStatus);
+            if (!m_test.isEmpty()) o.insert(QStringLiteral("setupTest"), m_test);
             o.insert(QStringLiteral("field"), QJsonObject::fromVariantMap(RemoteInput::fieldState()));
         }
         reply(socket, 200, "application/json", QJsonDocument(o).toJson(QJsonDocument::Compact));
@@ -351,6 +358,22 @@ void PhoneRemote::onRequest(QTcpSocket *socket, const QByteArray &method, const 
         emit m_remote->used(QStringLiteral("phone"));
         m_remote->trigger(action);
         reply(socket, 204, QByteArray(), QByteArray());
+        return;
+    }
+    // Test a provider (setup): Relay signs in and answers in /state, in plain words.
+    if (method == "POST" && path == QLatin1String("/setup/test")) {
+        if (!tokenValid(token)) { refused(socket, token); return; }
+        if (!m_setup) { reply(socket, 409, "text/plain", "Relay isn't waiting for a playlist now."); return; }
+        const QJsonObject o = QJsonDocument::fromJson(body).object();
+        QVariantMap p;
+        for (const char *k : {"kind", "name", "server", "user", "pass", "link", "portal", "mac"})
+            p.insert(QLatin1String(k), o.value(QLatin1String(k)).toString());
+        const QString wrong = checkProvider(p);
+        if (!wrong.isEmpty()) { reply(socket, 400, "text/plain", wrong.toUtf8()); return; }
+        qInfo().noquote() << "Phone remote: testing a provider ·" << p.value(QStringLiteral("kind")).toString();
+        m_test = QJsonObject{{QStringLiteral("busy"), true}};
+        emit testRequested(p);
+        reply(socket, 202, QByteArray(), QByteArray());
         return;
     }
     // Add a provider (setup): the login goes to Relay and is never sent back or logged.

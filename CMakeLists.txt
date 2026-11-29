@@ -58,6 +58,7 @@ add_library(relay_core STATIC
     src/sources/SavedPlaylist.h    src/sources/SavedPlaylist.cpp
     src/sources/Catchup.h          src/sources/Catchup.cpp
     src/sources/PortalClient.h     src/sources/PortalClient.cpp
+    src/sources/ProviderTest.h     src/sources/ProviderTest.cpp
     src/sources/CatchupService.h   src/sources/CatchupService.cpp
     src/models/ChannelModel.h      src/models/ChannelModel.cpp
     src/player/PlayerController.h  src/player/PlayerController.cpp

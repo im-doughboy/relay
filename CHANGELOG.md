@@ -11,6 +11,11 @@ under **What's new** when it offers the update. Write it for the people using Re
   adds it. The phone says when it's added, or when it didn't load (Relay's screen says why). On a
   computer, open the address shown and enter the code. The QR code pairs one phone, changes every
   15 minutes, and only works on your home network.
+- **Test before adding:** on the phone, **Test** signs in with what you typed and answers in plain
+  words: how many channels, movies and series there are, whether there's a guide, until when the
+  account runs and how many screens it allows, or what's wrong (wrong username or password, the
+  account has expired, the server isn't answering, the address isn't an Xtream Codes server).
+  Nothing is saved until you add it.
 - **Paste the whole link:** a provider's get.php link pasted where the server goes (on the phone,
   or in Relay's Xtream Codes form) fills in the server, username and password, and turns on HLS
   when the link asks for it.
