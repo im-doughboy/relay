@@ -348,6 +348,22 @@ private slots:
 
     // ---- Xtream ----
 
+    // The catalogue's running time, for a player that misreads a file's length.
+    void vod_length_from_text()
+    {
+        QCOMPARE(VodService::lengthFromText(QStringLiteral("1 h 30 min")), 5400.0);
+        QCOMPARE(VodService::lengthFromText(QStringLiteral("52 min")), 3120.0);
+        QCOMPARE(VodService::lengthFromText(QStringLiteral("2 h 0 min")), 7200.0);
+        QCOMPARE(VodService::lengthFromText(QString()), 0.0);
+        QCOMPARE(VodService::lengthFromText(QStringLiteral("soon")), 0.0);
+        QVariantMap movie{{"kind", "movie"}, {"id", "7"}, {"key", "m7"}, {"url", "http://x/7.mkv"}, {"title", "T"},
+                          {"duration", "1 h 30 min"}};
+        QTemporaryDir dir;
+        UserLibrary lib(dir.filePath("library.json"));
+        VodService vod(&lib, dir.filePath("vod"));
+        QCOMPARE(vod.playback(movie).value("length").toDouble(), 5400.0);
+    }
+
     // 0.6: a provider's whole link pasted where the server goes.
     void xtream_pasted_link()
     {

@@ -59,6 +59,20 @@ filled the app storage (3.2 GB, installs failed). Relay turns them off at start
 (`setrlimit(RLIMIT_CORE)` in `TvPlatform.cpp`). The owner agreed to delete the old ones;
 `core.3308` (the 28 November crash) is kept in the app folder for now.
 
+## Movie lengths the TV misreads (28 November)
+
+For some MKVs (seen: a 1 h 36 min HEVC MKV with 42 subtitle tracks) the TV's player reports a
+length of 8.8 to 10 s (`sourceInfo.programInfo[0].duration`). Relay believed it: 6:35 / 0:10 on
+screen, seeking clamped to 9 s, and the movie saved as watched, so it left Continue watching and
+didn't resume. `TvVideo` now ignores a length under 2 minutes (and one playback has passed), and
+QML uses `win.vodLength`: the player's length, else `Player.vod.length`, the catalogue's running
+time (`VodService::playback`, from "1 h 36 min"). Still open: the TV's player can't seek in such
+a file itself (asked for 2:00 it reads from the start), so resuming it starts at the beginning.
+Each video's first player messages are logged now (`sourceInfo` included), not each kind once
+per run.
+
+Core dumps are also removed at start (`core`, `core.<pid>` in the app's folder).
+
 ## 0.6 (set up from your phone): where it stands
 
 Step 1 is done: before the first playlist, the first screen shows `PhoneSetup` (QR code, the

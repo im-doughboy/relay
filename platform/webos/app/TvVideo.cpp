@@ -53,9 +53,24 @@ TvVideo::TvVideo(QQuickItem *parent) : QQuickItem(parent)
         if (!owns() || !m_vod || qAbs(s - m_position) < 0.25) return;
         m_position = s;
         emit positionChanged();
+        // Playing well past the length the TV gave: that length was wrong.
+        if (m_duration > 0 && s > m_duration + 10) {
+            qWarning().noquote() << "TV player: playing at" << int(s) << "s of a video it said was" << int(m_duration) << "s long; the length is unknown now";
+            m_duration = 0;
+            emit durationChanged();
+            emit seekableChanged();
+        }
     });
     connect(p, &TvPlayer::durationChanged, this, [this](double s) {
         if (!owns() || qFuzzyCompare(s, m_duration)) return;
+        // The TV's player misreads some files' length (8.8 s for a 90-minute
+        // MKV): taken as true, seeking went back to the start and the movie
+        // was saved as watched. Under two minutes isn't a movie or an
+        // episode; the catalogue's running time is used instead (QML).
+        if (m_vod && s < 120) {
+            qWarning().noquote() << "TV player: says the video is" << s << "s long; not believed";
+            return;
+        }
         m_duration = s;
         emit durationChanged();
         emit seekableChanged();

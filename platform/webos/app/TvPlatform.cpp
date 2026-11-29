@@ -24,6 +24,7 @@
 #include <fcntl.h>
 #include <string>
 #include <sys/prctl.h>
+#include <dirent.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
 #include <ucontext.h>
@@ -141,6 +142,27 @@ bool tvPrepare()
     // crash.log, below, says what's needed.
     const struct rlimit noCore{0, 0};
     setrlimit(RLIMIT_CORE, &noCore);
+    // And the ones already there (from versions before this, or a crash the
+    // limit didn't cover): "core" or "core.<pid>" in the app's folder.
+    char exe[512];
+    const ssize_t n = readlink("/proc/self/exe", exe, sizeof exe - 1);
+    if (n > 0) {
+        exe[n] = 0;
+        if (char *slash = std::strrchr(exe, '/')) {
+            *slash = 0;
+            if (DIR *dir = opendir(exe)) {
+                while (dirent *e = readdir(dir)) {
+                    const char *name = e->d_name;
+                    bool core = std::strncmp(name, "core", 4) == 0 && (name[4] == 0 || name[4] == '.');
+                    for (const char *c = name + 5; core && name[4] == '.' && *c; ++c) core = *c >= '0' && *c <= '9';
+                    if (!core) continue;
+                    const std::string path = std::string(exe) + "/" + name;
+                    if (unlink(path.c_str()) == 0) early("removed an old core dump", name);
+                }
+                closedir(dir);
+            }
+        }
+    }
     g_crashStack.open();
     struct sigaction sa{};
     sa.sa_sigaction = onCrash;

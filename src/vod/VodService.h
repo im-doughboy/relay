@@ -173,6 +173,8 @@ public:
 
     // Descriptor for Player.playVod(). `episodeIndex` picks an episode of
     // a series. fromStart ignores saved progress.
+    // "1 h 30 min" or "52 min" (the catalogue's running time) in seconds, or 0.
+    static double lengthFromText(const QString &text);
     Q_INVOKABLE QVariantMap playback(const QVariantMap &details, int episodeIndex = -1,
                                      bool fromStart = false) const;
     // The episode after the one in `descriptor`, or {} at the end.

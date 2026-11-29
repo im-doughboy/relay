@@ -199,7 +199,7 @@ Window {
             return
         }
         if (Player.vodActive && video.vod && video.position > 0) {
-            Vod.saveProgress(Player.vod, video.position, video.duration)
+            Vod.saveProgress(Player.vod, video.position, win.vodLength)
             if (stopped !== false) Trakt.scrobble("stop", Player.vod, win.vodPercent())
         }
     }
@@ -213,7 +213,11 @@ Window {
         }
         return Player.vod.kind === "episode" && win.playNextEpisode()
     }
-    function vodPercent() { return video.duration > 0 ? 100 * video.position / video.duration : 0 }
+    // The movie's or episode's length: the player's, or the catalogue's
+    // running time when the player has none it can be trusted with (the TV's).
+    readonly property real vodLength: video.duration > 0 ? video.duration
+                                      : Player.vodActive && Player.vod.length > 0 ? Player.vod.length : 0
+    function vodPercent() { return win.vodLength > 0 ? 100 * video.position / win.vodLength : 0 }
     function playNextEpisode() {
         const next = Vod.nextEpisode(Player.vod)
         if (!next.url) { toast.show(qsTr("That was the last episode")); return false }
@@ -281,7 +285,7 @@ Window {
                 if (!Player.playNextCatchup()) { toast.show(qsTr("Back to live")); Player.stopVod() }
                 return
             }
-            Vod.saveProgress(Player.vod, video.duration, video.duration)   // watched
+            Vod.saveProgress(Player.vod, win.vodLength, win.vodLength)   // watched
             Trakt.scrobble("stop", Player.vod, 100)
             if (win.playWhatsNext()) return
             win.leaveVod()

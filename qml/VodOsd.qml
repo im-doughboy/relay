@@ -29,7 +29,7 @@ Item {
     property real pendingPos: -1          // catch-up seek waiting to be sent
     // Position and length in seconds; for catch-up, within the show.
     readonly property real dur: catchup ? (Player.vod.programmeStop - Player.vod.programmeStart) / 1000
-                                        : video.duration
+                                        : win.vodLength
     readonly property real pos: pendingPos >= 0 ? pendingPos
                               : catchup ? (Player.vod.offset || 0) - (Player.vod.start || 0) + video.position
                               : video.position

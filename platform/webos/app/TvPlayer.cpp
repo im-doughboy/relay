@@ -113,6 +113,7 @@ void TvPlayer::load(QObject *owner, const QString &url, const QString &userAgent
     unload();
     m_owner = owner;
     m_vod = vod;
+    m_seenEvents.clear();   // each video's own messages in the log (once per kind)
     LSHandle *ls = tvLuna();
     if (!ls) { emit failed(tr("Relay couldn't reach the TV's player.")); return; }
     if (!ensureWindow()) { emit failed(tr("The TV gave Relay no video window.")); return; }
@@ -208,7 +209,7 @@ void TvPlayer::handleEvent(int generation, const QByteArray &payload)
     if (!kind.isEmpty() && !m_seenEvents.contains(kind) && kind != QLatin1String("currentTime")
         && kind != QLatin1String("bufferRange")) {
         m_seenEvents << kind;
-        qInfo().noquote() << "TV player: event" << payload.left(400);
+        qInfo().noquote() << "TV player: event" << payload.left(kind == QLatin1String("sourceInfo") ? 700 : 400);
     }
 
     if (e.contains(QStringLiteral("loadCompleted"))) {

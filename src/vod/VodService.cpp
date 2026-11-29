@@ -1608,6 +1608,16 @@ void VodService::requestDetails(const QString &kind, const QString &id)
 
 // ---- playback and progress ------------------------------------------------------------
 
+double VodService::lengthFromText(const QString &text)
+{
+    static const QRegularExpression re(QStringLiteral(R"(^\s*(?:(\d+)\s*h)?\s*(?:(\d+)\s*min)?\s*$)"));
+    const QRegularExpressionMatch m = re.match(text);
+    if (!m.hasMatch()) return 0;
+    return m.captured(1).toInt() * 3600.0 + m.captured(2).toInt() * 60.0;
+}
+
+// "length": the catalogue's running time, for when the player's own is
+// wrong (the TV's said 8.8 s for a 90-minute MKV).
 QVariantMap VodService::playback(const QVariantMap &details, int episodeIndex, bool fromStart) const
 {
     const QString kind = details.value(QStringLiteral("kind")).toString();
@@ -1627,6 +1637,7 @@ QVariantMap VodService::playback(const QVariantMap &details, int episodeIndex, b
             {QStringLiteral("year"), year},
             {QStringLiteral("poster"), details.value(QStringLiteral("poster"))},
             {QStringLiteral("start"), startAt(details)},
+            {QStringLiteral("length"), lengthFromText(details.value(QStringLiteral("duration")).toString())},
         };
     }
     const QVariantList episodes = details.value(QStringLiteral("episodes")).toList();
@@ -1654,6 +1665,7 @@ QVariantMap VodService::playback(const QVariantMap &details, int episodeIndex, b
         {QStringLiteral("season"), season},
         {QStringLiteral("episode"), number},
         {QStringLiteral("episodeIndex"), episodeIndex},
+        {QStringLiteral("length"), lengthFromText(e.value(QStringLiteral("duration")).toString())},
         {QStringLiteral("start"), startAt(e)},
     };
 }
