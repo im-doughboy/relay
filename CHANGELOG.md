@@ -33,9 +33,14 @@ under **What's new** when it offers the update. Write it for the people using Re
   or in Relay's Xtream Codes form) fills in the server, username and password, and turns on HLS
   when the link asks for it.
 - **Multiview:** the tip over the **Next channel** button is the right way up again.
-- **On the LG TV, multi-view and picture-in-picture are out of the menus** (multi-view showed one
-  channel and left the other tiles black: the TV gives an app one picture at a time). Asking for
-  either says so.
+- **Multi-view and picture-in-picture on the LG TV:** two channels side by side, or one in the
+  corner. The TV plays one picture itself, so the one you've selected (with the sound) plays on the
+  TV and Relay draws the other, up to 60 pictures a second. With the remote: press Back for the
+  menu and choose **Multi-view** or **Picture-in-picture**, or press the blue or yellow button. In
+  multi-view, the arrows choose a channel (the sound follows), OK changes it, and Back leaves.
+  (Before, a second channel left a black tile.)
+- **On the LG TV, Back closes search** even after the TV's keyboard has closed; before, search
+  could stay on screen while the arrows changed channel behind it.
 - **On the LG TV, your logins are private:** playlist links and passwords, the TMDB key and
   Trakt's sign-in move out of the settings file into one only Relay can open, and Relay's
   settings, channel lists and logs can't be read by other apps on the TV. It happens by itself

@@ -61,6 +61,10 @@ class AppSettings : public QObject
     Q_PROPERTY(QString activeName READ activeName NOTIFY playlistsChanged)
     // Relay on a TV (webOS): screens hide what the TV can't do, such as file pickers.
     Q_PROPERTY(bool tv READ tv CONSTANT)
+    // A second picture (multi-view, picture-in-picture). On the TV the main one
+    // plays on the TV's player and Relay decodes the other, in a build with
+    // FFmpeg's decoders (RELAY_TV_SOFTVIDEO); without them, both stay hidden.
+    Q_PROPERTY(bool twoPictures READ twoPictures CONSTANT)
 
 public:
     explicit AppSettings(QObject *parent = nullptr);
@@ -69,6 +73,11 @@ public:
     static constexpr bool tv() { return true; }
 #else
     static constexpr bool tv() { return false; }
+#endif
+#if defined(RELAY_WEBOS) && !defined(RELAY_TV_SOFTVIDEO)
+    static constexpr bool twoPictures() { return false; }
+#else
+    static constexpr bool twoPictures() { return true; }
 #endif
 
     // ---- the active playlist ----

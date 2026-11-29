@@ -43,7 +43,7 @@ Item {
         { label: qsTr("Recordings"), key: "" },
         { label: qsTr("Multi-view"), key: Keymap.label("multiview") },
         { label: qsTr("Search"), key: Keymap.label("search") },
-    ].filter(it => !Settings.tv || it.label !== qsTr("Multi-view"))
+    ].filter(it => Settings.twoPictures || it.label !== qsTr("Multi-view"))
     readonly property real navSpace: tools.x - 16 - (brand.x + brand.width + 12)
     function navWidth(withKeys) {
         let w = (navItems.length - 1) * 4
@@ -136,7 +136,7 @@ Item {
         BarButton { icon: Icons.guide; label: qsTr("Guide"); shortcut: Keymap.label("guide"); showLabel: bar.roomForLabels; showShortcut: bar.roomForKeys; onClicked: bar.guideClicked() }
         BarButton { icon: Icons.movies; label: qsTr("Movies & Series"); shortcut: Keymap.label("movies"); showLabel: bar.roomForLabels; showShortcut: bar.roomForKeys; onClicked: bar.moviesClicked() }
         BarButton { icon: Icons.recordings; label: qsTr("Recordings"); showLabel: bar.roomForLabels; showShortcut: bar.roomForKeys; onClicked: bar.recordingsClicked() }
-        BarButton { visible: !Settings.tv; icon: Icons.multiview; label: qsTr("Multi-view"); shortcut: Keymap.label("multiview"); showLabel: bar.roomForLabels; showShortcut: bar.roomForKeys; onClicked: bar.multiViewClicked() }
+        BarButton { visible: Settings.twoPictures; icon: Icons.multiview; label: qsTr("Multi-view"); shortcut: Keymap.label("multiview"); showLabel: bar.roomForLabels; showShortcut: bar.roomForKeys; onClicked: bar.multiViewClicked() }
         BarButton { icon: Icons.search; label: qsTr("Search"); shortcut: Keymap.label("search"); showLabel: bar.roomForLabels; showShortcut: bar.roomForKeys; onClicked: bar.searchClicked() }
     }
 
@@ -150,7 +150,7 @@ Item {
         BarButton { icon: Icons.captions; label: qsTr("Captions"); shortcut: Keymap.label("captions"); showLabel: false; active: bar.captionsOn; onClicked: bar.captionsClicked() }
         BarButton { icon: Icons.options; label: qsTr("Picture and sound"); shortcut: "O"; showLabel: false; onClicked: bar.optionsClicked() }
         BarButton { icon: Icons.cast; label: bar.casting ? qsTr("Casting · stop or move it") : qsTr("Cast to a TV or Chromecast"); shortcut: Keymap.label("cast"); showLabel: false; active: bar.casting; onClicked: bar.castClicked() }
-        BarButton { visible: !Settings.tv; icon: Icons.pip; label: bar.pipOn ? qsTr("Close picture-in-picture") : qsTr("Picture-in-picture"); shortcut: Keymap.label("pip"); showLabel: false; active: bar.pipOn; onClicked: bar.pipClicked() }
+        BarButton { visible: Settings.twoPictures; icon: Icons.pip; label: bar.pipOn ? qsTr("Close picture-in-picture") : qsTr("Picture-in-picture"); shortcut: Keymap.label("pip"); showLabel: false; active: bar.pipOn; onClicked: bar.pipClicked() }
         BarButton { icon: bar.muted ? Icons.muted : Icons.volume; label: bar.muted ? qsTr("Sound on") : qsTr("Mute (scroll for volume)"); shortcut: Keymap.label("mute"); showLabel: false; active: bar.muted; onClicked: bar.muteClicked() }
         // A TV is always full screen.
         BarButton { visible: !Settings.tv; icon: bar.fullscreen ? Icons.exitFullscreen : Icons.fullscreen; label: bar.fullscreen ? qsTr("Leave full screen") : qsTr("Full screen"); shortcut: Keymap.label("fullscreen"); showLabel: false; onClicked: bar.fullscreenClicked() }

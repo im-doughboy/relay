@@ -1,11 +1,17 @@
 #include "TvVideo.h"
 
 #include "TvPlayer.h"
+#ifdef RELAY_TV_SOFTVIDEO
+#  include "TvSoftDecoder.h"
+#  include "cast/CastRelay.h"
+#  include <QHostAddress>
+#endif
 
 #include <QGuiApplication>
 #include <QQuickWindow>
 #include <QSGFlatColorMaterial>
 #include <QSGGeometryNode>
+#include <QSGSimpleTextureNode>
 #include <QUrl>
 
 namespace {
@@ -31,6 +37,21 @@ QString safeAddress(const QString &url)
 }
 
 constexpr int kMaxReconnects = 4;
+
+#ifdef RELAY_TV_SOFTVIDEO
+// Tiles decoded by Relay read live channels through a relay of their own, as
+// the TV's player does: it reconnects to the provider when a channel drops
+// (some end every few seconds), and the tile's decoder doesn't notice.
+CastRelay *softRelay()
+{
+    static CastRelay *relay = [] {
+        auto *r = new CastRelay(QCoreApplication::instance());
+        r->setListenAddress(QHostAddress::LocalHost);
+        return r;
+    }();
+    return relay;
+}
+#endif
 } // namespace
 
 TvVideo::TvVideo(QQuickItem *parent) : QQuickItem(parent)
@@ -97,6 +118,35 @@ TvVideo::TvVideo(QQuickItem *parent) : QQuickItem(parent)
 TvVideo::~TvVideo()
 {
     if (owns()) TvPlayer::instance()->unload();
+#ifdef RELAY_TV_SOFTVIDEO
+    delete m_soft;   // stops its thread
+    if (!m_softPath.isEmpty()) softRelay()->remove(m_softPath);
+#endif
+}
+
+void TvVideo::setSoftware(bool on)
+{
+#ifndef RELAY_TV_SOFTVIDEO
+    on = false;   // this build can't
+#endif
+    if (on == m_software) return;
+    m_software = on;
+    emit softwareChanged();
+    if (m_url.isEmpty()) return;
+    // The same channel again, the other way: from the TV's player to Relay's
+    // decoder (another tile was selected) or back (this one was).
+    m_reconnectTimer.stop();
+    m_openTimer.stop();
+    if (on && owns()) TvPlayer::instance()->unload();
+#ifdef RELAY_TV_SOFTVIDEO
+    if (!on && m_soft) m_soft->stop();
+    if (!on && !m_softPath.isEmpty()) { softRelay()->remove(m_softPath); m_softPath.clear(); }
+#endif
+    setShowVideo(false);
+    m_everStarted = false;
+    m_attempt = 0;
+    setPlaying(false);
+    open();
 }
 
 bool TvVideo::owns() const { return TvPlayer::instance()->owner() == this; }
@@ -144,11 +194,12 @@ void TvVideo::start(const QString &url, bool vod, double startSeconds)
     m_lastStart.restart();
     if (quick) {
         setBuffering(true);
-        m_openTimer.start();
+        m_openTimer.start(400);
         return;
     }
-    m_openTimer.stop();
-    open();
+    // A moment later, not at once: an item just made (a multi-view tile) gets
+    // all its settings first, such as which player it uses.
+    m_openTimer.start(0);
 }
 
 void TvVideo::open()
@@ -158,6 +209,45 @@ void TvVideo::open()
     setPaused(false);
     setBuffering(true);
     m_lastRect = QRect();
+#ifdef RELAY_TV_SOFTVIDEO
+    if (m_software) {
+        if (!m_soft) {
+            m_soft = new TvSoftDecoder;
+            connect(m_soft, &TvSoftDecoder::opened, this, [this](int w, int h, double fps, const QString &codec) {
+                m_videoW = w; m_videoH = h; m_fps = fps; m_vcodec = codec;
+                emit videoInfoChanged();
+            });
+            connect(m_soft, &TvSoftDecoder::frameReady, this, [this] {
+                const QImage f = m_soft->takeFrame();
+                if (f.isNull()) return;
+                m_softFrame = f;
+                m_softFrameNew = true;
+                if (!m_playing) onPlaying();
+                update();
+            });
+            connect(m_soft, &TvSoftDecoder::failed, this, [this](const QString &m) {
+                if (!m_software) return;
+                m_soft->stop();
+                onFailed(m);
+            });
+        }
+        m_softFrame = QImage();
+        QString uri = m_url;
+        const bool hls = QUrl(m_url).path().endsWith(QLatin1String(".m3u8"), Qt::CaseInsensitive);
+        if (!m_vod && !hls) {   // movies (seeking) and HLS (FFmpeg follows it) go straight to the provider
+            if (!m_softPath.isEmpty()) softRelay()->remove(m_softPath);
+            CastRelay::Source source;
+            source.url = m_url;
+            source.userAgent = m_userAgent;
+            source.contentType = QStringLiteral("video/mp2t");
+            source.shareLive = true;
+            m_softPath = softRelay()->add(source);
+            if (!m_softPath.isEmpty()) uri = QStringLiteral("http://127.0.0.1:%1%2").arg(softRelay()->port()).arg(m_softPath);
+        }
+        m_soft->start(uri, m_userAgent, m_vod ? m_startSeconds : 0);
+        return;
+    }
+#endif
     // Everything through Relay's stream relay, movies and episodes too: the
     // TV's player reconnects to a movie now and then, and asked straight at
     // the provider's stream server again it got a 509 (cut off after 20 to
@@ -176,6 +266,11 @@ void TvVideo::stop()
     m_url.clear();
     m_released = false;
     if (owns()) TvPlayer::instance()->unload();
+#ifdef RELAY_TV_SOFTVIDEO
+    if (m_soft) m_soft->stop();
+    if (!m_softPath.isEmpty()) { softRelay()->remove(m_softPath); m_softPath.clear(); }
+    m_softFrame = QImage();
+#endif
     setShowVideo(false);
     setPlaying(false);
     setBuffering(false);
@@ -253,7 +348,7 @@ void TvVideo::onEnded()
 
 void TvVideo::onFailed(const QString &message)
 {
-    qWarning().noquote() << "TV player:" << message;
+    qWarning().noquote() << (m_software ? "Tile:" : "TV player:") << message;
     // The TV's player reports one failure twice ("server error", then
     // "Network Error"). With a retry already waiting, the second report is
     // the same failure: taken as the retry failing, it showed the error and
@@ -269,7 +364,7 @@ void TvVideo::onFailed(const QString &message)
         setReconnecting(m_everStarted);
         setBuffering(true);
         m_reconnectTimer.start(1000 * m_attempt);
-        qInfo().noquote() << "TV player: trying" << safeAddress(m_url) << "again (" << m_attempt << "of" << limit << ")";
+        qInfo().noquote() << (m_software ? "Tile: trying" : "TV player: trying") << safeAddress(m_url) << "again (" << m_attempt << "of" << limit << ")";
         return;
     }
     setReconnecting(false);
@@ -292,6 +387,9 @@ void TvVideo::release()
     if (m_vod) m_startSeconds = m_position;
     qInfo().noquote() << "TV player: Relay is in the background; the video is let go";
     if (owns()) TvPlayer::instance()->unload();
+#ifdef RELAY_TV_SOFTVIDEO
+    if (m_soft) m_soft->stop();
+#endif
     setShowVideo(false);
 }
 
@@ -318,7 +416,7 @@ void TvVideo::itemChange(ItemChange change, const ItemChangeData &data)
 
 void TvVideo::trackGeometry()
 {
-    if (!owns() || width() <= 0 || height() <= 0) return;
+    if (m_software || !owns() || width() <= 0 || height() <= 0) return;
     const QRect rect = mapRectToScene(QRectF(0, 0, width(), height())).toAlignedRect() & QRect(0, 0, 1920, 1080);
     if (rect == m_lastRect || rect.isEmpty()) return;
     m_lastRect = rect;
@@ -338,6 +436,35 @@ QSGNode *TvVideo::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
         delete old;
         return nullptr;
     }
+    // A node of the other kind (software <-> the TV's player): start again.
+    if (old && m_textureNode != m_software) { delete old; old = nullptr; }
+    m_textureNode = m_software;
+#ifdef RELAY_TV_SOFTVIDEO
+    if (m_software) {
+        // Relay's own picture, fitted in the item keeping its shape.
+        if (m_soft) {
+            const qreal dpr = window() ? window()->effectiveDevicePixelRatio() : 1.0;
+            m_soft->setTargetSize(int(width() * dpr), int(height() * dpr));
+        }
+        auto *tex = static_cast<QSGSimpleTextureNode *>(old);
+        if (!tex) {
+            if (m_softFrame.isNull()) return nullptr;
+            tex = new QSGSimpleTextureNode;
+            tex->setOwnsTexture(true);
+            tex->setFiltering(QSGTexture::Linear);
+            m_softFrameNew = true;
+        }
+        if (m_softFrameNew && !m_softFrame.isNull()) {
+            tex->setTexture(window()->createTextureFromImage(m_softFrame));
+            m_softFrameNew = false;
+        }
+        const QSizeF src = m_softFrame.isNull() ? tex->texture()->textureSize() : QSizeF(m_softFrame.size());
+        const qreal s = qMin(width() / src.width(), height() / src.height());
+        const QSizeF fit = src * s;
+        tex->setRect(QRectF((width() - fit.width()) / 2, (height() - fit.height()) / 2, fit.width(), fit.height()));
+        return tex;
+    }
+#endif
     auto *node = static_cast<QSGGeometryNode *>(old);
     if (!node) {
         node = new QSGGeometryNode;

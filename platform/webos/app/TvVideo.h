@@ -11,6 +11,7 @@
 // Live channels that drop are reopened a few times, as mpv's player does.
 
 #include <QElapsedTimer>
+#include <QImage>
 #include <QQuickItem>
 #include <QTimer>
 #include <QVariantList>
@@ -44,6 +45,10 @@ class TvVideo : public QQuickItem
     Q_PROPERTY(QString preferredAudio READ preferredAudio WRITE setPreferredAudio NOTIFY pictureChanged)
     Q_PROPERTY(QString preferredSubtitles READ preferredSubtitles WRITE setPreferredSubtitles NOTIFY pictureChanged)
     Q_PROPERTY(QString defaultUserAgent MEMBER m_defaultUserAgent)
+    // Decoded on the TV's processor and drawn by Relay, not on the TV's player
+    // (multi-view's other tiles: the TV gives an app one player). Without
+    // sound. Needs a build with FFmpeg's decoders (RELAY_TV_SOFTVIDEO).
+    Q_PROPERTY(bool software READ software WRITE setSoftware NOTIFY softwareChanged)
 
 public:
     explicit TvVideo(QQuickItem *parent = nullptr);
@@ -97,8 +102,11 @@ public:
     void setPreferredAudio(const QString &code);
     QString preferredSubtitles() const { return m_prefSubs; }
     void setPreferredSubtitles(const QString &code);
+    bool software() const { return m_software; }
+    void setSoftware(bool on);
 
 signals:
+    void softwareChanged();
     void bufferingChanged();
     void reconnectingChanged();
     void playingChanged();
@@ -146,6 +154,12 @@ private:
     void onEnded();
 
     bool m_showVideo = false;
+    bool m_software = false;
+    class TvSoftDecoder *m_soft = nullptr;
+    QImage m_softFrame;             // the newest picture, for the next paint
+    QString m_softPath;             // its channel in the tiles' relay
+    bool m_softFrameNew = false;
+    bool m_textureNode = false;     // what updatePaintNode made last (render thread)
     bool m_buffering = false;
     bool m_playing = false;
     bool m_paused = false;

@@ -262,7 +262,7 @@ FocusScope {
         }
         RelayMenuItem {
             text: qsTr("Watch in multi-view")
-            visible: !Settings.tv   // one picture at a time on the TV
+            visible: Settings.twoPictures
             onTriggered: root.multiViewRequested(Channels.globalIndexAt(channelMenu.row))
         }
     }

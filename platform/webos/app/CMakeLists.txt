@@ -64,4 +64,19 @@ set_target_properties(relay PROPERTIES BUILD_RPATH "$ORIGIN/lib")
 # (ossl_lib_ctx_get_data, Nov 2026). The static libraries' functions also stay
 # inside Relay, so nothing the TV loads can call into them by mistake.
 target_link_options(relay PRIVATE "LINKER:--exclude-libs,ALL")
+
+# Multi-view's other tiles, decoded on the TV's processor (TvSoftDecoder): when
+# build-app.sh is given an FFmpeg with video decoders (build-ffmpeg.sh).
+set(FFMPEG_PREFIX "" CACHE PATH "FFmpeg built for the TV (build-ffmpeg.sh); empty: no software tiles")
+if(FFMPEG_PREFIX AND EXISTS ${FFMPEG_PREFIX}/lib/libswscale.a)
+    target_sources(relay PRIVATE TvSoftDecoder.cpp TvSoftDecoder.h)
+    target_compile_definitions(relay PRIVATE RELAY_TV_SOFTVIDEO)
+    target_include_directories(relay PRIVATE ${FFMPEG_PREFIX}/include)
+    target_link_libraries(relay PRIVATE
+        ${FFMPEG_PREFIX}/lib/libavformat.a ${FFMPEG_PREFIX}/lib/libavcodec.a ${FFMPEG_PREFIX}/lib/libswscale.a
+        ${FFMPEG_PREFIX}/lib/libswresample.a ${FFMPEG_PREFIX}/lib/libavutil.a ssl crypto z m)
+    message(STATUS "Multi-view tiles decoded on the TV: FFmpeg from ${FFMPEG_PREFIX}")
+else()
+    message(STATUS "Multi-view tiles decoded on the TV: off (no FFmpeg with swscale given)")
+endif()
 qt_import_qml_plugins(relay)

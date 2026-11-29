@@ -24,7 +24,10 @@ FocusScope {
     signal message(string text)
     signal pinRequested(string reason, var onOk)
 
-    readonly property int maxTiles: 4
+    // On the TV the selected tile plays on the TV's player and Relay decodes the
+    // other on the TV's processor: a third (a 1080p HEVC channel, say) kept the
+    // TV 96% busy and the tiles jumping.
+    readonly property int maxTiles: Settings.tv ? 2 : 4
     readonly property var layouts: ["auto", "stack", "row", "grid", "focus"]
     readonly property string layout: layouts.indexOf(Settings.multiviewLayout) >= 0 ? Settings.multiviewLayout : "auto"
     // Tile rectangles, plus one for the "add" slot when there's a free cell.
@@ -86,8 +89,8 @@ FocusScope {
             }
             list.push(t)
         }
+        selected = 0   // first: each tile is made knowing whether it's the selected one (on the TV, which player it uses)
         for (const t of list) tiles.append(t)
-        selected = 0
         opened = true
         grid.forceActiveFocus()
         hints.flash()
@@ -141,7 +144,7 @@ FocusScope {
         return tileRepeater.itemAt(selected)
     }
     function addTile() {
-        if (tiles.count >= maxTiles) { message(qsTr("Multi-view shows up to four channels")); return }
+        if (tiles.count >= maxTiles) { message(Settings.tv ? qsTr("Multi-view on the TV shows two channels") : qsTr("Multi-view shows up to four channels")); return }
         picker.open(-1)
     }
     function changeTile() {
@@ -413,6 +416,8 @@ FocusScope {
                     timeshiftMb: tile.isVod ? 64 : 0     // no pause buffer for channels
                     deinterlace: Settings.deinterlace
                     hardwareDecoding: Settings.hardwareDecoding
+                    // On the TV only the selected tile plays on the TV's player; the others are decoded by Relay.
+                    software: Settings.tv && !tile.isSelected
                     preferredAudio: Settings.audioLanguage
                     muted: !tile.isSelected || root.mainVideo.muted
                     volume: root.mainVideo.volume

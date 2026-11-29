@@ -97,6 +97,7 @@ Item {
             timeshiftMb: 0
             deinterlace: Settings.deinterlace
             hardwareDecoding: Settings.hardwareDecoding
+            software: Settings.tv   // the TV's player is the main picture's: Relay decodes this one
             preferredAudio: Settings.audioLanguage
             muted: true
             onPlaybackError: (m) => root.error = m

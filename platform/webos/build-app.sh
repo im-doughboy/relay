@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds Relay for webOS and packs it as an IPK.
-# Usage: platform/webos/build-app.sh <webos-sdk-dir> <out-dir> <qt-prefix> <qt-host-prefix>
+# Usage: platform/webos/build-app.sh <webos-sdk-dir> <out-dir> <qt-prefix> <qt-host-prefix> [<ffmpeg-prefix>]
 # <qt-prefix> is Qt built for the TV and <qt-host-prefix> the matching Qt tools
 # for this computer (build-qt.sh makes both). The SDK is openlgtv/buildroot-nc4's
 # arm-webos-linux-gnueabi_sdk-buildroot (run its relocate-sdk.sh once after unpacking).
@@ -8,6 +8,8 @@ set -euo pipefail
 [ $# -ge 4 ] || { sed -n '3p' "$0" >&2; exit 2; }
 SDK=$(cd "$1" && pwd); OUT=$(mkdir -p "$2" && cd "$2" && pwd)
 QT=$(cd "$3" && pwd); QT_HOST=$(cd "$4" && pwd)
+# Optional: FFmpeg built by build-ffmpeg.sh, for multi-view's tiles decoded on the TV.
+FF=""; [ $# -ge 5 ] && FF=$(cd "$5" && pwd)
 HERE=$(cd "$(dirname "$0")" && pwd)
 ID=com.imdoughboy.relay
 VER=$(sed -nE 's/^project\(Relay VERSION ([0-9.]+).*/\1/p' "$HERE/../../CMakeLists.txt")
@@ -19,7 +21,7 @@ APP=$STAGE/data/usr/palm/applications/$ID
 mkdir -p "$APP/lib" "$STAGE/data/usr/palm/packages/$ID" "$STAGE/control"
 
 "$QT/bin/qt-cmake" -S "$HERE/app" -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release \
-  -DQT_HOST_PATH="$QT_HOST" -DQT_HOST_PATH_CMAKE_DIR="$QT_HOST/lib/cmake" -DWEBOS_SYSROOT="$SR"
+  -DQT_HOST_PATH="$QT_HOST" -DQT_HOST_PATH_CMAKE_DIR="$QT_HOST/lib/cmake" -DWEBOS_SYSROOT="$SR" -DFFMPEG_PREFIX="$FF"
 cmake --build "$BUILD" --parallel
 cp "$BUILD/relay" "$APP/"
 cp "$BUILD/relay" "$OUT/relay.debug"   # unstripped, for reading crash addresses
