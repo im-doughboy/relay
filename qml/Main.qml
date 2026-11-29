@@ -95,6 +95,8 @@ Window {
     // big picture (again: close it). In a movie it pins the live channel.
     function togglePip() {
         if (pip.active) { pip.close(); toast.show(qsTr("Picture-in-picture closed")); return }
+        // The TV gives Relay one picture: a second channel would take it from the first.
+        if (Settings.tv) { toast.show(qsTr("Picture-in-picture needs a computer: the TV shows one picture at a time"), true); return }
         if (!Player.hasChannel) return
         pip.open(Player.currentIndex)
         if (Player.vodActive) { toast.show(qsTr("%1 in the corner · W closes it").arg(Player.currentName)); return }

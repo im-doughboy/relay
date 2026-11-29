@@ -150,7 +150,7 @@ Item {
         BarButton { icon: Icons.captions; label: qsTr("Captions"); shortcut: Keymap.label("captions"); showLabel: false; active: bar.captionsOn; onClicked: bar.captionsClicked() }
         BarButton { icon: Icons.options; label: qsTr("Picture and sound"); shortcut: "O"; showLabel: false; onClicked: bar.optionsClicked() }
         BarButton { icon: Icons.cast; label: bar.casting ? qsTr("Casting · stop or move it") : qsTr("Cast to a TV or Chromecast"); shortcut: Keymap.label("cast"); showLabel: false; active: bar.casting; onClicked: bar.castClicked() }
-        BarButton { icon: Icons.pip; label: bar.pipOn ? qsTr("Close picture-in-picture") : qsTr("Picture-in-picture"); shortcut: Keymap.label("pip"); showLabel: false; active: bar.pipOn; onClicked: bar.pipClicked() }
+        BarButton { visible: !Settings.tv; icon: Icons.pip; label: bar.pipOn ? qsTr("Close picture-in-picture") : qsTr("Picture-in-picture"); shortcut: Keymap.label("pip"); showLabel: false; active: bar.pipOn; onClicked: bar.pipClicked() }
         BarButton { icon: bar.muted ? Icons.muted : Icons.volume; label: bar.muted ? qsTr("Sound on") : qsTr("Mute (scroll for volume)"); shortcut: Keymap.label("mute"); showLabel: false; active: bar.muted; onClicked: bar.muteClicked() }
         // A TV is always full screen.
         BarButton { visible: !Settings.tv; icon: bar.fullscreen ? Icons.exitFullscreen : Icons.fullscreen; label: bar.fullscreen ? qsTr("Leave full screen") : qsTr("Full screen"); shortcut: Keymap.label("fullscreen"); showLabel: false; onClicked: bar.fullscreenClicked() }

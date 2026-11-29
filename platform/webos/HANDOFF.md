@@ -164,6 +164,19 @@ Checked on the TV with the owner's setup (a copy kept first, root-only, in
 `/media/developer/temp/relay-real-copy`): two playlist links, the TMDB key and Trakt moved, 9,391
 channels loaded, Trakt synced.
 
+Multi-view and picture-in-picture on the TV (29 November): every way in is hidden on the TV now
+(`openMultiView` and `togglePip` say why), because a second tile took the TV's picture from the
+first and left it black. Tested whether the TV gives an app a second hardware player (experiment
+patch kept outside the repo): a second `com.webos.media/load` with its own exported video window
+plays alone (decoder port 3), but loading the other drops the first without any event
+(`getPipelineState` answers false); both get "main_video" on port 3, and asking for
+`videoSinkType`/`audioSinkType` "sub" is ignored. So: one hardware decoder per app. The window
+can be placed anywhere (a corner works). TiviBro (a webOS web app) does two boxes by decoding the
+second in software with ffmpeg and sending JPEG frames. Relay's way would be FFmpeg decoding the
+extra tiles into textures directly (no JPEG step), at tile size and a lower rate. The owner wants
+that tried; it goes on the roadmap once it works. Test streams through the relay must be live
+(`shareLive`): as a plain file, the TV's player asks for a range at the end and fails.
+
 Next: "Works on an iPhone and an Android phone" (Android still to try), then Trakt with a built-in
 app code.
 
