@@ -9,6 +9,7 @@
 #include <QStringList>
 #include <QTimer>
 
+#include <functional>
 #include <memory>
 
 class QNetworkAccessManager;
@@ -72,6 +73,10 @@ public:
     static QByteArray rewritePlaylist(const QByteArray &playlist, const QUrl &base,
                                       const std::function<QString(const QString &)> &register_);
 
+
+signals:
+    // An MKV check (MkvFrontInfo) has its answer: requests holding their start resume.
+    void mkvResolved(const QString &token);
 private:
     struct Entry {
         Source source;
@@ -87,6 +92,12 @@ private:
         qint64 produced = 0;
         int lastAsked = -1;                      // newest HLS segment the receiver asked for
         bool remuxEnded = false;
+        // An MKV with its Info element at the end (see MkvFrontInfo): checked
+        // once before the first request, then patched in every answer.
+        enum class Mkv { Unchecked, Checking, Patched, AsIs } mkv = Mkv::Unchecked;
+        qint64 mkvAt = -1;
+        QByteArray mkvPatch;
+        QList<std::function<void()>> mkvWaiting;   // requests that came during the check
     };
     struct Waiting { QPointer<QTcpSocket> socket; QString token; qint64 since; };
 
@@ -94,8 +105,15 @@ private:
     void onConnection();
     void onRequest(QTcpSocket *socket, const QByteArray &head);
     void pipe(QTcpSocket *socket, const QString &token, const QString &url, const QByteArray &method,
-              const QHash<QByteArray, QByteArray> &headers, int hops = 0, int retries = 0, QString origin = QString());
+              const QHash<QByteArray, QByteArray> &headers, int hops = 0, int retries = 0, QString origin = QString(),
+              qint64 continueAt = -1, bool mkvCheck = false);
     void startFeed(const QString &token);
+    void checkMkv(const QString &token);
+    void mkvFetch(const Source &source, qint64 from, qint64 length, const std::function<void(QByteArray)> &done);
+    // From the file's start: nothing to do, or read the Info element (after
+    // `beforeRead`, which lets go of the provider: some allow one connection).
+    void mkvDecide(const QString &token, const QByteArray &head, const std::function<void()> &beforeRead = {});
+    void mkvChecked(const QString &token, Entry::Mkv result, qint64 at = -1, const QByteArray &patch = QByteArray());
     void serveShared(QTcpSocket *socket, const QString &token, const QByteArray &method,
                      const QHash<QByteArray, QByteArray> &headers);
     void closeListeners(Entry &e);
@@ -114,6 +132,8 @@ private:
     QNetworkAccessManager *m_net;
     int m_answerTimeoutMs = 10000;
     QHash<QString, Entry> m_entries;   // token -> stream
+    struct MkvKnown { Entry::Mkv result; qint64 at; QByteArray patch; };
+    QHash<QString, MkvKnown> m_mkvKnown;   // address -> what its check found (while Relay runs)
     QList<Waiting> m_waiting;          // playlist requests before there are segments
     QTimer m_waitTimer;
     QHostAddress m_listenAddress = QHostAddress::AnyIPv4;

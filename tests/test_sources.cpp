@@ -27,6 +27,7 @@
 #endif
 #include "cast/CastDevices.h"
 #include "cast/CastRelay.h"
+#include "cast/MkvFrontInfo.h"
 #include "cast/HlsJoiner.h"
 #include "cast/CastService.h"
 #ifdef RELAY_HAVE_LIBAV
@@ -2624,8 +2625,8 @@ private slots:
                 const QByteArray req = s->readAll();
                 if (!req.startsWith("GET ")) return;
                 if (++requests == 1) return;   // the first one: silence
-                if (req.startsWith("GET /movie/u/p/1.mkv ")) {
-                    s->write("HTTP/1.1 302 Found\r\nLocation: /stream/1.mkv?token=t\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                if (req.startsWith("GET /movie/u/p/1.mp4 ")) {
+                    s->write("HTTP/1.1 302 Found\r\nLocation: /stream/1.mp4?token=t\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
                 } else {
                     QVERIFY(req.contains("\r\nRange: bytes=100-"));
                     s->write("HTTP/1.1 206 Partial Content\r\nContent-Type: video/x-matroska\r\nContent-Range: bytes 100-104/105\r\n"
@@ -2637,7 +2638,7 @@ private slots:
         CastRelay relay;
         relay.setAnswerTimeout(300);
         CastRelay::Source movie;
-        movie.url = QStringLiteral("http://127.0.0.1:%1/movie/u/p/1.mkv").arg(provider.serverPort());
+        movie.url = QStringLiteral("http://127.0.0.1:%1/movie/u/p/1.mp4").arg(provider.serverPort());
         const QString path = relay.add(movie);
         QNetworkAccessManager net;
         QNetworkRequest req{QUrl(relay.urlFor(path, QHostAddress::LocalHost))};
@@ -2648,6 +2649,134 @@ private slots:
         QCOMPARE(r->readAll(), QByteArray("movie"));
         QCOMPARE(requests, 3);   // the silent one, then the playlist's address again and its redirect
         r->deleteLater();
+    }
+
+    // An MKV with its Info element at the end (HandBrake): the relay moves it
+    // into the padding in front, without changing the file's size or any
+    // position in it, so a TV that reads only the front knows the length.
+    void cast_mkv_info_moved_to_front()
+    {
+        // EBML: ID bytes, an 8-byte size, the data.
+        auto el = [](const QByteArray &id, const QByteArray &data) {
+            QByteArray size(8, '\0');
+            quint64 v = quint64(data.size()) | (quint64(1) << 56);
+            for (int i = 7; i >= 0; --i) { size[i] = char(v & 0xFF); v >>= 8; }
+            return id + size + data;
+        };
+        auto num = [](quint64 v, int bytes) {
+            QByteArray b(bytes, '\0');
+            for (int i = bytes - 1; i >= 0; --i) { b[i] = char(v & 0xFF); v >>= 8; }
+            return b;
+        };
+        const QByteArray idInfo = QByteArray::fromHex("1549a966");
+        const QByteArray info = el(idInfo, el(QByteArray::fromHex("2ad7b1"), num(1000000, 3))
+                                           + el(QByteArray::fromHex("4489"), QByteArray::fromHex("4155fd7380000000")));
+        auto file = [&](bool infoAtEnd) {
+            const QByteArray header = el(QByteArray::fromHex("1a45dfa3"), el(QByteArray::fromHex("4282"), "matroska"));
+            const QByteArray padding = el(QByteArray::fromHex("ec"), QByteArray(500, '\0'));
+            const QByteArray cluster = el(QByteArray::fromHex("1f43b675"), QByteArray(100000, 'v'));   // past the 64 KB checked
+            const QByteArray cues = el(QByteArray::fromHex("1c53bb6b"), QByteArray(300, 'c'));
+            auto seekHead = [&](quint64 infoPos) {
+                return el(QByteArray::fromHex("114d9b74"), el(QByteArray::fromHex("4dbb"),
+                          el(QByteArray::fromHex("53ab"), idInfo) + el(QByteArray::fromHex("53ac"), num(infoPos, 8))));
+            };
+            const qint64 seekLen = seekHead(0).size();
+            const QByteArray body = infoAtEnd
+                ? seekHead(quint64(seekLen + padding.size() + cluster.size() + cues.size())) + padding + cluster + cues + info
+                : seekHead(quint64(seekLen)) + info + padding + cluster + cues;
+            return header + QByteArray::fromHex("1853806701ffffffffffffff") + body;   // a Segment of unknown size
+        };
+        const QByteArray late = file(true), early = file(false);
+        const qint64 voidAt = late.indexOf(QByteArray::fromHex("ec01000000000001f4"));
+        QVERIFY(voidAt > 0);
+
+        // The plan and the patch.
+        const MkvFrontInfo::Plan plan = MkvFrontInfo::plan(late.left(2000));
+        QVERIFY(plan.needed);
+        QCOMPARE(plan.voidAt, voidAt);
+        QCOMPARE(plan.infoAt, qint64(late.size() - info.size()));
+        QCOMPARE(plan.voidSize, qint64(509));
+        const QByteArray patch = MkvFrontInfo::patch(plan, late.mid(int(plan.infoAt), 4096));
+        QCOMPARE(patch.size(), 509);
+        QVERIFY(patch.startsWith(info));
+        QCOMPARE(quint8(patch.at(info.size())), quint8(0xEC));
+        QVERIFY(!MkvFrontInfo::plan(early.left(2000)).needed);       // already in front
+        QVERIFY(MkvFrontInfo::patch(plan, QByteArray("not info")).isEmpty());
+        QByteArray expected = late;
+        expected.replace(int(voidAt), patch.size(), patch);
+
+        // Through the relay, whole and from the middle of the padding.
+        QHash<QString, QByteArray> files{{"/stream/late.mkv", late}, {"/stream/early.mkv", early}, {"/stream/late.mp4", late}};
+        // One connection at a time, like providers that answer a second with 509.
+        int requests = 0, open = 0, refused = 0;
+        QTcpServer provider;
+        QVERIFY(provider.listen(QHostAddress::LocalHost));
+        connect(&provider, &QTcpServer::newConnection, this, [&] {
+            QTcpSocket *sock = provider.nextPendingConnection();
+            ++open;
+            connect(sock, &QTcpSocket::disconnected, sock, [&, sock] { --open; sock->deleteLater(); });
+            connect(sock, &QTcpSocket::readyRead, sock, [&, sock] {
+                const QByteArray req = sock->readAll();
+                if (!req.startsWith("GET ")) return;
+                ++requests;
+                if (open > 1) {
+                    ++refused;
+                    sock->write("HTTP/1.1 509 Bandwidth Limit Exceeded\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                    sock->disconnectFromHost();
+                    return;
+                }
+                const QByteArray asked = req.split(' ').value(1);
+                if (asked.startsWith("/movie/")) {   // the playlist's server sends it to a stream server
+                    sock->write("HTTP/1.1 302 Found\r\nLocation: /stream/" + asked.mid(7) + "\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                    sock->disconnectFromHost();
+                    return;
+                }
+                const QByteArray body = files.value(QString::fromLatin1(asked));
+                qint64 from = 0, to = body.size() - 1;
+                const int r = req.indexOf("Range: bytes=");
+                if (r >= 0) {
+                    const QList<QByteArray> range = req.mid(r + 13, req.indexOf("\r\n", r) - r - 13).split('-');
+                    from = range.value(0).toLongLong();
+                    if (!range.value(1).isEmpty()) to = qMin(to, range.value(1).toLongLong());
+                }
+                const QByteArray part = body.mid(int(from), int(to - from + 1));
+                sock->write((r >= 0 ? "HTTP/1.1 206 Partial Content\r\nContent-Range: bytes " + QByteArray::number(from) + '-'
+                                          + QByteArray::number(to) + '/' + QByteArray::number(body.size())
+                                    : QByteArray("HTTP/1.1 200 OK")) + "\r\nContent-Type: video/x-matroska\r\nContent-Length: "
+                            + QByteArray::number(part.size()) + "\r\nConnection: close\r\n\r\n" + part);
+                sock->disconnectFromHost();
+            });
+        });
+        CastRelay relay;
+        auto get = [&](const QString &path, const QByteArray &range) {
+            QNetworkAccessManager net;
+            QNetworkRequest req{QUrl(relay.urlFor(path, QHostAddress::LocalHost))};
+            if (!range.isEmpty()) req.setRawHeader("Range", range);
+            QNetworkReply *r = net.get(req);
+            QSignalSpy done(r, &QNetworkReply::finished);
+            done.wait(5000);
+            r->deleteLater();
+            return r->readAll();
+        };
+        CastRelay::Source src;
+        src.url = QStringLiteral("http://127.0.0.1:%1/movie/late.mkv").arg(provider.serverPort());
+        const QString path = relay.add(src);
+        QCOMPARE(get(path, {}), expected);
+        QCOMPARE(requests, 6);   // each through a redirect: the movie (its start checked, then let go), Info, the rest
+        QCOMPARE(refused, 0);    // never two at once
+        QCOMPARE(get(path, "bytes=" + QByteArray::number(voidAt + 100) + "-"), expected.mid(int(voidAt + 100)));
+        QCOMPARE(requests, 8);                                             // checked once
+        // Played again (a new stream of the same address): known, no check.
+        QCOMPARE(get(relay.add(src), "bytes=0-"), expected);
+        QCOMPARE(requests, 10);
+        src.url = QStringLiteral("http://127.0.0.1:%1/movie/early.mkv").arg(provider.serverPort());
+        requests = 0;
+        QCOMPARE(get(relay.add(src), {}), early);                          // nothing to do
+        QCOMPARE(requests, 2);                                             // and nothing extra asked
+        src.url = QStringLiteral("http://127.0.0.1:%1/movie/late.mp4").arg(provider.serverPort());
+        requests = 0;
+        QCOMPARE(get(relay.add(src), {}), late);                           // not an MKV: not looked at
+        QCOMPARE(requests, 2);
     }
 
     // A Fire TV (or anything else) added as a Chromecast: say what it is.

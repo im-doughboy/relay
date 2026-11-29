@@ -66,8 +66,18 @@ length of 8.8 to 10 s (`sourceInfo.programInfo[0].duration`). Relay believed it:
 screen, seeking clamped to 9 s, and the movie saved as watched, so it left Continue watching and
 didn't resume. `TvVideo` now ignores a length under 2 minutes (and one playback has passed), and
 QML uses `win.vodLength`: the player's length, else `Player.vod.length`, the catalogue's running
-time (`VodService::playback`, from "1 h 36 min"). Still open: the TV's player can't seek in such
-a file itself (asked for 2:00 it reads from the start), so resuming it starts at the beginning.
+time (`VodService::playback`, from "1 h 36 min").
+
+Why the TV misreads them: HandBrake/libavformat wrote the Info element (timestamp scale, duration)
+at the very end, after Cues; the SeekHead at the front points to it. The TV's player only uses an
+Info before the first Cluster. The relay fixes that in flight (`src/cast/MkvFrontInfo`,
+`CastRelay::pipe`): it checks an MKV's first 64 KB of the first answer (held back meanwhile), and
+when Info is behind the first Cluster it lets go of that request (providers allow one
+connection), reads Info, writes it over the Void padding after Tracks, and goes on from 64 KB with
+a ranged request. Size and positions stay the same; the SeekHead (with its CRC-32) isn't touched.
+The check follows redirects. Checked on the TV: the movie reports 5762382 ms, resumes and seeks
+(start 9.8 s instead of ~5 s the first time); a normal MKV starts as fast as before (3.8 s, no
+extra request); results are remembered per address while Relay runs.
 Each video's first player messages are logged now (`sourceInfo` included), not each kind once
 per run.
 

@@ -18,10 +18,12 @@ under **What's new** when it offers the update. Write it for the people using Re
   after a start was the risky one), and a crash no longer leaves a copy of Relay's memory behind:
   hundreds of megabytes each, they had filled the TV's app storage. Ones left from before are
   removed when Relay starts.
-- **On the LG TV, movies the TV misreads keep their place:** for some files the TV says a
-  90-minute movie lasts a few seconds. Relay now uses the catalogue's running time instead, so
-  the time shows right, Continue watching keeps your place, and the movie isn't marked watched
-  early.
+- **On the LG TV, movies the TV misread play properly:** some MKV files (made with HandBrake)
+  keep their length and timing at the very end, and the TV's player said a 90-minute movie lasted
+  a few seconds: it couldn't seek or pick up where you left off, and the movie was marked watched
+  early. Relay now hands the TV those details at the start of the file as it plays, so the length,
+  seeking and resuming work. If the TV still gives a length that can't be right, Relay uses the
+  catalogue's running time. Casting such files to a TV works the same way.
 - **On the LG TV, the keyboard opens when you press OK** in a text box instead of as soon as one
   is selected, so it no longer covers the screen. Search still opens it straight away.
 

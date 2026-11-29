@@ -72,6 +72,7 @@ add_library(relay_core STATIC
     src/third_party/qrcodegen/qrcodegen.hpp src/third_party/qrcodegen/qrcodegen.cpp
     src/cast/TsSegmenter.h        src/cast/TsSegmenter.cpp
     src/cast/CastRelay.h          src/cast/CastRelay.cpp
+    src/cast/MkvFrontInfo.h       src/cast/MkvFrontInfo.cpp
     src/cast/HlsJoiner.h          src/cast/HlsJoiner.cpp
     src/cast/CastDevices.h        src/cast/CastDevices.cpp
     src/cast/CastService.h        src/cast/CastService.cpp

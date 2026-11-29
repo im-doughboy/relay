@@ -1,4 +1,5 @@
 #include "CastRelay.h"
+#include "MkvFrontInfo.h"
 #include "HlsJoiner.h"
 
 #include "TsSegmenter.h"
@@ -313,14 +314,48 @@ void CastRelay::onRequest(QTcpSocket *socket, const QByteArray &head)
 }
 
 void CastRelay::pipe(QTcpSocket *socket, const QString &token, const QString &url, const QByteArray &method,
-                     const QHash<QByteArray, QByteArray> &headers, int hops, int retries, QString origin)
+                     const QHash<QByteArray, QByteArray> &headers, int hops, int retries, QString origin, qint64 continueAt,
+                     bool mkvCheck)
 {
     if (origin.isEmpty()) origin = url;
     const Source source = m_entries.value(token).source;
+    // An MKV movie: its layout is checked once (MkvFrontInfo). The first
+    // request from the start is checked on its own first 64 KB, held back
+    // until then; requests meanwhile wait for the result.
+    auto entry = m_entries.find(token);
+    bool checkHere = mkvCheck;   // carried through redirects and retries
+    if (continueAt < 0 && entry != m_entries.end() && hops == 0 && retries == 0 && !source.shareLive && !source.joinHls && !source.remux
+        && (QUrl(url).path().endsWith(QLatin1String(".mkv"), Qt::CaseInsensitive) || source.contentType.contains(QLatin1String("matroska")))) {
+        if (entry->mkv == Entry::Mkv::Unchecked && m_mkvKnown.contains(source.url)) {
+            const MkvKnown known = m_mkvKnown.value(source.url);
+            entry->mkv = known.result;
+            entry->mkvAt = known.at;
+            entry->mkvPatch = known.patch;
+        }
+        const QByteArray range = headers.value("range").trimmed();
+        const bool fromStart = range.isEmpty() || range == "bytes=0-";
+        if (entry->mkv == Entry::Mkv::Unchecked && fromStart && method == "GET") {
+            entry->mkv = Entry::Mkv::Checking;
+            checkHere = true;
+        } else if (entry->mkv == Entry::Mkv::Unchecked || entry->mkv == Entry::Mkv::Checking) {
+            QPointer<QTcpSocket> waiting(socket);
+            entry->mkvWaiting << [this, waiting, token, url, method, headers] {
+                if (waiting) pipe(waiting, token, url, method, headers, 0, 0, QString());
+            };
+            if (entry->mkv == Entry::Mkv::Unchecked) { entry->mkv = Entry::Mkv::Checking; checkMkv(token); }
+            return;
+        }
+    }
+    struct MkvState { bool checking = false, asked = false, ended = false, handedOver = false; QByteArray held; qint64 at = -1; QByteArray patch; };
+    auto mkv = std::make_shared<MkvState>();
+    mkv->checking = checkHere;
+    if (!checkHere && entry != m_entries.end() && entry->mkv == Entry::Mkv::Patched) { mkv->at = entry->mkvAt; mkv->patch = entry->mkvPatch; }
+    auto offset = std::make_shared<qint64>(qMax<qint64>(0, continueAt));   // where in the file the next byte sent is
     QNetworkRequest req{QUrl(url)};
     if (!source.userAgent.isEmpty()) req.setRawHeader("User-Agent", source.userAgent.toUtf8());
     if (!source.referrer.isEmpty()) req.setRawHeader("Referer", source.referrer.toUtf8());
-    if (headers.contains("range")) req.setRawHeader("Range", headers.value("range"));
+    if (continueAt >= 0) req.setRawHeader("Range", "bytes=" + QByteArray::number(continueAt) + '-');
+    else if (headers.contains("range")) req.setRawHeader("Range", headers.value("range"));
     // Redirects are followed here, each as a request of its own: Qt doesn't
     // keep the read limit below on the request after a redirect, and Relay
     // then read the whole movie ahead of the player (25 MB a second on the
@@ -344,15 +379,62 @@ void CastRelay::pipe(QTcpSocket *socket, const QString &token, const QString &ur
     });
     answerTimer->start(m_answerTimeoutMs);
     auto playlistBody = std::make_shared<QByteArray>();
-    auto pump = [up, sock, state] {
-        if (!sock || *state != 1) return;
-        while (up->bytesAvailable() > 0 && sock->bytesToWrite() < kSocketHighWater)
-            sock->write(up->read(256 * 1024));
+    // Everything sent to the player goes through here (with the MKV patch).
+    auto send = [sock, offset, mkv](QByteArray chunk) {
+        if (mkv->at >= 0) MkvFrontInfo::apply(chunk, *offset, mkv->at, mkv->patch);
+        *offset += chunk.size();
+        sock->write(chunk);
     };
+    auto pump = [this, up, sock, state, send, mkv, token, origin, headers] {
+        if (!sock || *state != 1) return;
+        if (mkv->checking) {   // this answer's start decides the MKV check
+            if (mkv->held.size() < 64 * 1024) mkv->held += up->read(64 * 1024 - mkv->held.size());
+            if (mkv->held.size() < 64 * 1024 && up->isRunning()) return;   // more to come
+            const auto it = m_entries.find(token);
+            if (it == m_entries.end()) { if (mkv->ended) up->deleteLater(); return; }   // the stream was let go
+            if (it->mkv == Entry::Mkv::Checking) {   // mkvResolved brings this back
+                if (!mkv->asked) {
+                    mkv->asked = true;
+                    // Reading Info needs the provider to ourselves: this answer
+                    // stops here and goes on from after the held bytes.
+                    QPointer<QNetworkReply> upGuard(up);
+                    mkvDecide(token, mkv->held, [upGuard, mkv] {
+                        if (mkv->ended || !upGuard) return;
+                        mkv->handedOver = true;
+                        upGuard->abort();
+                    });
+                }
+                return;
+            }
+            mkv->checking = false;
+            if (it->mkv == Entry::Mkv::Patched) { mkv->at = it->mkvAt; mkv->patch = it->mkvPatch; }
+            const qint64 heldEnd = mkv->held.size();
+            send(std::exchange(mkv->held, QByteArray()));
+            if (mkv->handedOver) {   // the rest from a request of its own (no headers again)
+                pipe(sock, token, origin, "GET", headers, 0, 0, QString(), heldEnd);
+                return;
+            }
+            if (mkv->ended) {   // the whole answer came during the check
+                send(up->readAll());
+                sock->disconnectFromHost();
+                up->deleteLater();
+                return;
+            }
+        }
+        while (up->bytesAvailable() > 0 && sock->bytesToWrite() < kSocketHighWater)
+            send(up->read(256 * 1024));
+    };
+    if (checkHere)   // the socket, not `up`: up may be let go during the check
+        connect(this, &CastRelay::mkvResolved, socket, [token, pump](const QString &t) { if (t == token) pump(); });
     connect(up, &QNetworkReply::metaDataChanged, this, [=] {
         if (!sock || *state != 0) return;
         const int status = up->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         if (status >= 300 && status < 400) return;               // following a redirect
+        if (continueAt >= 0) {   // the rest of an answer already under way
+            if (status != 206) { up->abort(); sock->disconnectFromHost(); return; }
+            *state = 1;
+            return;
+        }
         QByteArray type = up->header(QNetworkRequest::ContentTypeHeader).toByteArray();
         if (looksLikePlaylist(type, up->url())) { *state = 2; return; }
         if (type.isEmpty() || type.startsWith("application/octet-stream")) {
@@ -372,6 +454,8 @@ void CastRelay::pipe(QTcpSocket *socket, const QString &token, const QString &ur
         h += "Connection: close\r\n\r\n";
         sock->write(h);
         *state = 1;
+        // Where this answer starts in the file: "Content-Range: bytes 1000-1999/5000".
+        if (status == 206) *offset = up->rawHeader("Content-Range").mid(6).split('-').value(0).trimmed().toLongLong();
         qInfo().noquote() << QStringLiteral("Cast: answered %1 with %2, %3%4").arg(QString::fromLatin1(method))
                                  .arg(status == 206 ? 206 : status >= 400 ? status : 200).arg(QString::fromLatin1(type),
                                       up->hasRawHeader("Content-Length") ? QStringLiteral(", ") + QString::fromLatin1(up->rawHeader("Content-Length")) + QStringLiteral(" bytes") : QStringLiteral(", live"));
@@ -384,6 +468,12 @@ void CastRelay::pipe(QTcpSocket *socket, const QString &token, const QString &ur
     if (socket) connect(socket, &QTcpSocket::bytesWritten, up, [pump] { pump(); });
     connect(socket, &QTcpSocket::disconnected, up, [up] { if (up->isRunning()) up->abort(); });
     connect(up, &QNetworkReply::finished, this, [=] {
+        if (mkv->handedOver) { up->deleteLater(); return; }   // let go for the Info read; the rest comes separately
+        if (mkv->checking && *state == 1 && sock) {   // finished during the MKV check: pump ends it
+            mkv->ended = true;
+            pump();
+            return;
+        }
         up->deleteLater();
         if (!sock) return;
         if (*state == 2) {
@@ -404,7 +494,7 @@ void CastRelay::pipe(QTcpSocket *socket, const QString &token, const QString &ur
             if (*noAnswer) {
                 if (retries < 2) {
                     qWarning().noquote() << "Cast: the provider didn't answer in" << m_answerTimeoutMs / 1000 << "s; asking again";
-                    pipe(sock, token, origin, method, headers, 0, retries + 1, origin);
+                    pipe(sock, token, origin, method, headers, 0, retries + 1, origin, continueAt, checkHere);
                     return;
                 }
                 qWarning().noquote() << "Cast: the provider didn't answer";
@@ -417,7 +507,7 @@ void CastRelay::pipe(QTcpSocket *socket, const QString &token, const QString &ur
                 // Never from https to http (as Qt's NoLessSafeRedirectPolicy), at most 5 hops.
                 const bool lessSafe = up->url().scheme() == QLatin1String("https") && to.scheme() != QLatin1String("https");
                 if (hops < 5 && !lessSafe && (to.scheme() == QLatin1String("http") || to.scheme() == QLatin1String("https"))) {
-                    pipe(sock, token, to.toString(), method, headers, hops + 1, retries, origin);
+                    pipe(sock, token, to.toString(), method, headers, hops + 1, retries, origin, continueAt, checkHere);
                     return;
                 }
                 qWarning().noquote() << "Cast: not following the provider's redirect"
@@ -431,9 +521,80 @@ void CastRelay::pipe(QTcpSocket *socket, const QString &token, const QString &ur
         }
         if (method == "HEAD") return;   // answered and closed already
         // Whatever's left, then close once it has gone out.
-        sock->write(up->readAll());
+        send(up->readAll());
         sock->disconnectFromHost();
     });
+}
+
+// ---- MKV with its Info at the end (see MkvFrontInfo) -------------------------------------------
+
+// A small piece of the file: done(bytes), empty when it can't be had.
+void CastRelay::mkvFetch(const Source &source, qint64 from, qint64 length, const std::function<void(QByteArray)> &done)
+{
+    {
+        QNetworkRequest req{QUrl(source.url)};
+        if (!source.userAgent.isEmpty()) req.setRawHeader("User-Agent", source.userAgent.toUtf8());
+        if (!source.referrer.isEmpty()) req.setRawHeader("Referer", source.referrer.toUtf8());
+        req.setRawHeader("Range", "bytes=" + QByteArray::number(from) + '-' + QByteArray::number(from + length - 1));
+        req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+        req.setTransferTimeout(6000);   // a provider that says nothing: no fix, the movie as it is
+        QNetworkReply *r = m_net->get(req);
+        auto got = std::make_shared<QByteArray>();
+        auto ended = std::make_shared<bool>(false);
+        auto end = [r, got, ended, done, from, length] {
+            if (*ended) return;
+            *ended = true;
+            const int status = r->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+            QByteArray data = *got;
+            if (status != 206 && !(status == 200 && from == 0)) data.clear();   // not the part asked for
+            if (r->isRunning()) r->abort();
+            r->deleteLater();
+            done(data.left(int(length)));
+        };
+        connect(r, &QNetworkReply::readyRead, this, [r, got, length, end] {
+            *got += r->readAll();
+            if (got->size() >= length) end();
+        });
+        connect(r, &QNetworkReply::finished, this, [r, got, end] { *got += r->readAll(); end(); });
+    }
+}
+
+// The check on its own, for a first request that doesn't start at the start.
+void CastRelay::checkMkv(const QString &token)
+{
+    mkvFetch(m_entries.value(token).source, 0, 64 * 1024, [this, token](const QByteArray &head) { mkvDecide(token, head); });
+}
+
+// From the file's first bytes: nothing to do, or read the Info element and patch.
+void CastRelay::mkvDecide(const QString &token, const QByteArray &head, const std::function<void()> &beforeRead)
+{
+    if (!m_entries.contains(token)) return;
+    const MkvFrontInfo::Plan plan = MkvFrontInfo::plan(head);
+    if (!plan.needed) { mkvChecked(token, Entry::Mkv::AsIs); return; }
+    if (beforeRead) beforeRead();
+    mkvFetch(m_entries.value(token).source, plan.infoAt, 4096, [this, token, plan](const QByteArray &atInfo) {
+        if (!m_entries.contains(token)) return;
+        const QByteArray patch = MkvFrontInfo::patch(plan, atInfo);
+        if (patch.isEmpty()) mkvChecked(token, Entry::Mkv::AsIs);
+        else mkvChecked(token, Entry::Mkv::Patched, plan.voidAt, patch);
+    });
+}
+
+void CastRelay::mkvChecked(const QString &token, Entry::Mkv result, qint64 at, const QByteArray &patch)
+{
+    auto it = m_entries.find(token);
+    if (it == m_entries.end()) return;
+    it->mkv = result;
+    it->mkvAt = at;
+    it->mkvPatch = patch;
+    if (m_mkvKnown.size() > 200) m_mkvKnown.clear();
+    m_mkvKnown.insert(it->source.url, {result, at, patch});
+    if (result == Entry::Mkv::Patched)
+        qInfo().noquote() << "Cast: this MKV keeps its length and timing at the end; the player gets them at the front";
+    const QList<std::function<void()>> waiting = std::move(it->mkvWaiting);
+    it->mkvWaiting.clear();
+    for (const auto &go : waiting) go();
+    emit mkvResolved(token);
 }
 
 // ---- live HLS -> one MPEG-TS stream (TVs that don't play HLS) ------------------------------------
