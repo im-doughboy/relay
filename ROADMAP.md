@@ -112,6 +112,15 @@ Done when: a movie stopped on the TV shows in Continue watching on the computer 
 | Relay on LG TVs | The webOS port: same screens and settings, the TV's own player, a Homebrew Channel repository, updates from inside Relay. |
 | Launch links | Open Relay on a channel, the guide or a search from other apps (`relay://` on Windows, launch parameters on the TV). |
 
+## After 1.0: Android
+
+Relay on Android phones, tablets, Android TV, Google TV and Fire TV, from the same code. Qt 6
+supports Android officially and mpv runs there with hardware decoding, so the screens and the
+player carry over. New work: building mpv and FFmpeg for Android, packaging and signing, logins in
+Android's secure store, the app going to the background, a recordings folder, and Google Play and
+Amazon Appstore review (plus an APK to sideload). It shares the TV work (remote-only navigation,
+background handling) with webOS, so it can start alongside the webOS release.
+
 ## Later
 
 **Sports, My teams and My area (agreed, ship together):**
@@ -128,6 +137,15 @@ Done when: a movie stopped on the TV shows in Continue watching on the computer 
   (Open-Meteo). Shares 0.9's local-station matching and My teams' corner alerts. Later on:
   breaking-news alerts from the guide, the temperature in the info bar, a morning view and an idle
   screen.
+
+**Samsung TVs (research first):** Samsung only opens web apps to developers on its TVs, Qt no
+longer supports Tizen, and there is no dependable root like LG's, so Relay can't be built for it
+the way it is for webOS. Options: a separate web app with Samsung's own player (AVPlay), or Relay's
+code compiled to WebAssembly (which can't run the relay or the phone servers). Installed with
+Developer Mode and TizenBrew, or through Samsung's store. Start with a small test app that plays
+one channel, as the webOS port did. Test TV: Samsung UN58TU700DFXZA (2020), software
+T-KSU2EAKUC-2310.0. Until then, Samsung owners can cast from Relay on a PC or use the Android
+version on a streaming stick.
 
 Other ideas: your own media (SMB, DLNA, WebDAV), user profiles, radio channels, waking the PC for recordings, matching the screen's frame
 rate, subtitles when casting, and movie details without a TMDB token (needs a decision about
