@@ -46,19 +46,19 @@ struct SavedSource {
 // files (quick to read anyway), and, on a computer that keeps playlist
 // addresses in its credential store, an address without a login Relay
 // knows, since its channels' addresses may carry the same token.
-bool savedSourceFor(const AppSettings *s, SavedSource *out)
+bool savedSourceFor(const AppSettings::Source &s, SavedSource *out)
 {
     QString description;
-    if (s->sourceType() == QLatin1String("xtream")) {
-        if (s->xtreamOutput() == QLatin1String("portal") || s->xtreamServer().trimmed().isEmpty()) return false;
-        out->login.server = s->xtreamServer();
-        out->login.username = s->xtreamUser();
-        out->login.password = s->xtreamPassword();
-        out->login.output = s->xtreamOutput();
+    if (s.type == QLatin1String("xtream")) {
+        if (s.output == QLatin1String("portal") || s.server.trimmed().isEmpty()) return false;
+        out->login.server = s.server;
+        out->login.username = s.user;
+        out->login.password = s.password;
+        out->login.output = s.output;
         description = QStringLiteral("xtream\n%1\n%2")
                           .arg(XtreamParser::normalizeServer(out->login.server).toString(), out->login.output);
-    } else if (s->sourceType() == QLatin1String("m3u")) {
-        const QString location = s->m3uLocation().trimmed();
+    } else if (s.type == QLatin1String("m3u")) {
+        const QString location = s.m3u.trimmed();
         const QUrl url = QUrl::fromUserInput(location, QString(), QUrl::AssumeLocalFile);
         if (location.isEmpty() || url.isLocalFile()) return false;
         if (!XtreamParser::credentialsFromPlaylistUrl(url, &out->login)) {
@@ -365,11 +365,21 @@ void Session::reload()
     // new list in the background.
     const QString path = savedPath();
     SavedSource saved;
-    if (!path.isEmpty() && QFile::exists(path) && savedSourceFor(m_settings, &saved)) {
+    if (!path.isEmpty() && QFile::exists(path) && savedSourceFor(m_settings->source(m_settings->activeId()), &saved)) {
         m_playlists->loadSaved(path, saved.key, saved.secrets, saved.login, [this] { loadFresh(); });
         return;
     }
     loadFresh();
+}
+
+bool Session::loadSavedChannels(const AppSettings::Source &source, const QString &dataDir, const QString &id,
+                                PlaylistService *loader, std::function<void()> none)
+{
+    const QString path = storageDir(dataDir, id) + QStringLiteral("/channels.saved");
+    SavedSource saved;
+    if (!QFile::exists(path) || !savedSourceFor(source, &saved)) return false;
+    loader->loadSaved(path, saved.key, saved.secrets, saved.login, std::move(none));
+    return true;
 }
 
 void Session::loadFresh()
@@ -400,7 +410,7 @@ void Session::saveChannels(const PlaylistResult &result)
     const QString path = savedPath();
     SavedSource saved;
     if (path.isEmpty() || result.channels.isEmpty() || !result.portalAccount.isEmpty()
-        || !savedSourceFor(m_settings, &saved))
+        || !savedSourceFor(m_settings->source(m_settings->activeId()), &saved))
         return;
     PlaylistResult copy = result;
     // With a login the server lists the movies and series itself (VodService).

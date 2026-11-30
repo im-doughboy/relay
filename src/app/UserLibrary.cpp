@@ -74,6 +74,13 @@ void UserLibrary::load()
     for (const QJsonValue &v : o.value(QLatin1String("lockedChannels")).toArray()) m_lockedChannels.insert(v.toString());
     for (const QJsonValue &v : o.value(QLatin1String("lockedGroups")).toArray()) m_lockedGroups.insert(v.toString());
     for (const QJsonValue &v : o.value(QLatin1String("lockedVodCategories")).toArray()) m_lockedVod.insert(v.toString());
+    auto readSets = [&](const char *name, QHash<QString, QSet<QString>> *out) {
+        const QJsonObject m = o.value(QLatin1String(name)).toObject();
+        for (auto it = m.constBegin(); it != m.constEnd(); ++it)
+            for (const QJsonValue &v : it.value().toArray()) (*out)[it.key()].insert(v.toString());
+    };
+    readSets("linkedCopies", &m_linkedCopies);
+    readSets("refusedCopies", &m_refusedCopies);
     const QJsonObject progress = o.value(QLatin1String("vodProgress")).toObject();
     for (auto it = progress.constBegin(); it != progress.constEnd(); ++it)
         m_vodProgress.insert(it.key(), it.value().toObject().toVariantMap());
@@ -136,6 +143,14 @@ void UserLibrary::saveNow()
     o.insert(QStringLiteral("lockedChannels"), list(m_lockedChannels));
     o.insert(QStringLiteral("lockedGroups"), list(m_lockedGroups));
     o.insert(QStringLiteral("lockedVodCategories"), list(m_lockedVod));
+    auto writeSets = [&list](const QHash<QString, QSet<QString>> &in) {
+        QJsonObject m;
+        for (auto it = in.constBegin(); it != in.constEnd(); ++it)
+            if (!it.value().isEmpty()) m.insert(it.key(), list(it.value()));
+        return m;
+    };
+    o.insert(QStringLiteral("linkedCopies"), writeSets(m_linkedCopies));
+    o.insert(QStringLiteral("refusedCopies"), writeSets(m_refusedCopies));
     QJsonObject progress;
     for (auto it = m_vodProgress.constBegin(); it != m_vodProgress.constEnd(); ++it)
         progress.insert(it.key(), QJsonObject::fromVariantMap(it.value()));
@@ -401,6 +416,14 @@ void UserLibrary::setVodCategoryLocked(const QString &key, bool locked)
     if (setIn(m_lockedVod, key, locked)) scheduleSave();
 }
 
+void UserLibrary::setCopyLink(const QString &key, const QString &copy, bool linked)
+{
+    if (key.isEmpty() || copy.isEmpty()) return;
+    const bool a = setIn(m_linkedCopies[key], copy, linked);
+    const bool b = setIn(m_refusedCopies[key], copy, !linked);
+    if (a || b) scheduleSave();
+}
+
 void UserLibrary::setPath(const QString &path)
 {
     if (path == m_path) return;
@@ -423,6 +446,8 @@ void UserLibrary::setPath(const QString &path)
     m_lockedChannels.clear();
     m_lockedGroups.clear();
     m_lockedVod.clear();
+    m_linkedCopies.clear();
+    m_refusedCopies.clear();
     m_dirty = false;
     m_path = path;
     load();

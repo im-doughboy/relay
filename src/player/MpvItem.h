@@ -27,6 +27,7 @@ class MpvItem : public QQuickFramebufferObject
 {
     Q_OBJECT
     Q_PROPERTY(bool buffering READ buffering NOTIFY bufferingChanged)
+    Q_PROPERTY(int httpStatus READ httpStatus)   // the provider's last HTTP error for this stream, 0 = none
     // True while the player is reconnecting a stream that dropped.
     Q_PROPERTY(bool reconnecting READ reconnecting NOTIFY reconnectingChanged)
     Q_PROPERTY(bool playing READ playing NOTIFY playingChanged)
@@ -91,6 +92,7 @@ public:
     Q_INVOKABLE void togglePause();
     Q_INVOKABLE void toggleMute() { setMuted(!m_muted); }
 
+    int httpStatus() const { return m_httpStatus; }
     bool buffering() const { return m_buffering; }
     bool reconnecting() const { return m_reconnecting; }
     bool playing() const { return m_playing; }

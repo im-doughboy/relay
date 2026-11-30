@@ -138,8 +138,14 @@ public:
     // and sourceName.
     Q_INVOKABLE void startPlayback(const QVariantMap &details, int episodeIndex = -1, bool fromStart = false,
                                    int sourceIndex = -1);
+    // The source to carry on from when those in `tried` (indexes) stopped: one
+    // from a playlist not tried yet first (a provider's limits stop its other
+    // copies too), best picture first; accounts busy recording are left alone.
+    // -1: none left.
+    Q_INVOKABLE int nextSource(const QString &kind, const QString &id, const QVariantList &tried) const;
     // The same movie or episode from another source, carrying on at `position`.
-    Q_INVOKABLE void switchSource(const QVariantMap &descriptor, int sourceIndex, double position);
+    // `automatic` comes back in playbackReady()'s descriptor: nobody chose it.
+    Q_INVOKABLE void switchSource(const QVariantMap &descriptor, int sourceIndex, double position, bool automatic = false);
     // "4K" / "FHD" / "HD" / "SD" from a title's tags: 4, 3, 2, 1; 0 when it doesn't say.
     static int qualityOf(const QString &title);
 
@@ -325,7 +331,7 @@ private:
     QHash<QString, std::function<void(const QVariantMap &)>> m_waitingExtra;
     QSet<QString> m_extraPages;       // "<extra>|kind:id" asked for by a title's page
     void detailsOf(const SourceRef &r, const QString &kind, std::function<void(const QVariantMap &)> done);
-    void startPlaybackAt(const QVariantMap &details, int episodeIndex, bool fromStart, int sourceIndex, double start);   // "<extra>|kind:id" -> continue with its details
+    void startPlaybackAt(const QVariantMap &details, int episodeIndex, bool fromStart, int sourceIndex, double start, bool automatic = false);   // "<extra>|kind:id" -> continue with its details
     QHash<QString, std::pair<qint64, QVariantMap>> m_recentDetails;   // "kind:id" -> (when, details)
     QHash<QString, QVariantMap> m_portalInfo;   // "movie:<id>" / "series:<id>" -> details
     QVector<Channel> m_m3uMovies, m_m3uEpisodes;

@@ -62,6 +62,8 @@ add_library(relay_core STATIC
     src/sources/CatchupService.h   src/sources/CatchupService.cpp
     src/models/ChannelModel.h      src/models/ChannelModel.cpp
     src/player/PlayerController.h  src/player/PlayerController.cpp
+    src/player/Failover.h          src/player/Failover.cpp
+    src/sources/ChannelMatch.h     src/sources/ChannelMatch.cpp
     src/player/MpvItem.h           src/player/MpvItem.cpp
     src/app/AppSettings.h          src/app/AppSettings.cpp
     src/app/Session.h              src/app/Session.cpp
@@ -189,6 +191,7 @@ set(RELAY_QML_FILES
     qml/Badges.qml
     qml/VodCredits.qml
     qml/SourcePicker.qml
+    qml/CopyPicker.qml
     qml/CastMini.qml
     qml/HiddenManager.qml
     qml/Search.qml

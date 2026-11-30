@@ -1173,6 +1173,21 @@ FocusScope {
                 Text {
                     width: parent.width
                     wrapMode: Text.Wrap
+                    text: qsTr("When a channel, movie or episode stops working, Relay carries on from another copy: another quality, or another playlist that has it. Right-click a channel's picture (Back on a TV remote) and choose Other versions to switch or link copies yourself.")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall
+                }
+                ActionButton {
+                    text: Settings.switchCopies ? qsTr("Switch to a working copy: on") : qsTr("Switch to a working copy: off")
+                    onClicked: Settings.switchCopies = !Settings.switchCopies
+                }
+            }
+            Column {
+                width: card.width
+                spacing: 8
+                Text {
+                    width: parent.width
+                    wrapMode: Text.Wrap
                     text: qsTr("Series play the next episode by themselves, into the next season. After three in a row with nobody pressing anything, Relay asks whether you're still watching.")
                     color: Theme.textSecondary
                     font.pixelSize: Theme.fontSmall

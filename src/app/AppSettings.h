@@ -64,6 +64,8 @@ class AppSettings : public QObject
     // "Are you still watching?" after three episodes in a row that started by
     // themselves with nobody pressing anything. Off: "Play without asking again".
     Q_PROPERTY(bool askStillWatching READ askStillWatching WRITE setAskStillWatching NOTIFY askStillWatchingChanged)
+    // A channel, movie or episode that dies carries on from another copy (Failover).
+    Q_PROPERTY(bool switchCopies READ switchCopies WRITE setSwitchCopies NOTIFY switchCopiesChanged)
     // A second picture (multi-view, picture-in-picture). On the TV the main one
     // plays on the TV's player and Relay decodes the other, in a build with
     // FFmpeg's decoders (RELAY_TV_SOFTVIDEO); without them, both stay hidden.
@@ -83,6 +85,13 @@ public:
         if (on == askStillWatching()) return;
         m_s.setValue(QStringLiteral("vod/askStillWatching"), on);
         emit askStillWatchingChanged();
+    }
+    bool switchCopies() const { return m_s.value(QStringLiteral("player/switchCopies"), true).toBool(); }
+    void setSwitchCopies(bool on)
+    {
+        if (on == switchCopies()) return;
+        m_s.setValue(QStringLiteral("player/switchCopies"), on);
+        emit switchCopiesChanged();
     }
 #if defined(RELAY_WEBOS) && !defined(RELAY_TV_SOFTVIDEO)
     static constexpr bool twoPictures() { return false; }
@@ -186,6 +195,7 @@ public:
 
 signals:
     void askStillWatchingChanged();
+    void switchCopiesChanged();
     void timeshiftMbChanged();
     void optionsChanged();
     void keysChanged();

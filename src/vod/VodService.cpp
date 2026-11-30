@@ -2087,6 +2087,28 @@ QVariantList VodService::sources(const QString &kind, const QString &id) const
     return out;
 }
 
+int VodService::nextSource(const QString &kind, const QString &id, const QVariantList &tried) const
+{
+    const QString k = kind == QLatin1String("episode") ? QStringLiteral("series") : kind;
+    const QVector<SourceRef> refs = m_sourcesOf.value(k + QLatin1Char(':') + id);
+    QSet<int> done;
+    QSet<QString> lists;
+    for (const QVariant &v : tried) {
+        const int i = v.toInt();
+        if (i < 0 || i >= refs.size()) continue;
+        done.insert(i);
+        lists.insert(playlistOf(refs[i]));
+    }
+    int best = -1, bestScore = -1;
+    for (int i = 0; i < refs.size(); ++i) {
+        const QString pid = playlistOf(refs[i]);
+        if (done.contains(i) || (m_busy && m_busy(pid))) continue;
+        const int score = (lists.contains(pid) ? 0 : 100) + (refs[i].quality > 0 ? refs[i].quality : 2);
+        if (score > bestScore) { best = i; bestScore = score; }
+    }
+    return best;
+}
+
 // Another source's details for a title (its address, its episodes).
 void VodService::detailsOf(const SourceRef &r, const QString &kind, std::function<void(const QVariantMap &)> done)
 {
@@ -2141,7 +2163,7 @@ void VodService::startPlayback(const QVariantMap &details, int episodeIndex, boo
     startPlaybackAt(details, episodeIndex, fromStart, sourceIndex, -1);
 }
 
-void VodService::startPlaybackAt(const QVariantMap &details, int episodeIndex, bool fromStart, int sourceIndex, double start)
+void VodService::startPlaybackAt(const QVariantMap &details, int episodeIndex, bool fromStart, int sourceIndex, double start, bool automatic)
 {
     const QString kind = details.value(QStringLiteral("kind")).toString();
     const QString id = details.value(QStringLiteral("id")).toString();
@@ -2150,6 +2172,7 @@ void VodService::startPlaybackAt(const QVariantMap &details, int episodeIndex, b
     if (start >= 0) base.insert(QStringLiteral("start"), start);
     base.insert(QStringLiteral("detailsKind"), kind);
     base.insert(QStringLiteral("detailsId"), id);
+    if (automatic) base.insert(QStringLiteral("automatic"), true);
     const QVector<SourceRef> refs = m_sourcesOf.value(kind + QLatin1Char(':') + id);
     const int index = sourceIndex >= 0 && sourceIndex < refs.size() ? sourceIndex : (refs.size() > 1 ? bestSource(refs) : 0);
     auto ready = [this, base, refs, index](const QString &url) {
@@ -2190,15 +2213,15 @@ void VodService::startPlaybackAt(const QVariantMap &details, int episodeIndex, b
     });
 }
 
-void VodService::switchSource(const QVariantMap &descriptor, int sourceIndex, double position)
+void VodService::switchSource(const QVariantMap &descriptor, int sourceIndex, double position, bool automatic)
 {
     const QString kind = descriptor.value(QStringLiteral("detailsKind")).toString();
     const QString id = descriptor.value(QStringLiteral("detailsId")).toString();
     const int episodeIndex = descriptor.value(QStringLiteral("episodeIndex"), -1).toInt();
     if (kind.isEmpty() || id.isEmpty()) { emit playbackProblem(tr("This can't switch source")); return; }
-    auto go = [this, episodeIndex, sourceIndex, position](const QVariantMap &details) {
+    auto go = [this, episodeIndex, sourceIndex, position, automatic](const QVariantMap &details) {
         if (details.isEmpty()) { emit playbackProblem(tr("The title's details didn't load")); return; }
-        startPlaybackAt(details, episodeIndex, false, sourceIndex, position);
+        startPlaybackAt(details, episodeIndex, false, sourceIndex, position, automatic);
     };
     const auto recent = m_recentDetails.constFind(kind + QLatin1Char(':') + id);
     if (recent != m_recentDetails.constEnd()) {

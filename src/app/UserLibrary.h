@@ -100,6 +100,12 @@ public:
     void setVodCategoryLocked(const QString &key, bool locked);
     int lockCount() const { return int(m_lockedChannels.size() + m_lockedGroups.size() + m_lockedVod.size()); }
 
+    // Copies of a channel (Failover), as "playlist id|channel key": linked by
+    // hand, and matches that were taken off as not the same channel.
+    QSet<QString> linkedCopies(const QString &key) const { return m_linkedCopies.value(key); }
+    QSet<QString> refusedCopies(const QString &key) const { return m_refusedCopies.value(key); }
+    void setCopyLink(const QString &key, const QString &copy, bool linked);
+
     void saveNow();
     // Switch to another playlist's library file (saves the current one first).
     void setPath(const QString &path);
@@ -130,6 +136,7 @@ private:
     QStringList m_vodFavorites;
     QHash<QString, QVariantMap> m_vodFavoriteMeta;
     QSet<QString> m_lockedChannels, m_lockedGroups, m_lockedVod;
+    QHash<QString, QSet<QString>> m_linkedCopies, m_refusedCopies;
     QTimer m_saveTimer;
     bool m_dirty = false;
 };

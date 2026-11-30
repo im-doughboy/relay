@@ -68,14 +68,39 @@ void OtherPlaylists::readLibrary(const QString &id, Entry &e) const
     e.channels = std::move(kept);
 }
 
-void OtherPlaylists::ensure(const QString &id)
+const QVector<Channel> *OtherPlaylists::list(const QString &id) const
+{
+    const auto it = m_entries.constFind(id);
+    return it != m_entries.constEnd() && it->state == QLatin1String("ready") ? &it->channels : nullptr;
+}
+
+const Channel *OtherPlaylists::channel(const QString &id, const QString &key) const
+{
+    const QVector<Channel> *all = list(id);
+    const int i = all ? m_entries.constFind(id)->byKey.value(key, -1) : -1;
+    return i >= 0 ? &(*all)[i] : nullptr;
+}
+
+void OtherPlaylists::ensure(const QString &id, bool savedFirst)
 {
     if (id.isEmpty() || id == m_settings->activeId()) return;
-    const Entry existing = m_entries.value(id);
-    if (existing.state == QLatin1String("ready") || existing.state == QLatin1String("loading")) return;
+    {
+        const auto it = m_entries.constFind(id);
+        if (it != m_entries.constEnd()) {
+            if (it->state == QLatin1String("loading")) return;
+            // Saved channels do for finding a copy; multi-view gets a fresh list.
+            if (it->state == QLatin1String("ready") && (savedFirst || !it->fromSaved)) return;
+            if (it->state == QLatin1String("failed") && savedFirst) return;   // not again at every failure
+        }
+    }
 
     const AppSettings::Source src = m_settings->source(id);
     if (src.type.isEmpty()) return;
+#ifdef RELAY_WEBOS
+    // Reading a whole M3U just to look for a copy is too much for the TV.
+    if (savedFirst && src.type != QLatin1String("xtream")
+        && !QFile::exists(Session::storageDir(m_dataDir, id) + QStringLiteral("/channels.saved"))) return;
+#endif
     Entry &e = m_entries[id];
     e = Entry();
     e.state = QStringLiteral("loading");
@@ -90,6 +115,7 @@ void OtherPlaylists::ensure(const QString &id)
         loader->deleteLater();
         Entry &e = m_entries[id];
         e.channels = r.channels;
+        e.fromSaved = r.savedAt.isValid();
         readLibrary(id, e);
         e.byKey.clear();
         e.folded.clear();
@@ -98,7 +124,7 @@ void OtherPlaylists::ensure(const QString &id)
             e.folded << fold(e.channels[i].name);
         }
         e.state = QStringLiteral("ready");
-        qInfo().noquote() << QStringLiteral("Playlists: loaded %1 channels of \"%2\" for multi-view")
+        qInfo().noquote() << QStringLiteral("Playlists: loaded %1 channels of \"%2\"")
                                  .arg(e.channels.size()).arg(m_settings->playlistName(id));
         ++m_revision;
         emit changed();
@@ -113,8 +139,11 @@ void OtherPlaylists::ensure(const QString &id)
         ++m_revision;
         emit changed();
     });
-    if (src.type == QLatin1String("xtream")) loader->loadXtream(src.server, src.user, src.password, src.output);
-    else loader->loadM3u(src.m3u);
+    auto fresh = [loader, src] {
+        if (src.type == QLatin1String("xtream")) loader->loadXtream(src.server, src.user, src.password, src.output);
+        else loader->loadM3u(src.m3u);
+    };
+    if (!savedFirst || !Session::loadSavedChannels(src, m_dataDir, id, loader, fresh)) fresh();
 }
 
 QString OtherPlaylists::state(const QString &id) const { return m_entries.value(id).state; }

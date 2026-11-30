@@ -3,11 +3,14 @@
 #include <QByteArray>
 #include <QDateTime>
 #include <QObject>
+#include "app/AppSettings.h"
+
+#include <functional>
+
 #include <QSet>
 #include <QVariantMap>
 
 class QTimer;
-class AppSettings;
 class ChannelModel;
 class PlayerController;
 class PlaylistService;
@@ -40,6 +43,10 @@ public:
     // Each playlist keeps its own files (library.json, guide.sqlite) in
     // <data>/playlists/<id>/. Call before creating the library and guide.
     static QString storageDir(const QString &dataDir, const QString &id);
+    // A playlist's channels saved after its last load, into `loader`; `none`
+    // runs when there are none. False when there can't be any.
+    static bool loadSavedChannels(const AppSettings::Source &source, const QString &dataDir, const QString &id,
+                                  PlaylistService *loader, std::function<void()> none);
     static void prepareStorage(const QString &dataDir, const QString &activeId);
     void setStorage(UserLibrary *library, ScheduleService *schedule, const QString &dataDir);
 

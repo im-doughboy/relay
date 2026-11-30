@@ -69,6 +69,7 @@ TvVideo::TvVideo(QQuickItem *parent) : QQuickItem(parent)
     connect(p, &TvPlayer::paused, this, [this] { if (owns()) setPaused(true); });
     connect(p, &TvPlayer::buffering, this, [this](bool on) { if (owns()) setBuffering(on); });
     connect(p, &TvPlayer::ended, this, [this] { if (owns()) onEnded(); });
+    connect(p, &TvPlayer::providerRefused, this, [this](int status) { if (owns()) m_httpStatus = status; });
     connect(p, &TvPlayer::failed, this, [this](const QString &m) { if (owns()) onFailed(m); });
     connect(p, &TvPlayer::positionChanged, this, [this](double s) {
         if (!owns() || !m_vod || qAbs(s - m_position) < 0.25) return;
@@ -175,6 +176,7 @@ void TvVideo::start(const QString &url, bool vod, double startSeconds)
 {
     m_reconnectTimer.stop();
     m_url = url;
+    m_httpStatus = 0;
     m_released = false;
     m_everStarted = false;
     m_attempt = 0;

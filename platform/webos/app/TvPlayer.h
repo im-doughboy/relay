@@ -47,6 +47,7 @@ signals:
     void buffering(bool on);
     void ended();
     void failed(const QString &message);
+    void providerRefused(int status);   // the provider's HTTP error
     void positionChanged(double seconds);
     void durationChanged(double seconds);
     void videoInfo(int width, int height, double fps, const QString &videoCodec, const QString &audioCodec);

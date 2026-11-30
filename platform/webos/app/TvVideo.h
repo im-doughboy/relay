@@ -20,6 +20,7 @@ class TvVideo : public QQuickItem
 {
     Q_OBJECT
     Q_PROPERTY(bool buffering READ buffering NOTIFY bufferingChanged)
+    Q_PROPERTY(int httpStatus READ httpStatus)   // the provider's last HTTP error for this stream, 0 = none
     Q_PROPERTY(bool reconnecting READ reconnecting NOTIFY reconnectingChanged)
     Q_PROPERTY(bool playing READ playing NOTIFY playingChanged)
     Q_PROPERTY(bool paused READ paused NOTIFY pausedChanged)
@@ -67,6 +68,7 @@ public:
     Q_INVOKABLE void togglePause();
     Q_INVOKABLE void toggleMute() { setMuted(!m_muted); }
 
+    int httpStatus() const { return m_httpStatus; }
     bool buffering() const { return m_buffering; }
     bool reconnecting() const { return m_reconnecting; }
     bool playing() const { return m_playing; }
@@ -132,6 +134,7 @@ protected:
     void itemChange(ItemChange change, const ItemChangeData &data) override;
 
 private:
+    int m_httpStatus = 0;
     bool owns() const;
     void start(const QString &url, bool vod, double startSeconds);
     void open();                    // (re)loads m_url in the TV's player

@@ -28,7 +28,12 @@ public:
     int revision() const { return m_revision; }
 
     // Start loading a playlist's channels if they aren't here yet.
-    Q_INVOKABLE void ensure(const QString &playlistId);
+    // `savedFirst`: the channels saved after its last load will do (Failover).
+    Q_INVOKABLE void ensure(const QString &playlistId, bool savedFirst = false);
+    bool loading() const { return !m_loaders.isEmpty(); }
+    // Its channels once loaded, else null (Failover).
+    const QVector<Channel> *list(const QString &playlistId) const;
+    const Channel *channel(const QString &playlistId, const QString &key) const;
     // "", "loading", "ready" or "failed".
     Q_INVOKABLE QString state(const QString &playlistId) const;
     Q_INVOKABLE QString error(const QString &playlistId) const;
@@ -51,6 +56,7 @@ signals:
 private:
     struct Entry {
         QString state, error;
+        bool fromSaved = false;
         QVector<Channel> channels;
         QStringList folded;
         QHash<QString, int> byKey;

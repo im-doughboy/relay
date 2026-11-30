@@ -145,6 +145,8 @@ void PlayerController::tune(int globalIndex, int fromGroup)
     m_zapGroup = m_channels->groupName(fromGroup >= 0 ? fromGroup
                                                       : m_channels->groupOfChannel(globalIndex));
 
+    clearCopy();
+    emit startedOver();
     m_settings->setLastChannelUrl(m_channels->keyAt(globalIndex));   // a channel id, not its address
     if (m_vodActive) {          // picking a channel ends the movie
         m_vodActive = false;
@@ -163,6 +165,30 @@ void PlayerController::tune(int globalIndex, int fromGroup)
                                  .arg(c->number).arg(c->name, c->group, guide);
     }
     m_watchedTimer.start();
+    emit playRequested(c->url, c->userAgent, c->referrer);
+}
+
+void PlayerController::clearCopy()
+{
+    if (m_copy.isEmpty()) return;
+    m_copy.clear();
+    emit copyChanged();
+}
+
+void PlayerController::playCopy(const QVariantMap &copy)
+{
+    const QString url = copy.value(QStringLiteral("url")).toString();
+    if (url.isEmpty() || m_vodActive || m_current < 0) return;
+    m_copy = copy;
+    emit copyChanged();
+    emit playRequested(url, copy.value(QStringLiteral("userAgent")).toString(), copy.value(QStringLiteral("referrer")).toString());
+}
+
+void PlayerController::playOriginal()
+{
+    const Channel *c = m_channels->channel(m_current);
+    if (!c || m_vodActive) return;
+    clearCopy();
     emit playRequested(c->url, c->userAgent, c->referrer);
 }
 
@@ -195,8 +221,8 @@ void PlayerController::retry()
                           m_vod.value(QStringLiteral("start")).toDouble());
         return;
     }
-    const Channel *c = m_channels->channel(m_current);
-    if (c) emit playRequested(c->url, c->userAgent, c->referrer);
+    emit startedOver();
+    playOriginal();
 }
 
 void PlayerController::playVod(const QVariantMap &item)
@@ -204,6 +230,8 @@ void PlayerController::playVod(const QVariantMap &item)
     const QString url = item.value(QStringLiteral("url")).toString();
     if (url.isEmpty()) return;
     cancelNumber();
+    clearCopy();
+    emit startedOver();
     m_vod = item;
     m_vodActive = true;
     emit vodChanged();
@@ -257,6 +285,8 @@ bool PlayerController::playCatchup(int globalIndex, const QVariantMap &programme
         ? QString() : loc.toString(QDateTime::fromSecsSinceEpoch(start).date(), QStringLiteral("ddd d MMM  "));
     const QString fmt = loc.timeFormat(QLocale::ShortFormat).remove(QStringLiteral(":ss"));
     cancelNumber();
+    clearCopy();
+    emit startedOver();
     m_vod = programme;
     m_vod.insert(QStringLiteral("kind"), QStringLiteral("catchup"));
     m_vod.insert(QStringLiteral("url"), url);
@@ -337,8 +367,8 @@ void PlayerController::stopVod()
     m_vodActive = false;
     m_vod.clear();
     emit vodChanged();
-    const Channel *c = m_channels->channel(m_current);
-    if (c) emit playRequested(c->url, c->userAgent, c->referrer);
+    emit startedOver();
+    if (m_channels->channel(m_current)) playOriginal();
     else emit stopRequested();
 }
 
@@ -376,6 +406,8 @@ void PlayerController::cancelNumber()
 void PlayerController::reset()
 {
     cancelNumber();
+    clearCopy();
+    emit startedOver();
     m_current = m_previous = -1;
     m_zapGroup.clear();
     m_previousZapGroup.clear();
@@ -443,11 +475,13 @@ QVariantMap PlayerController::castSource() const
     }
     const Channel *c = m_channels->channel(m_current);
     if (!c) return {};
-    return {{QStringLiteral("url"), c->url},
+    const bool other = !m_copy.isEmpty();
+    const QString agent = other ? m_copy.value(QStringLiteral("userAgent")).toString() : c->userAgent;
+    return {{QStringLiteral("url"), other ? m_copy.value(QStringLiteral("url")) : QVariant(c->url)},
             {QStringLiteral("title"), c->name},
             {QStringLiteral("live"), true},
-            {QStringLiteral("userAgent"), c->userAgent.isEmpty() ? m_settings->userAgent() : c->userAgent},
-            {QStringLiteral("referrer"), c->referrer}};
+            {QStringLiteral("userAgent"), agent.isEmpty() ? m_settings->userAgent() : agent},
+            {QStringLiteral("referrer"), other ? m_copy.value(QStringLiteral("referrer")) : QVariant(c->referrer)}};
 }
 
 // ---- another player ----------------------------------------------------------------
@@ -465,6 +499,7 @@ void PlayerController::openExternally()
     }
     QString address;
     if (m_vodActive) address = m_vod.value(QStringLiteral("url")).toString();
+    else if (!m_copy.isEmpty()) address = m_copy.value(QStringLiteral("url")).toString();
     else if (const Channel *c = m_channels->channel(m_current)) address = c->url;
     if (address.isEmpty()) { emit externalFailed(tr("Nothing is playing")); return; }
 

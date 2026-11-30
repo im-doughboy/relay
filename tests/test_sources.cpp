@@ -7,7 +7,9 @@
 #include "app/OtherPlaylists.h"
 #include "app/Session.h"
 #include "models/ChannelModel.h"
+#include "player/Failover.h"
 #include "player/PlayerController.h"
+#include "sources/ChannelMatch.h"
 #include "sources/M3uParser.h"
 #include "sources/SavedPlaylist.h"
 #include "sources/XtreamParser.h"
@@ -992,6 +994,14 @@ private slots:
         QVERIFY(src[1].toMap().value("best").toBool());
         QCOMPARE(src[1].toMap().value("name").toString(), QString("Other"));
 
+        // One stopped: another playlist's first, each once, not one that's recording.
+        QCOMPARE(vod.nextSource("movie", alpha, {1}), 0);
+        QCOMPARE(vod.nextSource("movie", alpha, {0}), 1);
+        QCOMPARE(vod.nextSource("movie", alpha, {0, 1}), -1);
+        vod.setBusyCheck([](const QString &id) { return id == QLatin1String("p2"); });
+        QCOMPARE(vod.nextSource("movie", alpha, {0}), -1);
+        vod.setBusyCheck({});
+
         // Plays from the best source (4K, the other playlist), or the one asked for.
         QSignalSpy details(&vod, &VodService::detailsReady);
         QSignalSpy ready(&vod, &VodService::playbackReady);
@@ -1008,6 +1018,17 @@ private slots:
         vod.startPlayback(d, -1, false, 0);
         QTRY_COMPARE(ready.count(), 1);
         QCOMPARE(ready.takeFirst().first().toMap().value("url").toString(), QString("http://one/alpha.mp4"));
+        // Carrying on by itself from another source: where it stopped, and marked as nobody's choice.
+        QVERIFY(!play.contains("automatic"));
+        vod.switchSource(play, 0, 1234, true);
+        QTRY_COMPARE(ready.count(), 1);
+        {
+            const QVariantMap on = ready.takeFirst().first().toMap();
+            QCOMPARE(on.value("url").toString(), QString("http://one/alpha.mp4"));
+            QCOMPARE(on.value("start").toDouble(), 1234.0);
+            QCOMPARE(on.value("key"), play.value("key"));
+            QVERIFY(on.value("automatic").toBool());
+        }
         // Switching carries on where it was.
         vod.switchSource(play, 0, 321);
         QTRY_COMPARE(ready.count(), 1);
@@ -1619,6 +1640,178 @@ private slots:
         // Removing the playlist forgets its channels.
         settings.removePlaylist(p2);
         QVERIFY(others.state(p2).isEmpty());
+        QSettings().remove("playlists");
+    }
+
+    // Which channels are copies of one another.
+    void channel_copies_match()
+    {
+        auto match = [](const char *a, const char *b, const char *groupA = "", const char *groupB = "",
+                        const char *idA = "", const char *idB = "") {
+            return ChannelMatch::compare(ChannelMatch::parse(QString::fromUtf8(a), QString::fromUtf8(groupA)), QString::fromUtf8(idA),
+                                         ChannelMatch::parse(QString::fromUtf8(b), QString::fromUtf8(groupB)), QString::fromUtf8(idB));
+        };
+        using namespace ChannelMatch;
+        QCOMPARE(match("US: CNN FHD", "USA | CNN HD"), Same);
+        QCOMPARE(match("CNN ᴴᴰ", "CNN 4K"), Same);
+        QCOMPARE(match("[UK] Sky Sports 1 HEVC", "UK - Sky Sports 1 (backup)"), Same);
+        QCOMPARE(match("ESPN", "ESPN HD", "USA SPORTS", "US| SPORTS"), Same);
+        // Not the same channel.
+        QCOMPARE(match("UK: Sky Sports 1", "DE: Sky Sports 1"), No);
+        QCOMPARE(match("ESPN", "ESPN 2"), No);
+        QCOMPARE(match("Sky Cinema", "Sky Cinema +1"), No);
+        QCOMPARE(match("Sky Cinema 1", "Sky Cinema +1"), No);
+        QCOMPARE(match("HBO East", "HBO West"), No);
+        QCOMPARE(match("ABC (WABC)", "ABC (KABC)"), No);
+        QCOMPARE(match("NFL 04", "NFL 05"), No);
+        QCOMPARE(match("ABC", "ABC", "", "", "abc.us", "abc.au"), No);
+        QCOMPARE(match("##### NEWS #####", "##### NEWS #####"), No);   // headings
+        // Perhaps: one says its country, the other doesn't; the guide id settles it.
+        QCOMPARE(match("US: ABC", "ABC"), Maybe);
+        QCOMPARE(match("US: ABC", "ABC", "", "", "abc.us", "ABC.us"), Same);
+        QCOMPARE(parse(QStringLiteral("CNN 1080p")).quality, 3);
+        QCOMPARE(parse(QStringLiteral("CNN")).quality, 0);
+    }
+
+    // A dead channel carries on from another copy; the channel on screen stays.
+    void failover_live()
+    {
+        QSettings().remove("playlists");
+        QTemporaryDir dir;
+        QFile m3u(dir.filePath("second.m3u"));
+        QVERIFY(m3u.open(QIODevice::WriteOnly));
+        m3u.write("#EXTM3U\n"
+                  "#EXTINF:-1 group-title=\"USA\",US: CNN\nhttp://two/live/u/p/1.ts\n"
+                  "#EXTINF:-1 group-title=\"UK\",UK: CNN\nhttp://two/live/u/p/2.ts\n"
+                  "#EXTINF:-1 group-title=\"USA\",US: Fox\nhttp://two/live/u/p/3.ts\n");
+        m3u.close();
+        AppSettings settings;
+        settings.saveM3u(QStringLiteral("http://one/list.m3u"));
+        const QString p2 = settings.createPlaylist(QStringLiteral("Second"));
+        const QString p1 = settings.activeId();
+        settings.setActive(p2);
+        settings.saveM3u(dir.filePath("second.m3u"));
+        settings.setActive(p1);
+
+        UserLibrary lib(dir.filePath("library.json"));
+        ChannelModel model;
+        model.setLibrary(&lib);
+        model.setPlaylist(M3uParser::parse(
+            "#EXTM3U\n"
+            "#EXTINF:-1 group-title=\"USA\",US: CNN FHD\nhttp://one/live/u/p/11.ts\n"
+            "#EXTINF:-1 group-title=\"USA\",US: CNN SD\nhttp://one/live/u/p/12.ts\n"
+            "#EXTINF:-1 group-title=\"USA\",US: CNN HD\nhttp://one/live/u/p/13.ts\n"
+            "#EXTINF:-1 group-title=\"Odd\",CNN\nhttp://one/live/u/p/14.ts\n"
+            "#EXTINF:-1 group-title=\"USA\",US: ESPN\nhttp://one/live/u/p/15.ts\n"
+            "#EXTINF:-1 group-title=\"USA\",US: Fox News Extra\nhttp://one/live/u/p/16.ts\n"));
+        PlayerController player(&model, &settings);
+        OtherPlaylists others(&settings, dir.path());
+        Failover failover(&model, &player, &settings, &lib, &others);
+        failover.setDelays(3000, 30);
+        QStringList played;
+        connect(&player, &PlayerController::playRequested, this, [&](const QString &u) { played << u.section('/', 2, 2) + '/' + u.section('/', -1); });
+        auto last = [&] { return played.isEmpty() ? QString() : played.last(); };
+
+        // It never starts: another quality here first, the nearest one.
+        player.tune(0);
+        QVERIFY(failover.failed(404));
+        QCOMPARE(last(), QString("one/13.ts"));
+        QCOMPARE(player.currentIndex(), 0);                       // still CNN FHD
+        QCOMPARE(player.castSource().value("url").toString(), QString("http://one/live/u/p/13.ts"));
+        QVERIFY(failover.failed(0));
+        QCOMPARE(last(), QString("one/12.ts"));
+        // Then the other playlist, which loads for it; never the UK one or the uncertain one.
+        QSignalSpy searching(&failover, &Failover::searching);
+        QVERIFY(failover.failed(0));
+        QCOMPARE(searching.count(), 1);
+        QTRY_COMPARE(last(), QString("two/1.ts"));
+        QVERIFY(!failover.failed(0));                              // it never played: nothing left
+        QCOMPARE(played.size(), 4);
+
+        // Trying again by hand starts over, from the channel itself.
+        player.retry();
+        QCOMPARE(last(), QString("one/11.ts"));
+        QVERIFY(player.copy().isEmpty());
+        // The provider's connection limit: its other copies aren't tried.
+        QVERIFY(failover.failed(407));
+        QCOMPARE(last(), QString("two/1.ts"));
+
+        // Cut while playing: the other playlist first.
+        player.tune(4);
+        QVERIFY(!failover.failed(0));                              // ESPN has no copies
+        player.tune(0);
+        failover.started();
+        QVERIFY(failover.stalled());
+        QCOMPARE(last(), QString("two/1.ts"));
+        // Everything fails: the channel itself is tried a few more times.
+        QSignalSpy again(&failover, &Failover::tryingAgain);
+        QVERIFY(failover.failed(0));
+        QVERIFY(failover.failed(0));
+        QVERIFY(failover.failed(0));
+        QCOMPARE(again.count(), 1);
+        QTRY_COMPARE(last(), QString("one/11.ts"));
+        for (int i = 0; i < 2; ++i) {
+            const int n = played.size();
+            QVERIFY(failover.failed(0));
+            QTRY_COMPARE(played.size(), n + 1);
+        }
+        QVERIFY(!failover.failed(0));
+
+        // Stopped on purpose: nothing starts it again.
+        player.tune(0);
+        failover.started();
+        for (int i = 0; i < 4; ++i) QVERIFY(failover.failed(0));
+        const int before = played.size();
+        failover.cancel();
+        QTest::qWait(120);
+        QCOMPARE(played.size(), before);
+
+        // A playlist that's recording is left alone.
+        failover.setBusyCheck([p2](const QString &id) { return id == p2; });
+        player.tune(0);
+        QVERIFY(!failover.failed(407));
+        failover.setBusyCheck({});
+
+        // Other versions: the uncertain one is offered; by hand it plays, is linked or taken off.
+        QVariantList v = failover.versions(0);
+        QCOMPARE(v.size(), 5);                                     // itself, HD, SD, uncertain, the other playlist's
+        QVERIFY(v[0].toMap().value("own").toBool());
+        QVariantMap odd;
+        for (const QVariant &x : v) if (x.toMap().value("maybe").toBool()) odd = x.toMap();
+        QCOMPARE(odd.value("name").toString(), QString("CNN"));
+        failover.play(odd);
+        QCOMPARE(last(), QString("one/14.ts"));
+        failover.unlink(0, odd);
+        QCOMPARE(failover.versions(0).size(), 4);
+        // Linked: used first, and kept.
+        QVariantMap fox;
+        for (const QVariant &x : failover.search(QStringLiteral("fox"))) if (x.toMap().value("playlistId").toString() == p2) fox = x.toMap();
+        QCOMPARE(fox.value("name").toString(), QString("US: Fox"));
+        failover.link(5, fox);
+        player.tune(5);
+        QVERIFY(failover.failed(404));
+        QCOMPARE(last(), QString("two/3.ts"));
+        lib.saveNow();
+        UserLibrary again2(dir.filePath("library.json"));
+        QCOMPARE(again2.linkedCopies(model.keyAt(5)).size(), 1);
+        QCOMPARE(again2.refusedCopies(model.keyAt(0)).size(), 1);
+
+        // Locked channels aren't used until the PIN is entered; off is off.
+        {
+            Parental parental(&model, &lib);
+            QVERIFY(parental.setPin(QString(), QStringLiteral("1234")));
+            parental.lock();
+            lib.setChannelLocked(model.keyAt(2), true);
+            failover.setParental(&parental);
+            for (const QVariant &x : failover.versions(0)) QVERIFY(x.toMap().value("name").toString() != QString("US: CNN HD"));
+            failover.setParental(nullptr);
+            lib.setChannelLocked(model.keyAt(2), false);
+            QVERIFY(parental.removePin(QStringLiteral("1234")));
+        }
+        settings.setSwitchCopies(false);
+        player.tune(0);
+        QVERIFY(!failover.failed(404));
+        settings.setSwitchCopies(true);
         QSettings().remove("playlists");
     }
 

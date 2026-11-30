@@ -313,6 +313,10 @@ Window {
         audioDelayMs: Settings.audioDelayMs
         defaultUserAgent: Settings.userAgent
         onPlaybackError: (message) => {
+            // Another copy carries on (a channel's, or a movie's or episode's).
+            win.lastError = message
+            if (Cast.active) { win.playbackError = message; return }
+            if (Player.vodActive ? win.nextMovieSource() : Failover.failed(video.httpStatus)) return
             win.playbackError = message
             // A movie or episode other playlists have too: offer them.
             if (Player.vodActive && Player.vod.sourceCount > 1)
@@ -322,6 +326,7 @@ Window {
         onPlaybackStarted: {
             win.playbackError = ""
             if (Player.vodActive) Trakt.scrobble("start", Player.vod, win.vodPercent())
+            else Failover.started()
         }
         onPausedChanged: if (Player.vodActive && video.vod) Trakt.scrobble(video.paused ? "pause" : "start", Player.vod, win.vodPercent())
         onFinished: {
@@ -335,6 +340,66 @@ Window {
             if (win.playWhatsNext("end")) return
             win.leaveVod()
         }
+    }
+
+    // ---- Switch to a working copy ----------------------------------------------
+    property string lastError: ""
+    // A live channel with no picture for 8 seconds counts as dead when another
+    // copy of it can play (a provider that says nothing takes 15 s to time out).
+    Timer {
+        id: stallTimer
+        property double since: 0
+        property int patience: 8000
+        function again(ms) { since = Date.now(); patience = ms }
+        interval: 500
+        repeat: true
+        running: Settings.switchCopies && Player.hasChannel && !Player.vodActive && video.buffering && !video.paused
+                 && !win.playbackError && !Cast.active && !win.showSetup && !multiView.opened
+                 && (!Settings.tv || Qt.application.state === Qt.ApplicationActive)
+        onRunningChanged: if (running) again(8000)
+        onTriggered: {
+            if (Date.now() - since < patience) return
+            again(Failover.stalled() ? 8000 : 2000)   // none yet: look again shortly
+        }
+    }
+    Connections { target: multiView; function onOpenedChanged() { if (multiView.opened) Failover.cancel() } }
+    Connections { target: Cast; function onActiveChanged() { if (Cast.active) Failover.cancel() } }
+    // The other playlists' channels, a little after the start.
+    Timer {
+        interval: 20000
+        running: Session.ready && Settings.switchCopies && Settings.playlists.length > 1
+        onTriggered: Failover.prepare()
+    }
+    Connections {
+        target: Failover
+        function onSwitched(channel, copy, playlist) {
+            toast.show(playlist.length ? qsTr("%1 stopped · playing it from %2").arg(channel).arg(playlist)
+                                       : qsTr("%1 stopped · playing %2").arg(channel).arg(copy))
+        }
+        function onSearching() { toast.show(qsTr("Looking for another copy of this channel…")) }
+        function onTryingAgain() { toast.show(qsTr("No copy is playing · trying the channel again…"), true) }
+        function onGaveUp() { win.playbackError = win.lastError }
+    }
+    // Movies and episodes: each source once, from where it stopped.
+    property var triedSources: []
+    property string triedFor: ""
+    property int autoSource: -1        // being switched to by itself (its address is on the way)
+    function nextMovieSource() {
+        if (!Settings.switchCopies || !(Player.vod.sourceCount > 1)) return false
+        const key = Player.vod.key || ""
+        if (key !== triedFor) { triedFor = key; triedSources = [] }
+        if (triedSources.indexOf(Player.vod.sourceIndex) < 0) triedSources.push(Player.vod.sourceIndex)
+        const i = Vod.nextSource(Player.vod.detailsKind, Player.vod.detailsId, triedSources)
+        if (i < 0) return false
+        triedSources.push(i)
+        autoSource = i
+        const at = video.position > 0 ? video.position : (Player.vod.start || 0)
+        win.saveVodProgress(false)
+        const list = Vod.sources(Player.vod.detailsKind, Player.vod.detailsId)
+        toast.show(qsTr("%1 stopped · carrying on from %2").arg(Player.vod.sourceName || qsTr("That source"))
+                                                           .arg(list[i] ? list[i].name : qsTr("another source")))
+        Vod.switchSource(Object.assign({}, Player.vod), i, at, true)
+        return true
     }
 
     // Automatic playlist refresh, when nothing would be disturbed by the
@@ -469,6 +534,7 @@ Window {
         target: Player
         function onPlayRequested(url, userAgent, referrer) {
             win.playbackError = ""
+            stallTimer.again(8000)
             video.play(url, userAgent, referrer)
             infoBar.show()
         }
@@ -1107,7 +1173,7 @@ Window {
         // Back to the picture's keys, unless the choice opened something that has them now.
         onClosed: Qt.callLater(() => {
             if (!multiView.opened && !guide.opened && !channelPanel.opened && !castPicker.opened && !pip.active
-                    && !vodBrowser.opened && !recordings.opened && !win.showSetup)
+                    && !copyPicker.opened && !vodBrowser.opened && !recordings.opened && !win.showSetup)
                 win.returnFocus()
         })
         RelayMenuItem { text: qsTr("Movies & series"); onTriggered: win.openVod(0) }
@@ -1117,6 +1183,7 @@ Window {
         RelayMenuItem { text: qsTr("Channel info"); onTriggered: infoBar.toggle() }
         RelayMenuItem { text: qsTr("Channel list"); onTriggered: channelPanel.open() }
         RelayMenuItem { text: qsTr("TV guide"); onTriggered: win.openGuide() }
+        RelayMenuItem { text: qsTr("Other versions…"); enabled: Player.hasChannel; onTriggered: copyPicker.open(Player.currentIndex, Player.currentName) }
         RelayMenuItem { text: qsTr("Search"); visible: Settings.tv; enabled: visible; onTriggered: win.openSearch() }
         // The TV's remote reaches them here (and with blue and yellow); a TV has nothing to cast to.
         RelayMenuItem { text: Settings.tv ? qsTr("Multi-view (blue)") : qsTr("Multi-view"); visible: Settings.twoPictures; enabled: visible && Player.hasChannel; onTriggered: win.openMultiView() }
@@ -1280,6 +1347,7 @@ Window {
             toast.show(qsTr("Paused by the sleep timer"))
             return
         }
+        Failover.cancel()
         video.stop()
         win.playbackError = qsTr("Stopped by the sleep timer.")
     }
@@ -1380,8 +1448,24 @@ Window {
     // ---- Several playlists have this movie or episode --------------------------------------
     Connections {
         target: Vod
-        function onPlaybackReady(d) { win.playbackError = ""; Player.playVod(d) }
-        function onPlaybackProblem(message) { toast.show(message, true) }
+        function onPlaybackReady(d) {
+            win.autoSource = -1
+            // Left meanwhile: not started over whatever is on now.
+            if (d.automatic && (!Player.vodActive || Player.vod.key !== d.key)) return
+            win.playbackError = ""
+            Player.playVod(d)
+        }
+        function onPlaybackProblem(message) {
+            if (win.autoSource >= 0) {
+                // That one doesn't have it after all: the next, or the list.
+                win.autoSource = -1
+                if (!Player.vodActive || win.nextMovieSource()) return
+                win.playbackError = win.lastError
+                win.chooseSource(qsTr("Nothing played it by itself. Try another source:"), Player.vod.sourceIndex)
+                return
+            }
+            toast.show(message, true)
+        }
     }
     function chooseSource(heading, failed) {
         if (!Player.vodActive || !(Player.vod.sourceCount > 1)) return
@@ -1393,18 +1477,26 @@ Window {
     // the remote's reach, after the movie closed underneath it).
     Connections {
         target: Player
-        function onVodChanged() { if (!Player.vodActive) vodSourcePicker.close() }
+        function onVodChanged() { if (!Player.vodActive) { vodSourcePicker.close(); win.autoSource = -1 } }
     }
     SourcePicker {
         id: vodSourcePicker
         onChosen: (i) => {
             win.playbackError = ""
+            win.triedSources = []
+            win.autoSource = -1
             const at = video.position > 0 ? video.position : (Player.vod.start || 0)
             if (Player.vod.kind === "movie" || Player.vod.kind === "episode") win.saveVodProgress()
             Vod.switchSource(Player.vod, i, at)
             win.returnFocus()
         }
         onDismissed: win.returnFocus()
+    }
+
+    CopyPicker {
+        id: copyPicker
+        onFinished: win.returnFocus()
+        onMessage: (text) => toast.show(text)
     }
 
     // A new version (Settings → Updates has the same).

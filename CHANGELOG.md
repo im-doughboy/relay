@@ -3,6 +3,18 @@
 Each version's section here becomes the text of its release on GitHub, and Relay shows it
 under **What's new** when it offers the update. Write it for the people using Relay.
 
+## 0.7.0
+
+- **Switch to a working copy:** when a channel stops or doesn't start, Relay carries on from another
+  copy of it: another quality, or another playlist that has it. It says so, and the channel keeps its
+  number, guide and place in your favorites. If your provider says too many devices are watching, it
+  goes straight to another provider's copy. A playlist that's recording is left alone.
+- **Movies and episodes too:** when one stops with an error, Relay carries on from the same point on
+  another source, a different provider's first. Each source is tried once; then you choose.
+- **Other versions:** right-click the picture (Back on a TV remote) and choose **Other versions** to
+  play another copy yourself, link a channel Relay didn't match, or take off one that isn't the same.
+- Settings → Movies & series has **Switch to a working copy** to turn it off.
+
 ## 0.6.0
 
 Set up Relay from your phone, with no typing on the TV, plus Continue watching, Trakt with just a

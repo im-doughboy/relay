@@ -80,6 +80,8 @@ public:
 signals:
     // An MKV check (MkvFrontInfo) has its answer: requests holding their start resume.
     void mkvResolved(const QString &token);
+    // The provider refused a live channel (HTTP 400 and up).
+    void providerRefused(const QString &token, int status);
     // A shared live stream let a request go that stopped reading: the
     // player behind it has no source now and may not say so.
     void listenerDropped(const QString &token);

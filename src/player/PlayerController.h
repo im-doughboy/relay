@@ -34,6 +34,9 @@ class PlayerController : public QObject
     // descriptor passed to playVod (title, subtitle, poster, url, key, ...).
     Q_PROPERTY(bool vodActive READ vodActive NOTIFY vodChanged)
     Q_PROPERTY(QVariantMap vod READ vod NOTIFY vodChanged)
+    // The channel plays from another copy (Failover): {playlistId, playlist,
+    // key, name, url, userAgent, referrer}; empty when it plays from itself.
+    Q_PROPERTY(QVariantMap copy READ copy NOTIFY copyChanged)
 
 public:
     PlayerController(ChannelModel *channels, AppSettings *settings, QObject *parent = nullptr);
@@ -51,6 +54,9 @@ public:
     QVariantMap nextProgram() const { return m_next; }
     bool vodActive() const { return m_vodActive; }
     QVariantMap vod() const { return m_vod; }
+    QVariantMap copy() const { return m_copy; }
+    void playCopy(const QVariantMap &copy);
+    void playOriginal();   // back to the channel's own address, without starting over
 
     void setEpg(EpgService *epg);
     void refreshProgram();
@@ -112,6 +118,8 @@ signals:
     void numberNotFound(int number);
     void programChanged();
     void vodChanged();
+    void copyChanged();
+    void startedOver();    // a channel was chosen, or tried again by hand
     void vodRequested(const QString &url, double startSeconds);
     void stopRequested();
     void pinRequired(const QString &channelName);
@@ -143,4 +151,6 @@ private:
     bool blockedNow(int globalIndex) const;
     bool m_vodActive = false;
     QVariantMap m_vod;
+    QVariantMap m_copy;
+    void clearCopy();
 };

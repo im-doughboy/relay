@@ -23,6 +23,7 @@
 #else
 #include "player/MpvItem.h"
 #endif
+#include "player/Failover.h"
 #include "player/PlayerController.h"
 #include "sources/PlaylistService.h"
 #include "sources/ProviderTest.h"
@@ -217,6 +218,10 @@ int main(int argc, char *argv[])
     auto *session = new Session(settings, playlists, channels, player, epg, vod, catchup, &app);
     session->setStorage(library, schedule, dataDir);
     auto *others = new OtherPlaylists(settings, dataDir, &app);
+    // A dead channel carries on from another copy of it.
+    auto *failover = new Failover(channels, player, settings, library, others, &app);
+    failover->setParental(parental);
+    failover->setBusyCheck([schedule](const QString &playlistId) { return schedule->recordingFrom(playlistId); });
 
     // Movies & series from every playlist as one catalogue: the other
     // playlists' logins (an M3U without one is read for its movie entries).
@@ -298,6 +303,7 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Schedule", schedule);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Parental", parental);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "OtherPlaylists", others);
+    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Failover", failover);
     auto *backup = new Backup(settings, library, dataDir, &app);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Backup", backup);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Activity", new Activity(&app));
