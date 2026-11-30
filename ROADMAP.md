@@ -88,6 +88,9 @@ passphrase.
 | Skip intro, recap and credits | A button or automatic; times from chapters, then TheIntroDB and IntroDB. Skip credits brings up Up next. |
 | Subtitle search | OpenSubtitles by title, season and episode in the Settings language; also .srt files and from the phone. |
 | Watched at | When a movie counts as watched: 85, 90, 95 or 98%. |
+| Shared Continue watching | The same Continue watching on every Relay at home: where you stopped and the next episode, passed between Relays on the home network, no account needed. With Trakt connected, also through Trakt's paused-playback list, so it follows you away from home and to other Trakt apps. |
+
+Done when: a movie stopped on the TV shows in Continue watching on the computer within a minute, and resumes from the same point; a finished episode's next one shows on both.
 
 ## 0.9: Tidy big playlists
 
