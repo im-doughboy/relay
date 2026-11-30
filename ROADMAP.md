@@ -74,6 +74,9 @@ Done when:
 | Report a problem | Save the masked log with version, system and a few settings, and open a filled-in GitHub issue. On the TV through the phone page. |
 | Encrypted backups | Lock `.relaybackup` files with a passphrase (AES-256-GCM). |
 | Subscription warning | A reminder 3 days before an Xtream account ends. |
+| Backup server addresses | A playlist can have its provider's other addresses; when one is down, Relay tries the next and says so. |
+| Channel health check | Check a group's channels and mark each working, slow or not working, so dead ones can be hidden; failover uses what it learns. |
+| Downloads for Mac and Linux | Ready-made builds from GitHub's builds: a signed Mac app and a Linux AppImage. |
 
 Done when: a dead channel with other copies moves to one within 10 seconds with a notice; a movie
 or episode that stops carries on from the same point on another playlist's copy; a real
@@ -101,7 +104,9 @@ Done when: a movie stopped on the TV shows in Continue watching on the computer 
 | Guide fixes | Fill channels without a guide from free public guides; detect and correct a guide in the wrong time zone. |
 | Event channels | Read pay-per-view and sports-pass events from channel names into a short name, a guide entry at the right time, and **Events by time**. |
 | Set-up tour | Questions built from the playlist (countries, East or West, local stations, duplicates); nothing changes until **Apply**; also on the phone page. |
-| Bulk editing | The phone page grows a channel editor: hide, sort, rename and move many channels, then send to Relay. |
+| Bulk editing | The phone page grows a channel editor: hide, sort, rename and move many channels, then send to Relay. Built as one browser panel that a phone or a computer can open. |
+| Very large playlists | A target to test against: 200,000 channels, movies and episodes load, and search answers as you type (under 100 ms) on a PC; on the TV within its memory limits. |
+| Catch-up for every M3U format | Beside `default` and `append`: `shift`, `archive`, `timeshift`, `flussonic` and `xc`, as other players read them. |
 
 ## 1.0: Reach
 
@@ -109,8 +114,36 @@ Done when: a movie stopped on the TV shows in Continue watching on the computer 
 | --- | --- |
 | Translations | Start with Spanish, Portuguese, French, German, Turkish and Arabic (right to left), following the system language. |
 | Themes | A few full themes, true black for OLED, high contrast, an outline focus for viewing across the room. |
-| Relay on LG TVs | The webOS port: same screens and settings, the TV's own player, a Homebrew Channel repository, updates from inside Relay. |
+| Relay on LG TVs | The webOS port: same screens and settings, the TV's own player, a Homebrew Channel repository, updates from inside Relay. What it still needs, compared with other LG IPTV apps (TiviBro, webOS IPTV Player, Qoder IPTV), is listed below. |
 | Launch links | Open Relay on a channel, the guide or a search from other apps (`relay://` on Windows, launch parameters on the TV). |
+
+**Relay on LG TVs, still to do:**
+
+- [ ] Sound and subtitle tracks, remembered per channel and title; subtitle timing.
+- [ ] Pause, rewind and back to live on live channels.
+- [ ] Picture shape (the TV's own aspect setting where the player can't).
+- [ ] Trailers without yt-dlp: the provider's or TMDB's, opened in the TV's YouTube app.
+- [ ] The colour and number keys of LG's standard remotes (the Magic Remote has neither).
+- [ ] HDR10, Dolby Vision and Dolby Atmos checked to pass through untouched.
+- [ ] Reminders that still appear when Relay is closed.
+- [ ] Tested on webOS 5, 6, 22, 23, 24, 25 and 26 TVs, with an animation setting for slow TVs and the memory limits of older models.
+- [ ] Works in Developer Mode without root (the mode lapses unless renewed), as well as on rooted TVs.
+- [ ] Recording on rooted TVs to a USB drive; otherwise through the home server (after 1.0).
+- [ ] Two pictures at once (multi-view and picture-in-picture) kept working: web-app players can't do this on webOS.
+
+## After 1.0: Relay everywhere
+
+Relay on every screen at home, kept in step:
+
+- **Sync between devices:** favourites, watch positions, settings and reminders, end-to-end
+  encrypted (the sync service never has the key), or through a folder you choose. Builds on 0.8's
+  shared Continue watching.
+- **Home server:** Relay without screens on a NAS, home server or Raspberry Pi (Docker). It records
+  while the other devices are off, holds the provider connections and fails over between them, and
+  passes streams to TVs and casting. Relay's core already runs without screens on the TV.
+- **Watch on TV:** hand what's playing on a phone or PC to Relay on the TV, at the same point.
+- **Reminders on every device**, from sync or the server.
+- **Downloads to watch offline** (movies and episodes, resumable), for laptops and phones.
 
 ## After 1.0: Android
 
@@ -119,7 +152,9 @@ supports Android officially and mpv runs there with hardware decoding, so the sc
 player carry over. New work: building mpv and FFmpeg for Android, packaging and signing, logins in
 Android's secure store, the app going to the background, a recordings folder, and Google Play and
 Amazon Appstore review (plus an APK to sideload). It shares the TV work (remote-only navigation,
-background handling) with webOS, so it can start alongside the webOS release.
+background handling) with webOS, so it can start alongside the webOS release. After Android:
+iPhone, iPad and Apple TV (Qt runs on iOS and mpv has iOS builds; App Store review and Apple TV's
+limits apply).
 
 ## Later
 
@@ -127,7 +162,8 @@ background handling) with webOS, so it can start alongside the webOS release.
 
 - *Sports and My teams:* today's games with live scores, each tied to the channel that has it, a
   page per game, and your teams' scores in a corner while you watch something else. Builds on
-  0.9's event channels.
+  0.9's event channels. Also: follow players and competitions, alerts before a followed team
+  plays, record one match or every match of a team, and a spoiler mode that hides scores.
 - *My area:* a page for your city next to Sports. Your local stations with what's on; local
   newscasts on now and next, from the guide; today's weather and a 5-day forecast, with shortcuts
   to weather channels in the playlist; and severe weather alerts for your county as a corner notice
@@ -147,7 +183,10 @@ one channel, as the webOS port did. Test TV: Samsung UN58TU700DFXZA (2020), soft
 T-KSU2EAKUC-2310.0. Until then, Samsung owners can cast from Relay on a PC or use the Android
 version on a streaming stick.
 
-Other ideas: your own media (SMB, DLNA, WebDAV), user profiles, radio channels, waking the PC for recordings, matching the screen's frame
+Other ideas: your own media (Plex, Jellyfin and Emby first, then SMB, DLNA and WebDAV), user
+profiles (with a kids profile and a PIN per category), SIMKL beside Trakt, protected channels
+(MPEG-DASH with Widevine, PlayReady or ClearKey from Kodi-style playlist lines, research), optional
+AI extras with your own key or a local model (subtitle translation, "football tonight" search), radio channels, waking the PC for recordings, matching the screen's frame
 rate, subtitles when casting, and movie details without a TMDB token (needs a decision about
 running a service).
 
