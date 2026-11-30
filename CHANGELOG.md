@@ -5,84 +5,95 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 0.6.0
 
-- **Set up from your phone:** before your first playlist, Relay shows a QR code beside the form.
-  Scan it with your phone's camera and Relay's page opens on the phone, already paired, on
+Set up Relay from your phone, with no typing on the TV, plus Continue watching, Trakt with just a
+code, and two pictures at once on LG TVs.
+
+### Set up from your phone
+
+- **Scan and add your provider:** before your first playlist, Relay shows a QR code beside the
+  form. Scan it with your phone's camera and Relay's page opens on the phone, already paired, on
   **Add a provider**: choose Xtream Codes, M3U link or Portal (MAC), fill in the login, and Relay
-  adds it. The phone says when it's added, or when it didn't load (Relay's screen says why). On a
-  computer, open the address shown and enter the code. The QR code pairs one phone, changes every
-  15 minutes, and only works on your home network.
-- **More options and backups from the phone:** the phone's Add a provider form has a guide
-  address and a user agent under **More options**, and **Restore a backup** sends a
-  `.relaybackup` from the phone: Relay says what's in it, restores it and starts again (on the TV
-  too).
+  adds it. On a computer, open the address shown and enter the code. The QR code pairs one phone,
+  changes every 15 minutes, and only works on your home network.
+- **Paste the whole link:** a provider's get.php link pasted where the server goes (on the phone,
+  or in Relay's Xtream Codes form) fills in the server, username and password, and turns on HLS
+  when the link asks for it. A guide address and a user agent are under **More options**.
+- **Test before adding:** **Test** signs in with what you typed and answers in plain words: how
+  many channels, movies and series there are, whether there's a guide, until when the account runs
+  and how many screens it allows, or what's wrong (wrong username or password, the account has
+  expired, the server isn't answering, the address isn't an Xtream Codes server). Nothing is saved
+  until you add it.
+- **Follow it from the phone:** after **Add to Relay**, the phone shows how it's going
+  ("Downloading playlist… 40 MB", "Loading channels…"), then "Added: 9,391 channels", or why it
+  didn't load. Relay's screen shows the same beside the form.
+- **Add or change a playlist later:** Settings → Playlist has **Add one from your phone** and
+  **Change this one from your phone**, and the phone's page says which it's for.
+
+### Backups
+
 - **A backup after setup:** once the channels are in, Relay offers to make a backup: saved on the
   computer, or downloaded to your phone from Relay's page (scan the code, tap **Download the
-  backup**). Restore it on another computer or TV and it's set up in one step. **Not now** is
-  fine; if there's still no backup a week later, Settings reminds you once. On the TV,
-  **Settings → Updates & backup → Back up to my phone** makes one any time.
-  A backup an iPhone saved as `.relay-backup` restores too.
+  backup**). **Not now** is fine; if there's still no backup a week later, Settings reminds you
+  once. On the TV, **Settings → Updates & backup → Back up to my phone** makes one any time.
+- **Restore from your phone:** on the first-time screen, or any time from Settings → Updates &
+  backup → **Restore from my phone…**: send the `.relaybackup` from the phone, Relay says what's
+  in it, restores it and starts again, set up in one step. A backup an iPhone saved as
+  `.relay-backup` restores too.
+
+### Watching
+
+- **Continue watching is back, with movies and series together:** the same row on the Movies and
+  Series pages, each card with a bar showing how far you got. A series whose episode you finished
+  shows **Start next episode** (before, a series from your second playlist dropped out of the row).
 - **The next episode plays by itself again**, into the next season, including series from your
   second playlist and ones started from Continue watching (it went back to live TV instead).
   After three episodes in a row with nobody pressing anything, Relay asks **"Are you still
   watching?"**: **Ask again later**, **Play without asking again** (Settings → Movies & series
   turns the question back on) or **I'm done**.
-- **Trakt with just a code:** Settings → Trakt → **Connect Trakt** shows a code; enter it at
-  trakt.tv/activate and you're connected, on the computer and the TV. No Trakt app of your own
-  needed any more (**Use my own Trakt app** is still there). On the TV, scan the QR code beside the
-  code to open Trakt's page on your phone.
-- **Continue watching is back, with movies and series together:** the same row on the Movies and
-  Series pages, each card with a bar showing how far you got. A series whose episode you finished
-  shows **Start next episode** (before, a series from your second playlist dropped out of the row).
 - **Rows go round:** in Movies & series, right from the end of a row goes back to its start, and
   down from the last row goes back to the top.
 - **When the provider refuses a stream, Relay says why:** for example that the most devices
-  allowed on your login are already watching (HTTP 407 and similar), or that the login was refused.
-  The message no longer shows the stream's address (it can hold the login).
-- **Restore a backup from your phone, any time:** Settings → Updates & backup → **Restore from my
-  phone…** shows the code; the phone's page then shows only **Restore a backup**.
+  allowed on your login are already watching (HTTP 407 and similar), or that the login was
+  refused. The message no longer shows the stream's address (it can hold the login).
+- **Trakt with just a code:** Settings → Trakt → **Connect Trakt** shows a code; enter it at
+  trakt.tv/activate and you're connected, on the computer and the TV. No Trakt app of your own
+  needed any more (**Use my own Trakt app** is still there). On the TV, scan the QR code beside
+  the code to open Trakt's page on your phone.
+
+### On the LG TV
+
+- **Multi-view and picture-in-picture:** two channels side by side, or one in the corner. The TV
+  plays one picture itself, so the one you've selected (with the sound) plays on the TV and Relay
+  draws the other, up to 60 pictures a second. With the remote: press Back for the menu and choose
+  **Multi-view** or **Picture-in-picture**, or press the blue or yellow button. In multi-view, the
+  arrows choose a channel (the sound follows), OK changes it, and Back leaves. (Before, a second
+  channel left a black tile.)
+- **Your logins are private:** playlist links and passwords, the TMDB key and Trakt's sign-in move
+  out of the settings file into one only Relay can open, and Relay's settings, channel lists and
+  logs can't be read by other apps on the TV. It happens by itself the first time this version
+  starts.
+- **Movies the TV misread play properly:** some MKV files (made with HandBrake) keep their length
+  and timing at the very end, and the TV's player said a 90-minute movie lasted a few seconds: it
+  couldn't seek or pick up where you left off, and the movie was marked watched early. Relay now
+  hands the TV those details at the start of the file as it plays, so the length, seeking and
+  resuming work. If the TV still gives a length that can't be right, Relay uses the catalogue's
+  running time. Casting such files to a TV works the same way.
+- **A live channel no longer freezes** on the last picture when the provider drops the stream for
+  a moment: Relay notices and opens the channel again.
+- **Opening the keyboard no longer closes Relay** now and then (the first time after a start was
+  the risky one), and a crash no longer leaves a copy of Relay's memory behind: hundreds of
+  megabytes each, they had filled the TV's app storage. Ones left from before are removed when
+  Relay starts.
+- **The keyboard opens when you press OK** in a text box instead of as soon as one is selected, so
+  it no longer covers the screen. Search still opens it straight away.
+- **Back closes search** even after the TV's keyboard has closed; before, search could stay on
+  screen while the arrows changed channel behind it.
+
+### Also fixed
+
 - **The phone remote's arrows stay put:** the "Type in Relay" box now appears below the buttons
   instead of pushing the arrows down while you're pressing them.
-- **Add or change a playlist from your phone later:** Settings → Playlist has **Add one from your
-  phone** and **Change this one from your phone**. Each shows the same QR code, and the phone's
-  page says which it's for ("Add a playlist to Relay" or "Change *its name*").
-- **Follow it from the phone:** after **Add to Relay**, the phone shows how it's going
-  ("Downloading playlist… 40 MB", "Loading channels…"), then "Added: 9,391 channels", or why it
-  didn't load. Relay's screen shows the same beside the form.
-- **Test before adding:** on the phone, **Test** signs in with what you typed and answers in plain
-  words: how many channels, movies and series there are, whether there's a guide, until when the
-  account runs and how many screens it allows, or what's wrong (wrong username or password, the
-  account has expired, the server isn't answering, the address isn't an Xtream Codes server).
-  Nothing is saved until you add it.
-- **Paste the whole link:** a provider's get.php link pasted where the server goes (on the phone,
-  or in Relay's Xtream Codes form) fills in the server, username and password, and turns on HLS
-  when the link asks for it.
-- **Multiview:** the tip over the **Next channel** button is the right way up again.
-- **Multi-view and picture-in-picture on the LG TV:** two channels side by side, or one in the
-  corner. The TV plays one picture itself, so the one you've selected (with the sound) plays on the
-  TV and Relay draws the other, up to 60 pictures a second. With the remote: press Back for the
-  menu and choose **Multi-view** or **Picture-in-picture**, or press the blue or yellow button. In
-  multi-view, the arrows choose a channel (the sound follows), OK changes it, and Back leaves.
-  (Before, a second channel left a black tile.)
-- **On the LG TV, Back closes search** even after the TV's keyboard has closed; before, search
-  could stay on screen while the arrows changed channel behind it.
-- **On the LG TV, your logins are private:** playlist links and passwords, the TMDB key and
-  Trakt's sign-in move out of the settings file into one only Relay can open, and Relay's
-  settings, channel lists and logs can't be read by other apps on the TV. It happens by itself
-  the first time this version starts.
-- **On the LG TV, a live channel no longer freezes** on the last picture when the provider drops
-  the stream for a moment: Relay notices and opens the channel again.
-- **On the LG TV, opening the keyboard no longer closes Relay** now and then (the first time
-  after a start was the risky one), and a crash no longer leaves a copy of Relay's memory behind:
-  hundreds of megabytes each, they had filled the TV's app storage. Ones left from before are
-  removed when Relay starts.
-- **On the LG TV, movies the TV misread play properly:** some MKV files (made with HandBrake)
-  keep their length and timing at the very end, and the TV's player said a 90-minute movie lasted
-  a few seconds: it couldn't seek or pick up where you left off, and the movie was marked watched
-  early. Relay now hands the TV those details at the start of the file as it plays, so the length,
-  seeking and resuming work. If the TV still gives a length that can't be right, Relay uses the
-  catalogue's running time. Casting such files to a TV works the same way.
-- **On the LG TV, the keyboard opens when you press OK** in a text box instead of as soon as one
-  is selected, so it no longer covers the screen. Search still opens it straight away.
+- **Multi-view:** the tip over the **Next channel** button is the right way up again.
 
 ## 0.5.4
 

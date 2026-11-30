@@ -59,7 +59,7 @@ Done when:
 - [x] After setup Relay offers a backup, and a second device is set up from it in under two minutes.
 - [x] Works on an iPhone and an Android phone with no app to install.
 - [x] On the TV, logins are stored only in Relay's private data folder.
-- [ ] Trakt connects on Windows and the TV by entering a code, without creating a Trakt app.
+- [x] Trakt connects on Windows and the TV by entering a code, without creating a Trakt app.
 - [x] The next episode plays by itself on Windows and the TV (into the next season too), and after
       three in a row Relay asks "Are you still watching?".
 - [x] On the TV, multi-view shows two channels and picture-in-picture a second one, both moving
