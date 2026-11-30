@@ -52,17 +52,16 @@ secret), so connecting Trakt is entering a code at trakt.tv/activate. "Use your 
 option in Settings.
 
 Done when:
-- [ ] A new install on Windows and on the TV is set up without typing on the TV.
+- [x] A new install on Windows and on the TV is set up without typing on the TV.
 - [x] A get.php link fills in all three fields.
 - [x] **Test** reports wrong logins, unreachable servers and expired accounts in plain words.
 - [x] A backup restores from the phone.
 - [x] After setup Relay offers a backup, and a second device is set up from it in under two minutes.
-- [ ] Works on an iPhone and an Android phone with no app to install.
+- [x] Works on an iPhone and an Android phone with no app to install.
 - [x] On the TV, logins are stored only in Relay's private data folder.
 - [ ] Trakt connects on Windows and the TV by entering a code, without creating a Trakt app.
-- [ ] The next episode plays by itself on Windows and the TV (into the next season too), and after
-      three in a row Relay asks "Are you still watching?". (Next episode checked on the TV;
-      the question not seen yet.)
+- [x] The next episode plays by itself on Windows and the TV (into the next season too), and after
+      three in a row Relay asks "Are you still watching?".
 - [x] On the TV, multi-view shows two channels and picture-in-picture a second one, both moving
       smoothly, and the remote gets to them from the Back menu.
 
