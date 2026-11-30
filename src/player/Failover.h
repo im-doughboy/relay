@@ -43,7 +43,7 @@ public:
     // left, say so. `httpStatus` is the provider's answer, 0 when unknown.
     Q_INVOKABLE bool failed(int httpStatus);
     // Nothing on screen for too long. False: no copy to go to, keep waiting.
-    Q_INVOKABLE bool stalled();
+    Q_INVOKABLE bool stalled(int httpStatus = 0);
     Q_INVOKABLE void started();
     // The picture was stopped on purpose (sleep timer, casting, multi-view):
     // nothing may start it again by itself.

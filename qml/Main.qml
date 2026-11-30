@@ -359,7 +359,7 @@ Window {
         onRunningChanged: if (running) again(8000)
         onTriggered: {
             if (Date.now() - since < patience) return
-            again(Failover.stalled() ? 8000 : 2000)   // none yet: look again shortly
+            again(Failover.stalled(video.httpStatus) ? 8000 : 2000)   // none yet: look again shortly
         }
     }
     Connections { target: multiView; function onOpenedChanged() { if (multiView.opened) Failover.cancel() } }

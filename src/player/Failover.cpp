@@ -79,10 +79,12 @@ bool Failover::failed(int httpStatus)
     return next();
 }
 
-bool Failover::stalled()
+bool Failover::stalled(int httpStatus)
 {
     if (!m_settings->switchCopies() || m_player->vodActive() || !m_player->hasChannel()) return false;
     if (m_waitLists.isActive() || m_backoff.isActive()) return false;
+    // On the TV a refused channel stalls before it's given up on.
+    if (isLimit(httpStatus) && m_player->copy().isEmpty()) m_limit = true;
     const QString url = currentUrl();
     const bool known = m_tried.contains(url);
     m_tried.insert(url);

@@ -656,6 +656,8 @@ void CastRelay::startFeed(const QString &token)
         if (status >= 400) {
             qWarning().noquote() << "Cast: the provider answered" << status << "for the channel";
             emit providerRefused(token, status);
+        } else {
+            emit providerRefused(token, 0);
         }
         // Not MPEG-TS after all, but an HLS playlist: a TV gets it joined into one stream.
         if (e->source.shareLive && looksLikePlaylist(feed->header(QNetworkRequest::ContentTypeHeader).toByteArray(), feed->url())) {

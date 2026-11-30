@@ -1736,6 +1736,11 @@ private slots:
         QVERIFY(failover.failed(407));
         QCOMPARE(last(), QString("two/1.ts"));
 
+        // The same when the refused channel just hangs (the TV's player).
+        player.retry();
+        QVERIFY(failover.stalled(407));
+        QCOMPARE(last(), QString("two/1.ts"));
+
         // Cut while playing: the other playlist first.
         player.tune(4);
         QVERIFY(!failover.failed(0));                              // ESPN has no copies
