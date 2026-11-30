@@ -19,7 +19,7 @@ constexpr int kSyncHours = 6;
 
 // Relay's own Trakt app: a public Client ID for device-code sign-in, which
 // has no secret (Trakt's apps for devices that can't keep one).
-QString g_builtInId = QStringLiteral(RELAY_TRAKT_CLIENT_ID);
+QString g_builtInId = QStringLiteral("hNyWQgC6AstkJAii9yu3M8dWqDnYBWLarXDkAFXrRY0");
 
 QString fold(const QString &s)
 {

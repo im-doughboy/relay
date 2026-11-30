@@ -112,10 +112,6 @@ qt_add_resources(relay_core "relay_fonts" PREFIX "/fonts" BASE packaging/fonts/I
     packaging/fonts/Inter/Inter-Regular.ttf packaging/fonts/Inter/Inter-Medium.ttf
     packaging/fonts/Inter/Inter-SemiBold.ttf packaging/fonts/Inter/Inter-Bold.ttf)
 
-# Relay's own Trakt app: its public Client ID (device-code sign-in, no secret).
-set(RELAY_TRAKT_CLIENT_ID "hNyWQgC6AstkJAii9yu3M8dWqDnYBWLarXDkAFXrRY0" CACHE STRING "Client ID of Relay's Trakt app")
-target_compile_definitions(relay_core PRIVATE RELAY_TRAKT_CLIENT_ID="${RELAY_TRAKT_CLIENT_ID}")
-
 # Casting a movie with a chosen sound track repackages it with FFmpeg's
 # libraries (cast/Remuxer); libmpv already depends on them, so they ship anyway.
 if(PkgConfig_FOUND)
