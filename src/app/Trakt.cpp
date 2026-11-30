@@ -17,6 +17,10 @@
 namespace {
 constexpr int kSyncHours = 6;
 
+// Relay's own Trakt app: a public Client ID for device-code sign-in, which
+// has no secret (Trakt's apps for devices that can't keep one).
+QString g_builtInId = QStringLiteral(RELAY_TRAKT_CLIENT_ID);
+
 QString fold(const QString &s)
 {
     QString out;
@@ -65,6 +69,9 @@ QString TraktService::apiBase()
     return env.isEmpty() ? QStringLiteral("https://api.trakt.tv") : env;
 }
 
+QString TraktService::builtInClientId() { return g_builtInId; }
+void TraktService::setBuiltInClientId(const QString &id) { g_builtInId = id; }
+
 QString TraktService::lastSync() const
 {
     const qint64 t = QSettings().value(QStringLiteral("trakt/lastSync")).toLongLong();
@@ -97,7 +104,7 @@ QNetworkReply *TraktService::call(const QByteArray &verb, const QString &path, c
     QNetworkRequest req(QUrl(apiBase() + path));
     req.setRawHeader("Content-Type", "application/json");
     req.setRawHeader("trakt-api-version", "2");
-    req.setRawHeader("trakt-api-key", m_clientId.toUtf8());
+    req.setRawHeader("trakt-api-key", appId().toUtf8());
     req.setRawHeader("User-Agent", "Relay");
     if (auth && !m_access.isEmpty()) req.setRawHeader("Authorization", "Bearer " + m_access.toUtf8());
     req.setTransferTimeout(20000);
@@ -152,19 +159,35 @@ void TraktService::signIn(const QString &clientIdIn, const QString &secretIn)
     } else if (!secret.isEmpty()) {
         m_secret = secret;
     }
-    if (!configured()) { setStatus(tr("Enter your Trakt app's Client ID.")); return; }
+    if (m_clientId.isEmpty()) { setStatus(tr("Enter your Trakt app's Client ID.")); return; }
     QSettings().setValue(QStringLiteral("trakt/clientId"), m_clientId);
     saveTokens();   // keeps the secret
+    requestCode();
+}
+
+void TraktService::connectRelay()
+{
+    if (!builtIn()) { setStatus(tr("Enter your Trakt app's Client ID.")); return; }
+    m_clientId.clear();
+    m_secret.clear();
+    QSettings().remove(QStringLiteral("trakt/clientId"));
+    saveTokens();   // drops the own app's secret
+    emit changed();
+    requestCode();
+}
+
+void TraktService::requestCode()
+{
     m_userCode.clear();
     setStatus(tr("Asking Trakt for a code…"));
-    QNetworkReply *reply = call("POST", QStringLiteral("/oauth/device/code"), {{"client_id", m_clientId}}, false);
+    QNetworkReply *reply = call("POST", QStringLiteral("/oauth/device/code"), {{"client_id", appId()}}, false);
     connect(reply, &QNetworkReply::finished, this, [this, reply] {
         reply->deleteLater();
         const int http = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         const QJsonObject o = QJsonDocument::fromJson(reply->readAll()).object();
         if (http != 200 || o.value(QLatin1String("device_code")).toString().isEmpty()) {
             setStatus(http == 0 ? tr("Couldn't reach Trakt. Check the internet connection.")
-                                : http == 401 || http == 403 ? tr("Trakt didn't accept this Client ID.")
+                                : (http == 401 || http == 403) && ownApp() ? tr("Trakt didn't accept this Client ID.")
                                                              : tr("Trakt answered with HTTP %1.").arg(http));
             return;
         }
@@ -195,7 +218,7 @@ void TraktService::poll()
         return;
     }
     QNetworkReply *reply = call("POST", QStringLiteral("/oauth/device/token"),
-                                withSecret({{"code", m_deviceCode}, {"client_id", m_clientId}}), false);
+                                withSecret({{"code", m_deviceCode}, {"client_id", appId()}}), false);
     connect(reply, &QNetworkReply::finished, this, [this, reply] {
         reply->deleteLater();
         if (m_deviceCode.isEmpty()) return;   // cancelled meanwhile
@@ -217,7 +240,8 @@ void TraktService::poll()
         case 418: cancelSignIn(); setStatus(tr("Signing in was refused on Trakt.")); return;
         case 401:
             cancelSignIn();
-            setStatus(m_secret.isEmpty() ? tr("Trakt didn't accept this Client ID.")
+            setStatus(!ownApp() ? tr("Trakt turned the sign-in down. Try again later.")
+                      : m_secret.isEmpty() ? tr("Trakt didn't accept this Client ID.")
                                          : tr("Trakt didn't accept the Client Secret. New Trakt apps have none: leave it empty."));
             return;
         case 404: case 409: case 410:
@@ -244,7 +268,7 @@ void TraktService::refreshTokens(std::function<void(bool)> done)
     if (m_refresh.isEmpty()) { done(false); return; }
     // Refresh tokens are single-use: tokensFrom() keeps the new pair.
     QNetworkReply *reply = call("POST", QStringLiteral("/oauth/token"),
-                                withSecret({{"refresh_token", m_refresh}, {"client_id", m_clientId},
+                                withSecret({{"refresh_token", m_refresh}, {"client_id", appId()},
                                             {"grant_type", "refresh_token"}}), false);
     connect(reply, &QNetworkReply::finished, this, [this, reply, done] {
         reply->deleteLater();
@@ -319,7 +343,7 @@ void TraktService::signOut()
     cancelSignIn();
     if (!m_access.isEmpty()) {
         QNetworkReply *reply = call("POST", QStringLiteral("/oauth/revoke"),
-                                    withSecret({{"token", m_access}, {"client_id", m_clientId}}), false);
+                                    withSecret({{"token", m_access}, {"client_id", appId()}}), false);
         connect(reply, &QNetworkReply::finished, reply, &QObject::deleteLater);
     }
     clearTokens();

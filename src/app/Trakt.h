@@ -15,10 +15,10 @@ class QNetworkReply;
 // Trakt (trakt.tv): what's watched in Relay goes to the user's Trakt
 // history, and what's marked watched on Trakt shows as watched in Relay.
 //
-// Needs the user's own Trakt app (developer.trakt.tv → Create an App, named
-// "Relay"): its Client ID. Apps made since Trakt's 2026 changes have no
-// Client Secret (Trakt asks desktop apps not to send one); an older app's
-// secret is still sent if the user enters it. Signing in uses Trakt's
+// Relay has its own Trakt app (a public Client ID, no secret), so connecting
+// is just entering a code. Someone can use their own Trakt app instead
+// (developer.trakt.tv → Create an App): its Client ID, and for an app from
+// before Trakt's 2026 changes its Client Secret. Signing in uses Trakt's
 // device codes: Relay shows a short code, the user enters it at
 // trakt.tv/activate.
 //
@@ -27,7 +27,9 @@ class QNetworkReply;
 class TraktService : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(bool configured READ configured NOTIFY changed)       // Client ID entered
+    Q_PROPERTY(bool configured READ configured NOTIFY changed)       // a Client ID to sign in with
+    Q_PROPERTY(bool builtIn READ builtIn CONSTANT)                   // Relay has its own Trakt app
+    Q_PROPERTY(bool ownApp READ ownApp NOTIFY changed)               // the user's own app is used
     Q_PROPERTY(bool hasSecret READ hasSecret NOTIFY changed)         // an older app's Client Secret saved
     Q_PROPERTY(bool connected READ connected NOTIFY changed)         // signed in
     Q_PROPERTY(QString user READ user NOTIFY changed)
@@ -42,11 +44,13 @@ class TraktService : public QObject
 public:
     explicit TraktService(QObject *parent = nullptr);
 
-    bool configured() const { return !m_clientId.isEmpty(); }
+    bool configured() const { return !appId().isEmpty(); }
+    bool builtIn() const { return !builtInClientId().isEmpty(); }
+    bool ownApp() const { return !m_clientId.isEmpty(); }
     bool hasSecret() const { return !m_secret.isEmpty(); }
     bool connected() const { return !m_access.isEmpty(); }
     QString user() const { return m_user; }
-    QString clientId() const { return m_clientId; }
+    QString clientId() const { return m_clientId; }   // the user's own app's; empty with Relay's
     QString userCode() const { return m_userCode; }
     QString verifyUrl() const { return m_verifyUrl; }
     QString status() const { return m_status; }
@@ -57,6 +61,8 @@ public:
     // Saves the app's Client ID (and Client Secret, for an older app that
     // has one), and starts signing in. A new Client ID drops the old secret.
     Q_INVOKABLE void signIn(const QString &clientId, const QString &secret);
+    // Signs in with Relay's own Trakt app (forgets the user's own app).
+    Q_INVOKABLE void connectRelay();
     Q_INVOKABLE void cancelSignIn();
     Q_INVOKABLE void signOut();
     // Fetches what's watched on Trakt (watchedFetched follows).
@@ -76,6 +82,8 @@ public:
     static QVariantMap parseWatched(const QJsonArray &movies, const QJsonArray &shows);
 
     static QString apiBase();   // RELAY_TRAKT_URL overrides (tests)
+    static QString builtInClientId();
+    static void setBuiltInClientId(const QString &id);   // tests
 
 signals:
     void changed();
@@ -90,6 +98,8 @@ private:
     // An authorised call; refreshes the sign-in once on 401.
     void api(const QByteArray &verb, const QString &path, const QJsonObject &body,
              std::function<void(int http, const QByteArray &)> done, bool retried = false);
+    QString appId() const { return m_clientId.isEmpty() ? builtInClientId() : m_clientId; }
+    void requestCode();
     void poll();
     void tokensFrom(const QJsonObject &o);
     void refreshTokens(std::function<void(bool)> done);

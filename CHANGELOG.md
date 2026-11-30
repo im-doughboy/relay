@@ -26,6 +26,8 @@ under **What's new** when it offers the update. Write it for the people using Re
   After three episodes in a row with nobody pressing anything, Relay asks **"Are you still
   watching?"**: **Ask again later**, **Play without asking again** (Settings → Movies & series
   turns the question back on) or **I'm done**.
+- **Trakt from the TV:** while connecting, the box with Trakt's code also has a QR code: scan it
+  and trakt.tv/activate opens on your phone, ready for the code.
 - **Continue watching is back, with movies and series together:** the same row on the Movies and
   Series pages, each card with a bar showing how far you got. A series whose episode you finished
   shows **Start next episode** (before, a series from your second playlist dropped out of the row).

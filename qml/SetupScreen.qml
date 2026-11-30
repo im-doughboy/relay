@@ -1217,6 +1217,8 @@ FocusScope {
                 id: traktBox
                 width: card.width
                 spacing: 8
+                // The user's own Trakt app instead of Relay's: its fields.
+                property bool ownShown: !Trakt.builtIn || Trakt.ownApp
                 Text {
                     width: parent.width
                     wrapMode: Text.Wrap
@@ -1224,12 +1226,27 @@ FocusScope {
                           ? (Trakt.user.length ? qsTr("Trakt: signed in as %1.").arg(Trakt.user) : qsTr("Trakt: signed in."))
                             + " " + qsTr("Movies and episodes you watch are added to your Trakt history, and what you've watched on Trakt shows as watched here.")
                             + (Trakt.lastSync.length ? " " + qsTr("Last synced %1.").arg(Trakt.lastSync) : "")
-                          : qsTr("Trakt: off. Keep your Trakt history up to date and see what you've watched on Trakt. You'll need your own Trakt app, which is free: on developer.trakt.tv choose Create an App and name it Relay (Trakt asks you to connect a GitHub account first). Then enter its Client ID below. New Trakt apps have no Client Secret: leave that empty unless your app has one.")
+                          : !traktBox.ownShown
+                          ? qsTr("Trakt: off. Keep your Trakt history up to date and see what you've watched on Trakt. Choose Connect Trakt, then enter the code Relay shows at trakt.tv/activate on your phone or computer.")
+                          : qsTr("Trakt: off. Keep your Trakt history up to date and see what you've watched on Trakt. To use your own Trakt app: on developer.trakt.tv choose Create an App (Trakt asks you to connect a GitHub account first), then enter its Client ID below. New Trakt apps have no Client Secret: leave that empty unless your app has one.")
                     color: Theme.textSecondary
                     font.pixelSize: Theme.fontSmall
                 }
+                Row {   // Relay's own Trakt app: just a code
+                    visible: !Trakt.connected && Trakt.userCode.length === 0 && !traktBox.ownShown
+                    spacing: 8
+                    ActionButton {
+                        id: traktConnect
+                        text: qsTr("Connect Trakt")
+                        onClicked: Trakt.connectRelay()
+                    }
+                    ActionButton {
+                        text: qsTr("Use my own Trakt app…")
+                        onClicked: { traktBox.ownShown = true; traktId.field.forceActiveFocus() }
+                    }
+                }
                 Row {
-                    visible: !Trakt.connected && Trakt.userCode.length === 0
+                    visible: !Trakt.connected && Trakt.userCode.length === 0 && traktBox.ownShown
                     spacing: 8
                     FieldInput {
                         id: traktId
@@ -1253,24 +1270,40 @@ FocusScope {
                         enabled: traktId.text.trim().length > 0
                         onClicked: { Trakt.signIn(traktId.text, traktSecret.text); traktSecret.text = "" }
                     }
+                    ActionButton {
+                        visible: Trakt.builtIn
+                        anchors.bottom: parent.bottom
+                        text: qsTr("Use Relay's app")
+                        onClicked: { traktBox.ownShown = false; Trakt.connectRelay() }
+                    }
                 }
                 Rectangle {   // the code to enter on Trakt
                     visible: Trakt.userCode.length > 0
                     width: parent.width
-                    height: codeCol.implicitHeight + 28
+                    height: Math.max(codeCol.implicitHeight, traktQr.height) + 28
                     radius: 10
                     color: Theme.raised
                     border.width: 1
                     border.color: Theme.accent
+                    QrCode {   // the phone opens Trakt's page from it
+                        id: traktQr
+                        visible: Trakt.verifyUrl.length > 0
+                        anchors.right: parent.right
+                        anchors.rightMargin: 16
+                        y: 14
+                        width: visible ? 132 : 0; height: width
+                        text: Trakt.verifyUrl
+                    }
                     Column {
                         id: codeCol
                         x: 16; y: 14
-                        width: parent.width - 32
+                        width: parent.width - 48 - traktQr.width
                         spacing: 8
                         Text {
                             width: parent.width
                             wrapMode: Text.Wrap
-                            text: qsTr("On your phone or computer, go to %1 and enter this code:").arg(Trakt.verifyUrl)
+                            text: Settings.tv ? qsTr("Scan the code with your phone, or go to %1 on your phone or computer, and enter:").arg(Trakt.verifyUrl)
+                                              : qsTr("On your phone or computer, go to %1 and enter this code:").arg(Trakt.verifyUrl)
                             color: Theme.text
                             font.pixelSize: Theme.fontSmall + 1
                         }
@@ -1283,7 +1316,7 @@ FocusScope {
                         }
                         Row {
                             spacing: 8
-                            ActionButton { text: qsTr("Open trakt.tv/activate"); onClicked: Qt.openUrlExternally(Trakt.verifyUrl) }
+                            ActionButton { visible: !Settings.tv; text: qsTr("Open trakt.tv/activate"); onClicked: Qt.openUrlExternally(Trakt.verifyUrl) }
                             ActionButton { text: qsTr("Cancel"); onClicked: Trakt.cancelSignIn() }
                         }
                     }

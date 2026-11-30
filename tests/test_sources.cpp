@@ -3651,6 +3651,8 @@ private slots:
         TraktServer trakt;
         qputenv("RELAY_TRAKT_URL", trakt.base().toUtf8());
         QSettings().remove("trakt");
+        const QString builtIn = TraktService::builtInClientId();
+        TraktService::setBuiltInClientId(QString());   // a build without Relay's own app
         {
             TraktService t;
             QVERIFY(!t.configured());
@@ -3692,6 +3694,51 @@ private slots:
             QVERIFY(!trakt.last("/oauth/device/token").contains("client_secret"));
             t.signOut();
         }
+        TraktService::setBuiltInClientId(builtIn);
+        QSettings().remove("trakt");
+        qunsetenv("RELAY_TRAKT_URL");
+    }
+
+    void trakt_relays_own_app()
+    {
+        // Relay's own Trakt app: connecting is just the code, with its
+        // Client ID and no secret; choosing it forgets the user's own app.
+        TraktServer trakt;
+        qputenv("RELAY_TRAKT_URL", trakt.base().toUtf8());
+        QSettings().remove("trakt");
+        const QString builtIn = TraktService::builtInClientId();
+        TraktService::setBuiltInClientId(QStringLiteral("relay-app"));
+        {
+            TraktService t;
+            QVERIFY(t.builtIn());
+            QVERIFY(t.configured());
+            QVERIFY(!t.ownApp());
+            t.connectRelay();
+            QTRY_VERIFY(t.connected());
+            QCOMPARE(trakt.last("/oauth/device/code").value("client_id").toString(), QStringLiteral("relay-app"));
+            QCOMPARE(trakt.last("/oauth/device/token").value("client_id").toString(), QStringLiteral("relay-app"));
+            QVERIFY(!trakt.last("/oauth/device/token").contains("client_secret"));
+            QTRY_COMPARE(t.user(), QStringLiteral("viewer"));
+            QCOMPARE(trakt.last("/oauth/token").value("client_id").toString(), QStringLiteral("relay-app"));
+            t.signOut();
+
+            // Their own app instead, then back to Relay's: its ID and secret are forgotten.
+            t.signIn(QStringLiteral("own-app"), QStringLiteral("own-secret"));
+            QVERIFY(t.ownApp());
+            QTRY_VERIFY(t.connected());
+            QCOMPARE(trakt.last("/oauth/device/code").value("client_id").toString(), QStringLiteral("own-app"));
+            t.signOut();
+            t.connectRelay();
+            QVERIFY(!t.ownApp());
+            QVERIFY(!t.hasSecret());
+            QVERIFY(QSettings().value("trakt/clientId").toString().isEmpty());
+            QTRY_VERIFY(t.connected());
+            QCOMPARE(trakt.last("/oauth/device/token").value("client_id").toString(), QStringLiteral("relay-app"));
+            QVERIFY(!trakt.last("/oauth/device/token").contains("client_secret"));
+            t.signOut();
+        }
+        { TraktService t; QVERIFY(!t.ownApp()); QVERIFY(t.configured()); }   // kept after a restart
+        TraktService::setBuiltInClientId(builtIn);
         QSettings().remove("trakt");
         qunsetenv("RELAY_TRAKT_URL");
     }
