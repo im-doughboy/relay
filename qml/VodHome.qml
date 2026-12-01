@@ -30,6 +30,7 @@ FocusScope {
     property var shelves: []
     property var featured: null            // the spotlight's title
     property var infos: ({})                // details as they arrive, by "kind:id"
+    property double selectedAt: 0           // when it was
     property var selected: null             // what the keys are on (a card, or the spotlight's title)
 
     readonly property real side: Math.round(Math.max(24, Math.min(64, width * 0.035)))
@@ -100,6 +101,7 @@ FocusScope {
     function select(item) {
         if (item && selected && item.id === selected.id && item.kind === selected.kind) return
         selected = item
+        selectedAt = Date.now()
         stopTrailer()
         clip.forget()
         if (item) detailsTimer.restart()
@@ -156,7 +158,7 @@ FocusScope {
     function startTrailer() {
         const info = infoOf(selected)
         if (!info || !Trailers.autoplay || !active || !rows.activeFocus) return
-        clip.start(info)
+        clip.start(info, selectedAt)
     }
     function stopTrailer() {
         trailerTimer.stop()
@@ -165,7 +167,7 @@ FocusScope {
     onActiveChanged: if (!active) stopTrailer()
 
     Timer { id: detailsTimer; interval: 250; onTriggered: if (root.selected && root.visible) Vod.requestDetails(root.selected.kind, root.selected.id) }
-    Timer { id: trailerTimer; interval: 1600; onTriggered: root.startTrailer() }
+    Timer { id: trailerTimer; interval: 800; onTriggered: root.startTrailer() }
     Timer { id: reloadTimer; interval: 150; onTriggered: if (root.visible) root.reload() }
 
     Connections {
@@ -187,6 +189,7 @@ FocusScope {
     onVisibleChanged: {
         if (!visible) { stopTrailer(); return }
         reload()
+        Previews.prepare()
         if (selected) detailsTimer.restart()
     }
 

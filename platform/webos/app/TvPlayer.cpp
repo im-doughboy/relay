@@ -138,6 +138,9 @@ void TvPlayer::load(QObject *owner, const QString &url, const QString &userAgent
             // the provider ended the stream and the relay reconnected): the TV's
             // player is left without a source and sometimes just shows the last
             // picture without saying so. Live TV opens the channel again.
+            connect(m_relay, &CastRelay::feedDropped, this, [this](const QString &token) {
+                if (!m_relayPath.isEmpty() && m_relayPath.contains(token)) emit streamDropped();
+            });
             connect(m_relay, &CastRelay::providerRefused, this, [this](const QString &token, int status) {
                 if (!m_relayPath.isEmpty() && m_relayPath.contains(token)) emit providerRefused(status);
             });

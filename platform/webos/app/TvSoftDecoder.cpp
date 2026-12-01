@@ -113,8 +113,8 @@ void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds, Cli
         if (!userAgent.isEmpty()) av_dict_set(&opts, "user_agent", userAgent.toUtf8().constData(), 0);
         av_dict_set(&opts, "rw_timeout", "10000000", 0);        // 10 s without data: stopped
         if (clip.on) av_dict_set(&opts, "recv_buffer_size", "393216", 0);   // little waiting beyond what's shown
-        av_dict_set(&opts, "probesize", "1000000", 0);          // start quickly
-        av_dict_set(&opts, "analyzeduration", "1500000", 0);
+        av_dict_set(&opts, "probesize", clip.on ? "500000" : "1000000", 0);          // start quickly
+        av_dict_set(&opts, "analyzeduration", clip.on ? "500000" : "1500000", 0);
         r = avformat_open_input(&fmt, address.constData(), nullptr, &opts);   // frees fmt when it fails
         av_dict_free(&opts);
         if (r >= 0) break;
@@ -149,6 +149,7 @@ void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds, Cli
         if (int(i) != vs) fmt->streams[i]->discard = AVDISCARD_ALL;   // no sound: only the picture is read
     AVStream *stream = fmt->streams[vs];
 
+    bool there = false;    // the file is at the scene already
     if (clip.on) {
         // More than the TV's processor decodes smoothly.
         if (stream->codecpar->width > 1920) {
@@ -158,7 +159,7 @@ void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds, Cli
             return;
         }
         if (clip.from < 0) {
-            clip.from = SceneFinder::find(fmt, vs, clip.hint, clip.episode, m_stop);
+            clip.from = SceneFinder::find(fmt, vs, clip.hint, clip.episode, m_stop, &there);
             if (clip.from < 0) {
                 if (!m_stop) emit failed(tr("No scene to show was found."));
                 cleanup();
@@ -166,7 +167,7 @@ void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds, Cli
             }
             emit spotFound(clip.from);
         }
-        startSeconds = clip.from;
+        startSeconds = there ? 0 : clip.from;
     }
 
     ctx = avcodec_alloc_context3(codec);
@@ -195,7 +196,7 @@ void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds, Cli
     // Each picture is shown at its own time, half a second after it arrives:
     // the channel comes in bursts, and shown as soon as decoded the pictures
     // came in clumps (judder). The tile has no sound, so the delay is unseen.
-    constexpr qint64 kDelayMs = 500;
+    const qint64 kDelayMs = clip.on ? 150 : 500;   // a file comes as fast as it's read
     QElapsedTimer showClock;        // never restarted
     showClock.start();
     double anchorPts = NAN;         // this picture time…
@@ -213,6 +214,7 @@ void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds, Cli
     double worstLag = 0;
 
     double clipStart = NAN;
+    bool clipKey = !clip.on;        // a clip starts on a key frame
     QElapsedTimer readClock;
     bool catchingUp = false, caughtUp = false;
     while (!m_stop) {
@@ -229,6 +231,10 @@ void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds, Cli
             break;
         }
         if (pkt->stream_index != vs) { av_packet_unref(pkt); continue; }
+        if (!clipKey) {
+            if (!(pkt->flags & AV_PKT_FLAG_KEY)) { av_packet_unref(pkt); continue; }
+            clipKey = true;
+        }
         // Tiles opened or closed: decode every picture again, or fewer.
         bool nowCrowded;
         {

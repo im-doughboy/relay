@@ -171,7 +171,7 @@ FocusScope {
         bgTimer.stop()
         bgClip.stop()
     }
-    Timer { id: bgTimer; interval: 2200; onTriggered: root.startBackgroundTrailer() }
+    Timer { id: bgTimer; interval: 1200; onTriggered: root.startBackgroundTrailer() }
     Timer { id: restTimer; interval: 10000; onTriggered: if (bgTrailer.playing && bgClip.active) root.resting = true }
 
     // ---- Full-screen trailer with sound (Watch the trailer) -------------------------------

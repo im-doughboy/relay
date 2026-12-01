@@ -322,6 +322,7 @@ Window {
             if (Player.vodActive && Player.vod.sourceCount > 1)
                 win.chooseSource(qsTr("%1 didn't play it. Try another source:").arg(Player.vod.sourceName || qsTr("That source")), Player.vod.sourceIndex)
         }
+        onStreamDropped: Previews.streamDropped()
         onHardwareDecodingFailed: toast.show(qsTr("The graphics card's video decoder failed · Relay switched to software decoding until it restarts"), true)
         onPlaybackStarted: {
             win.playbackError = ""

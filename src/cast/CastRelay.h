@@ -89,6 +89,8 @@ signals:
     // A shared live stream let a request go that stopped reading: the
     // player behind it has no source now and may not say so.
     void listenerDropped(const QString &token);
+    // The provider cut a live channel off (it's connected to again by itself).
+    void feedDropped(const QString &token);
 private:
     struct Entry {
         Source source;

@@ -29,7 +29,9 @@ bool nearEmpty(int keyBytes, int w, int h, double bytesPerSec, double usual);
 // In an open file (its video stream `vs`): the spot, or -1. `hint`: the
 // catalogue's length, for when the file doesn't say its own. Leaves the file
 // positioned anywhere. `stop` ends it early.
-double find(AVFormatContext *fmt, int vs, double hint, bool episode, const std::atomic<bool> &stop);
+// `there`: set when the file was left a little into the spot, so it can be
+// read on from a key frame without another request.
+double find(AVFormatContext *fmt, int vs, double hint, bool episode, const std::atomic<bool> &stop, bool *there = nullptr);
 // To the key frame before `at` (seconds into the video).
 bool seekTo(AVFormatContext *fmt, double at, double hint);
 #endif

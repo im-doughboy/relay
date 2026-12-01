@@ -18,8 +18,8 @@ namespace SceneFinder {
 
 namespace {
 constexpr double kClip = 30;              // a preview's length
-[[maybe_unused]] constexpr double kLookSecs = 3;          // how much of each spot is looked at
-[[maybe_unused]] constexpr qint64 kLookBytes = 3 << 20;   // and at most this much
+[[maybe_unused]] constexpr double kLookSecs = 2;          // how much of each spot is looked at
+[[maybe_unused]] constexpr qint64 kLookBytes = 2 << 20;   // and at most this much
 [[maybe_unused]] constexpr int kMaxMs = 12000;            // all in all
 } // namespace
 
@@ -70,8 +70,9 @@ bool seekTo(AVFormatContext *fmt, double at, double hint)
     return av_seek_frame(fmt, -1, int64_t((at + from) * AV_TIME_BASE), AVSEEK_FLAG_BACKWARD) >= 0;
 }
 
-double find(AVFormatContext *fmt, int vs, double hint, bool episode, const std::atomic<bool> &stop)
+double find(AVFormatContext *fmt, int vs, double hint, bool episode, const std::atomic<bool> &stop, bool *there)
 {
+    if (there) *there = false;
     const double duration = fmt->duration > 0 ? fmt->duration / double(AV_TIME_BASE) : hint;
     const QVector<double> spots = candidates(duration, episode);
     if (spots.isEmpty() || vs < 0) return -1;
@@ -108,7 +109,11 @@ double find(AVFormatContext *fmt, int vs, double hint, bool episode, const std::
         const double secs = !std::isnan(first) && last > first ? last - first : 0;
         const double rate = secs > 0.2 ? bytes / secs : 0;
         if (rate > bestRate) { bestRate = rate; best = at; }   // all near empty: the fullest
-        if (!nearEmpty(key, par->width, par->height, rate, rate > 0 ? usual : 0)) { best = at; break; }
+        if (!nearEmpty(key, par->width, par->height, rate, rate > 0 ? usual : 0)) {
+            best = at;
+            if (there) *there = true;
+            break;
+        }
     }
     av_packet_free(&pkt);
     return stop ? -1 : best;
@@ -124,8 +129,8 @@ double findAt(const QString &url, const QString &userAgent, double hint, bool ep
     if (!userAgent.isEmpty()) av_dict_set(&opts, "user_agent", userAgent.toUtf8().constData(), 0);
     av_dict_set(&opts, "rw_timeout", "8000000", 0);
     av_dict_set(&opts, "recv_buffer_size", "393216", 0);   // little read beyond what's looked at
-    av_dict_set(&opts, "probesize", "1000000", 0);
-    av_dict_set(&opts, "analyzeduration", "1500000", 0);
+    av_dict_set(&opts, "probesize", "500000", 0);
+    av_dict_set(&opts, "analyzeduration", "500000", 0);
     const int r = avformat_open_input(&fmt, url.toUtf8().constData(), nullptr, &opts);   // frees fmt when it fails
     av_dict_free(&opts);
     if (r < 0) return -1;

@@ -4,6 +4,7 @@
 #include "app/AppSettings.h"
 #include "app/Parental.h"
 
+#include <QCryptographicHash>
 #include <QDateTime>
 #include <QFile>
 #include <QJsonArray>
@@ -20,12 +21,17 @@
 
 #include <algorithm>
 #include <memory>
+#include <tuple>
 #include <utility>
 
 namespace {
 constexpr int kLength = 30;                       // seconds
 constexpr qint64 kAccountMs = 60 * 1000;          // an account's numbers are asked for again after this
 constexpr qint64 kLingerMs = 90 * 1000;           // a closed connection may still be counted this long
+constexpr qint64 kStaleMs = 5 * 60 * 1000;        // …and waited for after this
+constexpr qint64 kDropMs = 8000;                  // a drop this soon after a preview opened is its doing
+constexpr qint64 kAloneMs = 7LL * 24 * 3600 * 1000;
+constexpr int kAddressMs = 5000;                  // a provider gets this long to say where its copy is
 constexpr qint64 kBadMs = 10 * 60 * 1000;
 constexpr int kMaxSpots = 3000;
 qint64 now() { return QDateTime::currentMSecsSinceEpoch(); }
@@ -186,16 +192,24 @@ void Previews::refreshAccounts(const QSet<QString> &ids, std::function<void()> t
         XtreamParser::Credentials c;
         if (!loginOf(id, &c)) continue;
         const QString account = accountOf(id);
-        if (asked.contains(account) || now() - m_accounts.value(account).at < kAccountMs) continue;
+        const Known known = m_accounts.value(account);
+        if (asked.contains(account) || now() - known.at < kAccountMs) continue;
         asked.insert(account);
-        ++*left;
+        // Known lately: used as it is, and asked for again meanwhile.
+        if (now() - known.at > kStaleMs) {
+            ++*left;
+            m_waiting[account].append(finished);
+        }
+        if (known.asking) continue;
+        m_accounts[account].asking = true;
         QNetworkRequest req(XtreamParser::apiUrl(c));
         req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
-        req.setTransferTimeout(5000);
+        req.setTransferTimeout(4000);
         QNetworkReply *r = m_net->get(req);
-        connect(r, &QNetworkReply::finished, this, [this, r, account, finished] {
+        connect(r, &QNetworkReply::finished, this, [this, r, account] {
             r->deleteLater();
             Known &k = m_accounts[account];
+            k.asking = false;
             int limit = 1, active = 0;
             if (r->error() == QNetworkReply::NoError && parseAccount(r->read(1 << 20), &limit, &active)) {
                 k.account.limit = limit;
@@ -207,7 +221,7 @@ void Previews::refreshAccounts(const QSet<QString> &ids, std::function<void()> t
                 k.measured = k.measured || !lingering;
             }
             k.at = now();   // no answer either: not asked again at every title
-            finished();
+            for (const auto &go : m_waiting.take(account)) go();
         });
     }
     finished();
@@ -216,12 +230,15 @@ void Previews::refreshAccounts(const QSet<QString> &ids, std::function<void()> t
 int Previews::choose(const QVariantList &sources)
 {
     int best = -1;
-    std::pair<int, int> score;
+    std::tuple<bool, int, int, int> score;
     for (int i = 0; i < sources.size(); ++i) {
         const QVariantMap s = sources[i].toMap();
         const int free = s.value(QStringLiteral("free")).toInt(), q = s.value(QStringLiteral("quality")).toInt();
         if (free < 1) continue;
-        const std::pair<int, int> here{q > 0 ? q : 2, -free};   // not saying: about HD
+        const int ms = s.value(QStringLiteral("ms")).toInt();
+        // Within a second and a half of one another they're as fast; not
+        // saying a quality: about HD.
+        const std::tuple<bool, int, int, int> here{q == 4, (ms > 0 ? ms : 2500) / 1500, q > 0 ? q : 2, -free};
         if (best < 0 || here < score) { best = i; score = here; }
     }
     return best;
@@ -236,52 +253,94 @@ QString Previews::keyOf(const QVariantMap &d) const
         + d.value(QStringLiteral("kind")).toString() + QLatin1Char(':') + id;
 }
 
-int Previews::request(const QVariantMap &details)
+void Previews::prepare()
+{
+    if (!enabled()) return;
+    const QStringList ids = m_settings->playlistIds();
+    refreshAccounts(QSet<QString>(ids.begin(), ids.end()), [] {});
+}
+
+int Previews::request(const QVariantMap &details, int sinceMs)
 {
     if (m_token) release(m_token);   // one at a time
     const int token = m_token = ++m_lastToken;
     m_details = details;
     m_key = keyOf(details);
     m_source.clear();
+    m_tried.clear();
+    m_opened = false;
+    const qint64 asked = now();
     // Never answers from inside the call: the caller doesn't have the number yet.
-    QMetaObject::invokeMethod(this, [this, token] {
+    QMetaObject::invokeMethod(this, [this, token, sinceMs, asked] {
         if (token != m_token) return;
-        if (!allowed(m_details)) { give(token); return; }
+        if (!allowed(m_details)) { give(token, QString(), QStringLiteral("not allowed (off, locked, or no file)")); return; }
         QSet<QString> ids;
         for (const QVariant &v : m_vod->copies(m_details.value(QStringLiteral("kind")).toString(), m_details.value(QStringLiteral("id")).toString()))
             ids.insert(v.toMap().value(QStringLiteral("playlistId")).toString());
-        refreshAccounts(ids, [this, token] { if (token == m_token) go(token); });
+        refreshAccounts(ids, [this, token, sinceMs, asked] {
+            if (token != m_token) return;
+            qInfo().noquote() << QStringLiteral("Preview: %1 asked for%2, connections checked in %3 ms")
+                                     .arg(m_details.value(QStringLiteral("title")).toString(),
+                                          sinceMs >= 0 ? QStringLiteral(" %1 ms after it was selected").arg(sinceMs) : QString())
+                                     .arg(now() - asked);
+            if (!start(token))
+                give(token, tr("There's no preview right now: your provider has no connection to spare"), QStringLiteral("no copy with a connection to spare"));
+        });
     }, Qt::QueuedConnection);
     return token;
 }
 
-void Previews::give(int token)
+void Previews::give(int token, const QString &why, const QString &log)
 {
+    qInfo().noquote() << "Preview: none of" << m_details.value(QStringLiteral("title")).toString() << "·" << log;
     m_token = 0;
     m_source.clear();
-    emit none(token);
+    emit none(token, why);
 }
 
-void Previews::go(int token)
+int Previews::pick(QVariantList *out) const
 {
-    const QString kind = m_details.value(QStringLiteral("kind")).toString(), id = m_details.value(QStringLiteral("id")).toString();
     QVariantList sources;
-    for (const QVariant &v : m_vod->copies(kind, id)) {
+    for (const QVariant &v : m_vod->copies(m_details.value(QStringLiteral("kind")).toString(), m_details.value(QStringLiteral("id")).toString())) {
         QVariantMap s = v.toMap();
         const QString pid = s.value(QStringLiteral("playlistId")).toString(), account = accountOf(pid);
-        if (now() - m_bad.value(pid + QLatin1Char('|') + m_key) < kBadMs) continue;
-        s.insert(QStringLiteral("free"), freeConnections(m_accounts.value(account).account, usedHere(account)));
+        if (m_tried.contains(s.value(QStringLiteral("index")).toInt())
+            || now() - m_bad.value(pid + QLatin1Char('|') + m_key) < kBadMs) continue;
+        const Known k = m_accounts.value(account);
+        const int here = usedHere(account);
+        s.insert(QStringLiteral("free"), here > 0 && now() < k.aloneUntil ? 0 : freeConnections(k.account, here));
+        s.insert(QStringLiteral("ms"), k.ms);
         sources.append(s);
     }
-    const int pick = choose(sources);
-    if (pick < 0) { give(token); return; }
-    const QVariantMap source = sources[pick].toMap();
+    *out = sources;
+    return choose(sources);
+}
+
+// The best copy not tried yet; false when there's none.
+bool Previews::start(int token)
+{
+    QVariantList sources;
+    const int at = pick(&sources);
+    if (at < 0) return false;
+    const QVariantMap source = sources[at].toMap();
+    const int index = source.value(QStringLiteral("index")).toInt();
+    m_tried.insert(index);
     m_source = source.value(QStringLiteral("playlistId")).toString();
+    const int attempt = ++m_attempt;
     const QVariantMap scene = sceneOf(m_details);
-    m_vod->copyAddress(m_details, scene.value(QStringLiteral("episodeIndex")).toInt(), source.value(QStringLiteral("index")).toInt(),
-                       [this, token, scene](const QString &url) {
-        if (token != m_token) return;
-        if (!QUrl(url).scheme().startsWith(QLatin1String("http"))) { give(token); return; }   // a portal's: asked for when played
+    const qint64 asked = now();
+    auto nothing = [this, token](const QString &why) {
+        if (!next(token, why)) give(token, QString(), why);
+    };
+    QTimer::singleShot(kAddressMs, this, [this, token, attempt, nothing] {
+        if (token == m_token && attempt == m_attempt && m_startedAt == 0) nothing(QStringLiteral("no address for it in time"));
+    });
+    m_startedAt = 0;
+    m_vod->copyAddress(m_details, scene.value(QStringLiteral("episodeIndex")).toInt(), index,
+                       [this, token, attempt, scene, asked, nothing](const QString &url) {
+        if (token != m_token || attempt != m_attempt) return;
+        // A portal's address is asked for only when it's played.
+        if (!QUrl(url).scheme().startsWith(QLatin1String("http"))) { nothing(QStringLiteral("no address for it")); return; }
         double from = scene.value(QStringLiteral("from")).toDouble();
         if (from < 0) {
             const auto spot = m_spots.find(m_key);
@@ -290,19 +349,77 @@ void Previews::go(int token)
                 spot->second = now() / 1000;
             }
         }
-        qInfo().noquote() << "Preview:" << m_details.value(QStringLiteral("title")).toString() << "from" << m_settings->playlistName(m_source)
-                          << (from < 0 ? QStringLiteral("(finding a scene)") : QStringLiteral("at %1 s").arg(qRound(from)));
+        m_lastAccount = accountOf(m_source);
+        m_beside = usedHere(m_lastAccount) > 0;
+        m_startedAt = m_connectedAt = now();
+        qInfo().noquote() << QStringLiteral("Preview: opening %1 from %2 %3, address in %4 ms%5")
+                                 .arg(m_details.value(QStringLiteral("title")).toString(), m_settings->playlistName(m_source),
+                                      from < 0 ? QStringLiteral("(finding a scene)") : QStringLiteral("at %1 s").arg(qRound(from)))
+                                 .arg(now() - asked).arg(m_beside ? QStringLiteral(", beside what's playing from it") : QString());
         emit ready(token, {{QStringLiteral("url"), url}, {QStringLiteral("userAgent"), m_settings->userAgentFor(m_source)},
                            {QStringLiteral("from"), from}, {QStringLiteral("length"), kLength},
                            {QStringLiteral("duration"), scene.value(QStringLiteral("duration"))},
                            {QStringLiteral("episode"), scene.value(QStringLiteral("episodeIndex")).toInt() >= 0}});
     });
+    return true;
+}
+
+void Previews::opened(int token)
+{
+    if (token <= 0 || token != m_token || m_opened) return;
+    m_opened = true;
+    const int ms = int(qBound(qint64(1), now() - m_startedAt, qint64(30000)));
+    Known &k = m_accounts[accountOf(m_source)];
+    k.ms = k.ms > 0 ? (k.ms * 2 + ms) / 3 : ms;   // how fast its previews open lately
+    m_saveTimer->start();
+    qInfo().noquote() << "Preview: showing after" << ms << "ms";
+}
+
+bool Previews::hasNext(int token) const
+{
+    QVariantList sources;
+    return token > 0 && token == m_token && !m_opened && pick(&sources) >= 0;
+}
+
+bool Previews::next(int token, const QString &why)
+{
+    if (token <= 0 || token != m_token || m_opened) return false;
+    const QString account = accountOf(m_source), source = m_source;
+    const qint64 began = m_startedAt;
+    if (began) {
+        Known &k = m_accounts[account];
+        const int ms = int(qMin<qint64>(30000, qMax<qint64>(8000, now() - began)));
+        k.ms = k.ms > 0 ? (k.ms * 2 + ms) / 3 : ms;
+    }
+    if (!start(token)) return false;
+    if (began) m_closedAt.insert(account, now());
+    qInfo().noquote() << "Preview:" << m_settings->playlistName(source) << "·" << why << "· trying" << m_settings->playlistName(m_source);
+    return true;
+}
+
+void Previews::streamDropped()
+{
+    if (m_lastAccount.isEmpty() || !m_beside || now() - m_connectedAt > kDropMs) return;
+    Known &k = m_accounts[m_lastAccount];
+    k.aloneUntil = now() + kAloneMs;
+    m_beside = false;
+    qInfo().noquote() << "Preview: what's playing dropped just after a preview from the same provider opened; none beside it for a week";
+    m_saveTimer->start();
+    const int token = m_token;
+    if (token && accountOf(m_source) == m_lastAccount) {
+        release(token);
+        emit stopNow(token);
+    }
 }
 
 void Previews::release(int token)
 {
     if (token <= 0 || token != m_token) return;
-    if (!m_source.isEmpty()) m_closedAt.insert(accountOf(m_source), now());
+    if (!m_source.isEmpty()) {
+        m_closedAt.insert(accountOf(m_source), now());
+        if (!m_opened && m_startedAt)
+            qInfo().noquote() << "Preview: left after" << now() - m_startedAt << "ms, before it showed anything";
+    }
     m_token = 0;
     m_source.clear();
 }
@@ -310,8 +427,10 @@ void Previews::release(int token)
 void Previews::failed(int token)
 {
     if (token <= 0 || token != m_token) return;
+    qInfo().noquote() << "Preview: didn't play from" << m_settings->playlistName(m_source);
     m_bad.insert(m_source + QLatin1Char('|') + m_key, now());
     m_spots.remove(m_key);   // perhaps it was the spot: a different file now
+    m_startedAt = m_opened ? m_startedAt : 0;
     release(token);
 }
 
@@ -328,6 +447,12 @@ void Previews::remember(int token, double seconds)
     m_saveTimer->start();
 }
 
+// Accounts are logins: not written down as they are.
+QString Previews::hashed(const QString &account)
+{
+    return QString::fromLatin1(QCryptographicHash::hash(account.toUtf8(), QCryptographicHash::Sha256).toHex().left(16));
+}
+
 // ---- kept spots -------------------------------------------------------------------------------
 
 void Previews::load()
@@ -335,7 +460,17 @@ void Previews::load()
     QFile f(m_file);
     if (!f.open(QIODevice::ReadOnly)) return;
     const QJsonObject o = QJsonDocument::fromJson(f.readAll()).object();
-    for (auto it = o.constBegin(); it != o.constEnd(); ++it) {
+    // (Files from before the accounts were kept hold only the spots.)
+    const QJsonObject accounts = o.value(QLatin1String("accounts")).toObject();
+    for (const QString &id : m_settings->playlistIds()) {
+        const QJsonArray a = accounts.value(hashed(accountOf(id))).toArray();
+        if (a.isEmpty()) continue;
+        Known &k = m_accounts[accountOf(id)];
+        k.ms = a.at(0).toInt();
+        k.aloneUntil = qint64(a.at(1).toDouble());
+    }
+    const QJsonObject spots = o.contains(QLatin1String("spots")) ? o.value(QLatin1String("spots")).toObject() : o;
+    for (auto it = spots.constBegin(); it != spots.constEnd(); ++it) {
         const QJsonArray a = it.value().toArray();
         m_spots.insert(it.key(), {a.at(0).toDouble(), qint64(a.at(1).toDouble())});
     }
@@ -343,9 +478,12 @@ void Previews::load()
 
 void Previews::save()
 {
-    QJsonObject o;
+    QJsonObject spots, accounts;
     for (auto it = m_spots.cbegin(); it != m_spots.cend(); ++it)
-        o.insert(it.key(), QJsonArray{qRound(it->first * 10) / 10.0, double(it->second)});
+        spots.insert(it.key(), QJsonArray{qRound(it->first * 10) / 10.0, double(it->second)});
+    for (auto it = m_accounts.cbegin(); it != m_accounts.cend(); ++it)
+        if (it->ms > 0 || it->aloneUntil > now()) accounts.insert(hashed(it.key()), QJsonArray{it->ms, double(it->aloneUntil)});
+    const QJsonObject o{{QStringLiteral("spots"), spots}, {QStringLiteral("accounts"), accounts}};
     QSaveFile f(m_file);
     if (!f.open(QIODevice::WriteOnly)) return;
     f.write(QJsonDocument(o).toJson(QJsonDocument::Compact));

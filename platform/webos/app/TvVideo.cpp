@@ -71,6 +71,7 @@ TvVideo::TvVideo(QQuickItem *parent) : QQuickItem(parent)
     connect(p, &TvPlayer::paused, this, [this] { if (owns()) setPaused(true); });
     connect(p, &TvPlayer::buffering, this, [this](bool on) { if (owns()) setBuffering(on); });
     connect(p, &TvPlayer::ended, this, [this] { if (owns()) onEnded(); });
+    connect(p, &TvPlayer::streamDropped, this, [this] { if (owns()) emit streamDropped(); });
     connect(p, &TvPlayer::providerRefused, this, [this](int status) { if (owns()) m_httpStatus = status; });
     connect(p, &TvPlayer::failed, this, [this](const QString &m) { if (owns()) onFailed(m); });
     connect(p, &TvPlayer::positionChanged, this, [this](double s) {
@@ -446,6 +447,7 @@ void TvVideo::onEnded()
 void TvVideo::onFailed(const QString &message)
 {
     qWarning().noquote() << (m_software ? "Tile:" : "TV player:") << message;
+    if (m_playing && !m_clip && !m_software) emit streamDropped();
     // The TV's player reports one failure twice ("server error", then
     // "Network Error"). With a retry already waiting, the second report is
     // the same failure: taken as the retry failing, it showed the error and

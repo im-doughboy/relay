@@ -25,7 +25,9 @@ class VodService;
 //
 // One at a time, and only from a provider with a connection to spare: an
 // Xtream account says how many it has (and how many are in use, here or on
-// other devices); any other provider is taken to have one.
+// other devices); any other provider is taken to have one. What's being
+// watched comes first: when it drops just after a preview from the same
+// account opened, that account gets no previews beside it for a week.
 class Previews : public QObject
 {
     Q_OBJECT
@@ -49,7 +51,17 @@ public:
     Q_INVOKABLE bool allowed(const QVariantMap &details) const;
     // Asks for its preview: answers with ready() or none(), with the number
     // returned. The one before is off.
-    Q_INVOKABLE int request(const QVariantMap &details);
+    // `sinceMs`: how long ago the title was selected (for the log).
+    Q_INVOKABLE int request(const QVariantMap &details, int sinceMs = -1);
+    // The accounts' numbers, ahead of the first preview.
+    Q_INVOKABLE void prepare();
+    // It shows its first picture. It doesn't (slow, refused…): ready() again
+    // with another copy, or false when there's none.
+    Q_INVOKABLE void opened(int token);
+    Q_INVOKABLE bool hasNext(int token) const;
+    Q_INVOKABLE bool next(int token, const QString &why);
+    // What's being watched was cut off by its provider.
+    Q_INVOKABLE void streamDropped();
     // It's over (or isn't wanted after all): its connection is free.
     Q_INVOKABLE void release(int token);
     // Where the scene was found, for the next time. And: it didn't play.
@@ -65,8 +77,9 @@ public:
     static int freeConnections(const Account &a, int here) { return a.limit - a.elsewhere - here; }
     // player_api.php's max_connections (1 when it doesn't say) and active_cons; false: not an account's answer.
     static bool parseAccount(const QByteArray &json, int *limit, int *active);
-    // Index into `sources` ([{quality (0..4), free}]): the smallest copy with
-    // a free connection; -1: none.
+    // Index into `sources` ([{quality (0..4), free, ms}]): with a free
+    // connection, the one that's been opening faster (`ms`, 0: not known),
+    // then the smaller copy, 4K last; -1: none.
     static int choose(const QVariantList &sources);
 
 signals:
@@ -74,7 +87,9 @@ signals:
     void playingChanged();
     // {url, userAgent, from, length, duration, episode}
     void ready(int token, const QVariantMap &preview);
-    void none(int token);
+    void none(int token, const QString &why);
+    // End it now: what's being watched needs the connection.
+    void stopNow(int token);
 
 private:
     bool loginOf(const QString &playlistId, XtreamParser::Credentials *c) const;
@@ -82,7 +97,10 @@ private:
     int usedHere(const QString &account) const;
     void refreshAccounts(const QSet<QString> &playlistIds, std::function<void()> then);
     void go(int token);
-    void give(int token);
+    void give(int token, const QString &why, const QString &log);
+    int pick(QVariantList *sources) const;
+    bool start(int token);
+    static QString hashed(const QString &account);
     void load();
     void save();
     QString keyOf(const QVariantMap &details) const;
@@ -100,8 +118,15 @@ private:
     int m_lastToken = 0;
     QVariantMap m_details;
     QString m_key, m_source;            // its spot's key; the playlist it plays from
-    struct Known { Account account; bool measured = false; qint64 at = 0; };
+    QString m_lastAccount;              // where the last preview was opened, and when
+    qint64 m_connectedAt = 0;
+    qint64 m_startedAt = 0;             // this one, 0: not yet
+    bool m_opened = false, m_beside = false;   // beside: something else was playing from that account
+    QSet<int> m_tried;                  // copies tried for this title
+    int m_attempt = 0;
+    struct Known { Account account; bool measured = false; qint64 at = 0; int ms = 0; qint64 aloneUntil = 0; bool asking = false; };
     QHash<QString, Known> m_accounts;
+    QHash<QString, QList<std::function<void()>>> m_waiting;   // for an account's numbers
     QHash<QString, qint64> m_closedAt;  // when Relay last let a connection go: the provider may still count it
     QHash<QString, qint64> m_bad;       // "playlist|title": didn't play lately
     QHash<QString, QPair<double, qint64>> m_spots;   // title -> seconds, when used

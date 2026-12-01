@@ -135,6 +135,7 @@ signals:
     void seekableChanged();
     void finished();
     void previewSpot(double seconds);
+    void streamDropped();     // what's playing was cut off (and is being connected to again)
     void timeshiftMbChanged();
     void timeshiftChanged();
     void pictureChanged();

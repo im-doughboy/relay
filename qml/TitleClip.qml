@@ -18,6 +18,7 @@ Item {
 
     property string trailer: ""          // the trailer asked for
     property int token: 0                // the preview asked for
+    property double selectedAt: 0
     property string last: ""             // the title it was started for last
 
     // Over: it played to its end, or didn't play (`problem` says why, and
@@ -26,11 +27,12 @@ Item {
 
     function has(d) { return !!d && ((!!d.trailer && Trailers.canPlay(d.trailer)) || Previews.allowed(d)) }
     function seen(d) { return last === d.kind + ":" + d.id }
-    function start(d) {
+    function start(d, since) {   // `since`: when the title was selected (ms), for the log
         stop()
         if (!has(d)) return
         info = d
         last = d.kind + ":" + d.id
+        selectedAt = since || 0
         if (d.trailer && Trailers.canPlay(d.trailer)) {
             preview = false
             asking = true
@@ -50,7 +52,7 @@ Item {
         trailer = ""
         preview = true
         asking = true
-        token = Previews.request(info)
+        token = Previews.request(info, selectedAt > 0 ? Date.now() - selectedAt : -1)
     }
     function clear() {
         info = null
@@ -82,15 +84,43 @@ Item {
         function onReady(t, p) {
             if (!root.active || t !== root.token) return
             root.asking = false
+            patience.interval = 4000
+            patience.restart()
             root.player.playPreview(p)
         }
-        function onNone(t) {
+        function onNone(t, why) {
             if (!root.active || t !== root.token) return
             root.token = 0
-            root.finish(qsTr("There's no preview right now: your provider has no connection to spare"))
+            root.player.stop()
+            root.finish(why)
         }
+        function onStopNow(t) { if (root.active && t === root.token) { root.stop(); root.ended("", "") } }
         // Switched off while one plays.
         function onEnabledChanged() { if (!Previews.enabled && root.active && root.preview) { root.stop(); root.ended("", "") } }
+    }
+    // Nothing on screen yet: another provider's copy, or a little longer.
+    Timer {
+        id: patience
+        onTriggered: {
+            if (!root.active || !root.preview || root.asking || root.player.playing) return
+            if (root.another("slow to open")) return
+            if (interval < 10000) { interval = 14000; restart(); return }
+            root.previewFailed()
+        }
+    }
+    // Another provider's copy, the first one's connection closed before it.
+    function another(why) {
+        if (!Previews.hasNext(token)) return false
+        player.stop()
+        asking = true
+        return Previews.next(token, why)
+    }
+    function previewFailed() {
+        const t = token
+        token = 0
+        Previews.failed(t)
+        player.stop()
+        finish(qsTr("The preview didn't play"))
     }
     Connections {
         target: Parental
@@ -103,10 +133,8 @@ Item {
         function onPlaybackError(message) {
             if (!root.active) return
             if (!root.preview) { root.trailerFailed(qsTr("The trailer didn't play")); return }
-            const t = root.token
-            root.token = 0
-            Previews.failed(t)
-            root.finish(qsTr("The preview didn't play"))
+            if (!root.another("didn't open")) root.previewFailed()
         }
+        function onPlayingChanged() { if (root.active && root.preview && root.player.playing) Previews.opened(root.token) }
     }
 }

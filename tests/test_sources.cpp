@@ -1706,6 +1706,12 @@ private slots:
         QCOMPARE(Previews::choose({src(4, 1), src(2, 0), src(3, 1)}), 2);      // the smallest with one free
         QCOMPARE(Previews::choose({src(3, 1), src(0, 1), src(1, 2)}), 2);
         QCOMPARE(Previews::choose({src(1, 0), src(2, -1)}), -1);
+        // Faster first, then smaller; 4K last whatever it is.
+        auto fast = [](int quality, int ms) { return QVariantMap{{"quality", quality}, {"free", 1}, {"ms", ms}}; };
+        QCOMPARE(Previews::choose({fast(1, 7000), fast(3, 1800)}), 1);
+        QCOMPARE(Previews::choose({fast(3, 1800), fast(1, 2600)}), 1);
+        QCOMPARE(Previews::choose({fast(4, 500), fast(3, 9000)}), 1);
+        QCOMPARE(Previews::choose({fast(3, 8000), fast(3, 0)}), 1);
         Trailers trailers;
         QVERIFY(trailers.canPlay(QStringLiteral("http://one/trailer.mp4")));
         QVERIFY(!trailers.canPlay(QString()));
@@ -1790,6 +1796,18 @@ private slots:
             QVERIFY(!previews.allowed(alpha));
             previews.setEnabled(true);
 
+            // One copy: no other to go to, and the same request goes on.
+            token = previews.request(alpha);
+            QTRY_COMPARE(ready.count(), 1);
+            QVERIFY(!previews.next(token, "slow"));
+            previews.opened(token);
+            // Nothing else was playing from there: a drop isn't its doing.
+            QSignalSpy stop(&previews, &Previews::stopNow);
+            previews.streamDropped();
+            QCOMPARE(stop.count(), 0);
+            previews.release(token);
+            ready.clear();
+
             // It didn't play: not from there again for a while.
             token = previews.request(alpha);
             QTRY_COMPARE(ready.count(), 1);
@@ -1802,6 +1820,101 @@ private slots:
         QVERIFY(lib.allVodProgress().isEmpty());
         QSettings().remove("playlists");
         QSettings().remove("vod/previews");
+    }
+
+    // Two providers: the other copy when one is slow, and what's being watched first.
+    void previews_two_providers()
+    {
+        QSettings().remove("playlists");
+        // Accounts that allow two connections.
+        QTcpServer server;
+        QVERIFY(server.listen(QHostAddress::LocalHost));
+        connect(&server, &QTcpServer::newConnection, this, [&server] {
+            QTcpSocket *s = server.nextPendingConnection();
+            connect(s, &QTcpSocket::readyRead, s, [s] {
+                if (!s->peek(65536).contains("\r\n\r\n")) return;
+                s->readAll();
+                const QByteArray body = R"({"user_info":{"auth":1,"max_connections":"2","active_cons":"0"}})";
+                s->write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: " + QByteArray::number(body.size()) + "\r\n\r\n" + body);
+                s->disconnectFromHost();
+            });
+        });
+        const QString base = QStringLiteral("http://127.0.0.1:%1/get.php?type=m3u_plus&username=").arg(server.serverPort());
+        QTemporaryDir dir;
+        AppSettings settings;
+        const QString p1 = settings.createPlaylist(QStringLiteral("One")), p2 = settings.createPlaylist(QStringLiteral("Two"));
+        settings.setActive(p2);
+        settings.saveM3u(base + "u2&password=x");
+        settings.setActive(p1);
+        settings.saveM3u(base + "u1&password=x");
+        UserLibrary lib(dir.filePath("library.json"));
+        VodService vod(&lib, dir.path());
+        vod.setOwnSource(p1, QStringLiteral("One"));
+        auto list = [](const char *host) {
+            PlaylistResult r;
+            Channel c;
+            c.name = QStringLiteral("Alpha (2020)"); c.group = QStringLiteral("Movies"); c.url = QStringLiteral("http://%1/alpha.mp4").arg(host);
+            r.vodMovies = {c};
+            return r;
+        };
+        vod.setSource(list("one"));
+        vod.addExtraSource(p2, QStringLiteral("Two"), list("two"));
+        vod.ensureLoaded();
+        const QString id = QStringLiteral("u:http://one/alpha.mp4");
+        QTRY_COMPARE(vod.copies("movie", id).size(), 2);
+        QSignalSpy details(&vod, &VodService::detailsReady);
+        vod.requestDetails(QStringLiteral("movie"), id);
+        QTRY_VERIFY(details.count() >= 1);
+        const QVariantMap alpha = details.last().first().toMap();
+        auto host = [](QSignalSpy &spy) { return QUrl(spy.takeLast().at(1).toMap().value("url").toString()).host(); };
+        {
+            Previews previews(&vod, &settings, nullptr, dir.path());
+            QSignalSpy ready(&previews, &Previews::ready), none(&previews, &Previews::none), stop(&previews, &Previews::stopNow);
+            int token = previews.request(alpha);
+            QTRY_COMPARE(ready.count(), 1);
+            const QString first = host(ready);
+            // Slow to open: the other one's copy, once.
+            QVERIFY(previews.next(token, "slow"));
+            QTRY_COMPARE(ready.count(), 1);
+            const QString second = host(ready);
+            QVERIFY(second != first);
+            QVERIFY(!previews.next(token, "slow"));
+            previews.release(token);
+
+            // Live TV from the first: a preview from it may open beside it…
+            const QString pid = first == QLatin1String("one") ? p1 : p2, other = pid == p1 ? p2 : p1;
+            previews.setPlaying({pid, other, other});   // the other has none to spare
+            token = previews.request(alpha);
+            QTRY_COMPARE(ready.count(), 1);
+            QCOMPARE(host(ready), first);
+            previews.opened(token);
+            // …until that cuts it off: ended, and none beside it from now on.
+            previews.streamDropped();
+            QCOMPARE(stop.count(), 1);
+            QCOMPARE(stop.last().at(0).toInt(), token);
+            previews.request(alpha);
+            QTRY_COMPARE(none.count(), 1);
+            // With nothing playing from it, it still has previews.
+            previews.setPlaying({});
+            token = previews.request(alpha);
+            QTRY_COMPARE(ready.count(), 1);
+            previews.remember(token, 12);
+            previews.release(token);
+        }
+        // Remembered, and without the login written down.
+        QFile f(dir.filePath("previews.json"));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const QByteArray kept = f.readAll();
+        QVERIFY(!kept.contains("u1") && !kept.contains("u2") && !kept.contains("127.0.0.1"));
+        {
+            Previews previews(&vod, &settings, nullptr, dir.path());
+            QSignalSpy ready(&previews, &Previews::ready), none(&previews, &Previews::none);
+            previews.setPlaying({p1, p2});
+            previews.request(alpha);   // beside the one that never dropped, not the one that did
+            QTRY_COMPARE(ready.count(), 1);
+            QVERIFY(none.isEmpty());
+        }
+        QSettings().remove("playlists");
     }
 
 #ifdef RELAY_HAVE_LIBAV

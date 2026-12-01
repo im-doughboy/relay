@@ -737,6 +737,7 @@ void CastRelay::startFeed(const QString &token)
         qWarning().noquote() << QStringLiteral("Cast: the provider %1 after %2 s; connecting again")
                                     .arg(failed ? QStringLiteral("closed the channel (%1)").arg(feed->errorString()) : QStringLiteral("ended the channel"))
                                     .arg(lasted);
+        emit feedDropped(token);
         QTimer::singleShot(500 * e->feedFailures, this, [this, token] { startFeed(token); });
     });
 }

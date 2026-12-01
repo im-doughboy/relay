@@ -986,6 +986,7 @@ void MpvItem::startFile(const QString &address)
 void MpvItem::handleStreamEnd(bool error)
 {
     if (m_url.isEmpty()) return;   // stopped on purpose
+    if (m_playing && m_previewLength <= 0) emit streamDropped();
     m_stableTimer.stop();
     const qint64 playedSecs = m_playingFor.isValid() ? m_playingFor.elapsed() / 1000 : 0;
     const QString why = error ? QStringLiteral("error: %1").arg(m_lastError)
