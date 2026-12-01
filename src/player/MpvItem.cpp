@@ -318,6 +318,7 @@ void MpvItem::play(const QString &url, const QString &userAgent, const QString &
 {
     if (!m_core->mpv || url.isEmpty()) return;
     stopFinding();
+    m_letGo = false;
     m_previewLength = 0;
     m_audioFile.clear();
     m_url = url;
@@ -371,6 +372,7 @@ void MpvItem::openVod(const QString &url, double startSeconds, const QString &us
 {
     if (!m_core->mpv || url.isEmpty()) return;
     stopFinding();
+    m_letGo = false;
     m_previewLength = previewLength;
     if (url != m_audioFileFor) m_audioFile.clear();   // playTrailer's audio goes with its video only
     m_url = url;
@@ -1043,6 +1045,7 @@ void MpvItem::setReconnecting(bool r)
 void MpvItem::stop()
 {
     stopFinding();
+    m_letGo = false;
     m_url.clear();
     m_previewLength = 0;
     m_loadPending = false;
@@ -1058,6 +1061,25 @@ void MpvItem::stop()
     setBuffering(false);
     setPlaying(false);
     resetVideoInfo();
+}
+
+void MpvItem::letGo()
+{
+    if (m_vod || m_url.isEmpty()) return;
+    const QString url = m_url, agent = m_userAgent, referrer = m_referrer;
+    stop();
+    m_letGo = true;
+    m_letGoUrl = url;
+    m_letGoAgent = agent;
+    m_letGoReferrer = referrer;
+    qInfo() << "Playback: the live channel is let go";
+}
+
+void MpvItem::pickUp()
+{
+    if (!m_letGo) return;
+    qInfo() << "Playback: the live channel again";
+    play(m_letGoUrl, m_letGoAgent, m_letGoReferrer);
 }
 
 void MpvItem::togglePause()

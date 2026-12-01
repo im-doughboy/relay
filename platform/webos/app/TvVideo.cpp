@@ -514,8 +514,13 @@ void TvVideo::resume()
 
 void TvVideo::letGo()
 {
+    if (m_vod) return;
     release();
     m_letGo = m_released;
+    if (!m_letGo) return;
+    setPlaying(false);
+    setBuffering(false);
+    setReconnecting(false);
 }
 
 void TvVideo::pickUp()

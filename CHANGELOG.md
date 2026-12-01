@@ -21,10 +21,9 @@ under **What's new** when it offers the update. Write it for the people using Re
   instead, marked **Preview**: a scene from its first third, the first episode of a series, or just
   before where you stopped. **Watch a preview** on its page plays it full screen with sound. Previews
   aren't counted as watched, don't play for locked categories or adult-rated titles while Relay is
-  locked, and only use a connection your provider account has to spare: with one connection and live
-  TV on, there are none from that provider. If what you're watching drops just after a preview opens
-  from the same provider, Relay keeps previews away from it for a week. A copy that's slow to open is
-  swapped for another provider's. Settings → **Previews** turns them off.
+  locked, and only use a connection your provider account has to spare. Live TV stops while Movies &
+  series is open, so its connection is free, and comes back when you leave. A copy that's slow to open
+  is swapped for another provider's. Settings → **Previews** turns them off.
 
 ## 0.6.0
 

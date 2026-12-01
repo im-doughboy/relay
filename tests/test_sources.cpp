@@ -1888,10 +1888,16 @@ private slots:
             QTRY_COMPARE(ready.count(), 1);
             QCOMPARE(host(ready), first);
             previews.opened(token);
-            // …until that cuts it off: ended, and none beside it from now on.
+            // …until that cuts it off: ended. Twice: none beside it from now on.
             previews.streamDropped();
             QCOMPARE(stop.count(), 1);
             QCOMPARE(stop.last().at(0).toInt(), token);
+            token = previews.request(alpha);
+            QTRY_COMPARE(ready.count(), 1);
+            QCOMPARE(host(ready), first);
+            previews.opened(token);
+            previews.streamDropped();
+            QCOMPARE(stop.count(), 2);
             previews.request(alpha);
             QTRY_COMPARE(none.count(), 1);
             // With nothing playing from it, it still has previews.

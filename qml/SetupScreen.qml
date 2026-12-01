@@ -1169,7 +1169,7 @@ FocusScope {
                 Text {
                     width: parent.width
                     wrapMode: Text.Wrap
-                    text: qsTr("Previews: a title with no trailer Relay can play shows half a minute of itself instead, marked Preview. It uses a connection to your provider, so there's none while your account has no connection to spare, and it isn't counted as watched.")
+                    text: qsTr("Previews: a title with no trailer Relay can play shows half a minute of itself instead, marked Preview. It uses a connection to your provider, so live TV stops while Movies and Series is open and comes back when you leave, and there's none while your account has no connection to spare. It isn't counted as watched.")
                     color: Theme.textSecondary
                     font.pixelSize: Theme.fontSmall
                 }

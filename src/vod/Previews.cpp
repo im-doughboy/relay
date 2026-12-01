@@ -30,7 +30,8 @@ constexpr qint64 kAccountMs = 60 * 1000;          // an account's numbers are as
 constexpr qint64 kLingerMs = 90 * 1000;           // a closed connection may still be counted this long
 constexpr qint64 kStaleMs = 5 * 60 * 1000;        // …and waited for after this
 constexpr qint64 kDropMs = 8000;                  // a drop this soon after a preview opened is its doing
-constexpr qint64 kAloneMs = 7LL * 24 * 3600 * 1000;
+constexpr qint64 kAloneMs = 24LL * 3600 * 1000;
+constexpr int kDrops = 2;                         // some channels drop by themselves: once proves nothing
 constexpr int kAddressMs = 5000;                  // a provider gets this long to say where its copy is
 constexpr qint64 kBadMs = 10 * 60 * 1000;
 constexpr int kMaxSpots = 3000;
@@ -213,6 +214,7 @@ void Previews::refreshAccounts(const QSet<QString> &ids, std::function<void()> t
             int limit = 1, active = 0;
             if (r->error() == QNetworkReply::NoError && parseAccount(r->read(1 << 20), &limit, &active)) {
                 k.account.limit = limit;
+                k.said = true;
                 // Other devices: what's in use besides Relay's own. Just after
                 // Relay closed one the provider may still count it.
                 const bool lingering = now() - m_closedAt.value(account) < kLingerMs;
@@ -283,8 +285,13 @@ int Previews::request(const QVariantMap &details, int sinceMs)
                                      .arg(m_details.value(QStringLiteral("title")).toString(),
                                           sinceMs >= 0 ? QStringLiteral(" %1 ms after it was selected").arg(sinceMs) : QString())
                                      .arg(now() - asked);
-            if (!start(token))
-                give(token, tr("There's no preview right now: your provider has no connection to spare"), QStringLiteral("no copy with a connection to spare"));
+            if (!start(token)) {
+                QVariantList none;
+                QStringList why;
+                pick(&none, &why);
+                give(token, tr("There's no preview right now: your provider has no connection to spare"),
+                     QStringLiteral("no copy with a connection to spare (%1)").arg(why.join(QStringLiteral("; "))));
+            }
         });
     }, Qt::QueuedConnection);
     return token;
@@ -298,16 +305,22 @@ void Previews::give(int token, const QString &why, const QString &log)
     emit none(token, why);
 }
 
-int Previews::pick(QVariantList *out) const
+int Previews::pick(QVariantList *out, QStringList *why) const
 {
     QVariantList sources;
     for (const QVariant &v : m_vod->copies(m_details.value(QStringLiteral("kind")).toString(), m_details.value(QStringLiteral("id")).toString())) {
         QVariantMap s = v.toMap();
         const QString pid = s.value(QStringLiteral("playlistId")).toString(), account = accountOf(pid);
-        if (m_tried.contains(s.value(QStringLiteral("index")).toInt())
-            || now() - m_bad.value(pid + QLatin1Char('|') + m_key) < kBadMs) continue;
         const Known k = m_accounts.value(account);
         const int here = usedHere(account);
+        const bool bad = now() - m_bad.value(pid + QLatin1Char('|') + m_key) < kBadMs;
+        if (why)
+            *why << QStringLiteral("%1: %2 allowed%3, %4 elsewhere, %5 here%6%7")
+                        .arg(m_settings->playlistName(pid)).arg(k.account.limit)
+                        .arg(k.said ? QString() : QStringLiteral(" (not said)")).arg(k.account.elsewhere).arg(here)
+                        .arg(here > 0 && now() < k.aloneUntil ? QStringLiteral(", none beside what plays") : QString(),
+                             bad ? QStringLiteral(", didn't play lately") : QString());
+        if (m_tried.contains(s.value(QStringLiteral("index")).toInt()) || bad) continue;
         s.insert(QStringLiteral("free"), here > 0 && now() < k.aloneUntil ? 0 : freeConnections(k.account, here));
         s.insert(QStringLiteral("ms"), k.ms);
         sources.append(s);
@@ -401,10 +414,15 @@ void Previews::streamDropped()
 {
     if (m_lastAccount.isEmpty() || !m_beside || now() - m_connectedAt > kDropMs) return;
     Known &k = m_accounts[m_lastAccount];
-    k.aloneUntil = now() + kAloneMs;
     m_beside = false;
-    qInfo().noquote() << "Preview: what's playing dropped just after a preview from the same provider opened; none beside it for a week";
-    m_saveTimer->start();
+    const bool enough = ++k.drops >= kDrops;
+    if (enough) {
+        k.aloneUntil = now() + kAloneMs;
+        k.drops = 0;
+        m_saveTimer->start();
+    }
+    qInfo().noquote() << "Preview: what's playing dropped just after a preview from the same provider opened"
+                      << (enough ? "again; none beside it for a day" : "; that one ends");
     const int token = m_token;
     if (token && accountOf(m_source) == m_lastAccount) {
         release(token);
@@ -415,6 +433,8 @@ void Previews::streamDropped()
 void Previews::release(int token)
 {
     if (token <= 0 || token != m_token) return;
+    // Beside what plays without harming it: what dropped before was by itself.
+    if (m_opened && m_beside && now() - m_connectedAt > kDropMs) m_accounts[accountOf(m_source)].drops = 0;
     if (!m_source.isEmpty()) {
         m_closedAt.insert(accountOf(m_source), now());
         if (!m_opened && m_startedAt)
@@ -461,7 +481,7 @@ void Previews::load()
     if (!f.open(QIODevice::ReadOnly)) return;
     const QJsonObject o = QJsonDocument::fromJson(f.readAll()).object();
     // (Files from before the accounts were kept hold only the spots.)
-    const QJsonObject accounts = o.value(QLatin1String("accounts")).toObject();
+    const QJsonObject accounts = o.value(QLatin1String("providers")).toObject();
     for (const QString &id : m_settings->playlistIds()) {
         const QJsonArray a = accounts.value(hashed(accountOf(id))).toArray();
         if (a.isEmpty()) continue;
@@ -483,7 +503,7 @@ void Previews::save()
         spots.insert(it.key(), QJsonArray{qRound(it->first * 10) / 10.0, double(it->second)});
     for (auto it = m_accounts.cbegin(); it != m_accounts.cend(); ++it)
         if (it->ms > 0 || it->aloneUntil > now()) accounts.insert(hashed(it.key()), QJsonArray{it->ms, double(it->aloneUntil)});
-    const QJsonObject o{{QStringLiteral("spots"), spots}, {QStringLiteral("accounts"), accounts}};
+    const QJsonObject o{{QStringLiteral("spots"), spots}, {QStringLiteral("providers"), accounts}};
     QSaveFile f(m_file);
     if (!f.open(QIODevice::WriteOnly)) return;
     f.write(QJsonDocument(o).toJson(QJsonDocument::Compact));

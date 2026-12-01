@@ -65,8 +65,8 @@ public:
     Q_INVOKABLE void playTrailer(const QString &video, const QString &audio);
     // A short scene of a movie or episode (Previews.ready()); see MpvItem.
     Q_INVOKABLE void playPreview(const QVariantMap &preview);
-    // Another item plays on the TV's player for a while (a trailer, full
-    // screen): let it go, and play the same again afterwards.
+    // The live channel lets go of its connection and the TV's player for a
+    // while (Movies & series, a trailer full screen); the same again afterwards.
     Q_INVOKABLE void letGo();
     Q_INVOKABLE void pickUp();
     Q_INVOKABLE void seek(double seconds, bool relative = true);

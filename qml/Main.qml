@@ -343,13 +343,21 @@ Window {
         }
     }
 
-    // A trailer full screen on the TV plays on the TV's one player: what was
-    // on lets it go, and carries on afterwards.
-    Connections {
-        target: vodBrowser
-        enabled: Settings.tv
-        function onTrailerOpenChanged() { if (vodBrowser.trailerOpen) video.letGo(); else video.pickUp() }
+    // Movies & series: live TV lets go of its connection, which previews need
+    // (providers cut the channel off otherwise), and comes back on leaving.
+    // Not one that's paused or rewound (it would lose what was kept). And a
+    // trailer full screen on the TV plays on the TV's one player.
+    readonly property bool liveAway: !Player.vodActive && Player.hasChannel && !Cast.active
+                                     && ((vodBrowser.opened && Previews.enabled) || (Settings.tv && vodBrowser.trailerOpen))
+    onLiveAwayChanged: {
+        if (!liveAway) { liveBack.restart(); return }
+        liveBack.stop()
+        if (!Settings.tv && (video.paused || video.liveBehind > 10)) return
+        Failover.cancel()
+        video.letGo()
     }
+    // A moment later: a movie chosen there starts instead.
+    Timer { id: liveBack; interval: 250; onTriggered: if (!win.liveAway && !Player.vodActive) video.pickUp() }
     // The connections in use, which previews keep away from.
     Binding {
         target: Previews

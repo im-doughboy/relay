@@ -27,7 +27,8 @@ class VodService;
 // Xtream account says how many it has (and how many are in use, here or on
 // other devices); any other provider is taken to have one. What's being
 // watched comes first: when it drops just after a preview from the same
-// account opened, that account gets no previews beside it for a week.
+// account opened, the preview ends, and after the second time that account
+// gets no previews beside it for a day.
 class Previews : public QObject
 {
     Q_OBJECT
@@ -98,7 +99,7 @@ private:
     void refreshAccounts(const QSet<QString> &playlistIds, std::function<void()> then);
     void go(int token);
     void give(int token, const QString &why, const QString &log);
-    int pick(QVariantList *sources) const;
+    int pick(QVariantList *sources, QStringList *why = nullptr) const;
     bool start(int token);
     static QString hashed(const QString &account);
     void load();
@@ -124,7 +125,7 @@ private:
     bool m_opened = false, m_beside = false;   // beside: something else was playing from that account
     QSet<int> m_tried;                  // copies tried for this title
     int m_attempt = 0;
-    struct Known { Account account; bool measured = false; qint64 at = 0; int ms = 0; qint64 aloneUntil = 0; bool asking = false; };
+    struct Known { Account account; bool measured = false, said = false; qint64 at = 0; int ms = 0; qint64 aloneUntil = 0; int drops = 0; bool asking = false; };
     QHash<QString, Known> m_accounts;
     QHash<QString, QList<std::function<void()>>> m_waiting;   // for an account's numbers
     QHash<QString, qint64> m_closedAt;  // when Relay last let a connection go: the provider may still count it

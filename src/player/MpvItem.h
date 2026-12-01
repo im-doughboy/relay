@@ -86,6 +86,10 @@ public:
     // to start it looks for one and says where (previewSpot). Reads little
     // past the scene, and one that doesn't open isn't tried again.
     Q_INVOKABLE void playPreview(const QVariantMap &preview);
+    // The live channel lets go of its connection for a while (Movies &
+    // series); the same again afterwards.
+    Q_INVOKABLE void letGo();
+    Q_INVOKABLE void pickUp();
     Q_INVOKABLE void seek(double seconds, bool relative = true);
     // [{id, label, selected}] for "audio" or "sub"; setTrack(type, -1) turns
     // subtitles off.
@@ -176,6 +180,8 @@ private:
     void startFile(const QString &address);
     void openVod(const QString &url, double startSeconds, const QString &userAgent, double previewLength);
     void stopFinding();
+    bool m_letGo = false;
+    QString m_letGoUrl, m_letGoAgent, m_letGoReferrer;
     quint64 m_loadSerial = 0;                      // (re)opens m_url with the current options
     void handleStreamEnd(bool error);
     void setPlaying(bool p);
