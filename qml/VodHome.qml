@@ -101,6 +101,7 @@ FocusScope {
         if (item && selected && item.id === selected.id && item.kind === selected.kind) return
         selected = item
         stopTrailer()
+        clip.forget()
         if (item) detailsTimer.restart()
         // On a TV the selected card widens (with its backdrop, logo and badges)
         // once the remote rests on it, as TV apps do: moving through the
@@ -112,6 +113,7 @@ FocusScope {
     function playItem(item) {
         if (!item) return
         const info = infoOf(item)
+        stopTrailer()   // its connection is free again before the player asks for one
         if (item.kind === "series" || !info) { openDetails(item.kind, item.id, item); return }
         Vod.startPlayback(info, -1, false)   // the player starts on Vod.playbackReady()
     }
@@ -147,18 +149,18 @@ FocusScope {
     }
 
     // ---- Trailer: one player, shown over the selected card or the spotlight ----------
-    property string trailerFor: ""
+    // (or a preview: a scene of the title itself, see TitleClip)
+    readonly property bool clipOn: clip.active
     property bool trailerMuted: true
     property Item trailerHost: null        // where it plays (the spotlight's picture or a card's)
     function startTrailer() {
         const info = infoOf(selected)
-        if (!info || !info.trailer || !Trailers.autoplay || !active || !rows.activeFocus) return
-        trailerFor = info.trailer
-        Trailers.resolve(info.trailer)
+        if (!info || !Trailers.autoplay || !active || !rows.activeFocus) return
+        clip.start(info)
     }
     function stopTrailer() {
         trailerTimer.stop()
-        if (trailerFor !== "") { trailerFor = ""; trailer.stop() }
+        clip.stop()
     }
     onActiveChanged: if (!active) stopTrailer()
 
@@ -173,7 +175,7 @@ FocusScope {
             const all = Object.keys(root.infos).length > 120 ? ({}) : Object.assign({}, root.infos)
             all[k] = d
             root.infos = all
-            if (root.selected && k === root.keyOf(root.selected) && d.trailer && Trailers.autoplay && root.trailerFor === "")
+            if (root.selected && k === root.keyOf(root.selected) && Trailers.autoplay && !clip.active && !clip.seen(d) && clip.has(d))
                 trailerTimer.restart()
         }
         function onStateChanged() { reloadTimer.restart() }
@@ -181,11 +183,7 @@ FocusScope {
         function onCategoriesChanged() { reloadTimer.restart() }
         function onContinueChanged() { reloadTimer.restart() }   // the next episode was queued
     }
-    Connections {
-        target: Trailers
-        function onResolved(t, video, audio) { if (t === root.trailerFor) trailer.playTrailer(video, audio) }
-        function onFailed(t, msg) { if (t === root.trailerFor) root.trailerFor = "" }
-    }
+    TitleClip { id: clip; player: trailer }
     onVisibleChanged: {
         if (!visible) { stopTrailer(); return }
         reload()
@@ -239,17 +237,16 @@ FocusScope {
         pictureShape: "fill"      // cropped to the card, no black bars
         muted: root.trailerMuted
         volume: 80
-        visible: root.trailerHost !== null && root.trailerFor !== "" && playing
+        software: Settings.tv     // the TV's player is the main picture's: Relay decodes this one
+        visible: root.trailerHost !== null && clip.active && playing
         opacity: visible ? 1 : 0
-        onPlaybackError: root.trailerFor = ""
-        onFinished: root.trailerFor = ""
         layer.enabled: root.canRound
         layer.effect: roundedFx
         // Follows its card as the rows move.
         Timer {
             interval: 16
             repeat: true
-            running: root.trailerHost !== null && root.trailerFor !== ""
+            running: root.trailerHost !== null && clip.active
             triggeredOnStart: true
             onTriggered: {
                 const h = root.trailerHost
@@ -260,6 +257,8 @@ FocusScope {
         }
     }
     readonly property bool trailerShowing: trailer.visible
+    readonly property bool previewShowing: trailerShowing && clip.preview
+    readonly property bool clipSound: trailerShowing && !trailer.software   // the TV decodes it without sound
     // Rounded corners where Qt can (6.5+) and the graphics draw effects
     // (software drawing doesn't: the corners stay square there). Not on a TV:
     // each rounded card is drawn twice (once offscreen), which a TV's
@@ -316,7 +315,7 @@ FocusScope {
             else { const it = e.shelf.items[c]; root.openDetails(it.kind, it.id, it) }
         }
         onActiveFocusChanged: {
-            if (activeFocus) { root.syncSelection(); if (root.trailerFor === "") trailerTimer.restart() }
+            if (activeFocus) { root.syncSelection(); if (!clip.active) trailerTimer.restart() }
             else root.stopTrailer()
         }
 
@@ -409,7 +408,7 @@ FocusScope {
     QtObject {
         id: heroButtons
         property int current: 0
-        readonly property int count: root.trailerShowing && root.trailerHost && root.trailerHost.objectName === "hero" ? 3 : 2
+        readonly property int count: root.clipSound && root.trailerHost && root.trailerHost.objectName === "hero" ? 3 : 2
         function move(d) { current = Math.max(0, Math.min(count - 1, current + d)) }
         function press() {
             if (current === 0) root.playItem(root.featured)
@@ -487,6 +486,13 @@ FocusScope {
                     }
                 }
 
+                PreviewTag {
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    anchors.margins: Math.round(card.height * 0.05)
+                    fontSize: root.font1 - 4
+                    visible: root.previewShowing && root.trailerHost === picture
+                }
                 Column {
                     id: about
                     x: Math.round(card.width * 0.035)
@@ -803,6 +809,7 @@ FocusScope {
                         }
                         Text {   // no picture
                             visible: !card.isMore && poster.status !== Image.Ready && backdrop.status !== Image.Ready
+                                     && !(card.wide && root.trailerShowing && root.trailerHost === frame)
                             anchors.fill: parent
                             anchors.margins: 12
                             text: card.item ? card.item.title : ""
@@ -821,6 +828,13 @@ FocusScope {
                             anchors.fill: parent
                             active: card.wide
                             sourceComponent: Item {
+                                PreviewTag {
+                                    anchors.top: parent.top
+                                    anchors.right: parent.right
+                                    anchors.margins: Math.round(root.cardH * 0.06)
+                                    fontSize: root.font1 - 5
+                                    visible: root.previewShowing && root.trailerHost === frame
+                                }
                                 Rectangle {
                                     anchors.bottom: parent.bottom
                                     width: parent.width

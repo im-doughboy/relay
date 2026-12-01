@@ -143,6 +143,14 @@ public:
     // copies too), best picture first; accounts busy recording are left alone.
     // -1: none left.
     Q_INVOKABLE int nextSource(const QString &kind, const QString &id, const QVariantList &tried) const;
+    // Every place a title can be played from, also when it's only one:
+    // [{index, playlistId, quality (0..4)}].
+    QVariantList copies(const QString &kind, const QString &id) const;
+    // A copy's address for the movie, or for an episode of its series ("": it hasn't one).
+    void copyAddress(const QVariantMap &details, int episodeIndex, int sourceIndex, std::function<void(const QString &)> done);
+    // Held back by the parental lock (or not known, so it can't be told).
+    bool titleBlocked(const QString &kind, const QString &id) const;
+    QString categoryNameOf(const QString &kind, const QString &id) const;
     // The same movie or episode from another source, carrying on at `position`.
     // `automatic` comes back in playbackReady()'s descriptor: nobody chose it.
     Q_INVOKABLE void switchSource(const QVariantMap &descriptor, int sourceIndex, double position, bool automatic = false);

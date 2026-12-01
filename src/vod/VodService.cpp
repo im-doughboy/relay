@@ -2175,8 +2175,11 @@ void VodService::startPlaybackAt(const QVariantMap &details, int episodeIndex, b
     if (automatic) base.insert(QStringLiteral("automatic"), true);
     const QVector<SourceRef> refs = m_sourcesOf.value(kind + QLatin1Char(':') + id);
     const int index = sourceIndex >= 0 && sourceIndex < refs.size() ? sourceIndex : (refs.size() > 1 ? bestSource(refs) : 0);
-    auto ready = [this, base, refs, index](const QString &url) {
+    const QString playlist = !refs.isEmpty() ? playlistOf(refs[index])
+        : id.startsWith(QLatin1Char('@')) ? id.mid(1).section(QLatin1Char(':'), 0, 0) : m_ownId;
+    auto ready = [this, base, refs, index, playlist](const QString &url) {
         QVariantMap d = base;
+        d.insert(QStringLiteral("playlistId"), playlist);
         if (!url.isEmpty()) d.insert(QStringLiteral("url"), url);
         d.insert(QStringLiteral("sourceIndex"), index);
         d.insert(QStringLiteral("sourceCount"), qMax(1, int(refs.size())));
@@ -2188,22 +2191,9 @@ void VodService::startPlaybackAt(const QVariantMap &details, int episodeIndex, b
     };
     if (refs.size() < 2 || index == 0) { ready(QString()); return; }   // the source whose details these are
 
-    // Another source: its address for the same movie, or the same episode.
-    const SourceRef r = refs[index];
-    const int season = base.value(QStringLiteral("season")).toInt(), number = base.value(QStringLiteral("episode")).toInt();
     const bool movie = kind == QLatin1String("movie");
-    const QString name = nameOf(r);
-    detailsOf(r, kind, [this, ready, movie, season, number, name](const QVariantMap &d) {
-        QString url;
-        if (movie) url = d.value(QStringLiteral("url")).toString();
-        else
-            for (const QVariant &v : d.value(QStringLiteral("episodes")).toList()) {
-                const QVariantMap e = v.toMap();
-                if (e.value(QStringLiteral("season")).toInt() == season && e.value(QStringLiteral("episode")).toInt() == number) {
-                    url = e.value(QStringLiteral("url")).toString();
-                    break;
-                }
-            }
+    const QString name = nameOf(refs[index]);
+    copyAddress(details, base.value(QStringLiteral("episodeIndex"), -1).toInt(), index, [this, ready, movie, name](const QString &url) {
         if (url.isEmpty()) {
             emit playbackProblem(movie ? tr("%1 couldn't give this movie's address").arg(name)
                                        : tr("%1 doesn't have this episode").arg(name));
@@ -2211,6 +2201,58 @@ void VodService::startPlaybackAt(const QVariantMap &details, int episodeIndex, b
         }
         ready(url);
     });
+}
+
+QVariantList VodService::copies(const QString &kind, const QString &id) const
+{
+    const QVector<SourceRef> refs = m_sourcesOf.value(kind + QLatin1Char(':') + id);
+    QVariantList out;
+    for (int i = 0; i < refs.size(); ++i)
+        out.append(QVariantMap{{QStringLiteral("index"), i}, {QStringLiteral("playlistId"), playlistOf(refs[i])},
+                               {QStringLiteral("quality"), refs[i].quality}});
+    if (out.isEmpty())
+        out.append(QVariantMap{{QStringLiteral("index"), 0}, {QStringLiteral("quality"), 0},
+                               {QStringLiteral("playlistId"), id.startsWith(QLatin1Char('@')) ? id.mid(1).section(QLatin1Char(':'), 0, 0) : m_ownId}});
+    return out;
+}
+
+void VodService::copyAddress(const QVariantMap &details, int episodeIndex, int sourceIndex, std::function<void(const QString &)> done)
+{
+    const QString kind = details.value(QStringLiteral("kind")).toString();
+    const QVector<SourceRef> refs = m_sourcesOf.value(kind + QLatin1Char(':') + details.value(QStringLiteral("id")).toString());
+    const bool movie = kind == QLatin1String("movie");
+    const QVariantMap mine = movie ? details : details.value(QStringLiteral("episodes")).toList().value(episodeIndex).toMap();
+    if (sourceIndex <= 0 || sourceIndex >= refs.size()) {   // the source whose details these are
+        done(mine.value(QStringLiteral("url")).toString());
+        return;
+    }
+    // Another source: its address for the same movie, or the same episode.
+    const int season = mine.value(QStringLiteral("season")).toInt(), number = mine.value(QStringLiteral("episode")).toInt();
+    detailsOf(refs[sourceIndex], kind, [movie, season, number, done](const QVariantMap &d) {
+        if (movie) { done(d.value(QStringLiteral("url")).toString()); return; }
+        for (const QVariant &v : d.value(QStringLiteral("episodes")).toList()) {
+            const QVariantMap e = v.toMap();
+            if (e.value(QStringLiteral("season")).toInt() != season || e.value(QStringLiteral("episode")).toInt() != number) continue;
+            done(e.value(QStringLiteral("url")).toString());
+            return;
+        }
+        done(QString());
+    });
+}
+
+bool VodService::titleBlocked(const QString &kind, const QString &id) const
+{
+    const VodItem *item = find(kind, id);
+    return !item || blockedItem(kind == QLatin1String("movie") ? 0 : 1, *item);
+}
+
+QString VodService::categoryNameOf(const QString &kind, const QString &id) const
+{
+    const VodItem *item = find(kind, id);
+    if (item)
+        for (const VodParser::Category &c : kind == QLatin1String("movie") ? m_movieCats : m_seriesCats)
+            if (c.id == item->categoryId) return c.name;
+    return QString();
 }
 
 void VodService::switchSource(const QVariantMap &descriptor, int sourceIndex, double position, bool automatic)

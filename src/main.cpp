@@ -10,6 +10,7 @@
 #include "app/RemoteInput.h"
 #include "app/Gamepads.h"
 #include "app/PhoneRemote.h"
+#include "vod/Previews.h"
 #include "vod/Trailers.h"
 #include "cast/CastService.h"
 #include "app/UserLibrary.h"
@@ -297,6 +298,9 @@ int main(int argc, char *argv[])
         providerTest->run(p, [phone](const ProviderTest::Result &r) { phone->setTestResult(r.ok, r.message); });
     });
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Trailers", new Trailers(&app));
+    auto *previews = new Previews(vod, settings, parental, dataDir, &app);
+    previews->setRecordingCheck([schedule](const QString &playlistId) { return schedule->recordingFrom(playlistId); });
+    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Previews", previews);
     auto *cast = new CastService(&app);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Cast", cast);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Catchup", catchup);

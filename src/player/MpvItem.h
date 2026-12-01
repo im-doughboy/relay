@@ -5,6 +5,8 @@
 #include <QTimer>
 #include <QQuickFramebufferObject>
 #include <QVariantList>
+#include <QVariantMap>
+#include <atomic>
 #include <memory>
 
 struct mpv_handle;
@@ -80,6 +82,10 @@ public:
     Q_INVOKABLE void playVod(const QString &url, double startSeconds = 0);
     // Video and its own audio (a trailer from YouTube).
     Q_INVOKABLE void playTrailer(const QString &video, const QString &audio);
+    // A short scene of a movie or episode (Previews.ready()); without a place
+    // to start it looks for one and says where (previewSpot). Reads little
+    // past the scene, and one that doesn't open isn't tried again.
+    Q_INVOKABLE void playPreview(const QVariantMap &preview);
     Q_INVOKABLE void seek(double seconds, bool relative = true);
     // [{id, label, selected}] for "audio" or "sub"; setTrack(type, -1) turns
     // subtitles off.
@@ -151,6 +157,7 @@ signals:
     void durationChanged();
     void seekableChanged();
     void finished();          // a movie or episode played to the end
+    void previewSpot(double seconds);
     void timeshiftMbChanged();
     void timeshiftChanged();
     void pictureChanged();
@@ -166,6 +173,8 @@ private:
     void setReconnecting(bool r);
     void load();
     void startFile(const QString &address);
+    void openVod(const QString &url, double startSeconds, const QString &userAgent, double previewLength);
+    void stopFinding();
     quint64 m_loadSerial = 0;                      // (re)opens m_url with the current options
     void handleStreamEnd(bool error);
     void setPlaying(bool p);
@@ -243,4 +252,6 @@ private:
     QTimer m_stableTimer;             // resets m_attempt after steady playback
     QElapsedTimer m_playingFor;
     QString m_audioFile, m_audioFileFor;
+    double m_previewLength = 0;       // seconds; 0: not a preview
+    std::shared_ptr<std::atomic<bool>> m_finding;   // a scene being looked for
 };

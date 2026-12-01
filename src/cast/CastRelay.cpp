@@ -7,6 +7,7 @@
 #include "Remuxer.h"
 #endif
 
+#include <QElapsedTimer>
 #include <QDateTime>
 #include <QNetworkAccessManager>
 #include <QNetworkInterface>
@@ -361,7 +362,7 @@ void CastRelay::pipe(QTcpSocket *socket, const QString &token, const QString &ur
     // TV, until its memory ran out and it restarted).
     req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
     QNetworkReply *up = method == "HEAD" ? m_net->head(req) : m_net->get(req);
-    up->setReadBufferSize(2 * 1024 * 1024);
+    up->setReadBufferSize(source.paceLength > 0 ? 256 * 1024 : 2 * 1024 * 1024);
     QPointer<QTcpSocket> sock(socket);
 
     auto state = std::make_shared<int>(0);   // 0 waiting for headers, 1 streaming, 2 collecting a playlist
@@ -384,7 +385,11 @@ void CastRelay::pipe(QTcpSocket *socket, const QString &token, const QString &ur
         *offset += chunk.size();
         sock->write(chunk);
     };
-    auto pump = [this, up, sock, state, send, mkv, token, origin, headers] {
+    // Paced (Source::paceLength): ten seconds' worth at once, then 1.25 times
+    // the video's own speed.
+    struct Pace { double perSec = 0, burst = 0; qint64 sent = 0; QElapsedTimer clock; QTimer *again = nullptr; };
+    auto pace = std::make_shared<Pace>();
+    auto pump = [this, up, sock, state, send, mkv, token, origin, headers, pace] {
         if (!sock || *state != 1) return;
         if (mkv->checking) {   // this answer's start decides the MKV check
             if (mkv->held.size() < 64 * 1024) mkv->held += up->read(64 * 1024 - mkv->held.size());
@@ -420,15 +425,38 @@ void CastRelay::pipe(QTcpSocket *socket, const QString &token, const QString &ur
                 return;
             }
         }
-        while (up->bytesAvailable() > 0 && sock->bytesToWrite() < kSocketHighWater)
-            send(up->read(256 * 1024));
+        while (up->bytesAvailable() > 0 && sock->bytesToWrite() < kSocketHighWater) {
+            qint64 most = 256 * 1024;
+            if (pace->perSec > 0) {
+                const double allowed = pace->burst + pace->perSec * pace->clock.elapsed() / 1000.0 - pace->sent;
+                most = qMin<qint64>(most, qint64(allowed));
+                if (most < 16 * 1024) { pace->again->start(); return; }
+            }
+            const QByteArray chunk = up->read(most);
+            pace->sent += chunk.size();
+            send(chunk);
+        }
     };
+    if (source.paceLength > 0) {
+        pace->again = new QTimer(up);
+        pace->again->setSingleShot(true);
+        pace->again->setInterval(100);
+        connect(pace->again, &QTimer::timeout, up, [pump] { pump(); });
+    }
     if (checkHere)   // the socket, not `up`: up may be let go during the check
         connect(this, &CastRelay::mkvResolved, socket, [token, pump](const QString &t) { if (t == token) pump(); });
     connect(up, &QNetworkReply::metaDataChanged, this, [=] {
         if (!sock || *state != 0) return;
         const int status = up->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         if (status >= 300 && status < 400) return;               // following a redirect
+        if (source.paceLength > 0 && !pace->clock.isValid()) {
+            const QByteArray range = up->rawHeader("Content-Range");
+            const double total = range.contains('/') ? range.mid(range.indexOf('/') + 1).toDouble() : up->rawHeader("Content-Length").toDouble();
+            const double own = total > 0 ? total / source.paceLength : 1e6;
+            pace->perSec = own * 1.25;
+            pace->burst = qBound(2e6, own * 10, 16e6);
+            pace->clock.start();
+        }
         if (continueAt >= 0) {   // the rest of an answer already under way
             if (status != 206) { up->abort(); sock->disconnectFromHost(); return; }
             *state = 1;

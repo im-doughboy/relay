@@ -66,6 +66,12 @@ QString Trailers::youtubeId(const QString &trailerIn)
     return QString();
 }
 
+bool Trailers::canPlay(const QString &trailer) const
+{
+    if (!youtubeId(trailer).isEmpty()) return available();
+    return QUrl(trailer.trimmed()).scheme().startsWith(QLatin1String("http"));
+}
+
 QString Trailers::pageUrl(const QString &trailer)
 {
     const QString id = youtubeId(trailer);

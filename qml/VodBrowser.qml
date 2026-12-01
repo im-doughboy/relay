@@ -8,6 +8,7 @@ import Relay.Core
 FocusScope {
     id: root
     property bool opened: false
+    readonly property bool trailerOpen: details.trailerOpen
     signal closed()
     signal message(string text)
     signal playRequested(var descriptor)

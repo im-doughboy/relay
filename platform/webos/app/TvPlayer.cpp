@@ -108,7 +108,7 @@ void TvPlayer::call(const char *method, const QJsonObject &args)
     }
 }
 
-void TvPlayer::load(QObject *owner, const QString &url, const QString &userAgent, bool vod, bool direct)
+void TvPlayer::load(QObject *owner, const QString &url, const QString &userAgent, bool vod, bool direct, double paceLength)
 {
     unload();
     m_owner = owner;
@@ -149,6 +149,7 @@ void TvPlayer::load(QObject *owner, const QString &url, const QString &userAgent
         CastRelay::Source source;
         source.url = url;
         source.userAgent = userAgent;
+        source.paceLength = paceLength;
         if (hls) source.contentType = QStringLiteral("application/vnd.apple.mpegurl");
         else if (!vod) { source.contentType = QStringLiteral("video/mp2t"); source.shareLive = true; }
         m_relayPath = m_relay->add(source);

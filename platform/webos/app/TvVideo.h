@@ -15,6 +15,10 @@
 #include <QQuickItem>
 #include <QTimer>
 #include <QVariantList>
+#include <QVariantMap>
+
+#include <atomic>
+#include <memory>
 
 class TvVideo : public QQuickItem
 {
@@ -59,6 +63,12 @@ public:
                           const QString &referrer = QString());
     Q_INVOKABLE void playVod(const QString &url, double startSeconds = 0);
     Q_INVOKABLE void playTrailer(const QString &video, const QString &audio);
+    // A short scene of a movie or episode (Previews.ready()); see MpvItem.
+    Q_INVOKABLE void playPreview(const QVariantMap &preview);
+    // Another item plays on the TV's player for a while (a trailer, full
+    // screen): let it go, and play the same again afterwards.
+    Q_INVOKABLE void letGo();
+    Q_INVOKABLE void pickUp();
     Q_INVOKABLE void seek(double seconds, bool relative = true);
     Q_INVOKABLE QVariantList tracks(const QString &type) const;
     Q_INVOKABLE void setTrack(const QString &type, int id);
@@ -124,6 +134,7 @@ signals:
     void durationChanged();
     void seekableChanged();
     void finished();
+    void previewSpot(double seconds);
     void timeshiftMbChanged();
     void timeshiftChanged();
     void pictureChanged();
@@ -158,6 +169,13 @@ private:
 
     bool m_showVideo = false;
     bool m_software = false;
+    bool m_clip = false;            // a trailer or preview: never tried again, let go of for good in the background
+    double m_clipFrom = 0, m_clipLength = 0, m_clipHint = 0;   // a preview's (length 0: a trailer)
+    bool m_clipEpisode = false;
+    bool m_letGo = false;
+    std::shared_ptr<std::atomic<bool>> m_finding;   // a scene being looked for
+    void stopFinding();
+    void dropSoft();
     class TvSoftDecoder *m_soft = nullptr;
     QImage m_softFrame;             // the newest picture, for the next paint
     QString m_softPath;             // its channel in the tiles' relay

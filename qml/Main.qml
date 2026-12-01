@@ -342,6 +342,28 @@ Window {
         }
     }
 
+    // A trailer full screen on the TV plays on the TV's one player: what was
+    // on lets it go, and carries on afterwards.
+    Connections {
+        target: vodBrowser
+        enabled: Settings.tv
+        function onTrailerOpenChanged() { if (vodBrowser.trailerOpen) video.letGo(); else video.pickUp() }
+    }
+    // The connections in use, which previews keep away from.
+    Binding {
+        target: Previews
+        property: "playing"
+        value: {
+            const here = Player.vodActive ? (Player.vod.kind === "recording" ? "" : Player.vod.playlistId || Settings.activeId)
+                                          : Player.hasChannel ? (Player.copy.playlistId || Settings.activeId) : ""
+            const out = []
+            if (here && (video.playing || video.buffering || video.reconnecting)) out.push(here)
+            if (Cast.active) out.push(here || Settings.activeId)
+            if (pip.active) out.push(Settings.activeId)
+            return out
+        }
+    }
+
     // ---- Switch to a working copy ----------------------------------------------
     property string lastError: ""
     // A live channel with no picture for 8 seconds counts as dead when another

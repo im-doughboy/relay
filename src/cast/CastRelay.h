@@ -44,6 +44,10 @@ public:
         bool forceType = false;    // say contentType even when the provider says something (DLNA TVs)
         QString dlnaFeatures;      // contentFeatures.dlna.org (DLNA TVs ask)
         bool joinHls = false;      // an HLS channel sent on as one MPEG-TS stream (TVs without HLS)
+        // A short scene of a video this long (seconds): handed on at little more
+        // than its own speed, so a player that reads ahead doesn't fetch
+        // minutes that aren't shown. 0: as fast as the player takes it.
+        double paceLength = 0;
         bool shareLive = false;    // a live MPEG-TS channel: one provider connection, shared by the TV's requests
         // A movie repackaged with one chosen sound track (Remuxer): as HLS when
         // asHls, otherwise as one MPEG-TS stream. Starts `remuxStart` seconds in.

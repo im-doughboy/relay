@@ -70,6 +70,7 @@ Done when:
 | Feature | What it does |
 | --- | --- |
 | Switch to a working copy | When a channel dies, move to the same channel in another quality (FHD, HD, SD) or another playlist, and say so. **Other versions** to switch or link copies by hand. Movies and episodes too: when one stops with an error, carry on from the same point on another source, trying another provider's first (the same provider's limits stop its copies too), each source once, then offer the list. |
+| Trailers and previews | Inside Relay, the same on the PC and the TV. On the TV, direct trailer files play in the card, behind the title and full screen with sound, as on the PC. A title with no trailer Relay can play gets a scene from its own file in the same places, labelled **Preview**: for movies from the first third after the opening, for series from the first episode, in progress the half minute before where you stopped; black or near-empty pictures are skipped by their size in the file, and the spot is remembered. One preview at a time, only from a provider with a connection to spare (Xtream accounts say how many; one otherwise), from the smallest copy, closed when the focus moves or Play is pressed. Previews don't count as watching, respect the parental lock, and have a setting. |
 | Logs without logins | Mask usernames, passwords, tokens, server names and the user's account name in `relay.log`. |
 | Report a problem | Save the masked log with version, system and a few settings, and open a filled-in GitHub issue. On the TV through the phone page. |
 | Encrypted backups | Lock `.relaybackup` files with a passphrase (AES-256-GCM). |
@@ -82,6 +83,12 @@ Done when: a dead channel with other copies moves to one within 10 seconds with 
 or episode that stops carries on from the same point on another playlist's copy; a real
 session's log has no login, server name or user name; a backup can't be opened without its
 passphrase.
+
+Trailers and previews are done when a direct trailer file and, without one, a preview play in the
+card, behind the title and full screen with sound, a provider with no connection to spare gets no
+preview, and nothing previewed shows as watched:
+- [x] On the TV.
+- [ ] On the PC.
 
 ## 0.8: Better watching
 
@@ -122,7 +129,6 @@ Done when: a movie stopped on the TV shows in Continue watching on the computer 
 - [ ] Sound and subtitle tracks, remembered per channel and title; subtitle timing.
 - [ ] Pause, rewind and back to live on live channels.
 - [ ] Picture shape (the TV's own aspect setting where the player can't).
-- [ ] Trailers without yt-dlp: the provider's or TMDB's, opened in the TV's YouTube app.
 - [ ] The colour and number keys of LG's standard remotes (the Magic Remote has neither).
 - [ ] HDR10, Dolby Vision and Dolby Atmos checked to pass through untouched.
 - [ ] Reminders that still appear when Relay is closed.

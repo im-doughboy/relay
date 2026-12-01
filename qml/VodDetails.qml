@@ -76,9 +76,10 @@ FocusScope {
     function code(e) { return "S" + e.season + " E" + e.episode }
     // From the best source (several playlists may have it); the player
     // starts when Vod.playbackReady() arrives.
-    function playMain(fromStart) { Vod.startPlayback(info, -1, fromStart) }
+    function playMain(fromStart) { stopBackgroundTrailer(); Vod.startPlayback(info, -1, fromStart) }
     readonly property var sourceList: (info.id, info.key, Vod.sources(kind, itemId))
     function watchInMultiView() {
+        stopBackgroundTrailer()
         const d = Vod.playback(info, -1, false)
         if (d.url) multiView(d)
     }
@@ -127,7 +128,10 @@ FocusScope {
             out.push({ id: "source", icon: Icons.playlists,
                        label: qsTr("Source: %1 (%2 in all)").arg(best.name + (best.quality ? " · " + best.quality : "")).arg(sourceList.length) })
         }
-        if (info.trailer) out.push({ id: "trailer", icon: Icons.movies, label: qsTr("Watch the trailer") })
+        // YouTube's, when Relay can't play it: the browser, on a computer.
+        if (info.trailer && (Trailers.canPlay(info.trailer) || !Settings.tv))
+            out.push({ id: "trailer", icon: Icons.movies, label: qsTr("Watch the trailer") })
+        else if ((Previews.enabled, Parental.revision, fullClip.has(info))) out.push({ id: "trailer", icon: Icons.movies, label: qsTr("Watch a preview") })
         out.push({ id: "queue", icon: Icons.plus,
                    label: isSeries ? qsTr("Add %1 to the queue").arg(resumeEpisode ? code(resumeEpisode) : qsTr("the next episode"))
                                    : qsTr("Add to the queue") + (Vod.queue.length ? "  (" + Vod.queue.length + ")" : "") })
@@ -155,63 +159,58 @@ FocusScope {
     }
 
     // ---- Background trailer, and the text stepping back while it plays ------------------
-    property string bgTrailerFor: ""
+    TitleClip { id: bgClip; player: bgTrailer; onEnded: root.wake() }
     property bool bgMuted: true
     property bool resting: false           // left alone: just the title over the trailer
     function wake() { resting = false; restTimer.restart() }
     function startBackgroundTrailer() {
-        if (!opened || !info.trailer || !Trailers.autoplay || trailerOpen || episodesPage.opened || credits.opened) return
-        if (!Trailers.available && info.trailer.indexOf("http") !== 0) return
-        bgTrailerFor = info.trailer
-        Trailers.resolve(info.trailer)
+        if (!opened || !Trailers.autoplay || trailerOpen || episodesPage.opened || credits.opened) return
+        bgClip.start(info)
     }
     function stopBackgroundTrailer() {
         bgTimer.stop()
-        if (bgTrailerFor !== "") { bgTrailerFor = ""; bgTrailer.stop() }
+        bgClip.stop()
     }
     Timer { id: bgTimer; interval: 2200; onTriggered: root.startBackgroundTrailer() }
-    Timer { id: restTimer; interval: 10000; onTriggered: if (bgTrailer.playing && root.bgTrailerFor !== "") root.resting = true }
+    Timer { id: restTimer; interval: 10000; onTriggered: if (bgTrailer.playing && bgClip.active) root.resting = true }
 
     // ---- Full-screen trailer with sound (Watch the trailer) -------------------------------
     property bool trailerOpen: false
-    property string trailerWanted: ""
-    property bool trailerBusy: false
+    TitleClip {
+        id: fullClip
+        player: trailerVideo
+        previewAfterTrailer: Settings.tv
+        onEnded: (problem, trailer) => {
+            root.closeTrailer()
+            if (!problem) return
+            if (trailer && Trailers.youtubeId(trailer) && !Settings.tv) {   // the browser can still show it
+                Qt.openUrlExternally(Trailers.pageUrl(trailer))
+                root.message(problem + " · " + qsTr("opened in the browser"))
+            } else root.message(problem)
+        }
+    }
     function playTrailer() {
-        if (!info.trailer) return
-        if (!Trailers.available && info.trailer.indexOf("http") !== 0) {   // YouTube without yt-dlp: the browser
+        if (info.trailer && !Trailers.canPlay(info.trailer) && !Settings.tv) {   // YouTube without yt-dlp: the browser
             Qt.openUrlExternally(Trailers.pageUrl(info.trailer))
             return
         }
         stopBackgroundTrailer()
-        trailerWanted = info.trailer
         trailerOpen = true
-        trailerBusy = true
         trailerLayer.forceActiveFocus()
-        Trailers.resolve(info.trailer)
+        fullClip.start(info)
     }
     function closeTrailer() {
         if (!trailerOpen) return
         trailerOpen = false
-        trailerWanted = ""
-        trailerVideo.stop()
+        fullClip.stop()
         actions.forceActiveFocus()
         wake()
     }
     onOpenedChanged: if (!opened) closeTrailer()
+    // Something plays (an episode, another source…): nothing behind it.
     Connections {
-        target: Trailers
-        function onResolved(t, video, audio) {
-            if (t === root.trailerWanted) { root.trailerBusy = false; trailerVideo.playTrailer(video, audio) }
-            else if (t === root.bgTrailerFor) bgTrailer.playTrailer(video, audio)
-        }
-        function onFailed(t, msg) {
-            if (t === root.bgTrailerFor) { root.bgTrailerFor = ""; return }
-            if (t !== root.trailerWanted) return
-            root.closeTrailer()
-            // No yt-dlp, or YouTube said no: the browser can still show it.
-            Qt.openUrlExternally(Trailers.pageUrl(t))
-            root.message(msg + " · " + qsTr("opened in the browser"))
-        }
+        target: Vod
+        function onPlaybackReady() { root.stopBackgroundTrailer() }
     }
 
     visible: opened
@@ -225,7 +224,7 @@ FocusScope {
             root.loading = false
             if (first) {
                 actions.at = 0
-                if (d.trailer && Trailers.autoplay) bgTimer.restart()
+                if (Trailers.autoplay && bgClip.has(d)) bgTimer.restart()
             }
             if (first && root.isSeries) {
                 // Open on the season of the episode to continue.
@@ -268,7 +267,7 @@ FocusScope {
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             sourceSize.width: 1920
-            opacity: status === Image.Ready && !(bgTrailer.playing && root.bgTrailerFor !== "") ? 0.9 : 0
+            opacity: status === Image.Ready && !(bgTrailer.playing && bgClip.active) ? 0.9 : 0
             Behavior on opacity { NumberAnimation { duration: 600 } }
         }
         Image {   // no backdrop: the poster, soft
@@ -287,10 +286,9 @@ FocusScope {
             pictureShape: "fill"      // cropped to the card, no black bars
             muted: root.bgMuted
             volume: 70
-            opacity: playing && root.bgTrailerFor !== "" ? 1 : 0
+            software: Settings.tv
+            opacity: playing && bgClip.active ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 800 } }
-            onFinished: { root.bgTrailerFor = ""; root.wake() }
-            onPlaybackError: root.bgTrailerFor = ""
         }
         // Into black on the left and at the bottom.
         Rectangle {
@@ -476,10 +474,18 @@ FocusScope {
         anchors.right: backButton.left
         anchors.rightMargin: 12
         anchors.verticalCenter: backButton.verticalCenter
-        visible: bgTrailer.playing && root.bgTrailerFor !== "" && !root.trailerOpen
+        visible: bgTrailer.playing && bgClip.active && !bgTrailer.software && !root.trailerOpen
         icon: root.bgMuted ? Icons.muted : Icons.volume
         fontSize: Theme.fontBody
         onClicked: root.bgMuted = !root.bgMuted
+    }
+    PreviewTag {
+        anchors.verticalCenter: backButton.verticalCenter
+        anchors.right: backButton.left
+        anchors.rightMargin: bgTrailer.software ? 16 : 80    // the sound button is between them
+        fontSize: Theme.fontSmall
+        z: 9
+        visible: bgTrailer.playing && bgClip.active && bgClip.preview && !root.trailerOpen && !episodesPage.opened && !credits.opened
     }
     // Back to the rows (the same as Esc), for the mouse.
     CloseButton {
@@ -497,7 +503,7 @@ FocusScope {
         anchors.bottom: parent.bottom
         anchors.margins: 18
         opacity: root.resting ? 0 : 1
-        text: root.isSeries ? qsTr("↑ ↓ choose   ·   Enter: do it   ·   E: episodes   ·   M: trailer sound   ·   Esc: back")
+        text: Settings.tv ? "" : root.isSeries ? qsTr("↑ ↓ choose   ·   Enter: do it   ·   E: episodes   ·   M: trailer sound   ·   Esc: back")
                             : qsTr("↑ ↓ choose   ·   Enter: do it   ·   M: trailer sound   ·   Esc: back")
         color: Theme.textMuted
         font.pixelSize: Theme.fontSmall
@@ -768,13 +774,11 @@ FocusScope {
             anchors.fill: parent
             timeshiftMb: 0
             volume: 90
-            onFinished: root.closeTrailer()
-            onPlaybackError: (m) => { root.message(qsTr("The trailer didn't play")); root.closeTrailer() }
         }
-        BusyIndicator { anchors.centerIn: parent; running: root.trailerBusy || trailerVideo.buffering }
+        BusyIndicator { anchors.centerIn: parent; running: root.trailerOpen && (fullClip.asking || trailerVideo.buffering) }
         Text {
             x: 32; y: 28
-            text: (root.info.title || "") + "  ·  " + qsTr("Trailer")
+            text: (root.info.title || "") + "  ·  " + (fullClip.preview ? qsTr("Preview") : qsTr("Trailer"))
             color: "white"
             font.pixelSize: Theme.fontLarge
             font.weight: Font.DemiBold
@@ -784,7 +788,7 @@ FocusScope {
             anchors.top: parent.top
             anchors.right: parent.right
             anchors.margins: 24
-            label: qsTr("Close the trailer")
+            label: fullClip.preview ? qsTr("Close the preview") : qsTr("Close the trailer")
             onClicked: root.closeTrailer()
         }
     }

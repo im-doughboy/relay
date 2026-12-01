@@ -14,6 +14,15 @@ under **What's new** when it offers the update. Write it for the people using Re
 - **Other versions:** right-click the picture (Back on a TV remote) and choose **Other versions** to
   play another copy yourself, link a channel Relay didn't match, or take off one that isn't the same.
 - Settings → Movies & series has **Switch to a working copy** to turn it off.
+- **Trailers on LG TVs:** when your provider has a trailer as a video file, it plays inside Relay, in
+  the card and behind the title without sound, and full screen with sound. YouTube trailers still
+  play on computers only.
+- **Previews:** a movie or series with no trailer Relay can play shows half a minute of itself
+  instead, marked **Preview**: a scene from its first third, the first episode of a series, or just
+  before where you stopped. **Watch a preview** on its page plays it full screen with sound. Previews
+  aren't counted as watched, don't play for locked categories or adult-rated titles while Relay is
+  locked, and only use a connection your provider account has to spare: with one connection and live
+  TV on, there are none from that provider. Settings → **Previews** turns them off.
 
 ## 0.6.0
 

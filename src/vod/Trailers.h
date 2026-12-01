@@ -27,9 +27,11 @@ public:
 
     // {video, audio} for `trailer` through resolved(); failed() when there's none.
     Q_INVOKABLE void resolve(const QString &trailer);
+    // Can Relay play it: a YouTube one needs yt-dlp, a video file nothing.
+    Q_INVOKABLE bool canPlay(const QString &trailer) const;
     Q_INVOKABLE static QString pageUrl(const QString &trailer);   // the YouTube page, for the browser
     // "dQw4w9WgXcQ", "https://youtu.be/…", "https://www.youtube.com/watch?v=…" -> the id; "" otherwise.
-    static QString youtubeId(const QString &trailer);
+    Q_INVOKABLE static QString youtubeId(const QString &trailer);
     static QString findTool();
 
 signals:

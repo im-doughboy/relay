@@ -1158,13 +1158,24 @@ FocusScope {
                     width: parent.width
                     wrapMode: Text.Wrap
                     text: qsTr("Trailers: Movies and Series play a title's trailer (from your provider or TMDB) quietly behind it after a moment. More info → Trailer plays it with sound.")
-                          + (Trailers.available ? "" : " " + qsTr("yt-dlp isn't installed, so YouTube trailers open in the browser instead."))
+                          + (Trailers.available || Settings.tv ? "" : " " + qsTr("yt-dlp isn't installed, so YouTube trailers open in the browser instead."))
                     color: Theme.textSecondary
                     font.pixelSize: Theme.fontSmall
                 }
                 ActionButton {
                     text: Trailers.autoplay ? qsTr("Trailers play by themselves: on") : qsTr("Trailers play by themselves: off")
                     onClicked: Trailers.autoplay = !Trailers.autoplay
+                }
+                Text {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: qsTr("Previews: a title with no trailer Relay can play shows half a minute of itself instead, marked Preview. It uses a connection to your provider, so there's none while your account has no connection to spare, and it isn't counted as watched.")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall
+                }
+                ActionButton {
+                    text: Previews.enabled ? qsTr("Previews: on") : qsTr("Previews: off")
+                    onClicked: Previews.enabled = !Previews.enabled
                 }
             }
             Column {

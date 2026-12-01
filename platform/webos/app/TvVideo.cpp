@@ -1,5 +1,7 @@
 #include "TvVideo.h"
 
+#include "vod/SceneFinder.h"
+
 #include "TvPlayer.h"
 #ifdef RELAY_TV_SOFTVIDEO
 #  include "TvSoftDecoder.h"
@@ -75,6 +77,11 @@ TvVideo::TvVideo(QQuickItem *parent) : QQuickItem(parent)
         if (!owns() || !m_vod || qAbs(s - m_position) < 0.25) return;
         m_position = s;
         emit positionChanged();
+        if (m_clip && m_clipLength > 0 && m_playing && s >= m_clipFrom + m_clipLength) {
+            stop();
+            emit finished();
+            return;
+        }
         // Playing well past the length the TV gave: that length was wrong.
         if (m_duration > 0 && s > m_duration + 10) {
             qWarning().noquote() << "TV player: playing at" << int(s) << "s of a video it said was" << int(m_duration) << "s long; the length is unknown now";
@@ -120,6 +127,7 @@ TvVideo::~TvVideo()
 {
     if (owns()) TvPlayer::instance()->unload();
 #ifdef RELAY_TV_SOFTVIDEO
+    if (m_clip) dropSoft();
     delete m_soft;   // stops its thread
     if (!m_softPath.isEmpty()) softRelay()->remove(m_softPath);
 #endif
@@ -166,18 +174,75 @@ void TvVideo::playVod(const QString &url, double startSeconds)
     start(url, true, startSeconds);
 }
 
-void TvVideo::playTrailer(const QString &, const QString &)
+void TvVideo::playTrailer(const QString &video, const QString &)
 {
-    // YouTube trailers need yt-dlp, which doesn't run on the TV.
-    qInfo().noquote() << "TV player: trailers don't play on the TV";
+    // A video file (from the provider): in a card it's decoded here, without
+    // sound; full screen it plays on the TV's player.
+    m_userAgent = m_defaultUserAgent;
+    start(video, true, 0);
+    m_clip = true;
+}
+
+void TvVideo::playPreview(const QVariantMap &p)
+{
+    stop();
+    const QString url = p.value(QStringLiteral("url")).toString();
+    const QString agent = p.value(QStringLiteral("userAgent")).toString();
+    const double from = p.value(QStringLiteral("from")).toDouble(), hint = p.value(QStringLiteral("duration")).toDouble();
+    const double length = qMax(5.0, p.value(QStringLiteral("length")).toDouble());
+    const bool episode = p.value(QStringLiteral("episode")).toBool();
+    auto begin = [=](double at) {
+        m_userAgent = agent.isEmpty() ? m_defaultUserAgent : agent;
+        start(url, true, qMax(0.0, at));
+        m_clip = true;
+        m_clipFrom = at;
+        m_clipLength = length;
+        m_clipHint = hint;
+        m_clipEpisode = episode;
+    };
+    // Relay's decoder looks for the scene itself, on the one connection.
+    if (m_software || from >= 0) { begin(from); return; }
+    setBuffering(true);
+    m_finding = SceneFinder::findAsync(this, url, agent.isEmpty() ? m_defaultUserAgent : agent, hint, episode, [=](double spot) {
+        m_finding.reset();
+        if (spot < 0) {
+            setBuffering(false);
+            emit playbackError(tr("No scene to show was found."));
+            return;
+        }
+        emit previewSpot(spot);
+        begin(spot);
+    });
+}
+
+void TvVideo::stopFinding()
+{
+    if (m_finding) *m_finding = true;
+    m_finding.reset();
+}
+
+// Relay's decoder for this item, without waiting for a clip's server to let go.
+void TvVideo::dropSoft()
+{
+#ifdef RELAY_TV_SOFTVIDEO
+    if (!m_soft) return;
+    if (!m_clip) { m_soft->stop(); return; }
+    m_soft->retire();
+    m_soft = nullptr;
+#endif
 }
 
 void TvVideo::start(const QString &url, bool vod, double startSeconds)
 {
     m_reconnectTimer.stop();
+    stopFinding();
+    dropSoft();
+    m_clip = false;
+    m_clipLength = 0;
     m_url = url;
     m_httpStatus = 0;
     m_released = false;
+    m_letGo = false;
     m_gaveUp = true;   // until it's opened, a failure belongs to what played before
     m_everStarted = false;
     m_attempt = 0;
@@ -217,11 +282,15 @@ void TvVideo::open()
     if (m_software) {
         if (!m_soft) {
             m_soft = new TvSoftDecoder;
-            connect(m_soft, &TvSoftDecoder::opened, this, [this](int w, int h, double fps, const QString &codec) {
+            // What a decoder let go of (dropSoft()) still had to say is ignored.
+            auto *soft = m_soft;
+            connect(m_soft, &TvSoftDecoder::opened, this, [this, soft](int w, int h, double fps, const QString &codec) {
+                if (soft != m_soft) return;
                 m_videoW = w; m_videoH = h; m_fps = fps; m_vcodec = codec;
                 emit videoInfoChanged();
             });
-            connect(m_soft, &TvSoftDecoder::frameReady, this, [this] {
+            connect(m_soft, &TvSoftDecoder::frameReady, this, [this, soft] {
+                if (soft != m_soft) return;
                 const QImage f = m_soft->takeFrame();
                 if (f.isNull()) return;
                 m_softFrame = f;
@@ -229,13 +298,32 @@ void TvVideo::open()
                 if (!m_playing) onPlaying();
                 update();
             });
-            connect(m_soft, &TvSoftDecoder::failed, this, [this](const QString &m) {
-                if (!m_software) return;
-                m_soft->stop();
+            connect(m_soft, &TvSoftDecoder::failed, this, [this, soft](const QString &m) {
+                if (!m_software || soft != m_soft) return;
+                dropSoft();
                 onFailed(m);
+            });
+            connect(m_soft, &TvSoftDecoder::spotFound, this, [this, soft](double s) { if (soft == m_soft) emit previewSpot(s); });
+            connect(m_soft, &TvSoftDecoder::ended, this, [this, soft] {
+                if (soft != m_soft) return;
+                stop();
+                emit finished();
             });
         }
         m_softFrame = QImage();
+        if (m_clip) {
+            TvSoftDecoder::Clip clip;
+            clip.on = true;
+            clip.from = m_clipLength > 0 ? m_clipFrom : 0;
+            clip.length = m_clipLength;
+            clip.hint = m_clipHint;
+            clip.episode = m_clipEpisode;
+            m_soft->setCover(m_shape == QLatin1String("fill"));
+            m_soft->setMaxFps(30);
+            m_soft->setTargetSize(qBound(320, int(width()), 1280), qBound(180, int(height()), 720));
+            m_soft->start(m_url, m_userAgent, 0, clip);
+            return;
+        }
         QString uri = m_url;
         const bool hls = QUrl(m_url).path().endsWith(QLatin1String(".m3u8"), Qt::CaseInsensitive);
         if (!m_vod && !hls) {   // movies (seeking) and HLS (FFmpeg follows it) go straight to the provider
@@ -258,7 +346,8 @@ void TvVideo::open()
     // 65 s). The relay starts each request from the playlist's address. A
     // movie the relay doesn't get going plays once more, directly.
     const bool direct = m_vod && m_attempt > 0;
-    TvPlayer::instance()->load(this, m_url, m_userAgent, m_vod, direct);
+    // A preview: not more than is shown, though the TV's player would like to.
+    TvPlayer::instance()->load(this, m_url, m_userAgent, m_vod, direct, m_clip && m_clipLength > 0 ? m_clipHint > 60 ? m_clipHint : 5400 : 0);
     trackGeometry();
     applyVolume();
 }
@@ -267,11 +356,15 @@ void TvVideo::stop()
 {
     m_reconnectTimer.stop();
     m_openTimer.stop();
+    stopFinding();
     m_url.clear();
     m_released = false;
+    m_letGo = false;
     if (owns()) TvPlayer::instance()->unload();
+    dropSoft();
+    m_clip = false;
+    m_clipLength = 0;
 #ifdef RELAY_TV_SOFTVIDEO
-    if (m_soft) m_soft->stop();
     if (!m_softPath.isEmpty()) { softRelay()->remove(m_softPath); m_softPath.clear(); }
     m_softFrame = QImage();
 #endif
@@ -327,7 +420,7 @@ void TvVideo::onPlaying()
     if (!m_everStarted) {
         m_everStarted = true;
         emit playbackStarted();
-        if (m_vod && m_startSeconds > 1) TvPlayer::instance()->seek(m_startSeconds);   // Continue watching
+        if (m_vod && m_startSeconds > 1 && owns()) TvPlayer::instance()->seek(m_startSeconds);   // Continue watching
     }
 }
 
@@ -365,7 +458,7 @@ void TvVideo::onFailed(const QString &message)
     // times, waiting longer each time. One that never started gets a single
     // quick second try before the error shows; a movie that never started,
     // one more try straight from the provider.
-    const int limit = m_vod ? (m_everStarted ? 0 : 1) : (m_everStarted ? kMaxReconnects : 1);
+    const int limit = m_clip ? 0 : m_vod ? (m_everStarted ? 0 : 1) : (m_everStarted ? kMaxReconnects : 1);
     if (!m_url.isEmpty() && m_attempt < limit) {
         ++m_attempt;
         setReconnecting(m_everStarted);
@@ -389,6 +482,11 @@ void TvVideo::reconnect() { open(); }
 void TvVideo::release()
 {
     if (m_url.isEmpty() || m_released) return;
+    if (m_clip) {   // not worth coming back to
+        stop();
+        emit finished();
+        return;
+    }
     m_released = true;
     m_reconnectTimer.stop();
     m_openTimer.stop();
@@ -403,13 +501,26 @@ void TvVideo::release()
 
 void TvVideo::resume()
 {
-    if (!m_released) return;
+    if (!m_released || m_letGo) return;
     m_released = false;
     qInfo().noquote() << "TV player: Relay is back; playing" << safeAddress(m_url) << "again";
     m_everStarted = false;   // a movie starts again where it was (m_startSeconds)
     m_attempt = 0;
     setPlaying(false);
     open();
+}
+
+void TvVideo::letGo()
+{
+    release();
+    m_letGo = m_released;
+}
+
+void TvVideo::pickUp()
+{
+    if (!m_letGo) return;
+    m_letGo = false;
+    if (qGuiApp->applicationState() == Qt::ApplicationActive) resume();   // else when Relay is back in front
 }
 
 // ---- picture ------------------------------------------------------------------------------------
@@ -452,7 +563,8 @@ QSGNode *TvVideo::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
         // Relay's own picture, fitted in the item keeping its shape.
         if (m_soft) {
             const qreal dpr = window() ? window()->effectiveDevicePixelRatio() : 1.0;
-            m_soft->setTargetSize(int(width() * dpr), int(height() * dpr));
+            if (m_clip) m_soft->setTargetSize(qBound(320, int(width() * dpr), 1280), qBound(180, int(height() * dpr), 720));
+            else m_soft->setTargetSize(int(width() * dpr), int(height() * dpr));
         }
         auto *tex = static_cast<QSGSimpleTextureNode *>(old);
         if (!tex) {
@@ -467,6 +579,14 @@ QSGNode *TvVideo::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
             m_softFrameNew = false;
         }
         const QSizeF src = m_softFrame.isNull() ? tex->texture()->textureSize() : QSizeF(m_softFrame.size());
+        if (m_clip && m_shape == QLatin1String("fill")) {   // covers the item, the middle of it
+            const qreal c = qMin(src.width() / width(), src.height() / height());
+            const QSizeF part(width() * c, height() * c);
+            tex->setSourceRect(QRectF((src.width() - part.width()) / 2, (src.height() - part.height()) / 2, part.width(), part.height()));
+            tex->setRect(QRectF(0, 0, width(), height()));
+            return tex;
+        }
+        tex->setSourceRect(QRectF(QPointF(0, 0), src));
         const qreal s = qMin(width() / src.width(), height() / src.height());
         const QSizeF fit = src * s;
         tex->setRect(QRectF((width() - fit.width()) / 2, (height() - fit.height()) / 2, fit.width(), fit.height()));

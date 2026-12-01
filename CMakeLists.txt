@@ -100,6 +100,8 @@ add_library(relay_core STATIC
     src/vod/VodService.h           src/vod/VodService.cpp
     src/vod/Tmdb.h               src/vod/Tmdb.cpp
     src/vod/Trailers.h           src/vod/Trailers.cpp
+    src/vod/SceneFinder.h        src/vod/SceneFinder.cpp
+    src/vod/Previews.h           src/vod/Previews.cpp
 )
 target_include_directories(relay_core PUBLIC src)
 target_link_libraries(relay_core PUBLIC
@@ -188,6 +190,8 @@ set(RELAY_QML_FILES
     qml/VodHome.qml
     qml/PillButton.qml
     qml/TitleArt.qml
+    qml/TitleClip.qml
+    qml/PreviewTag.qml
     qml/Badges.qml
     qml/VodCredits.qml
     qml/SourcePicker.qml

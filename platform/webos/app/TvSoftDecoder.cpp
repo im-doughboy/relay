@@ -1,5 +1,7 @@
 #include "TvSoftDecoder.h"
 
+#include "vod/SceneFinder.h"
+
 #include <QElapsedTimer>
 #include <QList>
 #include <QMutexLocker>
@@ -41,7 +43,7 @@ TvSoftDecoder::TvSoftDecoder(QObject *parent) : QObject(parent) {}
 
 TvSoftDecoder::~TvSoftDecoder() { stop(); }
 
-void TvSoftDecoder::start(const QString &url, const QString &userAgent, double startSeconds)
+void TvSoftDecoder::start(const QString &url, const QString &userAgent, double startSeconds, const Clip &clip)
 {
     stop();
     m_stop = false;
@@ -49,13 +51,23 @@ void TvSoftDecoder::start(const QString &url, const QString &userAgent, double s
         QMutexLocker lock(&m_mutex);
         m_frame = QImage();
     }
-    m_thread = std::thread(&TvSoftDecoder::run, this, url, userAgent, startSeconds);
+    m_thread = std::thread(&TvSoftDecoder::run, this, url, userAgent, startSeconds, clip);
 }
 
 void TvSoftDecoder::stop()
 {
     m_stop = true;
     if (m_thread.joinable()) m_thread.join();
+}
+
+void TvSoftDecoder::retire()
+{
+    m_stop = true;
+    disconnect();
+    std::thread([this] {
+        if (m_thread.joinable()) m_thread.join();
+        deleteLater();   // on its own thread
+    }).detach();
 }
 
 QImage TvSoftDecoder::takeFrame()
@@ -71,7 +83,7 @@ int TvSoftDecoder::interrupted(void *self)
     return static_cast<TvSoftDecoder *>(self)->m_stop.load() ? 1 : 0;
 }
 
-void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds)
+void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds, Clip clip)
 {
     QThread::currentThread()->setObjectName(QStringLiteral("tile decoder"));
     {
@@ -93,13 +105,14 @@ void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds)
     int r = -1;
     // A channel just added to the relay can refuse the first request while the
     // relay connects to the provider: a few quick tries before giving up.
-    for (int attempt = 0; attempt < 4 && !m_stop; ++attempt) {
+    for (int attempt = 0; attempt < (clip.on ? 1 : 4) && !m_stop; ++attempt) {
         if (attempt > 0) std::this_thread::sleep_for(std::chrono::milliseconds(600));
         fmt = avformat_alloc_context();
         fmt->interrupt_callback = {&TvSoftDecoder::interrupted, this};
         AVDictionary *opts = nullptr;
         if (!userAgent.isEmpty()) av_dict_set(&opts, "user_agent", userAgent.toUtf8().constData(), 0);
         av_dict_set(&opts, "rw_timeout", "10000000", 0);        // 10 s without data: stopped
+        if (clip.on) av_dict_set(&opts, "recv_buffer_size", "393216", 0);   // little waiting beyond what's shown
         av_dict_set(&opts, "probesize", "1000000", 0);          // start quickly
         av_dict_set(&opts, "analyzeduration", "1500000", 0);
         r = avformat_open_input(&fmt, address.constData(), nullptr, &opts);   // frees fmt when it fails
@@ -136,6 +149,26 @@ void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds)
         if (int(i) != vs) fmt->streams[i]->discard = AVDISCARD_ALL;   // no sound: only the picture is read
     AVStream *stream = fmt->streams[vs];
 
+    if (clip.on) {
+        // More than the TV's processor decodes smoothly.
+        if (stream->codecpar->width > 1920) {
+            qInfo().noquote() << "Tile: a clip" << stream->codecpar->width << "pixels wide isn't decoded here";
+            if (!m_stop) emit failed(tr("Relay can't show this channel in a small picture on the TV."));
+            cleanup();
+            return;
+        }
+        if (clip.from < 0) {
+            clip.from = SceneFinder::find(fmt, vs, clip.hint, clip.episode, m_stop);
+            if (clip.from < 0) {
+                if (!m_stop) emit failed(tr("No scene to show was found."));
+                cleanup();
+                return;
+            }
+            emit spotFound(clip.from);
+        }
+        startSeconds = clip.from;
+    }
+
     ctx = avcodec_alloc_context3(codec);
     avcodec_parameters_to_context(ctx, stream->codecpar);
     // Two of the TV's four cores; the rest stay with Relay and the TV. Faster,
@@ -149,8 +182,10 @@ void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds)
         cleanup();
         return;
     }
-    if (startSeconds > 1)
-        av_seek_frame(fmt, -1, int64_t(startSeconds * AV_TIME_BASE), AVSEEK_FLAG_BACKWARD);
+    if (startSeconds > 1) {
+        if (clip.on) SceneFinder::seekTo(fmt, startSeconds, clip.hint);
+        else av_seek_frame(fmt, -1, int64_t(startSeconds * AV_TIME_BASE), AVSEEK_FLAG_BACKWARD);
+    }
 
     const double fps = av_q2d(av_guess_frame_rate(fmt, stream, nullptr));
     qInfo().noquote() << "Tile: decoding" << safeAddress(url) << "on the TV's processor ·" << codec->name
@@ -177,6 +212,7 @@ void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds)
     int decoded = 0, shown = 0;
     double worstLag = 0;
 
+    double clipStart = NAN;
     QElapsedTimer readClock;
     bool catchingUp = false, caughtUp = false;
     while (!m_stop) {
@@ -187,7 +223,9 @@ void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds)
         const bool readWaited = readClock.elapsed() > 30;
         if (readWaited) caughtUp = true;
         if (r < 0) {
-            if (!m_stop) emit failed(tr("The channel stopped sending."));
+            if (m_stop) break;
+            if (clip.on && r == AVERROR_EOF) emit ended();
+            else emit failed(tr("The channel stopped sending."));
             break;
         }
         if (pkt->stream_index != vs) { av_packet_unref(pkt); continue; }
@@ -218,6 +256,14 @@ void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds)
             ++decoded;
             const int64_t ts = frame->best_effort_timestamp;
             const double pts = ts == AV_NOPTS_VALUE ? NAN : ts * tb;
+            if (clip.on && clip.length > 0 && !std::isnan(pts)) {
+                if (std::isnan(clipStart)) clipStart = pts;
+                if (pts - clipStart >= clip.length) {
+                    if (!m_stop) emit ended();
+                    m_stop = true;
+                    break;
+                }
+            }
             double lag = 0;   // seconds past this picture's time
             if (!std::isnan(pts)) {
                 const qint64 nowMs = showClock.elapsed();
@@ -239,6 +285,7 @@ void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds)
             }
             worstLag = qMax(worstLag, lag);
             // Falling behind: decode less, until it has caught up again.
+            if (lag > 3 && clip.on) { anchorPts = NAN; lag = 0; }   // a clip just carries on
             if (lag > 3 && !catchingUp) {
                 qInfo().noquote() << "Tile:" << QString::number(lag, 'f', 1) << "s behind; jumping to the live point";
                 catchingUp = true;
@@ -264,7 +311,7 @@ void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds)
             const int tw = qMax(16, m_targetW.load()), th = qMax(16, m_targetH.load());
             const double sar = frame->sample_aspect_ratio.num > 0 ? av_q2d(frame->sample_aspect_ratio) : 1.0;
             const double srcW = frame->width * sar, srcH = frame->height;
-            const double scale = qMin(1.0, qMin(tw / srcW, th / srcH));
+            const double scale = qMin(1.0, m_cover ? qMax(tw / srcW, th / srcH) : qMin(tw / srcW, th / srcH));
             const int w = qMax(2, int(srcW * scale) & ~1), h = qMax(2, int(srcH * scale) & ~1);
             sws = sws_getCachedContext(sws, frame->width, frame->height, AVPixelFormat(frame->format),
                                        w, h, AV_PIX_FMT_RGBA, SWS_FAST_BILINEAR, nullptr, nullptr, nullptr);

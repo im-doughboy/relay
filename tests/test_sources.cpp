@@ -8,6 +8,8 @@
 #include "app/Session.h"
 #include "models/ChannelModel.h"
 #include "player/Failover.h"
+#include "vod/Previews.h"
+#include "vod/SceneFinder.h"
 #include "player/PlayerController.h"
 #include "sources/ChannelMatch.h"
 #include "sources/M3uParser.h"
@@ -36,6 +38,10 @@
 #include "cast/CastService.h"
 #ifdef RELAY_HAVE_LIBAV
 #include "cast/Remuxer.h"
+extern "C" {
+#include <libavcodec/avcodec.h>
+#include <libavformat/avformat.h>
+}
 #endif
 #include "app/Languages.h"
 #include "cast/TsSegmenter.h"
@@ -1642,6 +1648,226 @@ private slots:
         QVERIFY(others.state(p2).isEmpty());
         QSettings().remove("playlists");
     }
+
+    // Previews: what's shown, when it may be, and from where.
+    void preview_scenes()
+    {
+        // A movie: a scene after the opening, in the first third.
+        const auto spots = SceneFinder::candidates(6000, false);
+        QCOMPARE(spots.size(), 4);
+        for (double s : spots) QVERIFY(s > 600 && s < 2000);
+        for (double s : SceneFinder::candidates(1320, true)) QVERIFY(s > 150 && s < 440);
+        QVERIFY(SceneFinder::candidates(60, false).isEmpty());
+        QVERIFY(SceneFinder::nearEmpty(4000, 1920, 1080, 300000, 500000));      // black
+        QVERIFY(!SceneFinder::nearEmpty(90000, 1920, 1080, 400000, 500000));
+        QVERIFY(!SceneFinder::nearEmpty(20000, 1920, 1080, 150000, 500000));    // dark, not empty
+        QVERIFY(SceneFinder::nearEmpty(20000, 1920, 1080, 30000, 500000));      // a still title
+        QVERIFY(!SceneFinder::nearEmpty(90000, 1920, 1080, 0, 0));              // no times, no sizes
+
+        QVariantMap movie{{"kind", "movie"}, {"id", "7"}, {"url", "http://one/movie/7.mp4"}, {"duration", "1 h 40 min"}};
+        QCOMPARE(Previews::sceneOf(movie).value("from").toDouble(), -1.0);
+        QCOMPARE(Previews::sceneOf(movie).value("duration").toDouble(), 6000.0);
+        movie["pos"] = 1800.0; movie["dur"] = 6100.0;      // in progress: just before where it stopped
+        QCOMPARE(Previews::sceneOf(movie).value("from").toDouble(), 1770.0);
+        QCOMPARE(Previews::sceneOf(movie).value("duration").toDouble(), 6100.0);
+        movie["watched"] = true;
+        QCOMPARE(Previews::sceneOf(movie).value("from").toDouble(), -1.0);
+        movie["url"] = "";
+        QVERIFY(Previews::sceneOf(movie).isEmpty());
+        auto ep = [](int season, int n, double pos = 0) {
+            return QVariantMap{{"season", season}, {"episode", n}, {"url", QStringLiteral("http://one/%1x%2").arg(season).arg(n)}, {"pos", pos}};
+        };
+        QVariantMap series{{"kind", "series"}, {"id", "3"}, {"resumeIndex", 0},
+                           {"episodes", QVariantList{ep(0, 1), ep(2, 1), ep(1, 2), ep(1, 1)}}};
+        QCOMPARE(Previews::sceneOf(series).value("episodeIndex").toInt(), 3);   // the first, not a special
+        series["episodes"] = QVariantList{ep(0, 1), ep(1, 1), ep(1, 2, 300)};
+        series["resumeIndex"] = 2;
+        QCOMPARE(Previews::sceneOf(series).value("episodeIndex").toInt(), 2);
+        QCOMPARE(Previews::sceneOf(series).value("from").toDouble(), 270.0);
+        series["episodes"] = QVariantList();
+        QVERIFY(Previews::sceneOf(series).isEmpty());
+
+        for (const char *c : {"R", "NC-17", "TV-MA", "18", "r18+"}) QVERIFY2(Previews::adultRated({{"certification", c}}), c);
+        for (const char *c : {"", "PG-13", "TV-14", "12A", "15"}) QVERIFY2(!Previews::adultRated({{"certification", c}}), c);
+        QVERIFY(Previews::adultRated({{"category", "XXX | Movies"}}));
+        QVERIFY(Previews::adultRated({{"genre", "Adult, Drama"}}));
+        QVERIFY(Previews::adultRated({{"title", "Something [18+]"}}));
+        QVERIFY(!Previews::adultRated({{"title", "Adulthood"}, {"genre", "Young Adulthood"}, {"category", "Essex"}}));
+
+        int limit = 0, active = 0;
+        QVERIFY(Previews::parseAccount(R"({"user_info":{"max_connections":"3","active_cons":1}})", &limit, &active));
+        QCOMPARE(limit, 3); QCOMPARE(active, 1);
+        QVERIFY(Previews::parseAccount(R"({"user_info":{"username":"u"}})", &limit, &active));
+        QCOMPARE(limit, 1); QCOMPARE(active, 0);
+        QVERIFY(!Previews::parseAccount("<html>", &limit, &active));
+        QCOMPARE(Previews::freeConnections({2, 1}, 0), 1);
+        QCOMPARE(Previews::freeConnections({2, 1}, 1), 0);
+        auto src = [](int quality, int free) { return QVariantMap{{"quality", quality}, {"free", free}}; };
+        QCOMPARE(Previews::choose({src(4, 1), src(2, 0), src(3, 1)}), 2);      // the smallest with one free
+        QCOMPARE(Previews::choose({src(3, 1), src(0, 1), src(1, 2)}), 2);
+        QCOMPARE(Previews::choose({src(1, 0), src(2, -1)}), -1);
+        Trailers trailers;
+        QVERIFY(trailers.canPlay(QStringLiteral("http://one/trailer.mp4")));
+        QVERIFY(!trailers.canPlay(QString()));
+        QCOMPARE(trailers.canPlay(QStringLiteral("https://youtu.be/aaaaaaaaaaa")), trailers.available());
+    }
+
+    void previews_ask_and_remember()
+    {
+        QSettings().remove("playlists");
+        QSettings().remove("vod/previews");
+        QTemporaryDir dir;
+        AppSettings settings;
+        settings.saveM3u(QStringLiteral("http://one/list.m3u"));
+        const QString p1 = settings.activeId();
+        UserLibrary lib(dir.filePath("library.json"));
+        ChannelModel channels;
+        channels.setLibrary(&lib);
+        Parental parental(&channels, &lib);
+        VodService vod(&lib, dir.path());
+        vod.setOwnSource(p1, QStringLiteral("One"));
+        PlaylistResult r;
+        Channel c;
+        c.name = QStringLiteral("Alpha (2020)"); c.group = QStringLiteral("Movies"); c.url = QStringLiteral("http://one/alpha.mp4");
+        r.vodMovies = {c};
+        vod.setSource(r);
+        vod.ensureLoaded();
+        QTRY_COMPARE(vod.movieCount(), 1);
+        QSignalSpy details(&vod, &VodService::detailsReady);
+        vod.requestDetails(QStringLiteral("movie"), QStringLiteral("u:http://one/alpha.mp4"));
+        QTRY_VERIFY(details.count() >= 1);
+        const QVariantMap alpha = details.last().first().toMap();
+
+        {
+            Previews previews(&vod, &settings, &parental, dir.path());
+            QSignalSpy ready(&previews, &Previews::ready), none(&previews, &Previews::none);
+            QVERIFY(previews.allowed(alpha));
+            int token = previews.request(alpha);
+            QTRY_COMPARE(ready.count(), 1);
+            QCOMPARE(ready.last().at(0).toInt(), token);
+            QVariantMap p = ready.takeLast().at(1).toMap();
+            QCOMPARE(p.value("url").toString(), QString("http://one/alpha.mp4"));
+            QCOMPARE(p.value("from").toDouble(), -1.0);
+            previews.remember(token, 742.3);
+            previews.release(token);
+
+            // Its spot is kept; one asked for while another is on ends that one.
+            token = previews.request(alpha);
+            const int second = previews.request(alpha);
+            QVERIFY(second != token);
+            QTRY_COMPARE(ready.count(), 1);
+            QCOMPARE(ready.last().at(0).toInt(), second);
+            QCOMPARE(ready.takeLast().at(1).toMap().value("from").toDouble(), 742.3);
+            previews.release(second);
+
+            // One connection (nothing says otherwise), in use: none.
+            previews.setPlaying({p1});
+            token = previews.request(alpha);
+            QTRY_COMPARE(none.count(), 1);
+            QCOMPARE(none.takeLast().at(0).toInt(), token);
+            previews.setPlaying({});
+            previews.setRecordingCheck([p1](const QString &id) { return id == p1; });
+            previews.request(alpha);
+            QTRY_COMPARE(none.count(), 1);
+            none.clear();
+            previews.setRecordingCheck({});
+
+            // Locked: not from a locked category, nor adult-rated.
+            QVERIFY(parental.setPin(QString(), QStringLiteral("1234")));
+            parental.lock();
+            QVERIFY(previews.allowed(alpha));
+            QVariantMap adult = alpha;
+            adult["certification"] = "R";
+            QVERIFY(!previews.allowed(adult));
+            vod.setBlockedCategoryCheck([](int, const QString &) { return true; });
+            QVERIFY(!previews.allowed(alpha));
+            vod.setBlockedCategoryCheck({});
+            QVERIFY(parental.enterPin(QStringLiteral("1234")));
+            QVERIFY(previews.allowed(adult));
+            QVERIFY(parental.removePin(QStringLiteral("1234")));
+
+            previews.setEnabled(false);
+            QVERIFY(!previews.allowed(alpha));
+            previews.setEnabled(true);
+
+            // It didn't play: not from there again for a while.
+            token = previews.request(alpha);
+            QTRY_COMPARE(ready.count(), 1);
+            previews.remember(token, 742.3);
+            previews.failed(token);
+            previews.request(alpha);
+            QTRY_COMPARE(none.count(), 1);
+        }
+        // Nothing of it counts as watched.
+        QVERIFY(lib.allVodProgress().isEmpty());
+        QSettings().remove("playlists");
+        QSettings().remove("vod/previews");
+    }
+
+#ifdef RELAY_HAVE_LIBAV
+    // A scene is found by how much there is to see: here the whole start of
+    // the film but one stretch is black.
+    void preview_finds_a_picture()
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath("film.mkv");
+        const int w = 320, h = 180, fps = 5, secs = 300;
+        const double spot = SceneFinder::candidates(secs, false).at(2);   // the third place it looks
+        {
+            AVFormatContext *oc = nullptr;
+            QVERIFY(avformat_alloc_output_context2(&oc, nullptr, "matroska", path.toUtf8().constData()) >= 0);
+            const AVCodec *codec = avcodec_find_encoder(AV_CODEC_ID_MPEG4);
+            if (!codec) QSKIP("no encoder");
+            AVCodecContext *cc = avcodec_alloc_context3(codec);
+            cc->width = w; cc->height = h; cc->pix_fmt = AV_PIX_FMT_YUV420P;
+            cc->time_base = {1, fps}; cc->gop_size = fps; cc->bit_rate = 400000;
+            if (oc->oformat->flags & AVFMT_GLOBALHEADER) cc->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+            QVERIFY(avcodec_open2(cc, codec, nullptr) >= 0);
+            AVStream *st = avformat_new_stream(oc, nullptr);
+            avcodec_parameters_from_context(st->codecpar, cc);
+            st->time_base = cc->time_base;
+            QVERIFY(avio_open(&oc->pb, path.toUtf8().constData(), AVIO_FLAG_WRITE) >= 0);
+            QVERIFY(avformat_write_header(oc, nullptr) >= 0);
+            AVFrame *f = av_frame_alloc();
+            f->format = cc->pix_fmt; f->width = w; f->height = h;
+            QVERIFY(av_frame_get_buffer(f, 0) >= 0);
+            AVPacket *pkt = av_packet_alloc();
+            auto drain = [&] {
+                while (avcodec_receive_packet(cc, pkt) == 0) {
+                    av_packet_rescale_ts(pkt, cc->time_base, st->time_base);
+                    pkt->stream_index = 0;
+                    av_interleaved_write_frame(oc, pkt);
+                }
+            };
+            quint32 seed = 1;
+            for (int i = 0; i < secs * fps; ++i) {
+                av_frame_make_writable(f);
+                const double t = double(i) / fps;
+                const bool picture = t > secs * 0.5 || qAbs(t - spot) < 6;
+                for (int p = 0; p < 3; ++p)
+                    for (int y = 0; y < (p ? h / 2 : h); ++y)
+                        for (int x = 0; x < (p ? w / 2 : w); ++x) {
+                            seed = seed * 1664525 + 1013904223;
+                            f->data[p][y * f->linesize[p] + x] = picture ? quint8(seed >> 24) : (p ? 128 : 16);
+                        }
+                f->pts = i;
+                avcodec_send_frame(cc, f);
+                drain();
+            }
+            avcodec_send_frame(cc, nullptr);
+            drain();
+            av_write_trailer(oc);
+            avio_closep(&oc->pb);
+            av_packet_free(&pkt); av_frame_free(&f); avcodec_free_context(&cc); avformat_free_context(oc);
+        }
+        std::atomic<bool> stop{false};
+        QVERIFY(qAbs(SceneFinder::findAt(path, QString(), 0, false, stop) - spot) < 1);
+        stop = true;
+        QCOMPARE(SceneFinder::findAt(path, QString(), 0, false, stop), -1.0);
+        stop = false;
+        QCOMPARE(SceneFinder::findAt(dir.filePath("missing.mkv"), QString(), 0, false, stop), -1.0);
+    }
+#endif
 
     // Which channels are copies of one another.
     void channel_copies_match()

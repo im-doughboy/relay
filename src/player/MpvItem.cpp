@@ -3,6 +3,7 @@
 #include "app/Languages.h"
 
 #include "sources/PortalClient.h"
+#include "vod/SceneFinder.h"
 
 #include <QSet>
 
@@ -289,6 +290,7 @@ MpvItem::MpvItem(QQuickItem *parent)
 MpvItem::~MpvItem()
 {
     s_players.remove(this);
+    stopFinding();
     if (m_core->mpv) mpv_set_wakeup_callback(m_core->mpv, nullptr, nullptr);
     QMutexLocker lock(&m_core->itemLock);
     m_core->item = nullptr;
@@ -315,6 +317,8 @@ void MpvItem::onRenderContextReady()
 void MpvItem::play(const QString &url, const QString &userAgent, const QString &referrer)
 {
     if (!m_core->mpv || url.isEmpty()) return;
+    stopFinding();
+    m_previewLength = 0;
     m_audioFile.clear();
     m_url = url;
     m_userAgent = userAgent;
@@ -333,10 +337,44 @@ void MpvItem::play(const QString &url, const QString &userAgent, const QString &
 
 void MpvItem::playVod(const QString &url, double startSeconds)
 {
+    openVod(url, startSeconds, QString(), 0);
+}
+
+void MpvItem::stopFinding()
+{
+    if (m_finding) *m_finding = true;
+    m_finding.reset();
+}
+
+void MpvItem::playPreview(const QVariantMap &p)
+{
+    stop();
+    const QString url = p.value(QStringLiteral("url")).toString(), agent = p.value(QStringLiteral("userAgent")).toString();
+    const double from = p.value(QStringLiteral("from")).toDouble(), length = qMax(5.0, p.value(QStringLiteral("length")).toDouble());
+    if (from >= 0) { openVod(url, from, agent, length); return; }
+    setBuffering(true);
+    const QString asked = agent.isEmpty() ? (m_defaultUserAgent.isEmpty() ? QStringLiteral("Relay/0.1") : m_defaultUserAgent) : agent;
+    m_finding = SceneFinder::findAsync(this, url, asked, p.value(QStringLiteral("duration")).toDouble(),
+                                       p.value(QStringLiteral("episode")).toBool(), [this, url, agent, length](double spot) {
+        m_finding.reset();
+        if (spot < 0) {
+            setBuffering(false);
+            emit playbackError(tr("No scene to show was found."));
+            return;
+        }
+        emit previewSpot(spot);
+        openVod(url, spot, agent, length);
+    });
+}
+
+void MpvItem::openVod(const QString &url, double startSeconds, const QString &userAgent, double previewLength)
+{
     if (!m_core->mpv || url.isEmpty()) return;
+    stopFinding();
+    m_previewLength = previewLength;
     if (url != m_audioFileFor) m_audioFile.clear();   // playTrailer's audio goes with its video only
     m_url = url;
-    m_userAgent.clear();
+    m_userAgent = userAgent;
     m_referrer.clear();
     m_startPos = qMax(0.0, startSeconds);
     m_vodSubChosen = false;
@@ -682,7 +720,13 @@ void MpvItem::applyCacheOptions()
     mpv_handle *mpv = m_core->mpv;
     if (!mpv) return;
     auto set = [mpv](const char *name, const QByteArray &v) { mpv_set_property_string(mpv, name, v.constData()); };
-    if (!m_vod && m_timeshiftMb > 0) {
+    // A preview: little more than what's shown.
+    set("cache-secs", m_previewLength > 0 ? "10" : "3600000");
+    if (m_previewLength > 0) {
+        set("cache-on-disk", "no");
+        set("demuxer-max-bytes", "16MiB");
+        set("demuxer-max-back-bytes", "2MiB");
+    } else if (!m_vod && m_timeshiftMb > 0) {
         const QByteArray half = QByteArray::number(qMax(32, m_timeshiftMb / 2)) + "MiB";
         set("cache-on-disk", "yes");
         set("demuxer-max-bytes", half);
@@ -888,6 +932,7 @@ void MpvItem::load()
     const QByteArray start = m_vod && m_startPos > 1
         ? "+" + QByteArray::number(m_startPos, 'f', 1) : QByteArray("none");
     mpv_set_property_string(mpv, "start", start.constData());
+    mpv_set_property_string(mpv, "length", m_previewLength > 0 ? QByteArray::number(m_previewLength, 'f', 1).constData() : "none");
     // A trailer comes as separate video and audio addresses (YouTube).
     if (!m_audioFile.isEmpty()) mpv_set_property_string(mpv, "audio-files", m_audioFile.toUtf8().constData());
     else {
@@ -896,7 +941,7 @@ void MpvItem::load()
     }
     // Live TV: no captions unless asked for (some streams mark a broken
     // caption track as the default); movies: mpv's usual choice.
-    mpv_set_property_string(mpv, "sid", m_vod || m_wantCaptions ? "auto" : "no");
+    mpv_set_property_string(mpv, "sid", (m_vod && m_previewLength <= 0) || m_wantCaptions ? "auto" : "no");
 
     const quint64 serial = ++m_loadSerial;
     if (PortalClient::isPortalUrl(m_url)) {
@@ -949,7 +994,7 @@ void MpvItem::handleStreamEnd(bool error)
     if (m_vod && m_position > 1)   // pick up where it dropped
         m_startPos = m_duration > 0 ? qMin(m_position, m_duration - 10) : m_position;
 
-    const int maxAttempts = m_everStarted ? kMaxReconnects : 1;
+    const int maxAttempts = m_previewLength > 0 ? 0 : m_everStarted ? kMaxReconnects : 1;
     if (m_attempt < maxAttempts) {
         const int delay = kReconnectDelaysMs[qMin(m_attempt, kMaxReconnects - 1)];
         ++m_attempt;
@@ -996,7 +1041,9 @@ void MpvItem::setReconnecting(bool r)
 
 void MpvItem::stop()
 {
+    stopFinding();
     m_url.clear();
+    m_previewLength = 0;
     m_loadPending = false;
     setVod(false);
     resetPosition();
@@ -1163,7 +1210,8 @@ void MpvItem::processEvents()
                 // A movie that stops well before its end dropped; one that
                 // gets to (or near) the end is simply finished. Servers often
                 // report an error rather than a clean end on the last bytes.
-                const bool nearEnd = m_duration > 0 && m_position >= m_duration - 30;
+                const bool nearEnd = (m_duration > 0 && m_position >= m_duration - 30)
+                    || (m_previewLength > 0 && ef->reason == MPV_END_FILE_REASON_EOF);
                 if (!nearEnd && (m_duration > 0 || ef->reason == MPV_END_FILE_REASON_ERROR)) {
                     handleStreamEnd(ef->reason == MPV_END_FILE_REASON_ERROR);
                     break;
