@@ -166,6 +166,7 @@ private:
     bool m_buffering = false;
     bool m_playing = false;
     bool m_paused = false;
+    bool m_gaveUp = false;          // the failure of what was open has been told
     bool m_muted = false;
     bool m_reconnecting = false;
     int m_volume = 100;

@@ -178,6 +178,7 @@ void TvVideo::start(const QString &url, bool vod, double startSeconds)
     m_url = url;
     m_httpStatus = 0;
     m_released = false;
+    m_gaveUp = true;   // until it's opened, a failure belongs to what played before
     m_everStarted = false;
     m_attempt = 0;
     m_startSeconds = startSeconds;
@@ -207,6 +208,7 @@ void TvVideo::start(const QString &url, bool vod, double startSeconds)
 void TvVideo::open()
 {
     if (m_url.isEmpty()) return;
+    m_gaveUp = false;
     setPlaying(false);
     setPaused(false);
     setBuffering(true);
@@ -356,6 +358,9 @@ void TvVideo::onFailed(const QString &message)
     // the same failure: taken as the retry failing, it showed the error and
     // the source chooser over the movie the retry then played.
     if (m_reconnectTimer.isActive()) return;
+    // Already told: told again, the chooser opened over the movie that was
+    // carrying on from another source.
+    if (m_gaveUp) return;
     // A live channel that played drops now and then: open it again a few
     // times, waiting longer each time. One that never started gets a single
     // quick second try before the error shows; a movie that never started,
@@ -369,6 +374,7 @@ void TvVideo::onFailed(const QString &message)
         qInfo().noquote() << (m_software ? "Tile: trying" : "TV player: trying") << safeAddress(m_url) << "again (" << m_attempt << "of" << limit << ")";
         return;
     }
+    m_gaveUp = true;
     setReconnecting(false);
     setBuffering(false);
     setPlaying(false);

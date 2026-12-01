@@ -386,6 +386,7 @@ Window {
     property int autoSource: -1        // being switched to by itself (its address is on the way)
     function nextMovieSource() {
         if (!Settings.switchCopies || !(Player.vod.sourceCount > 1)) return false
+        if (autoSource >= 0) return true   // already on its way; the player told of it twice
         const key = Player.vod.key || ""
         if (key !== triedFor) { triedFor = key; triedSources = [] }
         if (triedSources.indexOf(Player.vod.sourceIndex) < 0) triedSources.push(Player.vod.sourceIndex)
