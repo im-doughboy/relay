@@ -19,6 +19,7 @@ FocusScope {
     property bool backupFailed: false
     property string confirmRestore: ""    // backup file chosen, waiting for "Restore and restart"
     property string restoreSummary: ""
+    property bool restoreLocked: false
 
     // A caption with a row of choices; the current one is highlighted.
     component ChoiceRow: Column {
@@ -1677,7 +1678,7 @@ FocusScope {
                 Text {
                     width: parent.width
                     wrapMode: Text.Wrap
-                    text: qsTr("Backup: your playlists (with their logins), favorites, hidden and locked channels, names, order, Continue watching, reminders and settings in one file, downloaded to your phone. Keep it private.")
+                    text: qsTr("Backup: your playlists (with their logins), favorites, hidden and locked channels, names, order, Continue watching, reminders and settings in one file, locked with a passphrase and downloaded to your phone.")
                     color: Theme.textSecondary
                     font.pixelSize: Theme.fontSmall
                 }
@@ -1698,9 +1699,17 @@ FocusScope {
                     wrapMode: Text.Wrap
                     text: root.confirmRestore.length
                           ? root.restoreSummary
-                          : qsTr("Backup: saves your playlists (with their logins), favorites, hidden and locked channels, names, order, Continue watching, reminders and settings in one file. Keep it private.")
+                          : qsTr("Backup: saves your playlists (with their logins), favorites, hidden and locked channels, names, order, Continue watching, reminders and settings in one file, locked with a passphrase.")
                     color: root.confirmRestore.length ? Theme.text : Theme.textSecondary
                     font.pixelSize: Theme.fontSmall
+                }
+                FieldInput {
+                    id: restorePass
+                    visible: root.restoreLocked && root.confirmRestore.length > 0
+                    width: Math.min(parent.width, 420)
+                    label: qsTr("Its passphrase")
+                    echoMode: TextInput.Password
+                    onAccepted: restoreButton.clicked()
                 }
                 Flow {
                     width: parent.width
@@ -1708,11 +1717,6 @@ FocusScope {
                     ActionButton {
                         visible: !root.confirmRestore.length && Settings.playlists.length > 0
                         text: qsTr("Back up…")
-                        onClicked: { backupDialog.currentFile = backupDialog.currentFolder + "/" + Backup.suggestedName(); backupDialog.open() }
-                    }
-                    ActionButton {
-                        visible: !root.confirmRestore.length && Settings.playlists.length > 0
-                        text: qsTr("To my phone…")
                         onClicked: root.backupRequested()
                     }
                     ActionButton {
@@ -1726,19 +1730,26 @@ FocusScope {
                         onClicked: root.openPhoneRestore()
                     }
                     ActionButton {
+                        id: restoreButton
                         visible: root.confirmRestore.length > 0
                         primary: true
                         text: qsTr("Restore and restart Relay")
                         onClicked: {
-                            const err = Backup.restoreFrom(root.confirmRestore)
-                            if (err) { root.backupFailed = true; root.backupStatus = err; root.confirmRestore = ""; return }
+                            const err = Backup.restoreFrom(root.confirmRestore, root.restoreLocked ? restorePass.text : "")
+                            if (err) {   // a locked one stays: the passphrase again
+                                root.backupFailed = true
+                                root.backupStatus = err
+                                if (root.restoreLocked) restorePass.field.forceActiveFocus(); else root.confirmRestore = ""
+                                return
+                            }
+                            restorePass.text = ""
                             Backup.restart()
                         }
                     }
                     ActionButton {
                         visible: root.confirmRestore.length > 0
                         text: qsTr("Cancel")
-                        onClicked: root.confirmRestore = ""
+                        onClicked: { root.confirmRestore = ""; root.backupStatus = ""; restorePass.text = "" }
                     }
                 }
                 Text {
@@ -1765,18 +1776,6 @@ FocusScope {
                 ActionButton { text: qsTr("Report a problem…"); onClicked: root.reportRequested() }
             }
             FileDialog {
-                id: backupDialog
-                title: qsTr("Save a backup of Relay")
-                fileMode: FileDialog.SaveFile
-                defaultSuffix: "relaybackup"
-                nameFilters: [qsTr("Relay backups (*.relaybackup)")]
-                onAccepted: {
-                    const err = Backup.saveTo(selectedFile.toString())
-                    root.backupFailed = err.length > 0
-                    root.backupStatus = err.length ? err : qsTr("Backup saved.")
-                }
-            }
-            FileDialog {
                 id: restoreDialog
                 title: qsTr("Choose a Relay backup")
                 nameFilters: [qsTr("Relay backups (*.relaybackup *.relay-backup)"), qsTr("All files (*)")]
@@ -1784,9 +1783,14 @@ FocusScope {
                     const d = Backup.describe(selectedFile.toString())
                     if (!d.ok) { root.backupFailed = true; root.backupStatus = d.error; return }
                     root.backupStatus = ""
-                    root.restoreSummary = qsTr("Restore the backup from %1 (%2)? It replaces the playlists, favorites and settings Relay has now.")
-                        .arg(d.created).arg(d.playlists.length ? d.playlists.join(", ") : qsTr("no playlists"))
+                    root.restoreLocked = d.locked
+                    restorePass.text = ""
+                    root.restoreSummary = d.locked
+                        ? qsTr("Restore the locked backup from %1? It replaces the playlists, favorites and settings Relay has now.").arg(d.created)
+                        : qsTr("Restore the backup from %1 (%2)? It replaces the playlists, favorites and settings Relay has now.")
+                              .arg(d.created).arg(d.playlists.length ? d.playlists.join(", ") : qsTr("no playlists"))
                     root.confirmRestore = selectedFile.toString()
+                    if (d.locked) restorePass.field.forceActiveFocus()
                 }
             }
 

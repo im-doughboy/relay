@@ -1,6 +1,7 @@
 #include "Backup.h"
 
 #include "AppSettings.h"
+#include "BackupLock.h"
 #include "UserLibrary.h"
 
 #include <QCoreApplication>
@@ -24,7 +25,9 @@ namespace {
 const char kMarker[] = "relayBackup";
 const char kPending[] = "/restore-pending.json";
 
-QJsonObject readBackup(const QString &path, QString *error)
+// `locked` set: a locked file is all right as it is (returned unopened) when
+// there's no passphrase.
+QJsonObject readBackup(const QString &path, QString *error, const QString &passphrase = QString(), bool *locked = nullptr)
 {
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly)) {
@@ -35,7 +38,18 @@ QJsonObject readBackup(const QString &path, QString *error)
         *error = Backup::tr("That file is too big to be a Relay backup.");
         return {};
     }
-    const QJsonObject o = QJsonDocument::fromJson(f.readAll()).object();
+    QJsonObject o = QJsonDocument::fromJson(f.readAll()).object();
+    if (BackupLock::isLocked(o)) {
+        if (locked) *locked = true;
+        if (passphrase.isEmpty()) {
+            if (!locked) *error = Backup::tr("This backup is locked. Enter its passphrase.");
+            return o;
+        }
+        bool wrong = false;
+        const QByteArray plain = BackupLock::unlock(o, passphrase, &wrong);
+        if (wrong) { *error = Backup::tr("That passphrase doesn't open this backup."); return {}; }
+        o = QJsonDocument::fromJson(plain).object();
+    }
     if (o.value(QLatin1String(kMarker)).toInt() < 1 || !o.value(QLatin1String("settings")).isObject()) {
         *error = Backup::tr("That isn't a Relay backup file.");
         return {};
@@ -111,22 +125,30 @@ void Backup::markSaved()
     if (!was) emit savedChanged();
 }
 
-QByteArray Backup::contents()
+QString Backup::passphraseProblem(const QString &passphrase) { return BackupLock::problem(passphrase); }
+
+QByteArray Backup::contents(const QString &passphrase)
 {
-    const QByteArray data = build();
+    if (!BackupLock::problem(passphrase).isEmpty()) return QByteArray();
+    const QByteArray data = BackupLock::lock(build(), passphrase, QDateTime::currentDateTime().toString(Qt::ISODate));
+    if (data.isEmpty()) return data;
     markSaved();
     qInfo() << "Backup: sent to the phone";
     return data;
 }
 
-QString Backup::saveTo(const QString &file)
+QString Backup::saveTo(const QString &file, const QString &passphrase)
 {
     QString path = localPath(file);
     if (path.isEmpty()) return tr("No file chosen.");
+    const QString wrong = BackupLock::problem(passphrase);
+    if (!wrong.isEmpty()) return wrong;
     if (QFileInfo(path).suffix().isEmpty()) path += QStringLiteral(".relaybackup");
+    const QByteArray data = BackupLock::lock(build(), passphrase, QDateTime::currentDateTime().toString(Qt::ISODate));
+    if (data.isEmpty()) return tr("Relay couldn't lock the backup.");
     QSaveFile out(path);
     if (!out.open(QIODevice::WriteOnly)) return tr("Couldn't write to that location.");
-    out.write(build());
+    out.write(data);
     if (!out.commit()) return tr("Couldn't write to that location.");
     markSaved();
     qInfo().noquote() << "Backup: saved to" << QDir::toNativeSeparators(path);
@@ -181,26 +203,29 @@ QByteArray Backup::build()
     return QJsonDocument(root).toJson(QJsonDocument::Indented);
 }
 
-QVariantMap Backup::describe(const QString &file) const
+QVariantMap Backup::describe(const QString &file, const QString &passphrase) const
 {
     QString error;
-    const QJsonObject o = readBackup(localPath(file), &error);
+    bool locked = false;
+    const QJsonObject o = readBackup(localPath(file), &error, passphrase, &locked);
     if (!error.isEmpty()) return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), error}};
     QStringList names;
     for (const QJsonValue &v : o.value(QLatin1String("playlistNames")).toArray()) names << v.toString();
     const QDateTime created = QDateTime::fromString(o.value(QLatin1String("created")).toString(), Qt::ISODate);
     return {{QStringLiteral("ok"), true},
+            {QStringLiteral("locked"), locked},
             {QStringLiteral("created"), QLocale().toString(created, QLocale::ShortFormat)},
             {QStringLiteral("playlists"), names}};
 }
 
-QString Backup::restoreFrom(const QString &file)
+QString Backup::restoreFrom(const QString &file, const QString &passphrase)
 {
     QString error;
-    const QJsonObject o = readBackup(localPath(file), &error);
+    const QJsonObject o = readBackup(localPath(file), &error, passphrase);
     if (!error.isEmpty()) return error;
     QSaveFile out(m_dataDir + QLatin1String(kPending));
     if (!out.open(QIODevice::WriteOnly)) return tr("Couldn't prepare the restore.");
+    out.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);   // open until the restart: the logins
     out.write(QJsonDocument(o).toJson(QJsonDocument::Compact));
     if (!out.commit()) return tr("Couldn't prepare the restore.");
     qInfo() << "Backup: restore prepared; applying at the next start";

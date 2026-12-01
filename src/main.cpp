@@ -333,9 +333,9 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Backup", backup);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Activity", new Activity(&app));
     phone->setBackupHandlers([backup](const QString &f) { return backup->describe(f); },
-                             [backup](const QString &f) { return backup->restoreFrom(f); },
+                             [backup](const QString &f, const QString &pass) { return backup->restoreFrom(f, pass); },
                              [backup] { backup->restart(); });
-    phone->setBackupMaker([backup] { return backup->contents(); });
+    phone->setBackupMaker([backup](const QString &pass) { return backup->contents(pass); });
     phone->setReportMaker([report] { return report->text().toUtf8(); }, [report] { return report->issueUrl(); });
     qmlRegisterUncreatableType<VodModel>("Relay.Core", 1, 0, "VodModel", QStringLiteral("Use Vod.items"));
 

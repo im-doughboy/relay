@@ -9,6 +9,7 @@ set(CMAKE_AUTOMOC ON)
 find_package(Qt6 6.4 REQUIRED COMPONENTS
     Core Gui Quick QuickControls2 Network Concurrent OpenGL Sql)
 find_package(ZLIB REQUIRED)
+find_package(OpenSSL REQUIRED COMPONENTS Crypto)   # locked backups
 
 if(COMMAND qt_policy)          # Qt 6.5+: modern QML resource layout
     qt_policy(SET QTP0001 NEW)
@@ -86,6 +87,7 @@ add_library(relay_core STATIC
     src/app/Parental.h             src/app/Parental.cpp
     src/app/OtherPlaylists.h       src/app/OtherPlaylists.cpp
     src/app/Backup.h               src/app/Backup.cpp
+    src/app/BackupLock.h           src/app/BackupLock.cpp
     src/app/Activity.h             src/app/Activity.cpp
     src/app/Fonts.h                src/app/Fonts.cpp
     src/app/Languages.h            src/app/Languages.cpp
@@ -107,7 +109,7 @@ add_library(relay_core STATIC
 target_include_directories(relay_core PUBLIC src)
 target_link_libraries(relay_core PUBLIC
     Qt6::Core Qt6::Gui Qt6::Quick Qt6::Network Qt6::Concurrent Qt6::OpenGL Qt6::Sql
-    ZLIB::ZLIB mpv_lib)
+    ZLIB::ZLIB OpenSSL::Crypto mpv_lib)
 # System credential store for the playlist login (SecretStore).
 # The phone remote's page.
 set_source_files_properties(src/web/remote.html PROPERTIES QT_RESOURCE_ALIAS remote.html)

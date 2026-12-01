@@ -1,6 +1,7 @@
 #include "PhoneRemote.h"
 
 #include "RemoteInput.h"
+#include "BackupLock.h"
 #include "third_party/qrcodegen/qrcodegen.hpp"
 
 #include <QCryptographicHash>
@@ -99,7 +100,7 @@ void PhoneRemote::keyedChanged(bool was)
     }
 }
 
-void PhoneRemote::setBackupMaker(std::function<QByteArray()> make) { m_makeBackup = std::move(make); }
+void PhoneRemote::setBackupMaker(std::function<QByteArray(const QString &)> make) { m_makeBackup = std::move(make); }
 
 void PhoneRemote::setSetupStatus(const QString &status)
 {
@@ -138,7 +139,7 @@ QString PhoneRemote::withoutAddresses(const QString &text)
 }
 
 void PhoneRemote::setBackupHandlers(std::function<QVariantMap(const QString &)> describe,
-                                    std::function<QString(const QString &)> restore, std::function<void()> restart)
+                                    std::function<QString(const QString &, const QString &)> restore, std::function<void()> restart)
 {
     m_describeBackup = std::move(describe);
     m_restoreBackup = std::move(restore);
@@ -469,26 +470,31 @@ void PhoneRemote::onRequest(QTcpSocket *socket, const QByteArray &method, const 
                 return;
             }
             qInfo().noquote() << "Phone remote: a backup came from the phone";
-            const QJsonObject o{{QStringLiteral("created"), d.value(QStringLiteral("created")).toString()},
+            const QJsonObject o{{QStringLiteral("locked"), d.value(QStringLiteral("locked")).toBool()},
+                                {QStringLiteral("created"), d.value(QStringLiteral("created")).toString()},
                                 {QStringLiteral("playlists"), QJsonArray::fromStringList(d.value(QStringLiteral("playlists")).toStringList())}};
             reply(socket, 200, "application/json", QJsonDocument(o).toJson(QJsonDocument::Compact));
             return;
         }
         if (!QFile::exists(backupPath())) { reply(socket, 409, "text/plain", "Send the backup first."); return; }
-        const QString error = m_restoreBackup(backupPath());
-        QFile::remove(backupPath());
+        const bool locked = m_describeBackup(backupPath()).value(QStringLiteral("locked")).toBool();
+        const QString error = m_restoreBackup(backupPath(), QJsonDocument::fromJson(body).object().value(QLatin1String("passphrase")).toString());
+        if (error.isEmpty() || !locked) QFile::remove(backupPath());   // a wrong passphrase: again
         if (!error.isEmpty()) { reply(socket, 400, "text/plain", error.toUtf8()); return; }
         qInfo().noquote() << "Phone remote: restoring the backup from the phone; Relay starts again";
         reply(socket, 202, QByteArray(), QByteArray());
         if (m_restart) QTimer::singleShot(1500, this, m_restart);   // the phone hears it first
         return;
     }
-    // Download a backup (offered after setup). The file holds the logins, so
-    // only a paired phone gets it, and only while Relay offers it.
-    if (method == "GET" && path == QLatin1String("/backup.relaybackup")) {
+    // Download a backup (offered after setup), locked with the passphrase the
+    // phone sends. Only a paired phone gets it, and only while Relay offers it.
+    if (method == "POST" && path == QLatin1String("/backup.relaybackup")) {
         if (!tokenValid(token)) { refused(socket, token); return; }
         if (!m_offerBackup || !m_makeBackup) { reply(socket, 409, "text/plain", "Relay isn't offering a backup now."); return; }
-        const QByteArray file = m_makeBackup();
+        const QString passphrase = QJsonDocument::fromJson(body).object().value(QLatin1String("passphrase")).toString();
+        const QString wrong = BackupLock::problem(passphrase);
+        if (!wrong.isEmpty()) { reply(socket, 400, "text/plain", wrong.toUtf8()); return; }
+        const QByteArray file = m_makeBackup(passphrase);
         if (file.isEmpty()) { reply(socket, 400, "text/plain", "Relay couldn't make the backup."); return; }
         qInfo().noquote() << "Phone remote: a backup went to the phone";
         reply(socket, 200, "application/octet-stream", file);

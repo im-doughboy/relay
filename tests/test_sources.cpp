@@ -1,5 +1,6 @@
 #include "app/AppSettings.h"
 #include "app/Backup.h"
+#include "app/BackupLock.h"
 #include "app/SecretStore.h"
 #include "app/Log.h"
 #include "app/UserLibrary.h"
@@ -2357,7 +2358,11 @@ private slots:
         // A backup made: saved here, and a device restored from it has one too.
         settings.store().remove(QStringLiteral("backup/reminded"));
         QVERIFY(backup.reminderDue());
-        const QJsonObject made = QJsonDocument::fromJson(backup.contents()).object();
+        QVERIFY(backup.contents(QStringLiteral("short")).isEmpty());   // not without a passphrase
+        QVERIFY(!backup.saved());
+        const QString pass = QStringLiteral("correct horse");
+        bool wrong = false;
+        const QJsonObject made = QJsonDocument::fromJson(BackupLock::unlock(QJsonDocument::fromJson(backup.contents(pass)).object(), pass, &wrong)).object();
         QVERIFY(backup.saved());
         QVERIFY(!backup.reminderDue());
         QCOMPARE(changed.count(), 2);
@@ -2366,7 +2371,7 @@ private slots:
         QVERIFY(!kept.contains("backup/offeredAt"));
         QVERIFY(kept.contains("playlists/" + settings.activeId() + "/m3u"));
         // Saving to a file counts the same; a second one changes nothing to say.
-        QCOMPARE(backup.saveTo(dir.filePath("b.relaybackup")), QString());
+        QCOMPARE(backup.saveTo(dir.filePath("b.relaybackup"), pass), QString());
         QCOMPARE(changed.count(), 2);
         settings.clearSource();
         QSettings().clear();
@@ -2396,19 +2401,57 @@ private slots:
 
             Backup backup(&settings, &library, data);
             file = dir.path() + QStringLiteral("/b");
-            QCOMPARE(backup.saveTo(QUrl::fromLocalFile(file).toString()), QString());
+            const QString pass = QStringLiteral("grüne Katze 7");
+            QVERIFY(!backup.saveTo(file, QStringLiteral("short")).isEmpty());
+            QVERIFY(!QFile::exists(file + ".relaybackup"));
+            QCOMPARE(backup.saveTo(QUrl::fromLocalFile(file).toString(), pass), QString());
             file += QStringLiteral(".relaybackup");
             QVERIFY(QFile::exists(file));
-            const QVariantMap d = backup.describe(file);
+            // Nothing in it to read without the passphrase.
+            QFile raw(file);
+            QVERIFY(raw.open(QIODevice::ReadOnly));
+            const QByteArray bytes = raw.readAll();
+            raw.close();
+            for (const char *s : {"provider.example", "username", "MyBox", "settings", "library", "s:7"}) QVERIFY2(!bytes.contains(s), s);
+            QVariantMap d = backup.describe(file);
+            QVERIFY(d.value("ok").toBool() && d.value("locked").toBool());
+            QVERIFY(!d.value("created").toString().isEmpty());
+            QVERIFY(d.value("playlists").toStringList().isEmpty());
+            QVERIFY(!backup.describe(file, QStringLiteral("wrong passphrase")).value("ok").toBool());
+            d = backup.describe(file, pass);
             QVERIFY(d.value("ok").toBool());
             QCOMPARE(d.value("playlists").toStringList().size(), 1);
+            QVERIFY(!backup.restoreFrom(file).isEmpty());
+            QVERIFY(!backup.restoreFrom(file, QStringLiteral("wrong passphrase")).isEmpty());
+            QVERIFY(!QFile::exists(data + "/restore-pending.json"));
+            // Two backups of the same things have nothing in common, and a changed one doesn't open.
+            QJsonObject o = QJsonDocument::fromJson(bytes).object();
+            bool wrong = false;
+            QVERIFY(BackupLock::lock("x", pass, "now") != BackupLock::lock("x", pass, "now"));
+            QCOMPARE(BackupLock::unlock(QJsonDocument::fromJson(BackupLock::lock("x", pass, "now")).object(), pass.normalized(QString::NormalizationForm_D), &wrong), QByteArray("x"));
+            for (const char *k : {"data", "created", "salt", "nonce"}) {
+                QJsonObject changed = o;
+                QString v = changed.value(QLatin1String(k)).toString();
+                v[2] = v[2] == 'A' ? 'B' : 'A';
+                changed[QLatin1String(k)] = v;
+                QVERIFY2(BackupLock::unlock(changed, pass, &wrong).isEmpty() && wrong, k);
+            }
+            o["n"] = 1 << 28;   // a made-up file can't ask for gigabytes
+            QVERIFY(BackupLock::unlock(o, pass, &wrong).isEmpty() && !wrong);
+            // One from before backups were locked still restores.
+            QFile old(dir.filePath("old.relaybackup"));
+            QVERIFY(old.open(QIODevice::WriteOnly));
+            old.write(BackupLock::unlock(QJsonDocument::fromJson(bytes).object(), pass, &wrong));
+            old.close();
+            QVERIFY(!backup.describe(old.fileName()).value("locked").toBool());
+            QCOMPARE(backup.restoreFrom(old.fileName()), QString());
             // Not a backup: refused.
             QFile junk(dir.path() + QStringLiteral("/junk.json"));
             QVERIFY(junk.open(QIODevice::WriteOnly));
             junk.write("{\"settings\":{}}");
             junk.close();
             QVERIFY(!backup.restoreFrom(junk.fileName()).isEmpty());
-            QCOMPARE(backup.restoreFrom(file), QString());
+            QCOMPARE(backup.restoreFrom(file, pass), QString());
         }
         // Everything changes before the restart…
         QSettings().clear();
@@ -3921,10 +3964,10 @@ private slots:
                 QFile file(f);
                 file.open(QIODevice::ReadOnly);
                 return file.readAll().startsWith("RELAY")
-                    ? QVariantMap{{"ok", true}, {"created", "28/11/2026"}, {"playlists", QStringList{"Main", "Spare"}}}
+                    ? QVariantMap{{"ok", true}, {"locked", true}, {"created", "28/11/2026"}, {"playlists", QStringList{"Main", "Spare"}}}
                     : QVariantMap{{"ok", false}, {"error", "That isn't a Relay backup."}};
             },
-            [&](const QString &f) { restored = f; return QString(); },
+            [&](const QString &f, const QString &pass) { if (pass != "open sesame") return QString("wrong"); restored = f; return QString(); },
             [&] { ++restarts; });
         auto upload = [&](const QByteArray &path, const QByteArray &body) {
             QNetworkRequest req{QUrl(base + path)};
@@ -3943,7 +3986,10 @@ private slots:
         auto good = upload("/setup/backup", "RELAY" + QByteArray(200 * 1024, 'x'));   // 200 KB
         QCOMPARE(good.first, 200);
         QVERIFY(good.second.contains("28/11/2026") && good.second.contains("Spare"));
-        QCOMPARE(upload("/setup/backup/restore", {}).first, 202);
+        QVERIFY(good.second.contains("\"locked\":true"));
+        QCOMPARE(upload("/setup/backup/restore", "{\"passphrase\":\"no\"}").first, 400);   // the file waits for the right one
+        QVERIFY(QFile::exists(described));
+        QCOMPARE(upload("/setup/backup/restore", "{\"passphrase\":\"open sesame\"}").first, 202);
         QCOMPARE(restored, described);
         QVERIFY(!QFile::exists(described));                                // the copy is gone
         QTRY_COMPARE_WITH_TIMEOUT(restarts, 1, 4000);
@@ -3976,18 +4022,30 @@ private slots:
             return qMakePair(r->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), r->readAll());
         };
         int made = 0;
-        phone.setBackupMaker([&] { ++made; return QByteArray("{\"relayBackup\":1}"); });
+        phone.setBackupMaker([&](const QString &pass) { if (pass != "open sesame") return QByteArray(); ++made; return QByteArray("{\"relayBackup\":1}"); });
         QSignalSpy downloaded(&phone, &PhoneRemote::backupDownloaded);
-        QCOMPARE(get("/backup.relaybackup", token).first, 409);            // not offered
+        auto fetchBackup = [&](const QByteArray &tok, const QByteArray &pass = "open sesame") {
+            QNetworkRequest req{QUrl(here + "/backup.relaybackup")};
+            req.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
+            if (!tok.isEmpty()) req.setRawHeader("X-Relay-Token", tok);
+            QNetworkReply *r = net.post(req, "{\"passphrase\":\"" + pass + "\"}");
+            QSignalSpy done(r, &QNetworkReply::finished);
+            done.wait(5000);
+            r->deleteLater();
+            return qMakePair(r->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), r->readAll());
+        };
+        QCOMPARE(fetchBackup(token).first, 409);            // not offered
         QVERIFY(!get("/state", token).second.contains("offerBackup"));
         QVERIFY(phone.setupUrl().isEmpty());
         phone.setOfferBackup(true);
         QVERIFY(!phone.setupUrl().isEmpty());     // a QR code pairs a phone that hasn't the page open
         QVERIFY(get("/state", token).second.contains("\"offerBackup\":true"));
-        QCOMPARE(get("/backup.relaybackup", {}).first, 403);              // paired phones only
-        QCOMPARE(get("/backup.relaybackup", "nope").first, 403);
+        QCOMPARE(fetchBackup({}).first, 403);              // paired phones only
+        QCOMPARE(fetchBackup("nope").first, 403);
+        QCOMPARE(fetchBackup(token, "short").first, 400);  // not without a passphrase
+        QCOMPARE(get("/backup.relaybackup", token).first, 404);
         QCOMPARE(made, 0);
-        const auto file = get("/backup.relaybackup", token);
+        const auto file = fetchBackup(token);
         QCOMPARE(file.first, 200);
         QCOMPARE(file.second, QByteArray("{\"relayBackup\":1}"));
         QCOMPARE(made, 1);

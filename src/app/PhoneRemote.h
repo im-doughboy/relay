@@ -87,12 +87,12 @@ public:
     // The answer to the phone's Test, in plain words (never the login).
     void setTestResult(bool ok, const QString &message);
     // Restore a backup from the phone (setup): what a backup holds ({ok,
-    // created, playlists, error}, as Backup::describe), restoring it ("" or
-    // what's wrong, as Backup::restoreFrom), and starting Relay again.
+    // locked, created, playlists, error}, as Backup::describe), restoring it
+    // with its passphrase ("" or what's wrong, as Backup::restoreFrom), and starting Relay again.
     void setBackupHandlers(std::function<QVariantMap(const QString &)> describe,
-                           std::function<QString(const QString &)> restore, std::function<void()> restart);
+                           std::function<QString(const QString &, const QString &)> restore, std::function<void()> restart);
     // The backup file for "Download a backup" (empty when it couldn't be made).
-    void setBackupMaker(std::function<QByteArray()> make);
+    void setBackupMaker(std::function<QByteArray(const QString &passphrase)> make);
     // The problem report's text and the GitHub issue's address.
     void setReportMaker(std::function<QByteArray()> make, std::function<QString()> issueUrl);
     // How long a setup key lasts (15 minutes; tests use less).
@@ -132,14 +132,15 @@ private:
     bool m_setup = false;
     bool m_offerBackup = false;
     bool m_offerReport = false;
-    std::function<QByteArray()> m_makeBackup, m_makeReport;
+    std::function<QByteArray(const QString &)> m_makeBackup;
+    std::function<QByteArray()> m_makeReport;
     std::function<QString()> m_issueUrl;
     QString m_setupStatus;
     QString m_setupText;
     QString m_setupGoal;
     QJsonObject m_test;   // the phone's Test: {busy} or {ok, message}
     std::function<QVariantMap(const QString &)> m_describeBackup;
-    std::function<QString(const QString &)> m_restoreBackup;
+    std::function<QString(const QString &, const QString &)> m_restoreBackup;
     std::function<void()> m_restart;
     QString backupPath() const;   // where an uploaded backup waits
     QByteArray m_setupKey;

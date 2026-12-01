@@ -27,18 +27,22 @@ public:
 
     // Both return "" on success, or what went wrong. `file` may be a URL
     // from a file dialog or a plain path.
-    Q_INVOKABLE QString saveTo(const QString &file);
-    Q_INVOKABLE QString restoreFrom(const QString &file);
-    // What a backup file holds, for the "Restore?" question: {ok, created,
-    // playlists (names), error}.
-    Q_INVOKABLE QVariantMap describe(const QString &file) const;
+    // Backups are locked with a passphrase (BackupLock); ones from before
+    // Relay 0.7 aren't, and restore without one.
+    Q_INVOKABLE QString saveTo(const QString &file, const QString &passphrase);
+    Q_INVOKABLE QString restoreFrom(const QString &file, const QString &passphrase = QString());
+    // What a backup file holds, for the "Restore?" question: {ok, locked,
+    // created, playlists (names; not while it's locked), error}.
+    Q_INVOKABLE QVariantMap describe(const QString &file, const QString &passphrase = QString()) const;
+    // What's wrong with a passphrase for a new backup, or "".
+    Q_INVOKABLE static QString passphraseProblem(const QString &passphrase);
     // Close Relay and start it again (after restoreFrom).
     Q_INVOKABLE void restart();
     // How to start again where the system has its own way (the TV's app manager).
     static void setRestart(std::function<void()> restart);
     Q_INVOKABLE QString suggestedName() const;
     // The backup file itself, for a download to the phone; empty on failure.
-    QByteArray contents();
+    QByteArray contents(const QString &passphrase);
 
     bool saved() const;
     bool reminderDue() const;

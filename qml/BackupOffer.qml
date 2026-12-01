@@ -12,22 +12,26 @@ FocusScope {
     property bool reminder: false
     property bool onPhone: false      // showing the phone's QR code
     property string error: ""
+    property bool asked: false        // from Settings, not offered
     signal finished()
     signal message(string text)
 
-    function open(isReminder) {
+    function open(isReminder, fromSettings) {
         reminder = !!isReminder
+        asked = !!fromSettings
+        passOne.text = passTwo.text = ""
         onPhone = false
         error = ""
         opened = true
         Backup.offered()
         if (reminder) Backup.reminded()
-        Qt.callLater(() => (Settings.tv ? phoneButton : saveButton).forceActiveFocus())
+        Qt.callLater(() => (Settings.tv ? phoneButton : passOne.field).forceActiveFocus())
     }
     function close() {
         if (!opened) return
         opened = false
         onPhone = false
+        passOne.text = passTwo.text = ""
         Phone.offerBackup = false
         finished()
     }
@@ -44,8 +48,8 @@ FocusScope {
     Connections {
         target: Backup
         function onSavedChanged() {
-            if (!root.opened || !Backup.saved) return
-            root.message(root.onPhone ? qsTr("Backup saved on your phone") : qsTr("Backup saved"))
+            if (!root.opened || !root.onPhone || !Backup.saved) return
+            root.message(qsTr("Backup saved on your phone"))
             root.close()
         }
     }
@@ -80,7 +84,7 @@ FocusScope {
                 width: parent.width
                 wrapMode: Text.Wrap
                 text: root.onPhone ? qsTr("Get the backup on your phone")
-                      : root.reminder ? qsTr("Still no backup") : qsTr("Your channels are in. Make a backup?")
+                      : root.reminder ? qsTr("Still no backup") : root.asked ? qsTr("Make a backup") : qsTr("Your channels are in. Make a backup?")
                 color: Theme.text
                 font.pixelSize: Theme.fontLarge
                 font.weight: Font.DemiBold
@@ -89,7 +93,7 @@ FocusScope {
                 width: parent.width
                 wrapMode: Text.Wrap
                 visible: !root.onPhone
-                text: qsTr("One file with your playlists (and their logins), favorites and settings. Restore it on another computer or TV and it's set up in one step. Keep it private.")
+                text: qsTr("One file with your playlists (and their logins), favorites and settings. Restore it on another computer or TV and it's set up in one step. It's locked with a passphrase: without it the backup can't be opened, and Relay can't recover it.")
                 color: Theme.textSecondary
                 font.pixelSize: Theme.fontSmall
                 lineHeight: 1.15
@@ -100,14 +104,38 @@ FocusScope {
                 visible: !root.onPhone
                 width: parent.width
                 spacing: 10
+                // (For a download, the passphrase is chosen on the phone.)
+                FieldInput {
+                    id: passOne
+                    visible: !Settings.tv
+                    width: parent.width
+                    label: qsTr("Passphrase")
+                    echoMode: TextInput.Password
+                    field.KeyNavigation.down: passTwo.field
+                    onAccepted: passTwo.field.forceActiveFocus()
+                }
+                FieldInput {
+                    id: passTwo
+                    visible: !Settings.tv
+                    width: parent.width
+                    label: qsTr("The same again")
+                    echoMode: TextInput.Password
+                    field.KeyNavigation.up: passOne.field
+                    field.KeyNavigation.down: saveButton
+                    onAccepted: saveButton.clicked()
+                }
                 ActionButton {
                     id: saveButton
                     visible: !Settings.tv
                     width: parent.width
                     primary: true
                     text: qsTr("Save on this computer…")
+                    KeyNavigation.up: passTwo.field
                     KeyNavigation.down: phoneButton
                     onClicked: {
+                        root.error = passOne.text !== passTwo.text ? qsTr("The two passphrases aren't the same.")
+                                                                   : Backup.passphraseProblem(passOne.text)
+                        if (root.error.length) { passOne.field.forceActiveFocus(); return }
                         saveDialog.currentFile = saveDialog.currentFolder + "/" + Backup.suggestedName()
                         saveDialog.open()
                     }
@@ -136,7 +164,7 @@ FocusScope {
                 width: parent.width
                 wrapMode: Text.Wrap
                 text: Phone.setupUrl.length
-                      ? qsTr("Scan the code with your phone's camera and tap Download the backup on Relay's page. Already have Relay's page open on your phone? It's there now.")
+                      ? qsTr("Scan the code with your phone's camera choose a passphrase on Relay's page and tap Download the backup. Already have Relay's page open on your phone? It's there now.")
                       : Settings.tv ? qsTr("This TV isn't on a home network right now.")
                                     : qsTr("This computer isn't on a home network right now.")
                 color: Theme.textSecondary
@@ -175,9 +203,10 @@ FocusScope {
         defaultSuffix: "relaybackup"
         nameFilters: [qsTr("Relay backups (*.relaybackup)")]
         onAccepted: {
-            const err = Backup.saveTo(selectedFile.toString())
-            if (err) root.error = err
-            // Saved: Backup.saved closes this.
+            const err = Backup.saveTo(selectedFile.toString(), passOne.text)
+            if (err) { root.error = err; return }
+            root.message(qsTr("Backup saved"))
+            root.close()
         }
         onRejected: saveButton.forceActiveFocus()
     }

@@ -148,12 +148,18 @@
            names a filter doesn't know. Relay checks what's inside. -->
       <input type="file" id="rFile">
       <div id="rWhat"></div>
+      <div class="fields hidden" id="rLocked"><label>Its passphrase<input class="field" id="rPass" type="password" autocomplete="off"></label></div>
       <div class="error" id="rErr"></div>
       <button type="button" class="accent hidden" id="rGo">Restore and start again</button>
     </section>
     <section class="card hidden" id="backup">
       <h1>Download a backup</h1>
-      <p>One file with your playlists (and their logins), favorites and settings. Open it on another computer or TV to set it up in one step. Keep it private.</p>
+      <p>One file with your playlists (and their logins), favorites and settings, locked with a passphrase. Open it on another computer or TV to set it up in one step.</p>
+      <div class="fields" id="bPass">
+        <label>Passphrase<input class="field" id="bOne" type="password" autocomplete="new-password"></label>
+        <label>The same again<input class="field" id="bTwo" type="password" autocomplete="new-password"></label>
+      </div>
+      <p>Write it down: without it the backup can't be opened, and Relay can't recover it.</p>
       <div class="error" id="bErr"></div>
       <div id="bDone"></div>
       <button type="button" class="accent" id="bGo">Download the backup</button>
@@ -400,6 +406,7 @@
   $("rFile").addEventListener("change", async () => {
     const file = $("rFile").files[0];
     $("rErr").textContent = ""; $("rWhat").textContent = ""; $("rGo").classList.add("hidden");
+    $("rLocked").classList.add("hidden"); $("rPass").value = ""; $("rGo").disabled = false;
     if (!file) return;
     if (file.size > 16 * 1024 * 1024) { $("rErr").textContent = "That file is too big for a Relay backup."; return; }
     $("rWhat").textContent = "Sending it to Relay…";
@@ -408,26 +415,33 @@
                                                body: await file.arrayBuffer() });
       if (!r.ok) { $("rWhat").textContent = ""; $("rErr").textContent = await r.text(); return; }
       const d = await r.json();
-      $("rWhat").textContent = "A backup from " + d.created + " with " + (d.playlists.length ? d.playlists.join(", ") : "no playlists")
+      $("rWhat").textContent = "A " + (d.locked ? "locked " : "") + "backup from " + d.created
+                             + (d.locked ? "" : " with " + (d.playlists.length ? d.playlists.join(", ") : "no playlists"))
                              + ". Restoring it replaces what Relay has now.";
+      $("rLocked").classList.toggle("hidden", !d.locked);
       $("rGo").classList.remove("hidden");
     } catch (e) { $("rWhat").textContent = ""; $("rErr").textContent = "Can't reach Relay."; }
   });
   $("rGo").addEventListener("click", async () => {
-    $("rGo").disabled = true;
+    $("rGo").disabled = true; $("rErr").textContent = "";
     try {
-      const r = await fetch("/setup/backup/restore", { method: "POST", headers: { "X-Relay-Token": token } });
+      const r = await fetch("/setup/backup/restore", { method: "POST", headers: { "X-Relay-Token": token, "Content-Type": "application/json" },
+                                                       body: JSON.stringify({ passphrase: $("rPass").value }) });
       if (!r.ok) { $("rErr").textContent = await r.text(); $("rGo").disabled = false; return; }
       $("rWhat").textContent = "Restored. Relay is starting again with it.";
+      $("rLocked").classList.add("hidden"); $("rPass").value = "";
       $("rGo").classList.add("hidden");
     } catch (e) { $("rErr").textContent = "Can't reach Relay."; $("rGo").disabled = false; }
   });
 
   // Download a backup (Relay offers it after setup): the file is saved on the phone.
   $("bGo").addEventListener("click", async () => {
-    $("bErr").textContent = ""; $("bGo").disabled = true;
+    $("bErr").textContent = "";
+    if ($("bOne").value !== $("bTwo").value) { $("bErr").textContent = "The two passphrases aren't the same."; return; }
+    $("bGo").disabled = true;
     try {
-      const r = await fetch("/backup.relaybackup", { headers: { "X-Relay-Token": token } });
+      const r = await fetch("/backup.relaybackup", { method: "POST", headers: { "X-Relay-Token": token, "Content-Type": "application/json" },
+                                                     body: JSON.stringify({ passphrase: $("bOne").value }) });
       if (!r.ok) { $("bErr").textContent = await r.text(); $("bGo").disabled = false; return; }
       const url = URL.createObjectURL(await r.blob());
       const a = document.createElement("a");
@@ -437,6 +451,8 @@
       setTimeout(() => URL.revokeObjectURL(url), 60000);
       $("bDone").textContent = "✓ Saved to your phone's downloads. To set up another computer or TV, choose Restore a backup there and pick this file.";
       $("bGo").classList.add("hidden");
+      $("bOne").value = $("bTwo").value = "";
+      $("bPass").classList.add("hidden");
     } catch (e) { $("bErr").textContent = "Can't reach Relay."; $("bGo").disabled = false; }
   });
 

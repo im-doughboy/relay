@@ -1540,7 +1540,7 @@ Window {
         visible: win.showSetup
         focus: win.showSetup
         onCloseRequested: { win.showSetup = false; win.returnFocus() }
-        onBackupRequested: backupOffer.open(Backup.reminderDue)
+        onBackupRequested: backupOffer.open(Backup.reminderDue, true)
         onReportRequested: reportOffer.open()
         onPinRequested: (mode, reason, ok) => pinDialog.open(mode, reason, ok)
         focusGuard: !win.dialogOpen
