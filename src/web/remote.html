@@ -158,6 +158,14 @@
       <div id="bDone"></div>
       <button type="button" class="accent" id="bGo">Download the backup</button>
     </section>
+    <section class="card hidden" id="report">
+      <h1>Report a problem</h1>
+      <p>The report has Relay's version, the system, a few settings and the log. Logins, servers and names are masked, but it says which channels and titles played, and issues on GitHub are public: look through it before you attach it. Relay sends nothing by itself.</p>
+      <div class="error" id="gErr"></div>
+      <div id="gDone"></div>
+      <button type="button" class="accent" id="gGo">1. Download the report</button>
+      <button type="button" id="gIssue">2. Open a GitHub issue and attach it</button>
+    </section>
 
     <div class="row r4">
       <button class="small" data-a="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
@@ -432,7 +440,32 @@
     } catch (e) { $("bErr").textContent = "Can't reach Relay."; $("bGo").disabled = false; }
   });
 
+  // Report a problem: the report is saved on the phone, and the issue opens in its browser.
+  let issueUrl = "";
+  $("gGo").addEventListener("click", async () => {
+    $("gErr").textContent = ""; $("gGo").disabled = true;
+    try {
+      const r = await fetch("/report.txt", { headers: { "X-Relay-Token": token } });
+      if (!r.ok) $("gErr").textContent = await r.text();
+      else {
+        const url = URL.createObjectURL(await r.blob());
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "Relay report " + new Date().toISOString().slice(0, 10) + ".txt";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        $("gDone").textContent = "✓ Saved to your phone's downloads.";
+      }
+    } catch (e) { $("gErr").textContent = "Can't reach Relay."; }
+    $("gGo").disabled = false;
+  });
+  $("gIssue").addEventListener("click", () => { if (issueUrl.startsWith("https://github.com/")) window.open(issueUrl, "_blank", "noopener"); });
+
   function showSetup(s) {
+    const asked = !!(s && s.paired && s.offerReport);
+    if (asked) issueUrl = s.issueUrl || "";
+    // Stays after Relay's screen closes, once the report is here: the issue is next.
+    if (asked || $("gDone").textContent === "") $("report").classList.toggle("hidden", !asked);
     showTest(s && s.setupTest);
     // From Relay's Settings: another playlist, or a change to the one it names.
     const goal = (s && s.setupGoal) || "";

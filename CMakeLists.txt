@@ -80,6 +80,7 @@ add_library(relay_core STATIC
     src/cast/CastDevices.h        src/cast/CastDevices.cpp
     src/cast/CastService.h        src/cast/CastService.cpp
     src/app/Log.h                  src/app/Log.cpp
+    src/app/Report.h             src/app/Report.cpp
     src/app/UserLibrary.h          src/app/UserLibrary.cpp
     src/app/SecretStore.h          src/app/SecretStore.cpp
     src/app/Parental.h             src/app/Parental.cpp
@@ -219,6 +220,7 @@ set(RELAY_QML_FILES
         qml/CastBar.qml
     qml/PinDialog.qml
     qml/BackupOffer.qml
+    qml/ReportOffer.qml
     qml/StillWatching.qml
     qml/PlaylistPicker.qml
     qml/Icons.qml

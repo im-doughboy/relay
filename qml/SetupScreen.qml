@@ -65,6 +65,7 @@ FocusScope {
     signal closeRequested()
     signal pinRequested(string mode, string reason, var onOk)
     signal backupRequested()   // the backup offer (Main shows it)
+    signal reportRequested()   // Report a problem (Main shows it)
     // Opened with no playlist: when it closes with one, Relay offers a backup.
     property bool firstRun: false
 
@@ -80,7 +81,7 @@ FocusScope {
         { id: "trakt", title: qsTr("Trakt"), icon: Icons.recordings },
         { id: "controls", title: qsTr("Controls"), icon: Icons.keyboard },
         { id: "parental", title: qsTr("Parental controls"), icon: Icons.settings },
-        { id: "about", title: qsTr("Updates & backup"), icon: Icons.download },
+        { id: "about", title: qsTr("Updates, backup & help"), icon: Icons.download },
     ]
     property string section: "playlist"
     readonly property bool sidebar: Settings.hasSource && !newPlaylist
@@ -1560,7 +1561,7 @@ FocusScope {
             spacing: card.spacing
             Text {
                 visible: root.sidebar
-                text: qsTr("Updates & backup")
+                text: qsTr("Updates, backup & help")
                 color: Theme.text
                 font.pixelSize: Theme.fontTitle
                 font.weight: Font.DemiBold
@@ -1748,6 +1749,20 @@ FocusScope {
                     color: root.backupFailed ? Theme.danger : Theme.textSecondary
                     font.pixelSize: Theme.fontSmall
                 }
+            }
+            // Report a problem
+            Column {
+                width: card.width
+                spacing: 8
+                Text {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: Settings.tv ? qsTr("Something wrong? Get a report on your phone (logins and servers masked) and open a filled-in GitHub issue there.")
+                                      : qsTr("Something wrong? Save a report (logins and servers masked) and open a filled-in GitHub issue to attach it to.")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall
+                }
+                ActionButton { text: qsTr("Report a problem…"); onClicked: root.reportRequested() }
             }
             FileDialog {
                 id: backupDialog

@@ -48,6 +48,9 @@ class PhoneRemote : public QObject
     // After setup: the phone page offers "Download a backup". Like setup, it
     // keeps the server running and setupUrl pairs a phone with a one-time key.
     Q_PROPERTY(bool offerBackup READ offerBackup WRITE setOfferBackup NOTIFY changed)
+    // Report a problem: the phone page offers the report and the GitHub issue.
+    // Like the backup, it keeps the server running with a one-time key.
+    Q_PROPERTY(bool offerReport READ offerReport WRITE setOfferReport NOTIFY changed)
 
 public:
     explicit PhoneRemote(RemoteInput *remote, QObject *parent = nullptr);
@@ -66,6 +69,8 @@ public:
     void setSetup(bool on);
     bool offerBackup() const { return m_offerBackup; }
     void setOfferBackup(bool on);
+    bool offerReport() const { return m_offerReport; }
+    void setOfferReport(bool on);
     QString setupUrl() const;
     QString setupKey() const { return QString::fromLatin1(m_setupKey); }   // in setupUrl after #k=
     QString setupStatus() const { return m_setupStatus; }
@@ -88,6 +93,8 @@ public:
                            std::function<QString(const QString &)> restore, std::function<void()> restart);
     // The backup file for "Download a backup" (empty when it couldn't be made).
     void setBackupMaker(std::function<QByteArray()> make);
+    // The problem report's text and the GitHub issue's address.
+    void setReportMaker(std::function<QByteArray()> make, std::function<QString()> issueUrl);
     // How long a setup key lasts (15 minutes; tests use less).
     void setSetupKeyLifetime(int ms);
 
@@ -119,12 +126,14 @@ private:
     int m_portTries = 0;
     void newCode();
     void newSetupKey();
-    bool keyed() const { return m_setup || m_offerBackup; }   // a QR code can pair a phone
+    bool keyed() const { return m_setup || m_offerBackup || m_offerReport; }   // a QR code can pair a phone
     bool wanted() const { return enabled() || keyed(); }      // the server runs for any of them
     void keyedChanged(bool was);
     bool m_setup = false;
     bool m_offerBackup = false;
-    std::function<QByteArray()> m_makeBackup;
+    bool m_offerReport = false;
+    std::function<QByteArray()> m_makeBackup, m_makeReport;
+    std::function<QString()> m_issueUrl;
     QString m_setupStatus;
     QString m_setupText;
     QString m_setupGoal;

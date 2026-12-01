@@ -29,6 +29,9 @@ under **What's new** when it offers the update. Write it for the people using Re
   names, home network addresses or your account's name in it, so it can be shared. Servers and
   playlists show as "server1" and "playlist 1", the same one under the same name for that run. It
   still says what you watched.
+- **Report a problem:** Settings → Updates, backup & help saves a report (version, system, a few settings
+  and the masked log) and opens a filled-in GitHub issue to attach it to. On the TV, scan the code and
+  do both on your phone. Relay sends nothing by itself.
 
 ## 0.6.0
 

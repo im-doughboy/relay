@@ -10,7 +10,7 @@ Window {
     property bool showSetup: !Settings.hasSource && !Session.ready
     property string playbackError: ""
     // A dialog over everything has the keyboard (the PIN, the backup offer).
-    readonly property bool dialogOpen: pinDialog.opened || backupOffer.opened || stillWatching.opened
+    readonly property bool dialogOpen: pinDialog.opened || backupOffer.opened || reportOffer.opened || stillWatching.opened
     // The first playlist is in: once its channels have loaded, offer a backup.
     property bool backupAfterSetup: false
     onShowSetupChanged: if (!showSetup && setupScreen.firstRun) { setupScreen.firstRun = false; backupAfterSetup = true }
@@ -1541,6 +1541,7 @@ Window {
         focus: win.showSetup
         onCloseRequested: { win.showSetup = false; win.returnFocus() }
         onBackupRequested: backupOffer.open(Backup.reminderDue)
+        onReportRequested: reportOffer.open()
         onPinRequested: (mode, reason, ok) => pinDialog.open(mode, reason, ok)
         focusGuard: !win.dialogOpen
     }
@@ -1580,5 +1581,10 @@ Window {
         z: 49
         onFinished: win.restoreFocusAfterPin()
         onMessage: (text) => toast.show(text)
+    }
+    ReportOffer {
+        id: reportOffer
+        z: 49
+        onFinished: win.restoreFocusAfterPin()
     }
 }

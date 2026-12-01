@@ -25,6 +25,7 @@
 #include "vod/Trailers.h"
 #include "app/Gamepads.h"
 #include "app/PhoneRemote.h"
+#include "app/Report.h"
 #ifdef RELAY_HAVE_SDL
 # ifndef SDL_MAIN_HANDLED
 #  define SDL_MAIN_HANDLED
@@ -576,6 +577,35 @@ private slots:
                               "TV player: event {\"mediaId\":\"_PUkgigC9JBUWFu\"}", "luna://com.webos.media/load"})
             QCOMPARE(r(s), QString::fromUtf8(s));
         Log::resetHidden();
+    }
+
+    // Report a problem: what it holds, and what it must not.
+    void problem_report()
+    {
+        QSettings().remove("playlists");
+        Log::resetHidden();
+        AppSettings settings;
+        const QString id = settings.createPlaylist(QStringLiteral("Secret Provider"));
+        settings.setActive(id);
+        settings.saveM3u(QStringLiteral("http://secret.example/get.php?username=secretuser&password=secretpass"));
+        Report report(&settings, QStringLiteral("someone/relay"));
+        const QUrl url(report.issueUrl(), QUrl::StrictMode);
+        QVERIFY(url.isValid());
+        QCOMPARE(url.host(), QString("github.com"));
+        QCOMPARE(url.path(), QString("/someone/relay/issues/new"));
+        QVERIFY(report.issueUrl().size() < 6000);
+        const QString body = QUrlQuery(url).queryItemValue(QStringLiteral("body"), QUrl::FullyDecoded);
+        QVERIFY(body.contains("Relay:") && body.contains("1 m3u") && body.contains("Qt " + QString(qVersion())));
+        QTemporaryDir dir;
+        const QString file = dir.filePath(report.suggestedName());
+        QCOMPARE(report.saveTo(QUrl::fromLocalFile(file).toString()), QString());
+        QFile f(file);
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const QString text = QString::fromUtf8(f.readAll());
+        QVERIFY(text.contains("Relay problem report") && text.contains("System:"));
+        for (const QString &s : {body, text}) QVERIFY(!s.contains("secret", Qt::CaseInsensitive));
+        QVERIFY(!report.saveTo(dir.filePath("no/such/folder/x.txt")).isEmpty());
+        QSettings().remove("playlists");
     }
 
     void xtream_auth()
@@ -3965,6 +3995,17 @@ private slots:
         phone.setOfferBackup(false);
         QVERIFY(phone.setupUrl().isEmpty());
         QVERIFY(phone.running());                 // the phone remote is still on
+        // The problem report, the same way.
+        phone.setReportMaker([] { return QByteArray("a report"); }, [] { return QStringLiteral("https://github.com/x/y/issues/new?body=z"); });
+        QCOMPARE(get("/report.txt", token).first, 409);
+        phone.setOfferReport(true);
+        QVERIFY(!phone.setupUrl().isEmpty());
+        QVERIFY(get("/state", token).second.contains("https://github.com/x/y/issues/new?body=z"));
+        QCOMPARE(get("/report.txt", {}).first, 403);
+        QCOMPARE(get("/report.txt", token).second, QByteArray("a report"));
+        phone.setOfferReport(false);
+        QCOMPARE(get("/report.txt", token).first, 409);
+        QVERIFY(phone.setupUrl().isEmpty());
         phone.setEnabled(false);
         QVERIFY(!phone.running());
         // Offered with the phone remote off: the page runs for it, then stops.

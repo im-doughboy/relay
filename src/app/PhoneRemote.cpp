@@ -65,6 +65,22 @@ void PhoneRemote::setOfferBackup(bool on)
     emit changed();
 }
 
+void PhoneRemote::setOfferReport(bool on)
+{
+    if (on == m_offerReport) return;
+    const bool was = keyed();
+    m_offerReport = on;
+    qInfo().noquote() << "Phone remote: problem report to the phone is" << (on ? "offered" : "off");
+    keyedChanged(was);
+    emit changed();
+}
+
+void PhoneRemote::setReportMaker(std::function<QByteArray()> make, std::function<QString()> issueUrl)
+{
+    m_makeReport = std::move(make);
+    m_issueUrl = std::move(issueUrl);
+}
+
 void PhoneRemote::keyedChanged(bool was)
 {
     if (keyed() == was) return;
@@ -360,6 +376,10 @@ void PhoneRemote::onRequest(QTcpSocket *socket, const QByteArray &method, const 
             o.insert(QStringLiteral("now"), m_nowShowing);
             o.insert(QStringLiteral("setup"), m_setup);
             if (m_offerBackup) o.insert(QStringLiteral("offerBackup"), true);
+            if (m_offerReport) {
+                o.insert(QStringLiteral("offerReport"), true);
+                o.insert(QStringLiteral("issueUrl"), m_issueUrl ? m_issueUrl() : QString());
+            }
             o.insert(QStringLiteral("setupStatus"), m_setupStatus);
             if (!m_setupText.isEmpty()) o.insert(QStringLiteral("setupText"), withoutAddresses(m_setupText));
             if (m_setup && !m_setupGoal.isEmpty()) o.insert(QStringLiteral("setupGoal"), m_setupGoal);
@@ -473,6 +493,14 @@ void PhoneRemote::onRequest(QTcpSocket *socket, const QByteArray &method, const 
         qInfo().noquote() << "Phone remote: a backup went to the phone";
         reply(socket, 200, "application/octet-stream", file);
         emit backupDownloaded();
+        return;
+    }
+    // Report a problem: paired phones only, and only while Relay offers it.
+    if (method == "GET" && path == QLatin1String("/report.txt")) {
+        if (!tokenValid(token)) { refused(socket, token); return; }
+        if (!m_offerReport || !m_makeReport) { reply(socket, 409, "text/plain", "Relay isn't offering a report now."); return; }
+        qInfo().noquote() << "Phone remote: the problem report went to the phone";
+        reply(socket, 200, "text/plain; charset=utf-8", m_makeReport());
         return;
     }
     // Add a provider (setup): the login goes to Relay and is never sent back or logged.

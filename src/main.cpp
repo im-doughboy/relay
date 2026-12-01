@@ -10,6 +10,7 @@
 #include "app/RemoteInput.h"
 #include "app/Gamepads.h"
 #include "app/PhoneRemote.h"
+#include "app/Report.h"
 #include "vod/Previews.h"
 #include "vod/Trailers.h"
 #include "cast/CastService.h"
@@ -301,7 +302,10 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Epg", epg);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Vod", vod);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Trakt", trakt);
-    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Updates", new Updater(&app));
+    auto *updates = new Updater(&app);
+    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Updates", updates);
+    auto *report = new Report(settings, updates->repository(), &app);
+    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Report", report);
     // Remotes, game controllers and the phone remote all come in here.
     auto *remote = new RemoteInput(&app);
     app.installEventFilter(remote);
@@ -332,6 +336,7 @@ int main(int argc, char *argv[])
                              [backup](const QString &f) { return backup->restoreFrom(f); },
                              [backup] { backup->restart(); });
     phone->setBackupMaker([backup] { return backup->contents(); });
+    phone->setReportMaker([report] { return report->text().toUtf8(); }, [report] { return report->issueUrl(); });
     qmlRegisterUncreatableType<VodModel>("Relay.Core", 1, 0, "VodModel", QStringLiteral("Use Vod.items"));
 
     // Declared before the engine so it outlives it.
