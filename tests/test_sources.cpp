@@ -1808,6 +1808,13 @@ private slots:
             previews.release(token);
             ready.clear();
 
+            // It played and was cut off: it may play again.
+            token = previews.request(alpha);
+            QTRY_COMPARE(ready.count(), 1);
+            previews.opened(token);
+            previews.failed(token);
+            ready.clear();
+
             // It didn't play: not from there again for a while.
             token = previews.request(alpha);
             QTRY_COMPARE(ready.count(), 1);

@@ -447,10 +447,15 @@ void Previews::release(int token)
 void Previews::failed(int token)
 {
     if (token <= 0 || token != m_token) return;
+    if (m_opened) {   // it played, and was cut off: nothing wrong with the copy
+        qInfo().noquote() << "Preview: cut off by" << m_settings->playlistName(m_source);
+        release(token);
+        return;
+    }
     qInfo().noquote() << "Preview: didn't play from" << m_settings->playlistName(m_source);
     m_bad.insert(m_source + QLatin1Char('|') + m_key, now());
     m_spots.remove(m_key);   // perhaps it was the spot: a different file now
-    m_startedAt = m_opened ? m_startedAt : 0;
+    m_startedAt = 0;
     release(token);
 }
 
