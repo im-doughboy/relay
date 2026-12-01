@@ -1712,6 +1712,7 @@ private slots:
         QCOMPARE(Previews::choose({fast(3, 1800), fast(1, 2600)}), 1);
         QCOMPARE(Previews::choose({fast(4, 500), fast(3, 9000)}), 1);
         QCOMPARE(Previews::choose({fast(3, 8000), fast(3, 0)}), 1);
+        QCOMPARE(Previews::choose({QVariantMap{{"quality", 1}, {"free", 1}, {"maybe", true}}, src(4, 1)}), 1);   // a try last
         Trailers trailers;
         QVERIFY(trailers.canPlay(QStringLiteral("http://one/trailer.mp4")));
         QVERIFY(!trailers.canPlay(QString()));
@@ -1836,12 +1837,14 @@ private slots:
         // Accounts that allow two connections.
         QTcpServer server;
         QVERIFY(server.listen(QHostAddress::LocalHost));
-        connect(&server, &QTcpServer::newConnection, this, [&server] {
+        auto active = std::make_shared<QHash<QByteArray, int>>();   // by user name
+        connect(&server, &QTcpServer::newConnection, this, [&server, active] {
             QTcpSocket *s = server.nextPendingConnection();
-            connect(s, &QTcpSocket::readyRead, s, [s] {
+            connect(s, &QTcpSocket::readyRead, s, [s, active] {
                 if (!s->peek(65536).contains("\r\n\r\n")) return;
-                s->readAll();
-                const QByteArray body = R"({"user_info":{"auth":1,"max_connections":"2","active_cons":"0"}})";
+                const QByteArray head = s->readAll();
+                const QByteArray user = head.contains("username=u1") ? "u1" : "u2";
+                const QByteArray body = "{\"user_info\":{\"auth\":1,\"max_connections\":\"2\",\"active_cons\":\"" + QByteArray::number(active->value(user)) + "\"}}";
                 s->write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: " + QByteArray::number(body.size()) + "\r\n\r\n" + body);
                 s->disconnectFromHost();
             });
@@ -1926,6 +1929,41 @@ private slots:
             previews.request(alpha);   // beside the one that never dropped, not the one that did
             QTRY_COMPARE(ready.count(), 1);
             QVERIFY(none.isEmpty());
+        }
+        // Full, though it had one to spare and Relay used it lately: one try.
+        {
+            QTemporaryDir fresh;
+            (*active)["u1"] = 0;
+            (*active)["u2"] = 2;       // in use somewhere else all along
+            Previews previews(&vod, &settings, nullptr, fresh.path());
+            previews.setAccountTimes(-1, 0);   // asked for again every time
+            QSignalSpy ready(&previews, &Previews::ready), none(&previews, &Previews::none);
+            previews.setPlaying({p1});
+            int token = previews.request(alpha);   // seen with one to spare
+            QTRY_COMPARE(ready.count(), 1);
+            QCOMPARE(host(ready), QString("one"));
+            previews.opened(token);
+            previews.release(token);
+            (*active)["u1"] = 5;       // leftovers of a channel that reconnected
+            token = previews.request(alpha);
+            QTRY_COMPARE(none.count(), 1);   // not beside what plays
+            none.clear();
+            previews.setPlaying({});
+            previews.setPlaying({p1, p1, p1});
+            QTest::qWait(50);
+            previews.setPlaying({});
+            token = previews.request(alpha);
+            QTRY_COMPARE(ready.count(), 1);
+            QCOMPARE(host(ready), QString("one"));
+            previews.opened(token);          // it opens: the next may too
+            previews.release(token);
+            token = previews.request(alpha);
+            QTRY_COMPARE(ready.count(), 1);
+            QCOMPARE(host(ready), QString("one"));
+            QVERIFY(!previews.next(token, "refused"));   // never the one in use elsewhere
+            previews.failed(token);
+            previews.request(alpha);
+            QTRY_COMPARE(none.count(), 1);
         }
         QSettings().remove("playlists");
     }

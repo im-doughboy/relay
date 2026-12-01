@@ -26,8 +26,8 @@
 
 namespace {
 constexpr int kLength = 30;                       // seconds
-constexpr qint64 kAccountMs = 60 * 1000;          // an account's numbers are asked for again after this
-constexpr qint64 kLingerMs = 90 * 1000;           // a closed connection may still be counted this long
+constexpr qint64 kLeftoverMs = 30 * 60 * 1000;    // closed connections may stay counted this long
+constexpr qint64 kNoTryMs = 10 * 60 * 1000;
 constexpr qint64 kStaleMs = 5 * 60 * 1000;        // …and waited for after this
 constexpr qint64 kDropMs = 8000;                  // a drop this soon after a preview opened is its doing
 constexpr qint64 kAloneMs = 24LL * 3600 * 1000;
@@ -194,10 +194,10 @@ void Previews::refreshAccounts(const QSet<QString> &ids, std::function<void()> t
         if (!loginOf(id, &c)) continue;
         const QString account = accountOf(id);
         const Known known = m_accounts.value(account);
-        if (asked.contains(account) || now() - known.at < kAccountMs) continue;
+        if (asked.contains(account) || now() - known.at < m_accountMs) continue;
         asked.insert(account);
         // Known lately: used as it is, and asked for again meanwhile.
-        if (now() - known.at > kStaleMs) {
+        if (now() - known.at > qMin<qint64>(kStaleMs, m_accountMs * 5)) {
             ++*left;
             m_waiting[account].append(finished);
         }
@@ -215,9 +215,10 @@ void Previews::refreshAccounts(const QSet<QString> &ids, std::function<void()> t
             if (r->error() == QNetworkReply::NoError && parseAccount(r->read(1 << 20), &limit, &active)) {
                 k.account.limit = limit;
                 k.said = true;
+                k.least = qMin(k.least, qMax(0, active - usedHere(account)));
                 // Other devices: what's in use besides Relay's own. Just after
                 // Relay closed one the provider may still count it.
-                const bool lingering = now() - m_closedAt.value(account) < kLingerMs;
+                const bool lingering = now() - m_closedAt.value(account) < m_lingerMs;
                 if (!lingering || !k.measured)
                     k.account.elsewhere = qMax(0, active - usedHere(account) - (lingering ? 1 : 0));
                 k.measured = k.measured || !lingering;
@@ -232,7 +233,7 @@ void Previews::refreshAccounts(const QSet<QString> &ids, std::function<void()> t
 int Previews::choose(const QVariantList &sources)
 {
     int best = -1;
-    std::tuple<bool, int, int, int> score;
+    std::tuple<bool, bool, int, int, int> score;
     for (int i = 0; i < sources.size(); ++i) {
         const QVariantMap s = sources[i].toMap();
         const int free = s.value(QStringLiteral("free")).toInt(), q = s.value(QStringLiteral("quality")).toInt();
@@ -240,7 +241,7 @@ int Previews::choose(const QVariantList &sources)
         const int ms = s.value(QStringLiteral("ms")).toInt();
         // Within a second and a half of one another they're as fast; not
         // saying a quality: about HD.
-        const std::tuple<bool, int, int, int> here{q == 4, (ms > 0 ? ms : 2500) / 1500, q > 0 ? q : 2, -free};
+        const std::tuple<bool, bool, int, int, int> here{s.value(QStringLiteral("maybe")).toBool(), q == 4, (ms > 0 ? ms : 2500) / 1500, q > 0 ? q : 2, -free};
         if (best < 0 || here < score) { best = i; score = here; }
     }
     return best;
@@ -321,7 +322,13 @@ int Previews::pick(QVariantList *out, QStringList *why) const
                         .arg(here > 0 && now() < k.aloneUntil ? QStringLiteral(", none beside what plays") : QString(),
                              bad ? QStringLiteral(", didn't play lately") : QString());
         if (m_tried.contains(s.value(QStringLiteral("index")).toInt()) || bad) continue;
-        s.insert(QStringLiteral("free"), here > 0 && now() < k.aloneUntil ? 0 : freeConnections(k.account, here));
+        int free = here > 0 && now() < k.aloneUntil ? 0 : freeConnections(k.account, here);
+        if (free < 1 && here == 0 && k.said && k.least < k.account.limit && now() > k.noTryUntil
+            && now() - m_closedAt.value(account) < kLeftoverMs) {
+            free = 1;
+            s.insert(QStringLiteral("maybe"), true);
+        }
+        s.insert(QStringLiteral("free"), free);
         s.insert(QStringLiteral("ms"), k.ms);
         sources.append(s);
     }
@@ -339,6 +346,7 @@ bool Previews::start(int token)
     const int index = source.value(QStringLiteral("index")).toInt();
     m_tried.insert(index);
     m_source = source.value(QStringLiteral("playlistId")).toString();
+    m_try = source.value(QStringLiteral("maybe")).toBool();
     const int attempt = ++m_attempt;
     const QVariantMap scene = sceneOf(m_details);
     const qint64 asked = now();
@@ -368,7 +376,8 @@ bool Previews::start(int token)
         qInfo().noquote() << QStringLiteral("Preview: opening %1 from %2 %3, address in %4 ms%5")
                                  .arg(m_details.value(QStringLiteral("title")).toString(), m_settings->playlistName(m_source),
                                       from < 0 ? QStringLiteral("(finding a scene)") : QStringLiteral("at %1 s").arg(qRound(from)))
-                                 .arg(now() - asked).arg(m_beside ? QStringLiteral(", beside what's playing from it") : QString());
+                                 .arg(now() - asked).arg(m_beside ? QStringLiteral(", beside what's playing from it")
+                                       : m_try ? QStringLiteral(", a try: its account says it's full") : QString());
         emit ready(token, {{QStringLiteral("url"), url}, {QStringLiteral("userAgent"), m_settings->userAgentFor(m_source)},
                            {QStringLiteral("from"), from}, {QStringLiteral("length"), kLength},
                            {QStringLiteral("duration"), scene.value(QStringLiteral("duration"))},
@@ -386,6 +395,16 @@ void Previews::opened(int token)
     k.ms = k.ms > 0 ? (k.ms * 2 + ms) / 3 : ms;   // how fast its previews open lately
     m_saveTimer->start();
     qInfo().noquote() << "Preview: showing after" << ms << "ms";
+    tryEnded(true);
+}
+
+// A try that opened: the count held leftovers. Refused: it was right.
+void Previews::tryEnded(bool opened)
+{
+    if (!m_try) return;
+    m_try = false;
+    if (!opened) m_accounts[accountOf(m_source)].noTryUntil = now() + kNoTryMs;
+    qInfo().noquote() << "Preview: the try" << (opened ? "opened" : "didn't open; no more for ten minutes");
 }
 
 bool Previews::hasNext(int token) const
@@ -399,6 +418,7 @@ bool Previews::next(int token, const QString &why)
     if (token <= 0 || token != m_token || m_opened) return false;
     const QString account = accountOf(m_source), source = m_source;
     const qint64 began = m_startedAt;
+    tryEnded(false);
     if (began) {
         Known &k = m_accounts[account];
         const int ms = int(qMin<qint64>(30000, qMax<qint64>(8000, now() - began)));
@@ -452,6 +472,7 @@ void Previews::failed(int token)
         release(token);
         return;
     }
+    tryEnded(false);
     qInfo().noquote() << "Preview: didn't play from" << m_settings->playlistName(m_source);
     m_bad.insert(m_source + QLatin1Char('|') + m_key, now());
     m_spots.remove(m_key);   // perhaps it was the spot: a different file now

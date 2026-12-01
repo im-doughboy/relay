@@ -29,6 +29,12 @@ class VodService;
 // watched comes first: when it drops just after a preview from the same
 // account opened, the preview ends, and after the second time that account
 // gets no previews beside it for a day.
+//
+// Providers may go on counting connections Relay has closed (a live channel
+// that reconnects leaves one each time). An account that says it's full, but
+// had a connection to spare earlier and was used by Relay lately, gets one
+// try; refused, it's left alone for a while. One that has been full all along
+// is in use somewhere else, and isn't tried.
 class Previews : public QObject
 {
     Q_OBJECT
@@ -80,8 +86,10 @@ public:
     static bool parseAccount(const QByteArray &json, int *limit, int *active);
     // Index into `sources` ([{quality (0..4), free, ms}]): with a free
     // connection, the one that's been opening faster (`ms`, 0: not known),
-    // then the smaller copy, 4K last; -1: none.
+    // then the smaller copy, 4K last (`maybe`, a try, after all others); -1: none.
     static int choose(const QVariantList &sources);
+    // Tests: how long an account's numbers hold, and a closed connection may stay counted.
+    void setAccountTimes(int every, int linger) { m_accountMs = every; m_lingerMs = linger; }
 
 signals:
     void enabledChanged();
@@ -101,6 +109,7 @@ private:
     void give(int token, const QString &why, const QString &log);
     int pick(QVariantList *sources, QStringList *why = nullptr) const;
     bool start(int token);
+    void tryEnded(bool opened);
     static QString hashed(const QString &account);
     void load();
     void save();
@@ -123,9 +132,12 @@ private:
     qint64 m_connectedAt = 0;
     qint64 m_startedAt = 0;             // this one, 0: not yet
     bool m_opened = false, m_beside = false;   // beside: something else was playing from that account
+    bool m_try = false;                 // this one is a try (see above)
+    qint64 m_lingerMs = 90 * 1000;
+    qint64 m_accountMs = 60 * 1000;     // an account's numbers are asked for again after this
     QSet<int> m_tried;                  // copies tried for this title
     int m_attempt = 0;
-    struct Known { Account account; bool measured = false, said = false; qint64 at = 0; int ms = 0; qint64 aloneUntil = 0; int drops = 0; bool asking = false; };
+    struct Known { Account account; bool measured = false, said = false; qint64 at = 0; int ms = 0; qint64 aloneUntil = 0; int drops = 0; int least = 1000; qint64 noTryUntil = 0; bool asking = false; };
     QHash<QString, Known> m_accounts;
     QHash<QString, QList<std::function<void()>>> m_waiting;   // for an account's numbers
     QHash<QString, qint64> m_closedAt;  // when Relay last let a connection go: the provider may still count it
