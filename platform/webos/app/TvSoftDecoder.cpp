@@ -85,6 +85,7 @@ int TvSoftDecoder::interrupted(void *self)
 
 void TvSoftDecoder::run(QString url, QString userAgent, double startSeconds, Clip clip)
 {
+    av_log_set_level(AV_LOG_QUIET);   // its own messages hold addresses, logins and all
     QThread::currentThread()->setObjectName(QStringLiteral("tile decoder"));
     {
         QMutexLocker lock(&g_activeMutex);

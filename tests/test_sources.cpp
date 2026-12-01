@@ -534,13 +534,48 @@ private slots:
 
     void redact()
     {
-        QCOMPARE(Log::redact(QStringLiteral("http://h/xmltv.php?username=u&password=secret")),
-                 QStringLiteral("http://h/xmltv.php?username=~&password=***"));
-        QCOMPARE(Log::redact(QStringLiteral("http://h:80/live/user/secret/101.ts")),
-                 QStringLiteral("http://h:80/live/~/***/101.ts"));
-        QCOMPARE(Log::redact(QStringLiteral("Playlist: loading http://name:pw@h/get.php?type=m3u")),
-                 QStringLiteral("Playlist: loading http://~@h/get.php?type=m3u"));
-        QCOMPARE(Log::redact(QStringLiteral("Tuned: 1 News HD")), QStringLiteral("Tuned: 1 News HD"));
+        Log::resetHidden();
+        auto r = [](const char *s) { return Log::redact(QString::fromUtf8(s)); };
+        QCOMPARE(r("http://h.example/xmltv.php?username=u&password=secret"), QString("http://server1/xmltv.php?…"));
+        QCOMPARE(r("http://h.example:80/live/user/secret/101.ts"), QString("http://server1:80/….ts"));
+        QCOMPARE(r("Playlist: loading http://name:pw@cdn.h.example/get.php?type=m3u"), QString("Playlist: loading http://server1/get.php?…"));
+        QCOMPARE(r("get http://h.example/player_api.php?username=u&password=p&action=get_live_streams."),
+                 QString("get http://server1/player_api.php?action=get_live_streams&…."));
+        QCOMPARE(r("to https://other.co.uk/hls/abcdef0123456789/index.m3u8?token=xyz, next"), QString("to https://server2/….m3u8?…, next"));
+        // The same server outside an address, in any spelling; and what's masked already stays.
+        QCOMPARE(r("Host live.H.Example not found"), QString("Host server1 not found"));
+        QCOMPARE(r(r("http://h.example/a.ts").toUtf8().constData()), QString("http://server1/….ts"));
+        QCOMPARE(r("http://127.0.0.1:8790/s/abcd/stream.ts"), QString("http://127.0.0.1:8790/….ts"));
+        QCOMPARE(r("see https://api.github.com/repos/x/releases?per_page=1"), QString("see https://api.github.com/repos/x/releases?…"));
+        QCOMPARE(r("on, at http://192.168.7.20:8765/?k=abc"), QString("on, at http://device1:8765/?…"));
+        QCOMPARE(r("paired a phone at 192.168.7.20"), QString("paired a phone at device1"));
+        QCOMPARE(r("from 203.0.113.9:8080 closed"), QString("from server3:8080 closed"));
+        QCOMPARE(r("portal://acc/abc/00:1A:79:11:22:33"), QString("portal://server4/…"));
+        // Logins and tokens without an address.
+        QCOMPARE(r("bad login username=bob password=p%26w"), QString("bad login username=~ password=***"));
+        QCOMPARE(r("{\"access_token\":\"abc.def\",\"ok\":1}"), QString("{\"access_token\":\"***\",\"ok\":1}"));
+        QCOMPARE(r("Authorization: Bearer abc.def"), QString("Authorization: Bearer ***"));
+        QCOMPARE(r("/series/bob/secret/7.mkv"), QString("/series/~/***/7.mkv"));
+        QCOMPARE(r("box 00:1A:79:11:22:33 said no"), QString("box ~mac said no"));
+        QCOMPARE(r("asked someone@mail.example for"), QString("asked ~email for"));
+        // Hidden by name: playlists, usernames and passwords, wherever they are.
+        Log::hidePlaylist(QStringLiteral("Best TV"));
+        Log::hidePlaylist(QStringLiteral("myprovider.example"));
+        Log::hideAddress(QStringLiteral("http://srv.myprovider.example:8080/get.php?username=bobby77&password=p%26w9x"));
+        QCOMPARE(r("VOD: adding the movies and series of Best TV"), QString("VOD: adding the movies and series of playlist 1"));
+        QCOMPARE(r("Preview: opening X from myprovider.example at 3 s"), QString("Preview: opening X from playlist 2 at 3 s"));
+        QCOMPARE(r("Bobby77 / p&w9x / p%26w9x refused by srv.myprovider.example").count("***"), 3);
+        QVERIFY(!r("refused by srv.myprovider.example").contains("myprovider"));
+        // Folders.
+        QCOMPARE(r("C:\\Users\\Jane\\Videos\\x.ts"), QString("C:\\Users\\~\\Videos\\x.ts"));
+        QCOMPARE(r("/home/jane/relay"), QString("/home/~/relay"));
+        QVERIFY(!Log::redact(QDir::homePath() + "/x").contains(QFileInfo(QDir::homePath()).fileName()));
+        // Everything else stays readable.
+        for (const char *s : {"Tuned: 1 News HD", "Relay 0.6.0 · Qt 6.12.1 · webOS TV 10.3.1", "WARN qrc:/qt/qml/Relay/Main.qml:784:25: x",
+                              "Freeze: the main thread was held up 1732 ms (where: freeze.log)", "a 407 at 12:30:05.123",
+                              "TV player: event {\"mediaId\":\"_PUkgigC9JBUWFu\"}", "luna://com.webos.media/load"})
+            QCOMPARE(r(s), QString::fromUtf8(s));
+        Log::resetHidden();
     }
 
     void xtream_auth()

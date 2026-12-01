@@ -25,6 +25,11 @@ under **What's new** when it offers the update. Write it for the people using Re
   series is open, so its connection is free, and comes back when you leave. A copy that's slow to open
   is swapped for another provider's. Settings → **Previews** turns them off.
 
+- **Logs without logins:** the log file no longer has usernames, passwords, tokens, server or playlist
+  names, home network addresses or your account's name in it, so it can be shared. Servers and
+  playlists show as "server1" and "playlist 1", the same one under the same name for that run. It
+  still says what you watched.
+
 ## 0.6.0
 
 Set up Relay from your phone, with no typing on the TV, plus Continue watching, Trakt with just a

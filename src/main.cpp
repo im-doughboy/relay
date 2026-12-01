@@ -180,6 +180,23 @@ int main(int argc, char *argv[])
     Backup::applyPending(dataDir);
 
     auto *settings = new AppSettings(&app);
+    // Nothing of these reaches the log.
+    auto hideLogins = [settings] {
+        for (const QString &id : settings->playlistIds()) {
+            const AppSettings::Source s = settings->source(id);
+            Log::hidePlaylist(settings->playlistName(id));
+            Log::hideAddress(s.m3u);
+            Log::hideAddress(s.server);
+            Log::hideSecret(s.user);
+            Log::hideSecret(s.password);
+        }
+        Log::hideSecret(settings->tmdbKey());
+    };
+    QObject::connect(settings, &AppSettings::playlistsChanged, &app, hideLogins);
+    QObject::connect(settings, &AppSettings::sourceChanged, &app, hideLogins);
+    QObject::connect(settings, &AppSettings::tmdbKeyChanged, &app, hideLogins);
+    hideLogins();
+    Log::maskPrevious();   // an older Relay left it as it was
     auto *playlists = new PlaylistService(&app);
     // Each playlist has its own favorites/locks/progress and guide database.
     Session::prepareStorage(dataDir, settings->activeId());

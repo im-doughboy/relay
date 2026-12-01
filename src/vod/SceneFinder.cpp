@@ -121,6 +121,9 @@ double find(AVFormatContext *fmt, int vs, double hint, bool episode, const std::
 
 double findAt(const QString &url, const QString &userAgent, double hint, bool episode, const std::atomic<bool> &stop)
 {
+#ifdef RELAY_TV_SOFTVIDEO
+    av_log_set_level(AV_LOG_QUIET);   // its own messages hold addresses, logins and all
+#endif
     Interrupt interrupt{&stop, {}};
     interrupt.clock.start();
     AVFormatContext *fmt = avformat_alloc_context();
