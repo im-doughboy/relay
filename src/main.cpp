@@ -11,6 +11,7 @@
 #include "app/Gamepads.h"
 #include "app/PhoneRemote.h"
 #include "app/Report.h"
+#include "app/Servers.h"
 #include "app/Subscriptions.h"
 #include "vod/Previews.h"
 #include "vod/Trailers.h"
@@ -191,6 +192,7 @@ int main(int argc, char *argv[])
             Log::hideAddress(s.server);
             Log::hideSecret(s.user);
             Log::hideSecret(s.password);
+            for (const QString &b : AppSettings::splitServers(settings->backupServersFor(id))) Log::hideAddress(b);
         }
         Log::hideSecret(settings->tmdbKey());
     };
@@ -198,7 +200,19 @@ int main(int argc, char *argv[])
     QObject::connect(settings, &AppSettings::sourceChanged, &app, hideLogins);
     QObject::connect(settings, &AppSettings::tmdbKeyChanged, &app, hideLogins);
     hideLogins();
-    Log::maskPrevious();   // an older Relay left it as it was
+    Log::maskPrevious();
+    // Each playlist's addresses (its backups), and the one that worked last.
+    auto servers = Servers::instance();
+    auto setServers = [settings, servers] {
+        for (const QString &id : settings->playlistIds())
+            servers->setPlaylist(id, settings->playlistName(id), settings->primaryServer(id),
+                                 AppSettings::splitServers(settings->backupServersFor(id)), settings->serverIndex(id));
+        servers->removeOthers(settings->playlistIds());
+    };
+    QObject::connect(settings, &AppSettings::playlistsChanged, &app, setServers);
+    QObject::connect(settings, &AppSettings::sourceChanged, &app, setServers);
+    QObject::connect(servers, &Servers::switched, &app, [settings](const QString &id, const QString &, int index) { settings->setServerIndex(id, index); });
+    setServers();   // an older Relay left it as it was
     auto *playlists = new PlaylistService(&app);
     // Each playlist has its own favorites/locks/progress and guide database.
     Session::prepareStorage(dataDir, settings->activeId());
@@ -307,6 +321,7 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Updates", updates);
     auto *report = new Report(settings, updates->repository(), &app);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Report", report);
+    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Servers", Servers::instance());
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Subscriptions", new Subscriptions(settings, &app));
     // Remotes, game controllers and the phone remote all come in here.
     auto *remote = new RemoteInput(&app);

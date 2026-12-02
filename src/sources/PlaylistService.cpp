@@ -1,6 +1,8 @@
 #include "app/AppSettings.h"
 #include "PlaylistService.h"
 
+#include "app/Servers.h"
+
 #include "M3uParser.h"
 #include "PortalClient.h"
 #include "SavedPlaylist.h"
@@ -72,7 +74,7 @@ void PlaylistService::cancel()
 
 QNetworkReply *PlaylistService::get(const QUrl &url)
 {
-    QNetworkRequest req(url);
+    QNetworkRequest req(QUrl(Servers::instance()->route(url.toString())));
     req.setHeader(QNetworkRequest::UserAgentHeader,
                   AppSettings::effectiveUserAgent());
     req.setTransferTimeout(kTimeoutMs);
@@ -154,10 +156,19 @@ void PlaylistService::loadM3u(const QString &location)
         if (gen == m_generation && got > 0)
             setStatus(QStringLiteral("Downloading playlist… %1 MB").arg(got / 1048576.0, 0, 'f', 1));
     });
-    connect(reply, &QNetworkReply::finished, this, [this, reply, gen, parseAsync] {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, gen, parseAsync, loc, url] {
         reply->deleteLater();
         if (gen != m_generation) return;
-        if (reply->error() != QNetworkReply::NoError) { fail(describeError(reply)); return; }
+        if (reply->error() != QNetworkReply::NoError) {
+            const QString why = describeError(reply);
+            if (!Servers::noAnswer(reply)) { fail(why); return; }
+            setStatus(QStringLiteral("The server isn't answering; trying its other addresses…"));
+            Servers::instance()->recover(url.toString(), [this, gen, why, loc](bool switched) {
+                if (gen != m_generation) return;
+                if (switched) loadM3u(loc); else fail(why);
+            });
+            return;
+        }
         parseAsync(reply->readAll());
     });
 }
@@ -181,7 +192,16 @@ void PlaylistService::loadXtream(const QString &server, const QString &username,
     connect(auth, &QNetworkReply::finished, this, [=] {
         auth->deleteLater();
         if (gen != m_generation) return;
-        if (auth->error() != QNetworkReply::NoError) { fail(describeError(auth)); return; }
+        if (auth->error() != QNetworkReply::NoError) {
+            const QString why = describeError(auth);
+            if (!Servers::noAnswer(auth)) { fail(why); return; }
+            setStatus(QStringLiteral("The server isn't answering; trying its other addresses…"));
+            Servers::instance()->recover(XtreamParser::apiUrl(c).toString(), [this, gen, why, c](bool switched) {
+                if (gen != m_generation) return;
+                if (switched) loadXtream(c.server, c.username, c.password, c.output); else fail(why);
+            });
+            return;
+        }
         const auto a = XtreamParser::parseAuth(auth->readAll());
         if (!a.ok) { fail(a.message); return; }
 

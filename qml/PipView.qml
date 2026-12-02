@@ -43,7 +43,7 @@ Item {
     function start() {
         if (index < 0) { close(); return }
         error = ""
-        video.play(info.url, info.userAgent || "", info.referrer || "")
+        video.play(Servers.route(info.url), info.userAgent || "", info.referrer || "")
         flash()
     }
     function flash() { label.shown = true; labelTimer.restart() }

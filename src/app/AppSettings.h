@@ -54,6 +54,8 @@ class AppSettings : public QObject
     // The active playlist's: what Relay calls itself to the provider (empty =
     // the default), and minutes to move every guide listing by.
     Q_PROPERTY(QString userAgent READ userAgent WRITE setUserAgent NOTIFY sourceChanged)
+    // The provider's other addresses for this playlist (one per line or comma), and which one is in use.
+    Q_PROPERTY(QString backupServers READ backupServers WRITE setBackupServers NOTIFY sourceChanged)
     Q_PROPERTY(int guideOffsetMinutes READ guideOffsetMinutes WRITE setGuideOffsetMinutes NOTIFY sourceChanged)
     // [{id, name, type, detail, active}] in the user's order.
     Q_PROPERTY(QVariantList playlists READ playlists NOTIFY playlistsChanged)
@@ -175,6 +177,15 @@ public:
     void setPlaylistRefreshHours(int v);
     QString userAgent() const { return userAgentFor(m_active); }
     QString userAgentFor(const QString &id) const;
+    QString backupServers() const { return backupServersFor(m_active); }
+    QString backupServersFor(const QString &id) const;
+    void setBackupServers(const QString &v);
+    void setBackupServersFor(const QString &id, const QString &v);
+    static QStringList splitServers(const QString &v);
+    int serverIndex(const QString &id) const;
+    void setServerIndex(const QString &id, int index);
+    // The address the playlist itself names (an Xtream server, or the M3U link's).
+    QString primaryServer(const QString &id) const;
     void setUserAgent(const QString &v);
     int guideOffsetMinutes() const;
     void setGuideOffsetMinutes(int v);

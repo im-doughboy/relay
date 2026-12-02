@@ -523,6 +523,7 @@ void Session::onLoaded(const PlaylistResult &result)
         if (!m_pendingGuide.isEmpty()) m_settings->setEpgOverride(m_pendingGuide);
         m_settings->setUserAgent(m_pendingUserAgent);
         m_pendingUserAgent.clear();
+        m_settings->setBackupServers(std::exchange(m_pendingBackups, QString()));
         m_pendingNew = false;
     }
     if (m_pending == Pending::M3u) m_settings->saveM3u(m_pendingA);

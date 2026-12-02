@@ -1,6 +1,8 @@
 #include "app/AppSettings.h"
 #include "VodService.h"
 
+#include "app/Servers.h"
+
 #include <QDateTime>
 
 #include "app/Log.h"
@@ -680,7 +682,7 @@ QNetworkReply *VodService::get(const QString &action, const QString &extra)
         q.addQueryItem(extra.left(eq), extra.mid(eq + 1));
         url.setQuery(q);
     }
-    QNetworkRequest req(url);
+    QNetworkRequest req(QUrl(Servers::instance()->route(url.toString())));
     req.setHeader(QNetworkRequest::UserAgentHeader,
                   AppSettings::effectiveUserAgent());
     req.setTransferTimeout(kTimeoutMs);

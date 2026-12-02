@@ -146,6 +146,7 @@ FocusScope {
             macField.text = p.kind === "portal" ? p.mac : ""
             epgField.text = p.epg || ""      // More options on the phone
             uaField.text = p.ua || ""
+            backupField.text = p.backups || ""
             Session.clearError()
             root.phoneSent = true
             root.phoneLoading = false
@@ -205,6 +206,7 @@ FocusScope {
         const output = hlsToggle.checked ? "m3u8" : "ts"
         if (!editing) {
             Session.setPendingUserAgent(uaField.text)
+            Session.setPendingBackupServers(backupField.text)
             if (mode === 0) Session.addNewM3u(nameField.text, m3uField.text, epgField.text)
             else if (mode === 2) Session.addNewXtream(nameField.text, portalField.text, macField.text, "", "portal", epgField.text)
             else Session.addNewXtream(nameField.text, serverField.text, userField.text, passField.text, output, epgField.text)
@@ -213,6 +215,7 @@ FocusScope {
         if (nameField.text.trim().length) Settings.renamePlaylist(Settings.activeId, nameField.text)
         Settings.epgOverride = epgField.text
         Settings.userAgent = uaField.text
+        Settings.backupServers = backupField.text
         if (mode === 0) Session.addM3u(m3uField.text)
         else if (mode === 2) Session.addXtream(portalField.text, macField.text, "", "portal")
         else Session.addXtream(serverField.text, userField.text, passField.text, output)
@@ -220,7 +223,7 @@ FocusScope {
     function startNewPlaylist() {
         newPlaylist = true
         Session.clearError()
-        nameField.text = m3uField.text = serverField.text = userField.text = passField.text = epgField.text = uaField.text = ""
+        nameField.text = m3uField.text = serverField.text = userField.text = passField.text = epgField.text = uaField.text = backupField.text = ""
         portalField.text = macField.text = ""
         hlsToggle.checked = false
         mode = 0
@@ -253,6 +256,7 @@ FocusScope {
         hlsToggle.checked = Settings.xtreamOutput === "m3u8"
         epgField.text = Settings.epgOverride
         uaField.text = Settings.userAgent
+        backupField.text = Settings.backupServers.split("\n").join(", ")
         backupStatus = ""
         confirmRestore = ""
         Qt.callLater(focusStart)
@@ -777,6 +781,22 @@ FocusScope {
                 label: qsTr("User agent — optional")
                 placeholder: qsTr("Leave empty unless your provider asks for a particular one")
                 onAccepted: root.submit()
+            }
+            FieldInput {
+                id: backupField
+                visible: root.mode !== 2
+                width: card.width
+                label: qsTr("Backup server addresses — optional, separated by commas")
+                placeholder: qsTr("Your provider's other addresses, used when this one doesn't answer")
+                onAccepted: root.submit()
+            }
+            Text {
+                visible: !root.newPlaylist && Servers.current(Settings.activeId) > 0 && (Settings.backupServers, true)
+                width: card.width
+                wrapMode: Text.Wrap
+                text: qsTr("Using backup address %1: the playlist's own didn't answer.").arg(Servers.current(Settings.activeId))
+                color: Theme.accent
+                font.pixelSize: Theme.fontSmall
             }
 
             // Status / error line

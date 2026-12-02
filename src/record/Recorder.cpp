@@ -1,6 +1,8 @@
 #include "app/AppSettings.h"
 #include "Recorder.h"
 
+#include "app/Servers.h"
+
 #include <QCoreApplication>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
@@ -33,7 +35,7 @@ Recorder::~Recorder()
 
 QNetworkReply *Recorder::get(const QUrl &url)
 {
-    QNetworkRequest req(url);
+    QNetworkRequest req(QUrl(Servers::instance()->route(url.toString())));
     req.setHeader(QNetworkRequest::UserAgentHeader,
                   m_userAgent.isEmpty() ? AppSettings::effectiveUserAgent()
                                         : m_userAgent);

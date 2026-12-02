@@ -1,5 +1,7 @@
 #include "EpgService.h"
 
+#include "app/Servers.h"
+
 #include "EpgMatcher.h"
 #include "EpgStore.h"
 #include "XmltvParser.h"
@@ -220,7 +222,7 @@ void EpgService::fetchNext(quint64 gen, const QStringList &sources, int index, Q
     m_downloads.push_back(std::move(file));
 
     setState(true, tr("Downloading guide%1…").arg(which));
-    QNetworkRequest req(qurl);
+    QNetworkRequest req(QUrl(Servers::instance()->route(qurl.toString())));
     req.setHeader(QNetworkRequest::UserAgentHeader,
                   AppSettings::effectiveUserAgent());
     req.setTransferTimeout(kTimeoutMs);

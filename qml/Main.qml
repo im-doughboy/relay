@@ -313,6 +313,8 @@ Window {
         audioDelayMs: Settings.audioDelayMs
         defaultUserAgent: Settings.userAgent
         onPlaybackError: (message) => {
+            // No answer at all: perhaps the provider's address is down (its backups: Servers).
+            if (video.httpStatus === 0) Servers.check(Player.vodActive ? Player.vod.url || "" : Player.castSource().url || "")
             // Another copy carries on (a channel's, or a movie's or episode's).
             win.lastError = message
             if (Cast.active) { win.playbackError = message; return }
@@ -370,6 +372,19 @@ Window {
             if (Cast.active) out.push(here || Settings.activeId)
             if (pip.active) out.push(Settings.activeId)
             return out
+        }
+    }
+
+    // A provider's address didn't answer and another one does: say so, and
+    // play what was on from there.
+    Connections {
+        target: Servers
+        function onSwitched(id, name, index) {
+            toast.show(index === 0 ? qsTr("%1 answers on its own address again").arg(name)
+                                   : qsTr("%1's address isn't answering · using backup address %2").arg(name).arg(index))
+            if (Cast.active || id !== Settings.activeId) return
+            if (Player.vodActive) Player.playVod(Object.assign({}, Player.vod, { start: video.position > 0 ? video.position : Player.vod.start }))
+            else if (Player.hasChannel) Player.retry()
         }
     }
 
@@ -504,7 +519,7 @@ Window {
             // A movie that went straight to the TV (no copy here): carry on here.
             if (Player.vodActive && win.vodOnTv && !video.vod) {
                 win.vodOnTv = false
-                video.playVod(Player.vod.url, Math.max(0, Cast.position - 3))
+                video.playVod(Servers.route(Player.vod.url), Math.max(0, Cast.position - 3))
                 toast.show(problem ? problem + " · " + qsTr("carrying on here") : qsTr("Casting stopped · carrying on here"), problem.length > 0)
                 return
             }
@@ -567,7 +582,7 @@ Window {
         function onPlayRequested(url, userAgent, referrer) {
             win.playbackError = ""
             stallTimer.again(8000)
-            video.play(url, userAgent, referrer)
+            video.play(Servers.route(url), userAgent, referrer)
             infoBar.show()
         }
         function onNumberNotFound(number) { toast.show(qsTr("No channel %1").arg(number), true) }
@@ -587,7 +602,7 @@ Window {
                 return
             }
             win.vodOnTv = false
-            video.playVod(url, start)
+            video.playVod(Servers.route(url), start)
         }
         function onStopRequested() { video.stop() }
         // Casting a channel: the next channel goes to the TV too.

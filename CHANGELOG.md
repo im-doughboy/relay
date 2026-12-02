@@ -33,6 +33,9 @@ under **What's new** when it offers the update. Write it for the people using Re
   without it, so write it down: Relay can't recover it. Backups from before still restore.
 - **Subscription warning:** three days before an Xtream account ends, and once a day until it's
   renewed, a card in the corner says so. Back (or ✕) closes it for the day; on a TV it also goes by itself. Settings → Playlist shows the date.
+- **Backup server addresses:** Settings → Playlist (or More options on the phone) takes your
+  provider's other addresses. When the one in use doesn't answer, Relay finds one that does, says so,
+  and carries on from it: the playlist, guide, movies, channels and recordings.
 - **Report a problem:** Settings → Updates, backup & help saves a report (version, system, a few settings
   and the masked log) and opens a filled-in GitHub issue to attach it to. On the TV, scan the code and
   do both on your phone. Relay sends nothing by itself.

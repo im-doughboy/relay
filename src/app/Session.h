@@ -85,6 +85,7 @@ public:
     Q_INVOKABLE void setGuideOffset(int globalIndex, int minutes);
     // The user agent typed for a playlist that's being added ("" = none).
     Q_INVOKABLE void setPendingUserAgent(const QString &ua);
+    Q_INVOKABLE void setPendingBackupServers(const QString &servers) { m_pendingBackups = servers; }
     Q_INVOKABLE void applyGuideSettings();   // after the guide settings change
 
 signals:
@@ -120,7 +121,7 @@ private:
     Pending m_pending = Pending::None;
     QString m_pendingA, m_pendingB, m_pendingC, m_pendingD;
     bool m_pendingNew = false;
-    QString m_pendingName, m_pendingGuide, m_pendingTuneKey, m_pendingUserAgent;
+    QString m_pendingName, m_pendingGuide, m_pendingTuneKey, m_pendingUserAgent, m_pendingBackups;
     UserLibrary *m_library = nullptr;
     ScheduleService *m_schedule = nullptr;
     QString m_dataDir;

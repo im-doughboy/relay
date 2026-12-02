@@ -131,6 +131,7 @@
           <div class="fields">
             <label>Guide (EPG) address, if the provider gave one<input class="field" id="pEpg" inputmode="url" placeholder="Leave empty to use the playlist's own guide" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
             <label>User agent, only if the provider asks for one<input class="field" id="pUa" placeholder="Leave empty unless the provider asks" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+            <label>Backup server addresses, if the provider gave others<input class="field" id="pBackups" inputmode="url" placeholder="http://other.example:8080, …" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
           </div>
         </details>
         <div class="error" id="pErr"></div>
@@ -375,7 +376,7 @@
   function provider() {
     const v = (id) => $(id).value.trim();
     return { kind, name: v("pName"), server: v("pServer"), user: v("pUser"), pass: $("pPass").value,
-             link: v("pLink"), portal: v("pPortal"), mac: v("pMac"), output, epg: v("pEpg"), ua: v("pUa") };
+             link: v("pLink"), portal: v("pPortal"), mac: v("pMac"), output, epg: v("pEpg"), ua: v("pUa"), backups: v("pBackups") };
   }
   function missing(body) {
     const need = kind === "xtream" ? ["server", "user", "pass"] : kind === "m3u" ? ["link"] : ["portal", "mac"];

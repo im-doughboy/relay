@@ -28,6 +28,8 @@
 #include "app/PhoneRemote.h"
 #include "app/Report.h"
 #include "app/Subscriptions.h"
+#include "app/Servers.h"
+#include "sources/PlaylistService.h"
 #ifdef RELAY_HAVE_SDL
 # ifndef SDL_MAIN_HANDLED
 #  define SDL_MAIN_HANDLED
@@ -651,6 +653,91 @@ private slots:
         QVERIFY(!ended.ok && ended.until.isValid());
         QSettings().remove("playlists");
         QSettings().remove("subscriptions");
+    }
+
+    // Backup server addresses: every address goes to the one that works.
+    void backup_servers()
+    {
+        QCOMPARE(Servers::origin("HTTP://Main.Example/get.php?x=1"), QString("http://main.example:80"));
+        QCOMPARE(Servers::origin("https://u:p@a.example:8443?x"), QString("https://a.example:8443"));
+        QCOMPARE(Servers::originOrEmpty("backup.example:8080"), QString("http://backup.example:8080"));
+        QCOMPARE(AppSettings::splitServers(" a.example:1, b.example:2\nb.example:2 ;c.example "), QStringList({"a.example:1", "b.example:2", "c.example"}));
+
+        // One that answers, one that doesn't.
+        QTcpServer alive;
+        QVERIFY(alive.listen(QHostAddress::LocalHost));
+        QTcpServer gone;
+        QVERIFY(gone.listen(QHostAddress::LocalHost));
+        const quint16 deadPort = gone.serverPort();
+        gone.close();
+        const QString dead = QStringLiteral("http://127.0.0.1:%1").arg(deadPort);
+        const QString good = QStringLiteral("http://127.0.0.1:%1").arg(alive.serverPort());
+
+        Servers s;
+        s.setProbeTimeout(1500);
+        QSignalSpy switched(&s, &Servers::switched);
+        s.setPlaylist("p1", "Main", dead, {"localhost:1", good}, 0);
+        QCOMPARE(s.current("p1"), 0);
+        QCOMPARE(s.route(dead + "/live/u/p/1.ts?x=1"), dead + "/live/u/p/1.ts?x=1");
+        QCOMPARE(s.route("http://elsewhere.example/a.ts"), QString("http://elsewhere.example/a.ts"));
+        bool result = false, called = false;
+        s.recover(dead + "/get.php", [&](bool r) { result = r; called = true; });
+        QTRY_VERIFY_WITH_TIMEOUT(called, 8000);
+        QVERIFY(result);
+        QCOMPARE(s.current("p1"), 2);
+        QCOMPARE(switched.count(), 1);
+        QCOMPARE(switched.first().at(2).toInt(), 2);
+        // Everything after the address stays as it was.
+        QCOMPARE(s.route(dead + "/live/u/p/1.ts?x=1"), good + "/live/u/p/1.ts?x=1");
+        QCOMPARE(s.route(QString(dead).replace("http://127.0.0.1", "http://u:p@127.0.0.1") + "/m.mkv"), good + "/m.mkv");
+        // The one in use answers: it's something else; nothing changes.
+        called = false;
+        QTest::qWait(3100);   // (not again at once)
+        s.recover(good + "/x", [&](bool r) { result = r; called = true; });
+        QTRY_VERIFY_WITH_TIMEOUT(called, 8000);
+        QVERIFY(!result);
+        QCOMPARE(s.current("p1"), 2);
+        // Not one of its addresses, or only one address: nothing to do.
+        called = false;
+        s.recover("http://elsewhere.example/x", [&](bool r) { result = r; called = true; });
+        QTRY_VERIFY(called);
+        QVERIFY(!result);
+        s.setPlaylist("p1", "Main", dead, {}, 0);
+        QCOMPARE(s.current("p1"), -1);
+        QCOMPARE(s.route(dead + "/a"), dead + "/a");
+
+        // A playlist whose own address is down loads from its backup, and says so.
+        QSettings().remove("playlists");
+        AppSettings settings;
+        settings.saveM3u(dead + "/get.php?username=u&password=p&type=m3u_plus");
+        settings.setBackupServers(good);
+        QCOMPARE(settings.backupServers(), good);
+        QCOMPARE(Servers::originOrEmpty(settings.primaryServer(settings.activeId())), Servers::origin(dead));
+        auto serve = [&alive] {
+          while (QTcpSocket *c = alive.nextPendingConnection()) {   // (the probes' too)
+            connect(c, &QTcpSocket::readyRead, c, [c] {
+                if (!c->peek(65536).contains("\r\n\r\n")) return;
+                const QByteArray head = c->readAll();
+                const QByteArray body = head.startsWith("GET /get.php?username=u&password=p") ? "#EXTM3U\n#EXTINF:-1,One\nhttp://x/1.ts\n" : "";
+                c->write("HTTP/1.1 " + QByteArray(body.isEmpty() ? "404 No" : "200 OK") + "\r\nContent-Length: " + QByteArray::number(body.size()) + "\r\nConnection: close\r\n\r\n" + body);
+                c->disconnectFromHost();
+            });
+          }
+        };
+        connect(&alive, &QTcpServer::newConnection, this, serve);
+        serve();
+        Servers *global = Servers::instance();
+        global->setProbeTimeout(1500);
+        global->setPlaylist(settings.activeId(), "Main", settings.primaryServer(settings.activeId()), AppSettings::splitServers(settings.backupServers()), 0);
+        PlaylistService loader;
+        QSignalSpy loaded(&loader, &PlaylistService::loaded), failed(&loader, &PlaylistService::failed);
+        loader.loadM3u(settings.m3uLocation());
+        QTRY_VERIFY_WITH_TIMEOUT(loaded.count() + failed.count() > 0, 15000);
+        QVERIFY2(failed.isEmpty(), failed.isEmpty() ? "" : qPrintable(failed.first().first().toString()));
+        QCOMPARE(loaded.first().first().value<PlaylistResult>().channels.size(), 1);
+        QCOMPARE(global->current(settings.activeId()), 1);
+        global->removeOthers({});
+        QSettings().remove("playlists");
     }
 
     void xtream_auth()

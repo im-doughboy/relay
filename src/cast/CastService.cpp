@@ -1,5 +1,7 @@
 #include "CastService.h"
 
+#include "app/Servers.h"
+
 #include "sources/PortalClient.h"
 #ifdef RELAY_HAVE_LIBAV
 #include "Remuxer.h"
@@ -74,7 +76,7 @@ void CastService::start(const QString &deviceId, const QVariantMap &source)
 {
     const auto it = m_discovery->devices().constFind(deviceId);
     if (it == m_discovery->devices().constEnd()) { emit message(tr("That device isn't around any more · scan again"), true); return; }
-    const QString url = source.value(QStringLiteral("url")).toString();
+    const QString url = Servers::instance()->route(source.value(QStringLiteral("url")).toString());
     if (url.isEmpty()) { emit message(tr("Nothing to cast"), true); return; }
 
     // Another device: let go of the one before.

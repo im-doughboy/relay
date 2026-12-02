@@ -389,9 +389,9 @@ FocusScope {
                     error = ""
                     if (!canPlay) { video.stop(); return }
                     const c = root.tileInfo(pid, key)
-                    if (isVod) { vodPlaying = root.vodItems[key]; video.playVod(c.url, vodPlaying.start || 0); return }
+                    if (isVod) { vodPlaying = root.vodItems[key]; video.playVod(Servers.route(c.url), vodPlaying.start || 0); return }
                     vodPlaying = null
-                    if (c.url) video.play(c.url, c.userAgent, c.referrer)
+                    if (c.url) video.play(Servers.route(c.url), c.userAgent, c.referrer)
                 }
                 // A movie or episode: where it got to goes to Continue watching.
                 property var vodPlaying: null

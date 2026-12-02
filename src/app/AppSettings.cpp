@@ -477,6 +477,48 @@ QString AppSettings::userAgentFor(const QString &id) const
     return id.isEmpty() ? QString() : m_s.value(key(id, "userAgent")).toString();
 }
 
+QString AppSettings::backupServersFor(const QString &id) const
+{
+    return id.isEmpty() ? QString() : m_s.value(key(id, "backupServers")).toString();
+}
+
+QStringList AppSettings::splitServers(const QString &v)
+{
+    QStringList out;
+    for (QString a : v.split(QRegularExpression(QStringLiteral("[\\s,;]+")), Qt::SkipEmptyParts))
+        if (!out.contains(a)) out << a;
+    return out;
+}
+
+void AppSettings::setBackupServersFor(const QString &id, const QString &v)
+{
+    if (id.isEmpty()) return;
+    const QString tidy = splitServers(v).join(QLatin1Char('\n'));
+    if (tidy == backupServersFor(id)) return;
+    if (tidy.isEmpty()) m_s.remove(key(id, "backupServers"));
+    else m_s.setValue(key(id, "backupServers"), tidy);
+    m_s.remove(key(id, "serverIndex"));   // start again from its own
+    emit sourceChanged();
+}
+
+void AppSettings::setBackupServers(const QString &v) { setBackupServersFor(m_active, v); }
+
+int AppSettings::serverIndex(const QString &id) const { return m_s.value(key(id, "serverIndex"), 0).toInt(); }
+
+void AppSettings::setServerIndex(const QString &id, int index)
+{
+    if (index <= 0) m_s.remove(key(id, "serverIndex"));
+    else m_s.setValue(key(id, "serverIndex"), index);
+}
+
+QString AppSettings::primaryServer(const QString &id) const
+{
+    const Source s = source(id);
+    if (s.type == QLatin1String("xtream")) return s.output == QLatin1String("portal") ? QString() : s.server;
+    const QUrl u = QUrl::fromUserInput(s.m3u.trimmed());
+    return u.isLocalFile() || u.host().isEmpty() ? QString() : u.adjusted(QUrl::RemovePath | QUrl::RemoveQuery | QUrl::RemoveFragment | QUrl::RemoveUserInfo).toString();
+}
+
 void AppSettings::setUserAgent(const QString &v)
 {
     if (m_active.isEmpty() || v.trimmed() == userAgent()) return;

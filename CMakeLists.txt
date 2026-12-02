@@ -83,6 +83,7 @@ add_library(relay_core STATIC
     src/app/Log.h                  src/app/Log.cpp
     src/app/Report.h             src/app/Report.cpp
     src/app/Subscriptions.h      src/app/Subscriptions.cpp
+    src/app/Servers.h            src/app/Servers.cpp
     src/app/UserLibrary.h          src/app/UserLibrary.cpp
     src/app/SecretStore.h          src/app/SecretStore.cpp
     src/app/Parental.h             src/app/Parental.cpp
