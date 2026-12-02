@@ -16,6 +16,8 @@
 #include <QtConcurrentRun>
 
 #include <algorithm>
+#include <atomic>
+#include <cstdlib>
 #include <cstdio>
 
 namespace {
@@ -172,8 +174,14 @@ void rebuildHidden()
                                                   QRegularExpression::CaseInsensitiveOption | QRegularExpression::UseUnicodePropertiesOption);
 }
 
+// Relay is ending (exit(), --version say): what redact() uses may be gone, so
+// nothing more is written.
+std::atomic<bool> g_ending{false};
+void ending() { g_ending = true; }
+
 void handler(QtMsgType type, const QMessageLogContext &, const QString &msg)
 {
+    if (g_ending) return;
     // Providers often list channel logos that no longer exist; one line per
     // missing logo would bury everything useful.
     if (msg.contains(QLatin1String("Error transferring")) && msg.contains(QLatin1String("QQuickImage"))) return;
@@ -206,6 +214,11 @@ namespace Log {
 
 void install(const QString &dataDir)
 {
+    // Everything redact() keeps is made now, so that ending() (registered
+    // after) runs before any of it is cleaned up at exit.
+    redact(QStringLiteral("x http://a.example/b.php?action=c&u=1 d@e.example user=f 10.1.2.3 00:11:22:33:44:55 C:/Users/g /home/h Bearer i"));
+    resetHidden();
+    std::atexit(ending);
     {
         QMutexLocker lock(&g_hiddenMutex);
         hideAccount();
