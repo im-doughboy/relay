@@ -1533,6 +1533,14 @@ Window {
 
     // A new version (Settings → Updates has the same).
     UpdateBanner { z: 24; suppressed: win.showSetup }
+    SubscriptionBanner { id: subscriptionBanner; z: 24; suppressed: win.showSetup || win.dialogOpen }
+    // Back (a remote's, a controller's B, Esc) closes it first, whatever has the keys.
+    Shortcut {
+        sequences: ["Esc", "Back"]
+        context: Qt.WindowShortcut
+        enabled: subscriptionBanner.visible
+        onActivated: subscriptionBanner.close()
+    }
 
     SetupScreen {
         id: setupScreen

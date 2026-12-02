@@ -27,6 +27,7 @@
 #include "app/Gamepads.h"
 #include "app/PhoneRemote.h"
 #include "app/Report.h"
+#include "app/Subscriptions.h"
 #ifdef RELAY_HAVE_SDL
 # ifndef SDL_MAIN_HANDLED
 #  define SDL_MAIN_HANDLED
@@ -376,7 +377,7 @@ private slots:
                 const QString user = q.queryItemValue("username"), action = q.queryItemValue("action");
                 QByteArray status = "200 OK", body;
                 if (url.path() == "/player_api.php" && action.isEmpty()) {
-                    if (user == "good") body = R"({"user_info":{"auth":1,"status":"Active","exp_date":"1893456000","max_connections":"2"},"server_info":{}})";
+                    if (user == "good") body = R"({"user_info":{"auth":1,"status":"Active","exp_date":"1893499200","max_connections":"2"},"server_info":{}})";
                     else if (user == "old") body = R"({"user_info":{"auth":1,"status":"Expired","exp_date":"1700000000"}})";
                     else if (user == "banned") body = R"({"user_info":{"auth":1,"status":"Banned"}})";
                     else body = R"({"user_info":{"auth":0}})";
@@ -607,6 +608,49 @@ private slots:
         for (const QString &s : {body, text}) QVERIFY(!s.contains("secret", Qt::CaseInsensitive));
         QVERIFY(!report.saveTo(dir.filePath("no/such/folder/x.txt")).isEmpty());
         QSettings().remove("playlists");
+    }
+
+    // Subscription warning: from three days before, once a day.
+    void subscription_warning()
+    {
+        const QDate today(2026, 12, 1);
+        int days = 99;
+        using K = Subscriptions::Known;
+        QVERIFY(!Subscriptions::dueOn(K{today.addDays(4), false}, today, &days));
+        QVERIFY(Subscriptions::dueOn(K{today.addDays(3), false}, today, &days)); QCOMPARE(days, 3);
+        QVERIFY(Subscriptions::dueOn(K{today, false}, today, &days)); QCOMPARE(days, 0);
+        QVERIFY(Subscriptions::dueOn(K{today.addDays(-2), true}, today, &days)); QCOMPARE(days, -2);
+        QVERIFY(Subscriptions::dueOn(K{QDate(), true}, today, &days)); QCOMPARE(days, -1);
+        QVERIFY(!Subscriptions::dueOn(K{QDate(), false}, today, &days));   // the server doesn't say
+
+        QSettings().remove("playlists");
+        QSettings().remove("subscriptions");
+        AppSettings settings;
+        const QString a = settings.createPlaylist(QStringLiteral("Main")), b = settings.createPlaylist(QStringLiteral("Spare"));
+        Subscriptions subs(&settings);
+        QSignalSpy changed(&subs, &Subscriptions::changed);
+        subs.setKnown(a, K{QDate::currentDate().addDays(2), false});
+        subs.setKnown(b, K{QDate::currentDate().addDays(40), false});
+        QCOMPARE(subs.due().size(), 1);
+        const QVariantMap d = subs.due().first().toMap();
+        QCOMPARE(d.value("name").toString(), QString("Main"));
+        QCOMPARE(d.value("days").toInt(), 2);
+        QVERIFY(subs.untilText(a).contains("in 2 days"));
+        QVERIFY(subs.untilText(b).contains("in 40 days"));
+        subs.dismiss(a);                       // not again today
+        QVERIFY(subs.due().isEmpty());
+        QSettings().setValue("subscriptions/said/" + a, QDate::currentDate().addDays(-1));
+        QCOMPARE(subs.due().size(), 1);        // tomorrow it's said again
+        subs.setKnown(a, K{QDate::currentDate().addDays(365), false});   // renewed
+        QVERIFY(subs.due().isEmpty());
+        QVERIFY(changed.count() >= 4);
+        subs.setKnown(b, K{QDate::currentDate().addDays(-1), true});   // ended: said first
+        QCOMPARE(subs.due().first().toMap().value("name").toString(), QString("Spare"));
+        // What the server says.
+        const ProviderTest::Account ended = ProviderTest::account(R"({"user_info":{"auth":1,"status":"Expired","exp_date":"1764547200"}})");
+        QVERIFY(!ended.ok && ended.until.isValid());
+        QSettings().remove("playlists");
+        QSettings().remove("subscriptions");
     }
 
     void xtream_auth()

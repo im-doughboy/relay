@@ -74,7 +74,7 @@ Done when:
 | Logs without logins | Mask usernames, passwords, tokens, server names and the user's account name in `relay.log`. (Done: a real session's log checked on the TV.) |
 | Report a problem | Save the masked log with version, system and a few settings, and open a filled-in GitHub issue. On the TV through the phone page. (Done: tried on the TV; the PC's window not yet looked at.) |
 | Encrypted backups | Lock `.relaybackup` files with a passphrase (AES-256-GCM). (Done: tried on the TV; the PC's window not yet looked at.) |
-| Subscription warning | A reminder 3 days before an Xtream account ends. |
+| Subscription warning | A reminder 3 days before an Xtream account ends. (Done: tried on the TV.) |
 | Backup server addresses | A playlist can have its provider's other addresses; when one is down, Relay tries the next and says so. |
 | Channel health check | Check a group's channels and mark each working, slow or not working, so dead ones can be hidden; failover uses what it learns. |
 | Downloads for Mac and Linux | Ready-made builds from GitHub's builds: a signed Mac app and a Linux AppImage. |

@@ -7,7 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
 find_package(Qt6 6.4 REQUIRED COMPONENTS
-    Core Gui Quick QuickControls2 Network Concurrent OpenGL Sql)
+    Core Gui Quick QuickControls2 Network Concurrent OpenGL Sql GuiPrivate)
 find_package(ZLIB REQUIRED)
 find_package(OpenSSL REQUIRED COMPONENTS Crypto)   # locked backups
 
@@ -82,6 +82,7 @@ add_library(relay_core STATIC
     src/cast/CastService.h        src/cast/CastService.cpp
     src/app/Log.h                  src/app/Log.cpp
     src/app/Report.h             src/app/Report.cpp
+    src/app/Subscriptions.h      src/app/Subscriptions.cpp
     src/app/UserLibrary.h          src/app/UserLibrary.cpp
     src/app/SecretStore.h          src/app/SecretStore.cpp
     src/app/Parental.h             src/app/Parental.cpp
@@ -108,7 +109,7 @@ add_library(relay_core STATIC
 )
 target_include_directories(relay_core PUBLIC src)
 target_link_libraries(relay_core PUBLIC
-    Qt6::Core Qt6::Gui Qt6::Quick Qt6::Network Qt6::Concurrent Qt6::OpenGL Qt6::Sql
+    Qt6::Core Qt6::Gui Qt6::GuiPrivate Qt6::Quick Qt6::Network Qt6::Concurrent Qt6::OpenGL Qt6::Sql
     ZLIB::ZLIB OpenSSL::Crypto mpv_lib)
 # System credential store for the playlist login (SecretStore).
 # The phone remote's page.
@@ -223,6 +224,7 @@ set(RELAY_QML_FILES
     qml/PinDialog.qml
     qml/BackupOffer.qml
     qml/ReportOffer.qml
+    qml/SubscriptionBanner.qml
     qml/StillWatching.qml
     qml/PlaylistPicker.qml
     qml/Icons.qml
@@ -291,4 +293,7 @@ if(RELAY_BUILD_TESTS)
     add_executable(test_epg tests/test_epg.cpp)
     target_link_libraries(test_epg PRIVATE relay_core Qt6::Test)
     add_test(NAME test_epg COMMAND test_epg)
+    add_executable(test_gui tests/test_gui.cpp)
+    target_link_libraries(test_gui PRIVATE relay_core Qt6::Test)
+    add_test(NAME test_gui COMMAND test_gui)
 endif()

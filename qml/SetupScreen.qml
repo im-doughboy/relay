@@ -822,6 +822,8 @@ FocusScope {
                     anchors.verticalCenter: parent.verticalCenter
                     wrapMode: Text.Wrap
                     text: qsTr("Playlist: ") + Session.summary
+                          + ((Subscriptions.due, Subscriptions.untilText(Settings.activeId)).length
+                             ? " · " + Subscriptions.untilText(Settings.activeId) : "")
                     color: Theme.textSecondary
                     font.pixelSize: Theme.fontSmall
                 }

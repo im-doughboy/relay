@@ -11,6 +11,7 @@
 #include "app/Gamepads.h"
 #include "app/PhoneRemote.h"
 #include "app/Report.h"
+#include "app/Subscriptions.h"
 #include "vod/Previews.h"
 #include "vod/Trailers.h"
 #include "cast/CastService.h"
@@ -306,6 +307,7 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Updates", updates);
     auto *report = new Report(settings, updates->repository(), &app);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Report", report);
+    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Subscriptions", new Subscriptions(settings, &app));
     // Remotes, game controllers and the phone remote all come in here.
     auto *remote = new RemoteInput(&app);
     app.installEventFilter(remote);

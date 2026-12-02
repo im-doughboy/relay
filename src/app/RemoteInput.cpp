@@ -4,6 +4,7 @@
 #include <QGuiApplication>
 #include <QHash>
 #include <QKeyEvent>
+#include <qpa/qwindowsysteminterface.h>
 #include <QMouseEvent>
 #include <QQuickItem>
 #include <QQuickWindow>
@@ -77,11 +78,12 @@ void RemoteInput::sendKey(int key, int modifiers)
     }
     if (!w) return;
     w->requestActivate();
+    // As if from the keyboard, shortcuts first (Back closing a notice,
+    // whatever has the keys); not straight to the window, which skips them.
     const auto mods = Qt::KeyboardModifiers(modifiers);
-    QKeyEvent press(QEvent::KeyPress, key, mods);
-    QKeyEvent release(QEvent::KeyRelease, key, mods);
-    QCoreApplication::sendEvent(w, &press);
-    QCoreApplication::sendEvent(w, &release);
+    using Wsi = QWindowSystemInterface;
+    Wsi::handleKeyEvent<Wsi::SynchronousDelivery>(w, QEvent::KeyPress, key, mods);
+    Wsi::handleKeyEvent<Wsi::SynchronousDelivery>(w, QEvent::KeyRelease, key, mods);
 }
 
 void RemoteInput::trigger(const QString &name)

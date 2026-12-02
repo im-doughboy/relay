@@ -45,7 +45,7 @@ ProviderTest::Account ProviderTest::account(const QByteArray &answer, const QDat
         return a;
     }
     const qint64 exp = text(info, "exp_date").toLongLong();
-    if (exp > 0) a.until = QDateTime::fromSecsSinceEpoch(exp, QTimeZone::UTC).date();
+    if (exp > 0) a.until = QDateTime::fromSecsSinceEpoch(exp).date();   // the day here
     a.screens = text(info, "max_connections").toInt();
     const QString status = text(info, "status").toLower();
     const QString on = a.until.isValid() ? QLocale().toString(a.until, QLocale::LongFormat) : QString();
