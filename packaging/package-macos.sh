@@ -6,6 +6,11 @@
 # Makes dist/Relay.app (with Qt and mpv inside) and dist/Relay-<version>-macos.dmg.
 # To update, open the new .dmg and drag Relay over the old one; your playlists
 # and settings live in ~/Library and are kept.
+#
+# Signed with a Developer ID and notarized when these are set (the GitHub build
+# takes them from the repository's secrets; see .github/workflows/macos.yml):
+# MACOS_CERTIFICATE (base64 .p12), MACOS_CERTIFICATE_PASSWORD, APPLE_ID,
+# APPLE_TEAM_ID, APPLE_APP_PASSWORD. Otherwise it's signed ad hoc.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -16,7 +21,7 @@ BUILD=build-release
 DIST=$ROOT/dist
 
 cmake -S . -B "$BUILD" -DCMAKE_BUILD_TYPE=Release -DRELAY_BUILD_TESTS=OFF \
-      -DCMAKE_PREFIX_PATH="$QT_PREFIX"
+      -DCMAKE_PREFIX_PATH="$QT_PREFIX" -DOPENSSL_ROOT_DIR="$(brew --prefix openssl@3)"
 cmake --build "$BUILD" -j
 
 rm -rf "$DIST/Relay.app"
@@ -26,9 +31,31 @@ cmake --install "$BUILD" --prefix "$DIST"
 # Qt, QML modules and the Homebrew libraries (mpv and what it uses).
 "$QT_PREFIX/bin/macdeployqt" "$DIST/Relay.app" -qmldir="$ROOT/qml" -always-overwrite
 
-# Changed binaries need signing again to run on Apple silicon (ad hoc: fine for
-# your own Macs; others will need to right-click > Open the first time).
-codesign --force --deep --sign - "$DIST/Relay.app"
+IDENTITY=-
+if [ -n "${MACOS_CERTIFICATE:-}" ]; then
+    # A keychain of its own for the signing certificate, gone afterwards.
+    KEYCHAIN=$RUNNER_TEMP/relay-signing.keychain-db
+    KEYPASS=$(openssl rand -hex 16)
+    echo "$MACOS_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+    security create-keychain -p "$KEYPASS" "$KEYCHAIN"
+    security set-keychain-settings -lut 3600 "$KEYCHAIN"
+    security unlock-keychain -p "$KEYPASS" "$KEYCHAIN"
+    security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -P "$MACOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+    security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYPASS" "$KEYCHAIN" >/dev/null
+    security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+    rm -f "$RUNNER_TEMP/cert.p12"
+    IDENTITY=$(security find-identity -v -p codesigning "$KEYCHAIN" | sed -n 's/.*"\(Developer ID Application:[^"]*\)".*/\1/p' | head -1)
+    [ -n "$IDENTITY" ] || { echo "No Developer ID Application certificate in MACOS_CERTIFICATE"; exit 1; }
+    # Each library and plugin first, then the app (with the hardened runtime notarizing needs).
+    find "$DIST/Relay.app/Contents" -type f \( -name '*.dylib' -o -name '*.so' \) -exec \
+        codesign --force --timestamp --options runtime --sign "$IDENTITY" {} \;
+    find "$DIST/Relay.app/Contents/Frameworks" -maxdepth 1 -name '*.framework' -exec \
+        codesign --force --timestamp --options runtime --sign "$IDENTITY" {} \;
+    codesign --force --timestamp --options runtime --sign "$IDENTITY" "$DIST/Relay.app"
+else
+    # Ad hoc: fine for your own Macs; others need right-click > Open the first time.
+    codesign --force --deep --sign - "$DIST/Relay.app"
+fi
 
 DMG=$DIST/Relay-$VERSION-macos.dmg
 rm -f "$DMG"
@@ -37,4 +64,11 @@ cp -R "$DIST/Relay.app" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
 hdiutil create -volname "Relay $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
 rm -rf "$STAGE"
+
+if [ "$IDENTITY" != "-" ] && [ -n "${APPLE_ID:-}" ]; then
+    codesign --force --timestamp --sign "$IDENTITY" "$DMG"
+    xcrun notarytool submit "$DMG" --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" \
+        --password "$APPLE_APP_PASSWORD" --wait
+    xcrun stapler staple "$DMG"
+fi
 echo "Done: $DMG"

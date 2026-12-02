@@ -7,7 +7,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
 find_package(Qt6 6.4 REQUIRED COMPONENTS
-    Core Gui Quick QuickControls2 Network Concurrent OpenGL Sql GuiPrivate)
+    Core Gui Quick QuickControls2 Network Concurrent OpenGL Sql)
+# Qt's own key handling (RemoteInput); its own package from Qt 6.9, inside Gui before.
+find_package(Qt6 QUIET OPTIONAL_COMPONENTS GuiPrivate)
 find_package(ZLIB REQUIRED)
 find_package(OpenSSL REQUIRED COMPONENTS Crypto)   # locked backups
 

@@ -40,6 +40,9 @@ under **What's new** when it offers the update. Write it for the people using Re
   menu on a TV, choose **Check channels**: Relay tries each one and marks it working, slow or not
   working, then offers to hide the ones that don't work. Live TV pauses while it checks. Switching to a
   working copy goes to working ones first and leaves dead ones for last.
+- **Downloads for Mac and Linux:** each release now has a Mac disk image (Apple silicon) and a Linux
+  AppImage beside the Windows installer. The Mac asks the first time you open Relay (right-click →
+  Open) until it's signed with an Apple Developer ID.
 - **Report a problem:** Settings → Updates, backup & help saves a report (version, system, a few settings
   and the masked log) and opens a filled-in GitHub issue to attach it to. On the TV, scan the code and
   do both on your phone. Relay sends nothing by itself.
