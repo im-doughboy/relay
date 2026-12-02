@@ -9,7 +9,7 @@ name: Linux build
 
 on:
   push:
-    branches: [main, mac-linux-builds]
+    branches: [main]
     tags: ['v*']
     paths-ignore: ['README.md', '**/*.md']
   pull_request:

@@ -16,7 +16,7 @@ name: macOS build
 
 on:
   push:
-    branches: [main, mac-linux-builds]
+    branches: [main]
     tags: ['v*']
     paths-ignore: ['README.md', '**/*.md']
   pull_request:
@@ -32,7 +32,9 @@ permissions:
 
 jobs:
   macos:
-    runs-on: macos-15-intel
+    # Apple silicon: Homebrew has ready-made Qt, mpv and FFmpeg for it (on Intel Macs it
+    # builds 120-odd of them from source, longer than a build may take).
+    runs-on: macos-15
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
