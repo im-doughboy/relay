@@ -76,7 +76,7 @@ Done when:
 | Encrypted backups | Lock `.relaybackup` files with a passphrase (AES-256-GCM). (Done: tried on the TV; the PC's window not yet looked at.) |
 | Subscription warning | A reminder 3 days before an Xtream account ends. (Done: tried on the TV.) |
 | Backup server addresses | A playlist can have its provider's other addresses; when one is down, Relay tries the next and says so. (Done: tried on the TV.) |
-| Channel health check | Check a group's channels and mark each working, slow or not working, so dead ones can be hidden; failover uses what it learns. |
+| Channel health check | Check a group's channels and mark each working, slow or not working, so dead ones can be hidden; failover uses what it learns. (Done: tried on the TV.) |
 | Downloads for Mac and Linux | Ready-made builds from GitHub's builds: a signed Mac app and a Linux AppImage. |
 
 Done when: a dead channel with other copies moves to one within 10 seconds with a notice; a movie

@@ -28,6 +28,7 @@
 #include "player/MpvItem.h"
 #endif
 #include "player/Failover.h"
+#include "player/ChannelHealth.h"
 #include "player/PlayerController.h"
 #include "sources/PlaylistService.h"
 #include "sources/ProviderTest.h"
@@ -255,6 +256,10 @@ int main(int argc, char *argv[])
     // A dead channel carries on from another copy of it.
     auto *failover = new Failover(channels, player, settings, library, others, &app);
     failover->setParental(parental);
+    auto *health = new ChannelHealth(channels, settings, dataDir, &app);
+    channels->setHealthLookup([health](int i) { return health->stateOf(i); });
+    QObject::connect(health, &ChannelHealth::changed, channels, &ChannelModel::healthChanged);
+    failover->setHealthCheck([health](const QString &pid, const QString &key) { return int(health->state(pid, key)); });
     failover->setBusyCheck([schedule](const QString &playlistId) { return schedule->recordingFrom(playlistId); });
 
     // Movies & series from every playlist as one catalogue: the other
@@ -346,6 +351,7 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Parental", parental);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "OtherPlaylists", others);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Failover", failover);
+    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Health", health);
     auto *backup = new Backup(settings, library, dataDir, &app);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Backup", backup);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Activity", new Activity(&app));

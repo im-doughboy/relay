@@ -49,6 +49,7 @@ public:
         FavoriteRole,
         CatchupDaysRole,    // days of archive for catch-up, 0 = none
         LockedRole,         // parental lock on the channel or its group
+        HealthRole,         // the health check's "working", "slow", "dead" or ""
     };
 
     static constexpr int FavoritesGroup = 0;
@@ -124,6 +125,11 @@ public:
     Q_INVOKABLE bool isFavorite(int globalIndex) const;
     Q_INVOKABLE bool toggleFavorite(int globalIndex);        // returns the new state
     Q_INVOKABLE void hideChannel(int globalIndex);
+    void hideChannels(const QVariantList &globalIndexes);   // several, with one rebuild
+    QVector<int> members(int group) const { return group >= 0 && group < m_members.size() ? m_members[group] : QVector<int>(); }
+    // The health check's word for a channel (ChannelHealth); healthChanged() redraws it.
+    void setHealthLookup(std::function<QString(int globalIndex)> lookup) { m_health = std::move(lookup); }
+    void healthChanged();
     Q_INVOKABLE void unhideChannel(const QString &key);
     Q_INVOKABLE void hideGroup(const QString &name);
     Q_INVOKABLE void unhideGroup(const QString &name);
@@ -204,6 +210,7 @@ private:
     QStringList m_recentKeys;                // Recently watched as shown
     QStringList m_groupNames;                // shown: Favorites, All, groups...
     QVector<QVector<int>> m_members;         // per shown group
+    std::function<QString(int)> m_health;
     int m_currentGroup = AllGroup;
 
     UserLibrary *m_library = nullptr;

@@ -9,6 +9,7 @@
 #include "app/Session.h"
 #include "models/ChannelModel.h"
 #include "player/Failover.h"
+#include "player/ChannelHealth.h"
 #include "vod/Previews.h"
 #include "vod/SceneFinder.h"
 #include "player/PlayerController.h"
@@ -737,6 +738,81 @@ private slots:
         QCOMPARE(loaded.first().first().value<PlaylistResult>().channels.size(), 1);
         QCOMPARE(global->current(settings.activeId()), 1);
         global->removeOthers({});
+        QSettings().remove("playlists");
+    }
+
+    // Channel health check: each channel of a group once, marked, and failover goes by it.
+    void channel_health()
+    {
+        using H = ChannelHealth;
+        QCOMPARE(H::judge(404, 0, 100, false), H::Dead);
+        QCOMPARE(H::judge(0, 200 * 1024, 1500, false), H::Working);
+        QCOMPARE(H::judge(0, 200 * 1024, 7000, false), H::Slow);
+        QCOMPARE(H::judge(0, 20 * 1024, 10000, true), H::Slow);
+        QCOMPARE(H::judge(0, 100, 10000, true), H::Dead);
+        QCOMPARE(H::judge(0, 50 * 1024, 300, false), H::Working);   // a short stream that ended
+        QVERIFY(H::isLimit(407) && !H::isLimit(404));
+
+        // A server: one channel streams, one is slow, one is gone, one never answers.
+        QTcpServer server;
+        QVERIFY(server.listen(QHostAddress::LocalHost));
+        QList<QPointer<QTcpSocket>> keep;
+        connect(&server, &QTcpServer::newConnection, this, [&] {
+            while (QTcpSocket *c = server.nextPendingConnection()) {
+                keep << c;
+                connect(c, &QTcpSocket::readyRead, c, [c] {
+                    const QByteArray head = c->readAll();
+                    if (head.contains("GET /good")) {
+                        c->write("HTTP/1.1 200 OK\r\nContent-Type: video/mp2t\r\n\r\n" + QByteArray(200 * 1024, 'G'));
+                    } else if (head.contains("GET /slow")) {
+                        c->write("HTTP/1.1 200 OK\r\n\r\n" + QByteArray(20 * 1024, 'S'));   // and then nothing
+                    } else if (head.contains("GET /list")) {
+                        c->write("HTTP/1.1 200 OK\r\nContent-Type: application/vnd.apple.mpegurl\r\n\r\n#EXTM3U\n#EXTINF:4,\n/good/part.ts\n");
+                        c->disconnectFromHost();
+                    } else if (head.contains("GET /gone")) {
+                        c->write("HTTP/1.1 404 No\r\nContent-Length: 0\r\n\r\n");
+                        c->disconnectFromHost();
+                    }   // /hang: nothing at all
+                });
+            }
+        });
+        const QString base = QStringLiteral("http://127.0.0.1:%1/").arg(server.serverPort());
+        QSettings().remove("playlists");
+        QTemporaryDir dir;
+        AppSettings settings;
+        settings.saveM3u(QStringLiteral("http://one/list.m3u"));
+        UserLibrary lib(dir.filePath("library.json"));
+        ChannelModel model;
+        model.setLibrary(&lib);
+        QByteArray m3u = "#EXTM3U\n";
+        for (const char *n : {"good", "slow", "gone", "hang", "list"})
+            m3u += QByteArray("#EXTINF:-1 group-title=\"News\",") + n + "\n" + base.toUtf8() + n + "\n";
+        model.setPlaylist(M3uParser::parse(m3u));
+        const int news = model.groupIndex(QStringLiteral("News"));
+        QVERIFY(news > 0);
+        {
+            ChannelHealth health(&model, &settings, dir.path());
+            health.setTimes(1500, 2500);
+            model.setHealthLookup([&health](int i) { return health.stateOf(i); });
+            QSignalSpy finished(&health, &ChannelHealth::finished);
+            health.check(news);
+            QVERIFY(health.running());
+            QCOMPARE(health.total(), 5);
+            QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 20000);
+            QCOMPARE(finished.first().at(0).toInt(), 2);   // good, and the HLS one
+            QCOMPARE(finished.first().at(1).toInt(), 1);   // slow
+            QCOMPARE(finished.first().at(2).toInt(), 2);   // gone, hang
+            QCOMPARE(health.stateOf(0), QString("working"));
+            QCOMPARE(health.stateOf(2), QString("dead"));
+            QCOMPARE(model.listGroup(news).size(), 5);
+            QCOMPARE(health.deadIn(news), 2);
+            QCOMPARE(health.hideDead(news), 2);
+            QCOMPARE(model.listGroup(news).size(), 3);
+            QCOMPARE(health.state(settings.activeId(), model.keyAt(0)), ChannelHealth::Working);
+        }
+        // Kept for next time.
+        ChannelHealth again(&model, &settings, dir.path());
+        QCOMPARE(again.state(settings.activeId(), model.keyAt(0)), ChannelHealth::Working);
         QSettings().remove("playlists");
     }
 

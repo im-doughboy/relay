@@ -64,6 +64,7 @@ add_library(relay_core STATIC
     src/models/ChannelModel.h      src/models/ChannelModel.cpp
     src/player/PlayerController.h  src/player/PlayerController.cpp
     src/player/Failover.h          src/player/Failover.cpp
+    src/player/ChannelHealth.h     src/player/ChannelHealth.cpp
     src/sources/ChannelMatch.h     src/sources/ChannelMatch.cpp
     src/player/MpvItem.h           src/player/MpvItem.cpp
     src/app/AppSettings.h          src/app/AppSettings.cpp

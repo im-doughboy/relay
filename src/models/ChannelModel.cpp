@@ -301,6 +301,7 @@ QVariant ChannelModel::data(const QModelIndex &index, int role) const
     case EpgIdRole: return c.epgId;
     case FavoriteRole: return m_library && m_library->isFavorite(m_keys[global]);
     case LockedRole: return isLocked(global);
+    case HealthRole: return m_health ? m_health(global) : QString();
     case CatchupDaysRole: return Catchup::supported(c, m_catchupAccount) ? c.catchupDays : 0;
     case NowTitleRole:
     case NowProgressRole: {
@@ -331,6 +332,7 @@ QHash<int, QByteArray> ChannelModel::roleNames() const
         {FavoriteRole, "favorite"},
         {CatchupDaysRole, "catchupDays"},
         {LockedRole, "locked"},
+        {HealthRole, "health"},
     };
 }
 
@@ -520,6 +522,22 @@ void ChannelModel::hideChannel(int globalIndex)
     m_library->setChannelHidden(m_keys[globalIndex], true,
                                 QStringLiteral("%1 · %2").arg(c.name, c.group));
     rebuild();
+}
+
+void ChannelModel::hideChannels(const QVariantList &list)
+{
+    if (!m_library || list.isEmpty()) return;
+    for (const QVariant &v : list) {
+        const int i = v.toInt();
+        if (i < 0 || i >= m_keys.size()) continue;
+        m_library->setChannelHidden(m_keys[i], true, QStringLiteral("%1 · %2").arg(m_all[i].name, m_all[i].group));
+    }
+    rebuild();
+}
+
+void ChannelModel::healthChanged()
+{
+    if (rowCount() > 0) emit dataChanged(index(0), index(rowCount() - 1), {HealthRole});
 }
 
 void ChannelModel::unhideChannel(const QString &key)

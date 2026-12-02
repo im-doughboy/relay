@@ -37,6 +37,8 @@ public:
     void setParental(Parental *parental) { m_parental = parental; }
     // Is a playlist's account busy (a recording)? Its copies are left alone.
     void setBusyCheck(std::function<bool(const QString &playlistId)> check) { m_busy = std::move(check); }
+    // A copy's health (ChannelHealth): 1 working, 2 slow, 3 not working, 0 not known.
+    void setHealthCheck(std::function<int(const QString &playlistId, const QString &key)> check) { m_health = std::move(check); }
     void setDelays(int waitForListsMs, int backoffMs) { m_waitMs = waitForListsMs; m_backoffMs = backoffMs; }   // tests
 
     // True when another copy (or another try) is on its way; false: nothing
@@ -92,6 +94,7 @@ private:
     OtherPlaylists *m_others;
     Parental *m_parental = nullptr;
     std::function<bool(const QString &)> m_busy;
+    std::function<int(const QString &, const QString &)> m_health;
 
     mutable Index m_own;
     mutable bool m_ownReady = false;

@@ -256,9 +256,10 @@ QVector<Failover::Copy> Failover::ranked(int globalIndex) const
     auto rank = [&](const Copy &c) {
         const int q = c.quality ? c.quality : 2;
         const qint64 bad = m_bad.value(c.url);
-        return std::make_tuple(bad > 0 && now - bad < kBadMs, !c.linked,
+        const int health = m_health ? m_health(c.playlistId, c.key) : 0;   // the health check's
+        return std::make_tuple((bad > 0 && now - bad < kBadMs) || health == 3, !c.linked,
                                othersFirst ? c.playlistId == active : c.playlistId != active,
-                               qAbs(q - mine), -q);
+                               health == 2, qAbs(q - mine), -q);
     };
     std::stable_sort(all.begin(), all.end(), [&](const Copy &a, const Copy &b) { return rank(a) < rank(b); });
     return all;

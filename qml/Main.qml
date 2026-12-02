@@ -350,7 +350,7 @@ Window {
     // Not one that's paused or rewound (it would lose what was kept). And a
     // trailer full screen on the TV plays on the TV's one player.
     readonly property bool liveAway: !Player.vodActive && Player.hasChannel && !Cast.active
-                                     && ((vodBrowser.opened && Previews.enabled) || (Settings.tv && vodBrowser.trailerOpen))
+                                     && ((vodBrowser.opened && Previews.enabled) || Health.running || (Settings.tv && vodBrowser.trailerOpen))
     onLiveAwayChanged: {
         if (!liveAway) { liveBack.restart(); return }
         liveBack.stop()
@@ -385,6 +385,16 @@ Window {
             if (Cast.active || id !== Settings.activeId) return
             if (Player.vodActive) Player.playVod(Object.assign({}, Player.vod, { start: video.position > 0 ? video.position : Player.vod.start }))
             else if (Player.hasChannel) Player.retry()
+        }
+    }
+
+    // The channel health check: how it's going, and what it found.
+    Connections {
+        target: Health
+        function onProgress() { if (Health.running && Health.done % 5 === 0) toast.show(qsTr("Checking channels: %1 of %2 · live TV is paused").arg(Health.done).arg(Health.total)) }
+        function onFinished(working, slow, dead, busy) {
+            toast.show(busy ? qsTr("Checking stopped: your provider has no connection to spare")
+                            : qsTr("Checked: %1 working, %2 slow, %3 not working").arg(working).arg(slow).arg(dead), busy || dead > 0)
         }
     }
 
@@ -1231,6 +1241,17 @@ Window {
         RelayMenuItem { text: qsTr("Channel list"); onTriggered: channelPanel.open() }
         RelayMenuItem { text: qsTr("TV guide"); onTriggered: win.openGuide() }
         RelayMenuItem { text: qsTr("Other versions…"); enabled: Player.hasChannel; onTriggered: copyPicker.open(Player.currentIndex, Player.currentName) }
+        RelayMenuItem {
+            text: Health.running ? qsTr("Stop checking channels") : qsTr("Check this group's channels")
+            enabled: Health.running || Player.hasChannel
+            onTriggered: Health.running ? Health.stop() : Health.check(Channels.groupOfChannel(Player.currentIndex))
+        }
+        RelayMenuItem {
+            readonly property int dead: (Health.revision, Player.hasChannel ? Health.deadIn(Channels.groupOfChannel(Player.currentIndex)) : 0)
+            visible: dead > 0 && !Health.running
+            text: qsTr("Hide dead channels (%1)").arg(dead)
+            onTriggered: toast.show(qsTr("%1 channels hidden · unhide them in Playlist settings").arg(Health.hideDead(Channels.groupOfChannel(Player.currentIndex))))
+        }
         RelayMenuItem { text: qsTr("Search"); visible: Settings.tv; enabled: visible; onTriggered: win.openSearch() }
         // The TV's remote reaches them here (and with blue and yellow); a TV has nothing to cast to.
         RelayMenuItem { text: Settings.tv ? qsTr("Multi-view (blue)") : qsTr("Multi-view"); visible: Settings.twoPictures; enabled: visible && Player.hasChannel; onTriggered: win.openMultiView() }

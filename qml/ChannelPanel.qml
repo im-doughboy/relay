@@ -300,6 +300,16 @@ FocusScope {
             onTriggered: root.moveGroupAt(groupMenu.group, 1)
         }
         RelayMenuItem {
+            text: Health.running ? qsTr("Stop checking channels") : qsTr("Check channels")
+            onTriggered: Health.running ? Health.stop() : Health.check(groupMenu.group)
+        }
+        RelayMenuItem {
+            readonly property int dead: (Health.revision, Health.deadIn(groupMenu.group))
+            visible: dead > 0 && !Health.running
+            text: qsTr("Hide dead channels (%1)").arg(dead)
+            onTriggered: root.message(qsTr("%1 channels hidden · unhide them in Playlist settings (S)").arg(Health.hideDead(groupMenu.group)))
+        }
+        RelayMenuItem {
             enabled: groupMenu.group > Channels.allGroup && !groupMenu.isList
             text: qsTr("Sort channels A–Z")
             onTriggered: Channels.sortGroup(groupMenu.group)
@@ -367,6 +377,7 @@ FocusScope {
                 else if (e.key === Qt.Key_Delete) { root.deleteListAt(groupList.currentIndex); e.accepted = true }
                 else if (e.key === Qt.Key_N) { root.newList(); e.accepted = true }
                 else if (e.key === Qt.Key_K) { root.toggleLockGroup(groupList.currentIndex); e.accepted = true }
+                else if (e.key === Qt.Key_C) { Health.running ? Health.stop() : Health.check(groupList.currentIndex); e.accepted = true }
                 else if (e.key === Qt.Key_E) { root.renameGroupAt(groupList.currentIndex); e.accepted = true }
                 else if (e.key === Qt.Key_Slash) { root.searchRequested(); e.accepted = true }
                 else if ((e.modifiers & Qt.ControlModifier) && (e.key === Qt.Key_Up || e.key === Qt.Key_Down)) {
@@ -552,7 +563,9 @@ FocusScope {
                         Text {
                             visible: text.length > 0
                             width: parent.width
-                            text: model.nowTitle
+                            text: model.health === "dead" ? qsTr("Not working when checked") + (model.nowTitle ? " · " + model.nowTitle : "")
+                                  : model.health === "slow" ? qsTr("Slow when checked") + (model.nowTitle ? " · " + model.nowTitle : "")
+                                  : model.nowTitle
                             elide: Text.ElideRight
                             color: selected ? Theme.textSecondary : Theme.textMuted
                             font.pixelSize: Theme.fontSmall
@@ -581,6 +594,12 @@ FocusScope {
                             text: "★"
                             color: Theme.accent
                             font.pixelSize: 16
+                        }
+                        Rectangle {   // the health check: green working, amber slow, red not working
+                            visible: !playing && !model.favorite && model.health.length > 0
+                            anchors.centerIn: parent
+                            width: 8; height: 8; radius: 4
+                            color: model.health === "dead" ? Theme.danger : model.health === "slow" ? "#E8A33D" : "#3FB950"
                         }
                         Rectangle {
                             visible: playing && !model.favorite
@@ -633,7 +652,7 @@ FocusScope {
         anchors.bottom: parent.bottom
         anchors.margins: 10
         anchors.rightMargin: 20
-        text: groupList.activeFocus ? qsTr("N new list  ·  E rename  ·  Ctrl+↑↓ move  ·  H hide  ·  / search  ·  right-click for more")
+        text: groupList.activeFocus ? qsTr("N new list  ·  E rename  ·  Ctrl+↑↓ move  ·  H hide  ·  C check  ·  / search  ·  right-click for more")
                                     : qsTr("F favorite  ·  Shift+F lists  ·  E rename  ·  Ctrl+↑↓ move  ·  H hide  ·  K lock  ·  / search")
         color: Theme.textMuted
         font.pixelSize: 11

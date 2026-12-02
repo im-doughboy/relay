@@ -36,6 +36,10 @@ under **What's new** when it offers the update. Write it for the people using Re
 - **Backup server addresses:** Settings → Playlist (or More options on the phone) takes your
   provider's other addresses. When the one in use doesn't answer, Relay finds one that does, says so,
   and carries on from it: the playlist, guide, movies, channels and recordings.
+- **Channel health check:** in the channel list, right-click a group (or press C), or from the Back
+  menu on a TV, choose **Check channels**: Relay tries each one and marks it working, slow or not
+  working, then offers to hide the ones that don't work. Live TV pauses while it checks. Switching to a
+  working copy goes to working ones first and leaves dead ones for last.
 - **Report a problem:** Settings → Updates, backup & help saves a report (version, system, a few settings
   and the masked log) and opens a filled-in GitHub issue to attach it to. On the TV, scan the code and
   do both on your phone. Relay sends nothing by itself.
