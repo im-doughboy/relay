@@ -1,0 +1,86 @@
+# Builds Relay for Linux on GitHub's machines: Qt from Qt's own builds, libmpv
+# and FFmpeg from Ubuntu, the unit tests, then packaging/package-linux.sh.
+#
+# - Every push to main and every pull request: build, test, and keep the
+#   AppImage with the run (Actions → Linux build → the run → Artifacts).
+# - A version tag: the same, and the AppImage goes on that version's release.
+# - Or start it by hand: Actions → Linux build → Run workflow.
+name: Linux build
+
+on:
+  push:
+    branches: [main, mac-linux-builds]
+    tags: ['v*']
+    paths-ignore: ['README.md', '**/*.md']
+  pull_request:
+    paths-ignore: ['README.md', '**/*.md']
+  workflow_dispatch:
+
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write   # the AppImage on a version's release
+
+jobs:
+  linux:
+    # The oldest Ubuntu GitHub has: an AppImage runs on systems as new as the one it's made on, or newer.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Libraries
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ninja-build pkg-config libmpv-dev libavformat-dev libavcodec-dev libavutil-dev \
+            libssl-dev libsdl2-dev zlib1g-dev libgl1-mesa-dev libxkbcommon-dev libxkbcommon-x11-0 \
+            libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-xinerama0 libfuse2 file wget
+
+      - name: Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          modules: 'qtwaylandcompositor'
+          cache: true
+
+      - name: Version
+        id: version
+        run: echo "version=$(sed -n 's/^project(Relay VERSION \([0-9][0-9.]*\).*/\1/p' CMakeLists.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Build and run the tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          cmake -S . -B build-tests -G Ninja -DCMAKE_BUILD_TYPE=Release -DRELAY_BUILD_TESTS=ON
+          cmake --build build-tests
+          ctest --test-dir build-tests --output-on-failure --timeout 300
+
+      - name: Package (AppImage)
+        run: ./packaging/package-linux.sh
+
+      - name: Try the AppImage (it starts, and every library it needs is inside)
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          app=$(ls dist/Relay-*-linux-x86_64.AppImage)
+          chmod +x "$app"
+          "$app" --version
+          "$app" --appimage-extract >/dev/null
+          missing=$(LD_LIBRARY_PATH=squashfs-root/usr/lib ldd squashfs-root/usr/bin/relay | grep 'not found' || true)
+          if [ -n "$missing" ]; then echo "$missing"; exit 1; fi
+
+      - name: Keep the AppImage with this run
+        uses: actions/upload-artifact@v6
+        with:
+          name: Relay-${{ steps.version.outputs.version }}-linux
+          path: dist/Relay-*-linux-x86_64.AppImage
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Add it to the release (version tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/Relay-*-linux-x86_64.AppImage

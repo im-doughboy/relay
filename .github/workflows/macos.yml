@@ -1,0 +1,89 @@
+# Builds Relay for Macs with Apple silicon on GitHub's machines: Qt, mpv and
+# FFmpeg from Homebrew, the unit tests, then packaging/package-macos.sh.
+#
+# - Every push to main and every pull request: build, test, and keep the .dmg
+#   with the run (Actions → macOS build → the run → Artifacts).
+# - A version tag: the same, and the .dmg goes on that version's release.
+# - Or start it by hand: Actions → macOS build → Run workflow.
+#
+# Signed and notarized with Apple when the repository has these secrets (an
+# Apple Developer account's "Developer ID Application" certificate):
+#   MACOS_CERTIFICATE (the .p12, base64), MACOS_CERTIFICATE_PASSWORD,
+#   APPLE_ID, APPLE_TEAM_ID, APPLE_APP_PASSWORD (an app-specific password).
+# Without them it's signed ad hoc: a Mac then asks the first time it's opened
+# (right-click → Open, or System Settings → Privacy & Security → Open Anyway).
+name: macOS build
+
+on:
+  push:
+    branches: [main, mac-linux-builds]
+    tags: ['v*']
+    paths-ignore: ['README.md', '**/*.md']
+  pull_request:
+    paths-ignore: ['README.md', '**/*.md']
+  workflow_dispatch:
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write   # the .dmg on a version's release
+
+jobs:
+  macos:
+    runs-on: macos-14
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Libraries
+        run: |
+          brew update -q
+          brew install -q qt mpv ffmpeg openssl@3 sdl2 pkg-config ninja
+
+      - name: Version
+        id: version
+        run: echo "version=$(sed -n 's/^project(Relay VERSION \([0-9][0-9.]*\).*/\1/p' CMakeLists.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Build and run the tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          cmake -S . -B build-tests -G Ninja -DCMAKE_BUILD_TYPE=Release -DRELAY_BUILD_TESTS=ON \
+                -DCMAKE_PREFIX_PATH="$(brew --prefix qt)" -DOPENSSL_ROOT_DIR="$(brew --prefix openssl@3)"
+          cmake --build build-tests
+          ctest --test-dir build-tests --output-on-failure --timeout 300
+
+      - name: Package (app and disk image)
+        env:
+          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: ./packaging/package-macos.sh
+
+      - name: Try the app (it starts, and nothing it loads is outside it)
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          dist/Relay.app/Contents/MacOS/relay --version
+          outside=$(find dist/Relay.app -type f \( -name '*.dylib' -o -perm +111 \) -exec otool -L {} \; 2>/dev/null \
+                    | grep -E '^\s+/(opt/homebrew|usr/local)/' | sort -u || true)
+          if [ -n "$outside" ]; then echo "Still loads from Homebrew:"; echo "$outside"; exit 1; fi
+          codesign --verify --deep --strict dist/Relay.app
+
+      - name: Keep the disk image with this run
+        uses: actions/upload-artifact@v6
+        with:
+          name: Relay-${{ steps.version.outputs.version }}-macos
+          path: dist/Relay-*-macos.dmg
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Add it to the release (version tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/Relay-*-macos.dmg
