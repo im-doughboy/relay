@@ -33,6 +33,17 @@ Icon=relay
 Categories=AudioVideo;Video;Player;TV;
 EOF
 
+# Qt's database plugins other than SQLite need libraries Relay doesn't use
+# (Mimer, ODBC, MySQL…): out of the way while it's packaged.
+QMAKE=${QMAKE:-$(command -v qmake6 || command -v qmake)}
+SQLDRIVERS=$("$QMAKE" -query QT_INSTALL_PLUGINS)/sqldrivers
+ASIDE=$(mktemp -d)
+restore() { [ -d "$ASIDE" ] && find "$ASIDE" -name 'libqsql*.so' -exec mv {} "$SQLDRIVERS"/ \; ; rm -rf "$ASIDE"; }
+trap restore EXIT
+if [ -w "$SQLDRIVERS" ]; then
+    find "$SQLDRIVERS" -name 'libqsql*.so' ! -name 'libqsqlite.so' -exec mv {} "$ASIDE"/ \;
+fi
+
 # linuxdeploy gathers Qt (its QML modules too) and every library Relay needs.
 mkdir -p "$TOOLS"
 for tool in linuxdeploy-x86_64.AppImage linuxdeploy-plugin-qt-x86_64.AppImage; do
