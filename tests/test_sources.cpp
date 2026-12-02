@@ -3776,7 +3776,7 @@ private slots:
                 if (req.startsWith("GET /movie/u/p/1.mp4 ")) {
                     s->write("HTTP/1.1 302 Found\r\nLocation: /stream/1.mp4?token=t\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
                 } else {
-                    QVERIFY(req.contains("\r\nRange: bytes=100-"));
+                    QVERIFY(req.toLower().contains("\r\nrange: bytes=100-"));   // (Qt 6.8 sends header names in lower case)
                     s->write("HTTP/1.1 206 Partial Content\r\nContent-Type: video/x-matroska\r\nContent-Range: bytes 100-104/105\r\n"
                              "Content-Length: 5\r\nConnection: close\r\n\r\nmovie");
                 }
@@ -3881,7 +3881,7 @@ private slots:
                 }
                 const QByteArray body = files.value(QString::fromLatin1(asked));
                 qint64 from = 0, to = body.size() - 1;
-                const int r = req.indexOf("Range: bytes=");
+                const int r = req.toLower().indexOf("range: bytes=");
                 if (r >= 0) {
                     const QList<QByteArray> range = req.mid(r + 13, req.indexOf("\r\n", r) - r - 13).split('-');
                     from = range.value(0).toLongLong();
@@ -4411,7 +4411,7 @@ private slots:
         QCOMPARE(r->header(QNetworkRequest::ContentTypeHeader).toString(), QStringLiteral("video/mp2t"));
         QVERIFY(r->hasRawHeader("contentFeatures.dlna.org"));
         QCOMPARE(r->rawHeader("Access-Control-Allow-Origin"), QByteArray("*"));
-        QVERIFY(askedWith.contains("User-Agent: TestAgent/1"));
+        QVERIFY(askedWith.toLower().contains("user-agent: testagent/1"));
         r->deleteLater();
 
         // For a DLNA TV: the TV's name for the type, even over the provider's,
