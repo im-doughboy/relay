@@ -58,7 +58,10 @@ jobs:
           ctest --test-dir build-tests --output-on-failure --timeout 300
 
       - name: Package (AppImage)
-        run: ./packaging/package-linux.sh
+        run: |
+          # Database plugins other than SQLite need libraries Relay doesn't ship (Mimer, ODBC, MySQL…).
+          find "$QT_ROOT_DIR/plugins/sqldrivers" -name 'libqsql*.so' ! -name 'libqsqlite.so' -delete
+          ./packaging/package-linux.sh
 
       - name: Try the AppImage (it starts, and every library it needs is inside)
         env:
