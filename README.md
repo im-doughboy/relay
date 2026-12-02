@@ -16,8 +16,13 @@ administrator prompt), and Relay then keeps itself up to date.
 The installer isn't code-signed yet, so Windows SmartScreen may say *"Windows protected your PC"*.
 Click **More info → Run anyway**. A portable `.zip` is on the same page if you'd rather not install.
 
-**Mac and Linux:** there are no ready-made downloads yet. Build it from the source; see
-[Building](#building).
+**Mac** (Apple silicon): `Relay-<version>-macos.dmg` on the same page. Open it and drag Relay to
+Applications. Until the app is signed with an Apple Developer ID, the Mac asks the first time:
+right-click Relay → **Open**, or System Settings → Privacy & Security → **Open Anyway**.
+
+**Linux** (64-bit, Ubuntu 22.04 or newer, or a distribution as recent): `Relay-<version>-linux-x86_64.AppImage`.
+Make it executable (`chmod +x Relay-*.AppImage`, or Properties → Permissions) and open it. To
+update, replace the file.
 
 ## What it does
 
@@ -531,8 +536,8 @@ card until next time. A desktop shortcut you removed stays removed.
 Nothing to set up: the releases are public. (A private copy of the repository would need a
 GitHub token that can read it; Settings → Updates asks for one when GitHub hides the releases.)
 
-On macOS and Linux there's no installer to run yet: Relay tells you about the new version and
-opens its release page.
+On macOS and Linux Relay tells you about the new version and opens its release page: download
+the new .dmg or AppImage there.
 
 ## Using the mouse
 
@@ -731,6 +736,11 @@ To publish a release:
    changes since the last one. A tag that doesn't match the version in `CMakeLists.txt` stops the
    build instead.
 
+The Mac (`.github/workflows/macos.yml`) and Linux (`.github/workflows/linux.yml`) builds run the
+same way, and on a version tag add the `.dmg` and the AppImage to the same release. The Mac app is
+signed and notarized once the repository has an Apple Developer ID's secrets (the workflow file
+lists them); without them it's signed ad hoc.
+
 A build takes about 20 minutes. GitHub's free allowance of build minutes for private
 repositories counts Windows minutes double.
 
@@ -773,7 +783,6 @@ tests/        unit tests
 
 - **User profiles** and **radio channels**.
 - Casting: subtitles on the TV.
-- Ready-made downloads for Mac and Linux.
 
 ## Reporting problems
 

@@ -77,7 +77,7 @@ Done when:
 | Subscription warning | A reminder 3 days before an Xtream account ends. (Done: tried on the TV.) |
 | Backup server addresses | A playlist can have its provider's other addresses; when one is down, Relay tries the next and says so. (Done: tried on the TV.) |
 | Channel health check | Check a group's channels and mark each working, slow or not working, so dead ones can be hidden; failover uses what it learns. (Done: tried on the TV.) |
-| Downloads for Mac and Linux | Ready-made builds from GitHub's builds: a signed Mac app and a Linux AppImage. |
+| Downloads for Mac and Linux | Ready-made builds from GitHub's builds: a signed Mac app and a Linux AppImage. (Built on every push: the Linux AppImage is checked to start; the Mac app is signed ad hoc until an Apple Developer ID is added.) |
 
 Done when: a dead channel with other copies moves to one within 10 seconds with a notice; a movie
 or episode that stops carries on from the same point on another playlist's copy; a real
