@@ -447,10 +447,8 @@ FocusScope {
                 readonly property int count: root.actionList.length
                 readonly property bool thumbsShown: count > 0 && root.actionList[0].id === "play" && !root.failure
                 Keys.onPressed: (e) => {
-                    // Resting (only the title over the trailer): the first key just brings the page back.
-                    const wasResting = root.resting
+                    // Resting (only the title over the trailer): a key brings the page back and does its job.
                     root.wake()
-                    if (wasResting && e.key !== Qt.Key_Escape && e.key !== Qt.Key_Back && e.key !== Qt.Key_Backspace) { e.accepted = true; return }
                     switch (e.key) {
                     case Qt.Key_Up: at = Math.max(thumbsShown ? -1 : 0, at - 1); break
                     case Qt.Key_Down: at = Math.min(count - 1, at + 1); break
@@ -491,7 +489,8 @@ FocusScope {
                             width: thumbRow.height
                             height: width
                             radius: width / 2
-                            color: lit ? Theme.text : chosen ? "#3DFFFFFF" : "transparent"
+                            readonly property color chosenFill: "#43464C"   // solid: the cut-out below must match it
+                            color: lit ? Theme.text : chosen ? chosenFill : "transparent"
                             Behavior on color { ColorAnimation { duration: Theme.animFast } }
                             Item {
                                 anchors.centerIn: parent
@@ -499,11 +498,19 @@ FocusScope {
                                 height: Math.round(root.font1 * 1.15)
                                 Icon {   // behind, for Love this
                                     visible: !!modelData.twice
-                                    x: Math.round(root.font1 * 0.45); y: -Math.round(root.font1 * 0.2)
-                                    width: parent.height; height: width
+                                    x: Math.round(root.font1 * 0.55); y: -Math.round(root.font1 * 0.25)
+                                    width: Math.round(parent.height * 0.9); height: width
                                     path: modelData.icon
                                     filled: chosen
                                     color: lit ? Theme.background : chosen ? Theme.accent : Theme.text
+                                }
+                                Icon {   // a gap cut around the front one, so the two read apart
+                                    visible: !!modelData.twice
+                                    width: parent.height; height: width
+                                    path: modelData.icon
+                                    solid: true
+                                    strokeWidth: 5
+                                    color: lit ? Theme.text : chosen ? parent.parent.chosenFill : Theme.background
                                 }
                                 Icon {
                                     width: parent.height; height: width

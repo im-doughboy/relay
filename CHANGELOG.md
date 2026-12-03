@@ -16,7 +16,8 @@ under **What's new** when it offers the update. Write it for the people using Re
 - **Rate what you watch:** on a movie's or series' page, above Play: **Not for me**, **I like this**
   or **Love this!** With Trakt connected it's saved as your Trakt rating.
 - **A calmer title page:** four choices at a time, with Play chosen when it opens; Up goes to the
-  ratings, Down to the rest.
+  ratings, Down to the rest. While a trailer plays behind the page, a key brings the page back and
+  does its job at once.
 - **Watch history:** each profile keeps what it watched, how far it got and when, on this device
   and in backups, ready for recommendations. Connecting Trakt fills it with what you watched on
   Trakt. Nothing about you goes in it: no age, gender or other details.

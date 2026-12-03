@@ -8,6 +8,9 @@ Item {
     property string path
     property color color: Theme.text
     property bool filled: false
+    property real strokeWidth: 2
+    // Filled and outlined both (a cut-out around another icon drawn over it).
+    property bool solid: false
     implicitWidth: 20
     implicitHeight: 20
 
@@ -30,9 +33,9 @@ Item {
             if (Settings.tv) try { shape.preferredRendererType = Shape.CurveRenderer } catch (e) {}
         }
         ShapePath {
-            strokeColor: root.filled ? "transparent" : root.color
-            strokeWidth: 2
-            fillColor: root.filled ? root.color : "transparent"
+            strokeColor: root.filled && !root.solid ? "transparent" : root.color
+            strokeWidth: root.strokeWidth
+            fillColor: root.filled || root.solid ? root.color : "transparent"
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
             PathSvg { path: root.path }
