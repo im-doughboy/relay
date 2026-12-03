@@ -65,6 +65,9 @@ public:
     Q_INVOKABLE void connectRelay();
     Q_INVOKABLE void cancelSignIn();
     Q_INVOKABLE void signOut();
+    // Who's watching: their own Trakt account (the app and its secret are shared).
+    void setProfile(const QString &id);
+    static void setStartProfile(const QString &id);
     // Fetches what's watched on Trakt (watchedFetched follows).
     Q_INVOKABLE void syncNow();
 
@@ -92,6 +95,7 @@ signals:
     void watchedFetched(const QVariantMap &watched);
 
 private:
+    void loadAccount();
     QNetworkReply *call(const QByteArray &verb, const QString &path, const QJsonObject &body = {}, bool auth = true);
     // A sign-in request's body with the client_secret added, only when there is one.
     QJsonObject withSecret(QJsonObject body) const;

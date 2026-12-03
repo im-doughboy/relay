@@ -5,6 +5,7 @@
 #include "app/Log.h"
 #include "app/UserLibrary.h"
 #include "app/Parental.h"
+#include "app/Profiles.h"
 #include "app/OtherPlaylists.h"
 #include "app/Session.h"
 #include "models/ChannelModel.h"
@@ -996,6 +997,80 @@ private slots:
             QCOMPARE(model.count(), 4);
             QCOMPARE(model.groupIndex(QStringLiteral("News")), 3);
         }
+    }
+
+    // Two profiles keep their own favourites; a kids profile sees only its groups.
+    void profiles()
+    {
+        QSettings().remove(QStringLiteral("profiles"));
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("library.json"));
+        const QString pl = QStringLiteral("pl");
+        UserLibrary library(path);
+        Profiles profiles;
+        ChannelModel model;
+        model.setLibrary(&library);
+        model.setGroupFilter([&](const QString &g) { return profiles.groupAllowed(pl, g); });
+        model.setPlaylist(M3uParser::parse(sample()));
+        QVERIFY(!profiles.ask());
+        QCOMPARE(model.toggleFavorite(0), true);              // News One, the main profile's
+
+        const QString kid = profiles.add(QStringLiteral("Kid"), true);
+        QVERIFY(!kid.isEmpty());
+        QVERIFY(profiles.add(QStringLiteral("kid"), false).isEmpty());   // taken
+        QVERIFY(profiles.ask());
+        QVERIFY(!profiles.remove(QStringLiteral("main")));
+
+        auto switchTo = [&](const QString &id) {
+            profiles.switchTo(id);
+            library.setProfile(Profiles::fileSuffix(id));
+            model.reloadLibrary();
+            model.setCurrentGroup(ChannelModel::AllGroup);
+        };
+        switchTo(kid);
+        QVERIFY(profiles.kids());
+        QCOMPARE(model.count(), 0);                            // nothing chosen for it yet
+        profiles.setAllowed(kid, pl, QStringLiteral("g:Sports"), true);
+        switchTo(kid);
+        model.reloadLibrary();
+        model.setCurrentGroup(ChannelModel::AllGroup);
+        QCOMPARE(model.count(), 2);
+        QCOMPARE(model.groupIndex(QStringLiteral("News")), -1);
+        QVERIFY(model.groupIndex(QStringLiteral("Sports")) > 0);
+        QCOMPARE(model.findByNumber(1), -1);
+        QVERIFY(!model.isFavorite(0));
+        QCOMPARE(model.toggleFavorite(3), true);              // Sports Two, the kid's
+        QVERIFY(!profiles.vodCategoryAllowed(pl, 0, QStringLiteral("5")));
+        profiles.setAllowed(kid, pl, QStringLiteral("v0:5"), true);
+        QVERIFY(profiles.vodCategoryAllowed(pl, 0, QStringLiteral("5")));
+        QVERIFY(!profiles.vodCategoryAllowed(pl, 1, QStringLiteral("5")));
+        library.saveNow();
+        QVERIFY(QFile::exists(dir.filePath(QStringLiteral("library.%1.json").arg(kid))));
+
+        switchTo(QStringLiteral("main"));
+        QVERIFY(!profiles.kids());
+        QCOMPARE(model.count(), 4);
+        QVERIFY(model.isFavorite(0));
+        QVERIFY(!model.isFavorite(3));
+
+        const QString sam = profiles.add(QStringLiteral("Sam"), false);
+        QVERIFY(profiles.setPin(sam, QStringLiteral("1234")));
+        QVERIFY(profiles.hasPin(sam));
+        QVERIFY(profiles.checkPin(sam, QStringLiteral("1234")));
+        QVERIFY(!profiles.checkPin(sam, QStringLiteral("9999")));
+        library.saveNow();
+        {
+            // After a restart each still has their own.
+            UserLibrary again(path);
+            QCOMPARE(again.favorites(), QStringList{model.keyAt(0)});
+            again.setProfile(Profiles::fileSuffix(kid));
+            QCOMPARE(again.favorites(), QStringList{model.keyAt(3)});
+            again.setProfile(Profiles::fileSuffix(sam));
+            QVERIFY(again.favorites().isEmpty());
+        }
+        QVERIFY(profiles.remove(kid));
+        QVERIFY(!profiles.ids().contains(kid));
+        QSettings().remove(QStringLiteral("profiles"));
     }
 
     void rename_reorder_and_search()

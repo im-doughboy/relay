@@ -1,0 +1,70 @@
+#pragma once
+
+#include <QObject>
+#include <QSet>
+#include <QStringList>
+#include <QVariantList>
+
+// Profiles (QML: Profiles): who's watching. Each has its own favourites,
+// Continue watching, lists, recently watched channels and Trakt account
+// (UserLibrary and TraktService switch with it), and can have a PIN. A kids
+// profile shows only the channel groups and movie and series categories
+// allowed for it, and leaving it asks for the parental PIN.
+//
+// The first profile ("main") is the one Relay always had: its data stays
+// where it was. Profiles are kept in the settings (so they're in backups).
+class Profiles : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(QVariantList list READ list NOTIFY listChanged)   // [{id, name, kids, hasPin}]
+    Q_PROPERTY(QString current READ current NOTIFY currentChanged)
+    Q_PROPERTY(QString currentName READ currentName NOTIFY currentChanged)
+    Q_PROPERTY(bool kids READ kids NOTIFY currentChanged)
+    // Ask "Who's watching?" when Relay starts: more than one profile.
+    Q_PROPERTY(bool ask READ ask NOTIFY listChanged)
+
+public:
+    explicit Profiles(QObject *parent = nullptr);
+
+    QVariantList list() const;
+    QStringList ids() const;
+    QString current() const { return m_current; }
+    QString currentName() const { return name(m_current); }
+    bool kids() const { return isKids(m_current); }
+    bool ask() const { return ids().size() > 1; }
+
+    Q_INVOKABLE QString name(const QString &id) const;
+    Q_INVOKABLE bool isKids(const QString &id) const;
+    Q_INVOKABLE bool hasPin(const QString &id) const;
+    // A new profile: its id, or "" when the name is empty or taken.
+    Q_INVOKABLE QString add(const QString &name, bool kids);
+    Q_INVOKABLE bool rename(const QString &id, const QString &name);
+    // Not the main profile, nor the one in use.
+    Q_INVOKABLE bool remove(const QString &id);
+    // A 4-digit PIN; "" takes it off.
+    Q_INVOKABLE bool setPin(const QString &id, const QString &pin);
+    Q_INVOKABLE bool checkPin(const QString &id, const QString &pin) const;
+    // Changes who's watching (a PIN or the parental PIN is the screen's to ask).
+    Q_INVOKABLE void switchTo(const QString &id);
+
+    // ---- a kids profile's allowed categories, per playlist ----
+    // Live channel groups (the playlist's own names), and movie and series
+    // categories ("0:<id>" movies, "1:<id>" series).
+    Q_INVOKABLE QStringList allowed(const QString &id, const QString &playlistId) const;
+    Q_INVOKABLE void setAllowed(const QString &id, const QString &playlistId, const QString &what, bool allow);
+    // For the screens: is this shown to the one watching now?
+    bool groupAllowed(const QString &playlistId, const QString &group) const;
+    bool vodCategoryAllowed(const QString &playlistId, int section, const QString &categoryId) const;
+
+    // Where a profile's own data goes ("" for main: where it always was).
+    static QString fileSuffix(const QString &id) { return id == QLatin1String("main") ? QString() : QLatin1Char('.') + id; }
+
+signals:
+    void listChanged();
+    void currentChanged();
+    void allowedChanged();
+
+private:
+    QString m_current;
+    mutable QHash<QString, QSet<QString>> m_allowCache;   // "profile|playlist"
+};

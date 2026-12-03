@@ -64,6 +64,14 @@ public:
     static QString channelKey(const Channel &channel);
 
     void setLibrary(UserLibrary *library) { m_library = library; }
+    // Which groups the one watching may see (a kids profile); none: all.
+    void setGroupFilter(std::function<bool(const QString &group)> allowed) { m_groupAllowed = std::move(allowed); }
+    // After another profile's library was loaded, or its groups changed.
+    void reloadLibrary();
+    // Not for the one watching now (outside a kids profile's groups).
+    bool isBarred(int globalIndex) const { return globalIndex >= 0 && globalIndex < m_all.size() && groupBarred(globalIndex); }
+    // The playlist's own group names (for choosing a kids profile's).
+    Q_INVOKABLE QStringList playlistGroups() const { return m_playlistGroups; }
     void setPlaylist(const PlaylistResult &result);
     const Channel *channel(int globalIndex) const;
     const QVector<Channel> &channels() const { return m_all; }            // with custom names
@@ -214,6 +222,8 @@ private:
     int m_currentGroup = AllGroup;
 
     UserLibrary *m_library = nullptr;
+    std::function<bool(const QString &)> m_groupAllowed;
+    bool groupBarred(int globalIndex) const { return m_groupAllowed && !m_groupAllowed(m_all[globalIndex].group); }
     EpgService *m_epg = nullptr;
     QTimer m_guideTick;   // keeps "now playing" text and progress current
     Catchup::Account m_catchupAccount;

@@ -28,24 +28,68 @@ QString fold(const QString &s)
         if (c.isLetterOrNumber()) out += c.toLower();
     return out;
 }
+QString g_profile = QStringLiteral("main");
+// A profile's own setting: where it always was for the main profile.
+QString pk(const char *name)
+{
+    return g_profile == QLatin1String("main") ? QStringLiteral("trakt/") + QLatin1String(name)
+                                              : QStringLiteral("profiles/%1/trakt/%2").arg(g_profile, QLatin1String(name));
+}
+// Where a sign-in is kept: the shared app secret, or the profile's tokens.
+QString fileKey(const char *name)
+{
+    return qstrcmp(name, "secret") == 0 ? QStringLiteral("trakt/secret") : pk(name);
+}
+QString storeKey(const char *name)
+{
+    const QString k = QStringLiteral("trakt-") + QLatin1String(name);
+    return qstrcmp(name, "secret") == 0 || g_profile == QLatin1String("main") ? k : k + QLatin1Char('-') + g_profile;
+}
 } // namespace
+
+void TraktService::setStartProfile(const QString &id) { g_profile = id; }
+
+void TraktService::setProfile(const QString &id)
+{
+    if (id == g_profile) return;
+    cancelSignIn();
+    m_syncTimer.stop();
+    g_profile = id;
+    m_user.clear();
+    m_access.clear();
+    m_refresh.clear();
+    m_expires = 0;
+    loadAccount();
+    emit watchedFetched({});   // until this profile's is fetched
+    emit changed();
+    if (connected()) {
+        m_syncTimer.start();
+        syncNow();
+    }
+}
+
+void TraktService::loadAccount()
+{
+    QSettings s;
+    m_scrobble = s.value(pk("scrobble"), true).toBool();
+    m_user = s.value(pk("user")).toString();
+    m_expires = s.value(pk("expires")).toLongLong();
+    auto secret = [&s](const char *name) {
+        if (s.value(QStringLiteral("trakt/secure")).toBool()) return SecretStore::read(storeKey(name));
+        return s.value(fileKey(name)).toString();
+    };
+    m_access = secret("access");
+    m_refresh = secret("refresh");
+}
 
 TraktService::TraktService(QObject *parent) : QObject(parent), m_net(new QNetworkAccessManager(this))
 {
     QSettings s;
     m_clientId = s.value(QStringLiteral("trakt/clientId")).toString();
-    m_scrobble = s.value(QStringLiteral("trakt/scrobble"), true).toBool();
-    m_user = s.value(QStringLiteral("trakt/user")).toString();
-    m_expires = s.value(QStringLiteral("trakt/expires")).toLongLong();
     // Secret and sign-in: credential store, or the settings file where there is none.
-    auto secret = [&s](const char *name) {
-        const QString key = QStringLiteral("trakt-") + QLatin1String(name);
-        if (s.value(QStringLiteral("trakt/secure")).toBool()) return SecretStore::read(key);
-        return s.value(QStringLiteral("trakt/") + QLatin1String(name)).toString();
-    };
-    m_secret = secret("secret");
-    m_access = secret("access");
-    m_refresh = secret("refresh");
+    m_secret = s.value(QStringLiteral("trakt/secure")).toBool() ? SecretStore::read(storeKey("secret"))
+                                                               : s.value(fileKey("secret")).toString();
+    loadAccount();
     // Saved in the settings file before there was a store here (the TV): move it in.
     if (!s.value(QStringLiteral("trakt/secure")).toBool() && SecretStore::available()
         && !(m_secret.isEmpty() && m_access.isEmpty() && m_refresh.isEmpty())) {
@@ -74,7 +118,7 @@ void TraktService::setBuiltInClientId(const QString &id) { g_builtInId = id; }
 
 QString TraktService::lastSync() const
 {
-    const qint64 t = QSettings().value(QStringLiteral("trakt/lastSync")).toLongLong();
+    const qint64 t = QSettings().value(pk("lastSync")).toLongLong();
     return t > 0 ? QDateTime::fromSecsSinceEpoch(t).toString(QStringLiteral("ddd d MMM, HH:mm")) : QString();
 }
 
@@ -82,7 +126,7 @@ void TraktService::setScrobbleOn(bool on)
 {
     if (on == m_scrobble) return;
     m_scrobble = on;
-    QSettings().setValue(QStringLiteral("trakt/scrobble"), on);
+    QSettings().setValue(pk("scrobble"), on);
     emit changed();
 }
 
@@ -298,7 +342,7 @@ void TraktService::fetchUser()
         if (http != 200) return;
         const QJsonObject u = QJsonDocument::fromJson(data).object().value(QLatin1String("user")).toObject();
         m_user = u.value(QLatin1String("username")).toString();
-        QSettings().setValue(QStringLiteral("trakt/user"), m_user);
+        QSettings().setValue(pk("user"), m_user);
         emit changed();
     });
 }
@@ -307,18 +351,17 @@ void TraktService::saveTokens()
 {
     QSettings s;
     const bool secure = SecretStore::available();
-    s.setValue(QStringLiteral("trakt/expires"), m_expires);
+    s.setValue(pk("expires"), m_expires);
     for (const auto &[name, value] : {std::pair{"secret", m_secret}, std::pair{"access", m_access}, std::pair{"refresh", m_refresh}}) {
-        const QString storeKey = QStringLiteral("trakt-") + QLatin1String(name);
-        const QString fileKey = QStringLiteral("trakt/") + QLatin1String(name);
+        const QString store = storeKey(name), file = fileKey(name);
         if (secure) {
-            if (value.isEmpty()) SecretStore::remove(storeKey);
-            else SecretStore::write(storeKey, value);
-            s.remove(fileKey);
+            if (value.isEmpty()) SecretStore::remove(store);
+            else SecretStore::write(store, value);
+            s.remove(file);
         } else if (value.isEmpty()) {
-            s.remove(fileKey);
+            s.remove(file);
         } else {
-            s.setValue(fileKey, value);
+            s.setValue(file, value);
         }
     }
     s.setValue(QStringLiteral("trakt/secure"), secure);
@@ -332,8 +375,8 @@ void TraktService::clearTokens()
     m_expires = 0;
     m_syncTimer.stop();
     QSettings s;
-    s.remove(QStringLiteral("trakt/user"));
-    s.remove(QStringLiteral("trakt/lastSync"));
+    s.remove(pk("user"));
+    s.remove(pk("lastSync"));
     saveTokens();
     emit changed();
 }
@@ -489,7 +532,7 @@ void TraktService::syncNow()
         api("GET", QStringLiteral("/sync/watched/shows"), {}, [=](int http2, const QByteArray &data2) {
             if (http2 != 200) { qWarning().noquote() << "Trakt: couldn't fetch watched shows, HTTP" << http2; return; }
             const QVariantMap watched = parseWatched(*movies, QJsonDocument::fromJson(data2).array());
-            QSettings().setValue(QStringLiteral("trakt/lastSync"), QDateTime::currentSecsSinceEpoch());
+            QSettings().setValue(pk("lastSync"), QDateTime::currentSecsSinceEpoch());
             qInfo().noquote() << QStringLiteral("Trakt: %1 movies and %2 episodes watched on Trakt")
                                      .arg(watched.value(QStringLiteral("movies")).toList().size())
                                      .arg(watched.value(QStringLiteral("episodes")).toList().size());

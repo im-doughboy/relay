@@ -448,7 +448,8 @@ void PlayerController::restoreAfterLoad()
         else for (int i = 0; i < all.size(); ++i)
             if (all[i].url == last) { idx = i; break; }
     }
-    if (idx >= 0 && blockedNow(idx)) idx = m_channels->step(-1, 0, ChannelModel::AllGroup);   // first unlocked
+    // First unlocked one, or the first a kids profile may watch.
+    if (idx >= 0 && (blockedNow(idx) || m_channels->isBarred(idx))) idx = m_channels->step(-1, 0, ChannelModel::AllGroup);
     if (idx < 0) return;
     if (m_vodActive) {
         // A movie is on: remember the channel for afterwards, don't start it.

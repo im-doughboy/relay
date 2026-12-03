@@ -3,6 +3,17 @@
 Each version's section here becomes the text of its release on GitHub, and Relay shows it
 under **What's new** when it offers the update. Write it for the people using Relay.
 
+## 0.8.0
+
+- **Profiles:** Settings → Profiles adds a profile for each person watching. Each has their own
+  favorites, Continue watching, lists, recently watched channels and Trakt account, and can have a
+  PIN. With more than one, Relay asks **Who's watching?** when it starts; switch any time from
+  Settings → Profiles. Hidden channels, names, order and locks stay the same for everyone.
+- **Kids profiles:** show only the channel groups and movie and series categories you tick under
+  **What it shows…**. Leaving one, or opening Settings from it, asks for the parental PIN (set one
+  in Parental controls first).
+- Profiles, and what each one has, are in backups.
+
 ## 0.7.0
 
 - **Switch to a working copy:** when a channel stops or doesn't start, Relay carries on from another

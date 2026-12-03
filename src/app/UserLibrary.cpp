@@ -24,11 +24,37 @@ UserLibrary::~UserLibrary()
     if (m_dirty) saveNow();
 }
 
+namespace {
+// What each profile has of its own.
+const char *const kPersonal[] = {"favorites", "recent", "lists", "vodProgress", "vodFavorites"};
+QJsonObject readJson(const QString &path)
+{
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(f.readAll()).object() : QJsonObject();
+}
+} // namespace
+
+QString UserLibrary::profilePath() const
+{
+    QString base = m_path;
+    if (base.endsWith(QLatin1String(".json"))) base.chop(5);
+    return base + m_suffix + QStringLiteral(".json");
+}
+
 void UserLibrary::load()
 {
-    QFile f(m_path);
-    if (!f.open(QIODevice::ReadOnly)) return;
-    const QJsonObject o = QJsonDocument::fromJson(f.readAll()).object();
+    if (!QFile::exists(m_path) && m_suffix.isEmpty()) return;
+    QJsonObject o = readJson(m_path);
+    m_mainPersonal = QJsonObject();
+    for (const char *k : kPersonal)
+        if (o.contains(QLatin1String(k))) m_mainPersonal.insert(QLatin1String(k), o.value(QLatin1String(k)));
+    if (!m_suffix.isEmpty()) {
+        const QJsonObject mine = readJson(profilePath());
+        for (const char *k : kPersonal) {
+            o.remove(QLatin1String(k));
+            if (mine.contains(QLatin1String(k))) o.insert(QLatin1String(k), mine.value(QLatin1String(k)));
+        }
+    }
     for (const QJsonValue &v : o.value(QLatin1String("recent")).toArray())
         if (!v.toString().isEmpty()) m_recent << v.toString();
     for (const QJsonValue &v : o.value(QLatin1String("lists")).toArray()) {
@@ -160,10 +186,23 @@ void UserLibrary::saveNow()
         vodFavs.append(QJsonObject::fromVariantMap(m_vodFavoriteMeta.value(key)));
     o.insert(QStringLiteral("vodFavorites"), vodFavs);
 
+    // Another profile's own data goes to its file; the main profile's stays.
+    bool ok = true;
+    if (!m_suffix.isEmpty()) {
+        QJsonObject mine;
+        for (const char *k : kPersonal) {
+            const QLatin1String key(k);
+            mine.insert(key, o.value(key));
+            o.remove(key);
+            if (m_mainPersonal.contains(key)) o.insert(key, m_mainPersonal.value(key));
+        }
+        QSaveFile pf(profilePath());
+        ok = pf.open(QIODevice::WriteOnly) && pf.write(QJsonDocument(mine).toJson(QJsonDocument::Indented)) >= 0 && pf.commit();
+    }
     QSaveFile f(m_path);   // atomic: never leaves a half-written file
     if (f.open(QIODevice::WriteOnly)) {
         f.write(QJsonDocument(o).toJson(QJsonDocument::Indented));
-        if (f.commit()) m_dirty = false;
+        if (f.commit() && ok) m_dirty = false;
     }
     if (m_dirty) qWarning().noquote() << "Library: couldn't save" << m_path;
 }
@@ -428,6 +467,24 @@ void UserLibrary::setPath(const QString &path)
 {
     if (path == m_path) return;
     saveNow();
+    reset();
+    m_path = path;
+    load();
+    emit changed();
+}
+
+void UserLibrary::setProfile(const QString &suffix)
+{
+    if (suffix == m_suffix) return;
+    saveNow();
+    reset();
+    m_suffix = suffix;
+    load();
+    emit changed();
+}
+
+void UserLibrary::reset()
+{
     m_favorites.clear();
     m_recent.clear();
     m_lists.clear();
@@ -448,8 +505,6 @@ void UserLibrary::setPath(const QString &path)
     m_lockedVod.clear();
     m_linkedCopies.clear();
     m_refusedCopies.clear();
+    m_mainPersonal = QJsonObject();
     m_dirty = false;
-    m_path = path;
-    load();
-    emit changed();
 }

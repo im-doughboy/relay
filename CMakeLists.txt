@@ -90,6 +90,7 @@ add_library(relay_core STATIC
     src/app/UserLibrary.h          src/app/UserLibrary.cpp
     src/app/SecretStore.h          src/app/SecretStore.cpp
     src/app/Parental.h             src/app/Parental.cpp
+    src/app/Profiles.h             src/app/Profiles.cpp
     src/app/OtherPlaylists.h       src/app/OtherPlaylists.cpp
     src/app/Backup.h               src/app/Backup.cpp
     src/app/BackupLock.h           src/app/BackupLock.cpp
@@ -230,6 +231,8 @@ set(RELAY_QML_FILES
     qml/ReportOffer.qml
     qml/SubscriptionBanner.qml
     qml/StillWatching.qml
+    qml/ProfilePicker.qml
+    qml/ProfileContent.qml
     qml/PlaylistPicker.qml
     qml/Icons.qml
     qml/Icon.qml

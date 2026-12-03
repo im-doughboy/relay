@@ -112,6 +112,10 @@ public:
     // Parental lock: categories that are locked right now (section, id).
     // Their titles are left out of All, search and Continue watching.
     void setBlockedCategoryCheck(std::function<bool(int, const QString &)> check) { m_catBlocked = std::move(check); }
+    // A kids profile: only these categories (section, id) are there at all.
+    void setAllowedCategoryCheck(std::function<bool(int, const QString &)> check) { m_catAllowed = std::move(check); }
+    // Every category the provider has, [{id, label}] (for choosing a kids profile's).
+    Q_INVOKABLE QVariantList allCategories(int section) const;
     Q_INVOKABLE void refresh();   // locks changed
 
     // From the loaded playlist. Called by Session.
@@ -361,8 +365,12 @@ private:
     QString m_filter;
     int m_sort = 0;
     QVariantList m_categoryList;
-    std::function<bool(int, const QString &)> m_catBlocked;
+    std::function<bool(int, const QString &)> m_catBlocked, m_catAllowed;
+    bool barredItem(int section, const VodItem &item) const {
+        return m_catAllowed && !m_catAllowed(section, item.categoryId);
+    }
     bool blockedItem(int section, const VodItem &item) const {
-        return m_catBlocked && !item.categoryId.isEmpty() && m_catBlocked(section, item.categoryId);
+        return barredItem(section, item)
+            || (m_catBlocked && !item.categoryId.isEmpty() && m_catBlocked(section, item.categoryId));
     }
 };

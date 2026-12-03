@@ -10,6 +10,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QLocale>
+#include <QRegularExpression>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -63,9 +64,8 @@ bool safeRelative(const QString &rel)
     if (rel.isEmpty() || rel.contains(QLatin1String("..")) || rel.contains(QLatin1Char('\\'))
         || rel.contains(QLatin1Char(':')) || rel.startsWith(QLatin1Char('/')))
         return false;
-    return rel == QLatin1String("schedule.json")
-        || (rel.startsWith(QLatin1String("playlists/")) && rel.endsWith(QLatin1String("/library.json"))
-            && rel.count(QLatin1Char('/')) == 2);
+    static const QRegularExpression library(QStringLiteral("^playlists/[^/]+/library(\\.p\\d+)?\\.json$"));
+    return rel == QLatin1String("schedule.json") || library.match(rel).hasMatch();
 }
 
 } // namespace
@@ -183,8 +183,11 @@ QByteArray Backup::build()
 
     QJsonObject files;
     QStringList names{QStringLiteral("schedule.json")};
-    for (const QString &id : m_settings->playlistIds())
+    const QStringList profiles = QSettings().value(QStringLiteral("profiles/order")).toStringList();
+    for (const QString &id : m_settings->playlistIds()) {
         names << QStringLiteral("playlists/%1/library.json").arg(id);
+        for (const QString &p : profiles) names << QStringLiteral("playlists/%1/library.%2.json").arg(id, p);
+    }
     for (const QString &rel : names) {
         QFile f(m_dataDir + QLatin1Char('/') + rel);
         if (f.open(QIODevice::ReadOnly)) files.insert(rel, QString::fromUtf8(f.readAll()));

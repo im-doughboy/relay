@@ -18,6 +18,7 @@
 #include "cast/CastService.h"
 #include "app/UserLibrary.h"
 #include "app/Parental.h"
+#include "app/Profiles.h"
 #include "app/OtherPlaylists.h"
 #include "epg/EpgService.h"
 #include "models/ChannelModel.h"
@@ -233,6 +234,9 @@ int main(int argc, char *argv[])
 
     auto *vod = new VodService(library, dataDir + QStringLiteral("/vod"), &app);
     vod->setTmdbKey(settings->tmdbKey());
+    auto *profiles = new Profiles(&app);
+    library->setProfile(Profiles::fileSuffix(profiles->current()));
+    TraktService::setStartProfile(profiles->current());
     auto *trakt = new TraktService(&app);
     QObject::connect(trakt, &TraktService::watchedFetched, vod, &VodService::applyTraktWatched);
     QObject::connect(vod, &VodService::watchedByHand, trakt, &TraktService::markWatched);
@@ -243,6 +247,25 @@ int main(int argc, char *argv[])
         return parental->categoryBlocked(section, id);
     });
     QObject::connect(parental, &Parental::changed, vod, &VodService::refresh);
+    // A kids profile sees only its own groups and categories.
+    channels->setGroupFilter([profiles, settings](const QString &group) {
+        return profiles->groupAllowed(settings->activeId(), group);
+    });
+    vod->setAllowedCategoryCheck([profiles, settings](int section, const QString &id) {
+        return profiles->vodCategoryAllowed(settings->activeId(), section, id);
+    });
+    QObject::connect(profiles, &Profiles::currentChanged, &app, [=] {
+        library->setProfile(Profiles::fileSuffix(profiles->current()));
+        trakt->setProfile(profiles->current());
+        parental->lock();
+        channels->reloadLibrary();
+        vod->refresh();
+        if (channels->isBarred(player->currentIndex())) player->restoreAfterLoad();   // not theirs to watch
+    });
+    QObject::connect(profiles, &Profiles::allowedChanged, &app, [=] {
+        channels->reloadLibrary();
+        vod->refresh();
+    });
     auto *catchup = new CatchupService(channels, &app);
     auto *schedule = new ScheduleService(
         channels, epg, dataDir,
@@ -349,6 +372,7 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Catchup", catchup);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Schedule", schedule);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Parental", parental);
+    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Profiles", profiles);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "OtherPlaylists", others);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Failover", failover);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Health", health);

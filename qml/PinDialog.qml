@@ -18,6 +18,7 @@ FocusScope {
     property string firstNew
     property string error
     property var onOk: null
+    property string profileId       // "profile" and "profileset": whose PIN
     property var onCancel: null
     signal finished()
 
@@ -40,6 +41,7 @@ FocusScope {
         if (cb) cb()
     }
     function prompt() {
+        if (mode === "profile") return qsTr("Enter %1's PIN").arg(Profiles.name(profileId))
         if (mode === "verify") return qsTr("Enter your PIN")
         if (mode === "remove") return qsTr("Enter your PIN to remove it")
         if (mode === "change" && step === 0) return qsTr("Enter your current PIN")
@@ -53,6 +55,11 @@ FocusScope {
     }
     function submit() {
         const pin = current
+        if (mode === "profile") {
+            if (Profiles.checkPin(profileId, pin)) close(true)
+            else fail(qsTr("Wrong PIN"))
+            return
+        }
         if (mode === "verify") {
             if (Parental.enterPin(pin)) close(true)
             else fail(Parental.retryWait() > 0 ? qsTr("Too many tries. Wait %1 s.").arg(Parental.retryWait())
@@ -76,6 +83,11 @@ FocusScope {
         const s = mode === "change" ? step - 1 : step
         if (s === 0) { firstNew = pin; current = ""; error = ""; step++; return }
         if (pin !== firstNew) { step = mode === "change" ? 1 : 0; firstNew = ""; fail(qsTr("The PINs didn't match. Try again.")); return }
+        if (mode === "profileset") {
+            if (Profiles.setPin(profileId, pin)) close(true)
+            else fail(qsTr("Couldn't save the PIN"))
+            return
+        }
         if (Parental.setPin(oldPin, pin)) close(true)
         else fail(qsTr("Couldn't save the PIN"))
     }

@@ -11,6 +11,7 @@ Window {
     property string playbackError: ""
     // A dialog over everything has the keyboard (the PIN, the backup offer).
     readonly property bool dialogOpen: pinDialog.opened || backupOffer.opened || reportOffer.opened || stillWatching.opened
+                                       || profilePicker.opened || profileContent.opened || profileName.opened
     // The first playlist is in: once its channels have loaded, offer a backup.
     property bool backupAfterSetup: false
     onShowSetupChanged: if (!showSetup && setupScreen.firstRun) { setupScreen.firstRun = false; backupAfterSetup = true }
@@ -29,7 +30,11 @@ Window {
     title: Player.vodActive ? Player.vod.title + " — Relay"
          : Player.hasChannel ? Player.currentName + " — Relay" : "Relay"
 
-    Component.onCompleted: if (startFullscreen) win.visibility = Window.FullScreen
+    Component.onCompleted: {
+        if (startFullscreen) win.visibility = Window.FullScreen
+        // More than one profile: who's watching?
+        if (Settings.hasSource && Profiles.ask) profilePicker.open(false)
+    }
 
     function toggleFullscreen() {
         win.visibility = win.visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen
@@ -42,7 +47,9 @@ Window {
     }
     // After the PIN dialog: give the keyboard back to whatever is open.
     function restoreFocusAfterPin() {
-        if (win.showSetup) setupScreen.restoreFocus()
+        if (profilePicker.opened) profilePicker.forceActiveFocus()
+        else if (profileContent.opened) profileContent.forceActiveFocus()
+        else if (win.showSetup) setupScreen.restoreFocus()
         else if (multiView.opened) multiView.forceActiveFocus()
         else if (recordings.opened) recordings.forceActiveFocus()
         else if (vodBrowser.opened) vodBrowser.forceActiveFocus()
@@ -53,7 +60,8 @@ Window {
         else keyHandler.forceActiveFocus()
     }
     function openSetupGuarded() {
-        if (Parental.hasPin && Parental.lockSettings && !Parental.unlocked)
+        // A kids profile doesn't change settings (nor leave) without the parental PIN.
+        if (Parental.hasPin && (Parental.lockSettings || Profiles.kids) && !Parental.unlocked)
             requestPin(qsTr("Settings are locked"), () => win.openSetup())
         else openSetup()
     }
@@ -1587,6 +1595,10 @@ Window {
         onBackupRequested: backupOffer.open(Backup.reminderDue, true)
         onReportRequested: reportOffer.open()
         onPinRequested: (mode, reason, ok) => pinDialog.open(mode, reason, ok)
+        onProfilesRequested: profilePicker.open(true)
+        onProfilePinRequested: (mode, id, ok) => { pinDialog.profileId = id; pinDialog.open(mode, "", ok) }
+        onProfileContentRequested: (id) => profileContent.open(id)
+        onProfileNameRequested: (heading, current, ok) => { profileName.onSave = ok; profileName.open(heading, current, "", "") }
         focusGuard: !win.dialogOpen
     }
 
@@ -1629,6 +1641,26 @@ Window {
     ReportOffer {
         id: reportOffer
         z: 49
+        onFinished: win.restoreFocusAfterPin()
+    }
+
+    // Profiles: who's watching, what a kids profile shows, a profile's name.
+    ProfilePicker {
+        id: profilePicker
+        z: 48
+        onPinRequested: (mode, reason, ok, id) => { pinDialog.profileId = id; pinDialog.open(mode, reason, ok) }
+        onFinished: win.restoreFocusAfterPin()
+    }
+    ProfileContent {
+        id: profileContent
+        z: 48
+        onFinished: win.restoreFocusAfterPin()
+    }
+    RenameDialog {
+        id: profileName
+        property var onSave: null
+        z: 48
+        onSaved: (name) => { const cb = onSave; onSave = null; if (cb) cb(name) }
         onFinished: win.restoreFocusAfterPin()
     }
 }

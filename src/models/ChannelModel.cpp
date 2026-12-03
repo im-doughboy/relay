@@ -162,7 +162,7 @@ void ChannelModel::computeGroups(QStringList *namesOut, QVector<QVector<int>> *m
     if (m_library) {
         for (const QString &key : m_library->favorites()) {
             const auto it = m_firstByKey.constFind(key);
-            if (it != m_firstByKey.constEnd() && !m_library->isChannelHidden(key))
+            if (it != m_firstByKey.constEnd() && !m_library->isChannelHidden(key) && !groupBarred(it.value()))
                 members[FavoritesGroup].append(it.value());
         }
     }
@@ -173,7 +173,7 @@ void ChannelModel::computeGroups(QStringList *namesOut, QVector<QVector<int>> *m
             QVector<int> list;
             for (const QString &key : l.keys) {
                 const auto it = m_firstByKey.constFind(key);
-                if (it != m_firstByKey.constEnd() && !m_library->isChannelHidden(key)) list.append(it.value());
+                if (it != m_firstByKey.constEnd() && !m_library->isChannelHidden(key) && !groupBarred(it.value())) list.append(it.value());
             }
             names << l.id;
             members.append(list);
@@ -181,7 +181,7 @@ void ChannelModel::computeGroups(QStringList *namesOut, QVector<QVector<int>> *m
     }
 
     for (const QString &g : orderedGroupIds()) {
-        if (m_library && m_library->isGroupHidden(g)) continue;
+        if ((m_library && m_library->isGroupHidden(g)) || (m_groupAllowed && !m_groupAllowed(g))) continue;
         QVector<int> list;
         for (int i : orderedMembers(g))
             if (!m_library || !m_library->isChannelHidden(m_keys[i])) list.append(i);
@@ -240,8 +240,17 @@ QVector<int> ChannelModel::orderedMembers(const QString &group) const
 
 bool ChannelModel::isHidden(int g) const
 {
+    if (groupBarred(g)) return true;
     if (!m_library) return false;
     return m_library->isChannelHidden(m_keys[g]) || m_library->isGroupHidden(m_all[g].group);
+}
+
+void ChannelModel::reloadLibrary()
+{
+    m_recentKeys = m_library ? m_library->recent() : QStringList();
+    rebuild();
+    const int n = rowCount();
+    if (n > 0) emit dataChanged(index(0), index(n - 1), {FavoriteRole});
 }
 
 void ChannelModel::rebuild()

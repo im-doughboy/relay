@@ -1128,7 +1128,9 @@ void VodService::rebuildCategories()
     const QVector<VodParser::Category> &cats = movies ? m_movieCats : m_seriesCats;
 
     QHash<QString, int> counts;
-    for (const VodItem &it : items) ++counts[it.categoryId];
+    int total = 0;
+    for (const VodItem &it : items)
+        if (!barredItem(m_section, it)) { ++counts[it.categoryId]; ++total; }
 
     QVariantList list;
     auto add = [&list](const QString &id, const QString &label, int count) {
@@ -1139,7 +1141,7 @@ void VodService::rebuildCategories()
     const int favs = int(favoriteRows().size());
     if (cont > 0 || m_category == QLatin1String("continue")) add(QStringLiteral("continue"), tr("Continue watching"), cont);
     if (favs > 0 || m_category == QLatin1String("favorites")) add(QStringLiteral("favorites"), tr("Favorites"), favs);
-    add(QStringLiteral("all"), movies ? tr("All movies") : tr("All series"), int(items.size()));
+    add(QStringLiteral("all"), movies ? tr("All movies") : tr("All series"), total);
     QSet<QString> listed;
     for (const VodParser::Category &c : cats) {
         const int n = counts.value(c.id);
@@ -1258,6 +1260,14 @@ QVector<VodModel::Row> VodService::favoriteRows() const
         rows.append(r);
     }
     return rows;
+}
+
+QVariantList VodService::allCategories(int section) const
+{
+    QVariantList out;
+    for (const VodParser::Category &c : section == 0 ? m_movieCats : m_seriesCats)
+        out.append(QVariantMap{{QStringLiteral("id"), c.id}, {QStringLiteral("label"), c.name}});
+    return out;
 }
 
 void VodService::refresh()

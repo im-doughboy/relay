@@ -67,6 +67,13 @@ FocusScope {
     signal pinRequested(string mode, string reason, var onOk)
     signal backupRequested()   // the backup offer (Main shows it)
     signal reportRequested()   // Report a problem (Main shows it)
+    // Profiles (Main shows these): who's watching, a profile's PIN ("profile"
+    // to check it, "profileset" for a new one), what a kids profile shows, a name.
+    signal profilesRequested()
+    signal profilePinRequested(string mode, string profileId, var onOk)
+    signal profileContentRequested(string profileId)
+    signal profileNameRequested(string heading, string current, var onOk)
+    property string profileNote
     // Opened with no playlist: when it closes with one, Relay offers a backup.
     property bool firstRun: false
 
@@ -81,6 +88,7 @@ FocusScope {
         { id: "vod", title: qsTr("Movies & series"), icon: Icons.movies },
         { id: "trakt", title: qsTr("Trakt"), icon: Icons.recordings },
         { id: "controls", title: qsTr("Controls"), icon: Icons.keyboard },
+        { id: "profiles", title: qsTr("Profiles"), icon: Icons.settings },
         { id: "parental", title: qsTr("Parental controls"), icon: Icons.settings },
         { id: "about", title: qsTr("Updates, backup & help"), icon: Icons.download },
     ]
@@ -1515,6 +1523,110 @@ FocusScope {
                 }
             }
 
+        }
+
+        // ---- Profiles ----
+        Column {
+            visible: root.shown === "profiles"
+            width: card.width
+            spacing: card.spacing
+            Text {
+                visible: root.sidebar
+                text: qsTr("Profiles")
+                color: Theme.text
+                font.pixelSize: Theme.fontTitle
+                font.weight: Font.DemiBold
+            }
+            Text {
+                width: parent.width
+                wrapMode: Text.Wrap
+                text: qsTr("Watching now: %1. Each profile has its own favourites, Continue watching, lists, recently watched channels and Trakt account. A kids profile shows only the groups and categories you choose, and leaving it asks for the parental PIN.").arg(Profiles.currentName)
+                color: Theme.textSecondary
+                font.pixelSize: Theme.fontSmall
+            }
+            Flow {
+                width: parent.width
+                spacing: 8
+                ActionButton {
+                    visible: Profiles.ask
+                    primary: true
+                    text: qsTr("Switch profile…")
+                    onClicked: root.profilesRequested()
+                }
+                ActionButton {
+                    text: qsTr("Add profile…")
+                    onClicked: root.profileNameRequested(qsTr("New profile's name"), "", (name) => {
+                        root.profileNote = Profiles.add(name, false) ? "" : qsTr("That name is empty or taken.")
+                    })
+                }
+                ActionButton {
+                    text: qsTr("Add kids profile…")
+                    onClicked: {
+                        if (!Parental.hasPin) { root.profileNote = qsTr("Set a parental PIN first (Parental controls): it's what leaving a kids profile asks for."); return }
+                        root.profileNameRequested(qsTr("Kids profile's name"), "", (name) => {
+                            const id = Profiles.add(name, true)
+                            root.profileNote = id ? "" : qsTr("That name is empty or taken.")
+                            if (id) root.profileContentRequested(id)
+                        })
+                    }
+                }
+            }
+            Text {
+                visible: root.profileNote.length > 0
+                width: parent.width
+                wrapMode: Text.Wrap
+                text: root.profileNote
+                color: Theme.danger
+                font.pixelSize: Theme.fontSmall
+            }
+            Repeater {
+                model: Profiles.list
+                delegate: Column {
+                    required property var modelData
+                    width: card.width
+                    spacing: 6
+                    Text {
+                        width: parent.width
+                        text: modelData.name + (modelData.kids ? " · " + qsTr("Kids") : "")
+                              + (modelData.id === Profiles.current ? " · " + qsTr("watching now") : "")
+                        color: Theme.text
+                        font.pixelSize: Theme.fontBody
+                    }
+                    Flow {
+                        width: parent.width
+                        spacing: 8
+                        ActionButton {
+                            text: qsTr("Rename…")
+                            onClicked: root.profileNameRequested(qsTr("Profile's name"), modelData.name, (name) => {
+                                root.profileNote = Profiles.rename(modelData.id, name) ? "" : qsTr("That name is empty or taken.")
+                            })
+                        }
+                        ActionButton {
+                            visible: modelData.kids
+                            text: qsTr("What it shows…")
+                            onClicked: root.profileContentRequested(modelData.id)
+                        }
+                        ActionButton {
+                            visible: !modelData.kids
+                            text: modelData.hasPin ? qsTr("Remove PIN…") : qsTr("Set PIN…")
+                            onClicked: {
+                                const id = modelData.id
+                                if (modelData.hasPin) root.profilePinRequested("profile", id, () => Profiles.setPin(id, ""))
+                                else root.profilePinRequested("profileset", id, null)
+                            }
+                        }
+                        ActionButton {
+                            visible: modelData.id !== "main" && modelData.id !== Profiles.current
+                            text: qsTr("Remove")
+                            onClicked: {
+                                const id = modelData.id
+                                if (modelData.hasPin) root.profilePinRequested("profile", id, () => Profiles.remove(id))
+                                else Profiles.remove(id)
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         // ---- Parental controls ----
