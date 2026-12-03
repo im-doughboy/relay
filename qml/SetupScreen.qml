@@ -87,6 +87,7 @@ FocusScope {
         { id: "playback", title: qsTr("Playback & recording"), icon: Icons.play },
         { id: "vod", title: qsTr("Movies & series"), icon: Icons.movies },
         { id: "trakt", title: qsTr("Trakt"), icon: Icons.recordings },
+        { id: "ai", title: qsTr("AI"), icon: Icons.settings },
         { id: "controls", title: qsTr("Controls"), icon: Icons.keyboard },
         { id: "profiles", title: qsTr("Profiles"), icon: Icons.settings },
         { id: "parental", title: qsTr("Parental controls"), icon: Icons.settings },
@@ -1267,6 +1268,165 @@ FocusScope {
                 }
             }
 
+        }
+
+        // ---- AI with your own key ----
+        Column {
+            id: aiBox
+            visible: root.shown === "ai"
+            width: card.width
+            spacing: card.spacing
+            property bool showSent: false
+            readonly property bool home: Ai.provider === "ollama"
+            readonly property string company: Ai.provider === "claude" ? "Claude" : Ai.provider === "openai" ? "ChatGPT"
+                                            : Ai.provider === "gemini" ? "Gemini" : "Ollama"
+            Text {
+                visible: root.sidebar
+                text: qsTr("AI")
+                color: Theme.text
+                font.pixelSize: Theme.fontTitle
+                font.weight: Font.DemiBold
+            }
+            Text {
+                width: parent.width
+                wrapMode: Text.Wrap
+                text: qsTr("Optional: everything else works without it. Connect Claude, ChatGPT or Gemini with an API key from the company's developer site (a chat subscription doesn't include one, and the company charges for what's used), or a model on a computer at home with Ollama. It's used for For you, and later for subtitle translation and search in your own words.")
+                color: Theme.textSecondary
+                font.pixelSize: Theme.fontSmall
+            }
+            ChoiceRow {
+                caption: qsTr("Which AI")
+                choices: [ { label: qsTr("Off"), value: "" }, { label: "Claude", value: "claude" },
+                           { label: "ChatGPT", value: "openai" }, { label: "Gemini", value: "gemini" },
+                           { label: qsTr("Ollama at home"), value: "ollama" } ]
+                value: Ai.provider
+                onChosen: (v) => { aiKeyField.text = ""; Ai.setProvider(v) }
+            }
+
+            // The key
+            Column {
+                visible: Ai.provider.length > 0 && !aiBox.home
+                width: parent.width
+                spacing: 8
+                Text {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: Ai.hasKey ? qsTr("%1: key saved.").arg(aiBox.company)
+                          : Ai.provider === "claude" ? qsTr("Get a key at platform.claude.com (API keys).")
+                          : Ai.provider === "openai" ? qsTr("Get a key at platform.openai.com (API keys).")
+                          : qsTr("Get a key at aistudio.google.com (Get API key).")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall
+                }
+                Row {
+                    spacing: 8
+                    FieldInput {
+                        id: aiKeyField
+                        width: Math.min(card.width - 220, 420)
+                        label: Ai.hasKey ? qsTr("Replace the key") : qsTr("API key")
+                        placeholder: Ai.hasKey ? qsTr("Saved") : ""
+                        echoMode: TextInput.Password
+                        onAccepted: Ai.setKey(text)
+                    }
+                    ActionButton {
+                        anchors.bottom: parent.bottom
+                        text: Ai.busy ? qsTr("Checking…") : qsTr("Save key")
+                        enabled: !Ai.busy && aiKeyField.text.trim().length > 0
+                        onClicked: Ai.setKey(aiKeyField.text)
+                    }
+                    ActionButton {
+                        anchors.bottom: parent.bottom
+                        visible: Ai.hasKey
+                        text: qsTr("Remove")
+                        onClicked: Ai.removeKey()
+                    }
+                }
+                Connections {
+                    target: Ai
+                    function onKeyChecked(ok) { if (ok) aiKeyField.text = "" }
+                }
+                Text {
+                    visible: Settings.tv
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: Phone.running ? qsTr("Paste the key on your phone: it goes into the box with the orange border.")
+                                        : qsTr("A key is long: turn on the phone remote (Controls) and paste it on your phone.")
+                    color: Theme.textMuted
+                    font.pixelSize: Theme.fontSmall
+                }
+            }
+
+            // Ollama's address
+            Row {
+                visible: aiBox.home
+                spacing: 8
+                FieldInput {
+                    id: aiAddressField
+                    width: Math.min(card.width - 120, 420)
+                    label: qsTr("The computer running Ollama")
+                    text: Ai.address
+                    onAccepted: Ai.setAddress(text)
+                }
+                ActionButton {
+                    anchors.bottom: parent.bottom
+                    text: qsTr("Save")
+                    onClicked: Ai.setAddress(aiAddressField.text)
+                }
+            }
+
+            ChoiceRow {
+                visible: Ai.models.length > 0
+                caption: qsTr("Model")
+                choices: Ai.models.slice(0, 16).map(m => ({ label: m, value: m }))
+                value: Ai.model
+                onChosen: (v) => Ai.setModel(v)
+            }
+            Row {
+                visible: Ai.connected
+                spacing: 8
+                ActionButton {
+                    text: Ai.busy ? qsTr("Asking…") : qsTr("Try it")
+                    enabled: !Ai.busy
+                    onClicked: Ai.test()
+                }
+                ActionButton {
+                    visible: Ai.lastSent.length > 0
+                    text: aiBox.showSent ? qsTr("Hide what was sent") : qsTr("Show what was sent last")
+                    onClicked: aiBox.showSent = !aiBox.showSent
+                }
+            }
+            Text {
+                visible: Ai.status.length > 0
+                width: parent.width
+                wrapMode: Text.Wrap
+                text: Ai.status
+                color: Ai.statusBad ? Theme.danger : Theme.accent
+                font.pixelSize: Theme.fontSmall
+            }
+            Text {
+                width: parent.width
+                wrapMode: Text.Wrap
+                text: qsTr("What is sent: titles, your ratings and how far you got, or the subtitle lines being translated. Never your logins, server addresses or stream links: Relay takes them out of everything before it goes.")
+                color: Theme.textMuted
+                font.pixelSize: Theme.fontSmall
+            }
+            Rectangle {
+                visible: aiBox.showSent && Ai.lastSent.length > 0
+                width: parent.width
+                height: sentText.implicitHeight + 20
+                radius: 6
+                color: Theme.raised
+                Text {
+                    id: sentText
+                    x: 10; y: 10
+                    width: parent.width - 20
+                    wrapMode: Text.WrapAnywhere
+                    text: Ai.lastSent.length > 4000 ? Ai.lastSent.slice(0, 4000) + "\n…" : Ai.lastSent
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall - 2
+                    font.family: "monospace"
+                }
+            }
         }
 
         // ---- Trakt ----

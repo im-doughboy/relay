@@ -7,6 +7,7 @@
 #include "app/Parental.h"
 #include "app/Profiles.h"
 #include "app/WatchHistory.h"
+#include "app/Ai.h"
 #include "app/OtherPlaylists.h"
 #include "app/Session.h"
 #include "models/ChannelModel.h"
@@ -190,6 +191,54 @@ static QByteArray js(const char *text)
 // Stand-in for Trakt: device sign-in, token refresh and sign-out, keeping
 // each request's path and JSON body. /users/settings turns the first call
 // away (401), so Relay has to refresh its sign-in once.
+// Stands in for Claude, ChatGPT, Gemini and Ollama: keeps each request's
+// path, headers and body; "bad-key" is turned away.
+class AiServer : public QTcpServer
+{
+public:
+    struct Request { QByteArray path; QByteArray head; QByteArray body; };
+    QList<Request> requests;
+    QByteArray answer = "{\"titles\":[\"Harbor Lights\"]}";
+    AiServer() { listen(QHostAddress::LocalHost); }
+    QString base() const { return QStringLiteral("http://127.0.0.1:%1").arg(serverPort()); }
+protected:
+    void incomingConnection(qintptr fd) override
+    {
+        auto *sock = new QTcpSocket(this);
+        sock->setSocketDescriptor(fd);
+        connect(sock, &QTcpSocket::disconnected, sock, &QObject::deleteLater);
+        auto buffer = std::make_shared<QByteArray>();
+        connect(sock, &QTcpSocket::readyRead, sock, [this, sock, buffer] {
+            buffer->append(sock->readAll());
+            const qsizetype end = buffer->indexOf("\r\n\r\n");
+            if (end < 0) return;
+            qsizetype length = 0;
+            for (const QByteArray &line : buffer->left(end).split('\n'))
+                if (line.toLower().startsWith("content-length:")) length = line.mid(15).trimmed().toLongLong();
+            if (buffer->size() < end + 4 + length) return;
+            const QByteArray head = buffer->left(end), body = buffer->mid(end + 4, length);
+            const QByteArray path = head.split(' ').value(1);
+            requests << Request{path, head.toLower(), body};
+            buffer->clear();
+            QByteArray status = "200 OK", reply = "{}";
+            const QJsonValue a(QString::fromUtf8(answer));
+            auto wrap = [](const QJsonObject &o) { return QJsonDocument(o).toJson(QJsonDocument::Compact); };
+            if (head.toLower().contains("bad-key")) { status = "401 Unauthorized"; reply = js("{'error':{'message':'invalid x-api-key'}}"); }
+            else if (path.startsWith("/v1/models")) reply = js("{'data':[{'id':'claude-opus-5-5'},{'id':'gpt-5'},{'id':'gpt-image-1'},{'id':'o4-mini'},{'id':'dall-e-3'}]}");
+            else if (path.startsWith("/v1beta/models?")) reply = js("{'models':[{'name':'models/gemini-3-pro','supportedGenerationMethods':['generateContent']},"
+                                                                    "{'name':'models/text-embedding','supportedGenerationMethods':['embedContent']}]}");
+            else if (path == "/api/tags") reply = js("{'models':[{'name':'llama4'}]}");
+            else if (path == "/v1/messages") reply = wrap({{"content", QJsonArray{QJsonObject{{"type", "text"}, {"text", a}}}}, {"stop_reason", "end_turn"}});
+            else if (path == "/v1/chat/completions") reply = wrap({{"choices", QJsonArray{QJsonObject{{"message", QJsonObject{{"content", a}}}}}}});
+            else if (path.endsWith(":generateContent")) reply = wrap({{"candidates", QJsonArray{QJsonObject{{"content", QJsonObject{{"parts", QJsonArray{QJsonObject{{"text", a}}}}}}}}}});
+            else if (path == "/api/chat") reply = wrap({{"message", QJsonObject{{"content", QString("```json\n" + QString::fromUtf8(answer) + "\n```")}}}});
+            sock->write("HTTP/1.1 " + status + "\r\nContent-Type: application/json\r\nContent-Length: "
+                        + QByteArray::number(reply.size()) + "\r\nConnection: close\r\n\r\n" + reply);
+            sock->disconnectFromHost();
+        });
+    }
+};
+
 class TraktServer : public QTcpServer
 {
 public:
@@ -4752,6 +4801,116 @@ private slots:
     // Trakt hears "start" when a movie starts and "stop" once when it's left
     // or finished, however often it's asked: a stop of 80% or more adds a play.
     // Thumbs become Trakt ratings: 10 up, 1 down, for the movie or the show.
+    // AI with your own key: each company's request, the key check, and
+    // nothing private in what goes out.
+    void ai_own_key()
+    {
+        AiServer server;
+        QSettings().remove("ai");
+        AiService ai;
+        ai.setBaseUrl(server.base());
+        QVERIFY(!ai.connected());
+
+        // A key that's turned away isn't kept.
+        ai.setProvider("claude");
+        QSignalSpy checked(&ai, &AiService::keyChecked);
+        ai.setKey("bad-key");
+        QTRY_COMPARE(checked.count(), 1);
+        QCOMPARE(checked.takeFirst().first().toBool(), false);
+        QVERIFY(!ai.hasKey());
+        QVERIFY(ai.statusBad());
+
+        ai.setKey("good-key-1");
+        QTRY_COMPARE(checked.count(), 1);
+        QVERIFY(checked.takeFirst().first().toBool());
+        QVERIFY(ai.hasKey());
+        QVERIFY(ai.connected());
+        QCOMPARE(ai.model(), QStringLiteral("claude-opus-5-5"));
+        QVERIFY(server.requests.last().head.contains("x-api-key: good-key-1"));
+        QVERIFY(server.requests.last().head.contains("anthropic-version:"));
+
+        // What goes out is cleaned: logins, servers, addresses and links.
+        ai.setPrivateWords([] { return QStringList{"viewer77", "s3cretpass", "tv.provider.example"}; });
+        const QJsonObject input{
+            {"titles", QJsonArray{"Harbor Lights", "Night Shift"}},
+            {"note", "from http://tv.provider.example:8080/get.php?username=viewer77&password=s3cretpass"},
+            {"also", QJsonArray{QJsonObject{{"where", "tv.provider.example and 10.0.0.5:8000"}},
+                                "rtmp://cdn.example/live/1", "mail me@example.org", "user viewer77"}}};
+        const QJsonObject schema{{"type", "object"}, {"properties", QJsonObject{{"titles", QJsonObject{{"type", "array"}}}}}};
+        QJsonObject got;
+        QString error = "pending";
+        ai.ask("Pick one.", input, schema, [&](const QJsonObject &a, const QString &e) { got = a; error = e; });
+        QTRY_COMPARE(error, QString());
+        QCOMPARE(got.value("titles").toArray().first().toString(), QStringLiteral("Harbor Lights"));
+        const AiServer::Request sent = server.requests.last();
+        QCOMPARE(sent.path, QByteArray("/v1/messages"));
+        for (const char *secret : {"viewer77", "s3cretpass", "provider.example", "10.0.0.5", "rtmp:", "http:", "me@example.org"}) {
+            QVERIFY2(!sent.body.contains(secret), secret);
+            QVERIFY2(!ai.lastSent().contains(QString::fromLatin1(secret)), secret);
+        }
+        QVERIFY(sent.body.contains("Harbor Lights"));
+        QVERIFY(sent.body.contains("Night Shift"));
+        const QJsonObject body = QJsonDocument::fromJson(sent.body).object();
+        QCOMPARE(body.value("model").toString(), QStringLiteral("claude-opus-5-5"));
+        QCOMPARE(body.value("output_config").toObject().value("format").toObject().value("type").toString(), QStringLiteral("json_schema"));
+        QVERIFY(ai.lastSent().contains("Harbor Lights"));
+
+        // The key is kept for its company: back to Claude finds it again.
+        ai.setProvider("openai");
+        QVERIFY(!ai.hasKey());
+        ai.setKey("good-key-2");
+        QTRY_VERIFY(ai.connected());
+        QVERIFY(server.requests.last().head.contains("authorization: bearer good-key-2"));
+        QCOMPARE(ai.models(), (QStringList{"o4-mini", "gpt-5"}));   // chat models only
+        error = "pending";
+        ai.ask("Pick one.", QJsonObject{{"titles", QJsonArray{"Harbor Lights"}}}, schema,
+               [&](const QJsonObject &a, const QString &e) { got = a; error = e; });
+        QTRY_COMPARE(error, QString());
+        QCOMPARE(server.requests.last().path, QByteArray("/v1/chat/completions"));
+        QCOMPARE(QJsonDocument::fromJson(server.requests.last().body).object().value("model").toString(), QStringLiteral("o4-mini"));
+        ai.setProvider("claude");
+        QVERIFY(ai.hasKey());
+
+        ai.setProvider("gemini");
+        ai.setKey("good-key-3");
+        QTRY_VERIFY(ai.connected());
+        QCOMPARE(ai.models(), QStringList{"gemini-3-pro"});
+        QVERIFY(server.requests.last().head.contains("x-goog-api-key: good-key-3"));
+        error = "pending";
+        ai.ask("Pick one.", QJsonObject{{"t", 1}}, {}, [&](const QJsonObject &a, const QString &e) { got = a; error = e; });
+        QTRY_COMPARE(error, QString());
+        QCOMPARE(server.requests.last().path, QByteArray("/v1beta/models/gemini-3-pro:generateContent"));
+        QVERIFY(got.contains("titles"));
+
+        // Ollama: no key, its address; the answer in ``` fences still reads.
+        ai.setProvider("ollama");
+        QTRY_VERIFY(ai.connected());
+        QCOMPARE(ai.model(), QStringLiteral("llama4"));
+        error = "pending";
+        ai.ask("Pick one.", QJsonObject{{"t", 1}}, {}, [&](const QJsonObject &a, const QString &e) { got = a; error = e; });
+        QTRY_COMPARE(error, QString());
+        QCOMPARE(server.requests.last().path, QByteArray("/api/chat"));
+        QVERIFY(got.contains("titles"));
+
+        // An answer that isn't JSON is an error, not a crash.
+        server.answer = "Sorry, I can't.";
+        error = "pending";
+        ai.ask("Pick one.", QJsonObject{{"t", 1}}, {}, [&](const QJsonObject &a, const QString &e) { got = a; error = e; });
+        QTRY_VERIFY(error != QLatin1String("pending"));
+        QVERIFY(!error.isEmpty());
+
+        // Off: nothing is asked.
+        ai.setProvider("");
+        const qsizetype before = server.requests.size();
+        error = "pending";
+        ai.ask("Pick one.", QJsonObject{{"t", 1}}, {}, [&](const QJsonObject &, const QString &e) { error = e; });
+        QVERIFY(!error.isEmpty() && error != QLatin1String("pending"));
+        QCOMPARE(server.requests.size(), before);
+
+        for (const char *p : {"claude", "openai", "gemini"}) { ai.setProvider(p); ai.removeKey(); }
+        QSettings().remove("ai");
+    }
+
     void trakt_ratings()
     {
         TraktServer trakt;

@@ -20,6 +20,7 @@
 #include "app/Parental.h"
 #include "app/Profiles.h"
 #include "app/WatchHistory.h"
+#include "app/Ai.h"
 #include "app/OtherPlaylists.h"
 #include "epg/EpgService.h"
 #include "models/ChannelModel.h"
@@ -42,6 +43,8 @@
 #include <QCommandLineParser>
 #include <QNetworkAccessManager>
 #include <QNetworkDiskCache>
+#include <QUrl>
+#include <QUrlQuery>
 #include <QQmlNetworkAccessManagerFactory>
 #include <QDir>
 #include <QSettings>
@@ -249,6 +252,22 @@ int main(int argc, char *argv[])
     });
     QObject::connect(trakt, &TraktService::watchedFetched, history, &WatchHistory::importTrakt);
     QObject::connect(history, &WatchHistory::thumbed, trakt, &TraktService::rate);
+
+    // AI with your own key: the playlists' logins and servers never go out.
+    auto *ai = new AiService(&app);
+    ai->setPrivateWords([settings] {
+        QStringList words;
+        for (const QString &id : settings->playlistIds()) {
+            const AppSettings::Source src = settings->source(id);
+            words << src.user << src.password << src.server << QUrl(src.server).host();
+            const QUrl m3u(src.m3u);
+            words << m3u.host() << m3u.userName() << m3u.password();
+            for (const auto &item : QUrlQuery(m3u).queryItems()) words << item.second;
+            for (const QString &server : AppSettings::splitServers(settings->backupServersFor(id)))
+                words << server << QUrl(server).host();
+        }
+        return words;
+    });
     QObject::connect(trakt, &TraktService::watchedFetched, vod, &VodService::applyTraktWatched);
     QObject::connect(vod, &VodService::watchedByHand, trakt, &TraktService::markWatched);
     QObject::connect(settings, &AppSettings::tmdbKeyChanged, vod, [vod, settings] { vod->setTmdbKey(settings->tmdbKey()); });
@@ -357,6 +376,7 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Epg", epg);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Vod", vod);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Trakt", trakt);
+    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Ai", ai);
     auto *updates = new Updater(&app);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Updates", updates);
     auto *report = new Report(settings, updates->repository(), &app);

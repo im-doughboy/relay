@@ -23,6 +23,11 @@ under **What's new** when it offers the update. Write it for the people using Re
   Trakt. Nothing about you goes in it: no age, gender or other details.
 - **Watched at** (Settings → Movies & series): how far into a movie or episode it counts as
   watched: 85, 90, 95 or 98%.
+- **AI with your own key** (Settings → AI, optional): connect Claude, ChatGPT or Gemini with an API
+  key from the company's developer site, or a model on a computer at home with Ollama. Pick the
+  model, try it, and see exactly what was sent last. Your logins, server addresses and stream links
+  are taken out of everything before it goes. On the TV, paste the key on your phone. For you uses
+  it next.
 
 ## 0.7.0
 
