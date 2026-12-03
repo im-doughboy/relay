@@ -98,6 +98,19 @@ FocusScope {
         message(watched ? qsTr("Marked as not watched") : qsTr("Marked as watched"))
         refresh()
     }
+    // Thumbs: for the movie, or the series (whichever episode).
+    function thumbTarget() {
+        return isSeries ? { kind: "series", title: info.title || preview.title || "", year: info.year || "" }
+                        : { kind: "movie", title: info.title || preview.title || "", year: info.year || "" }
+    }
+    function setThumb(value) {
+        const t = thumbTarget()
+        const now = History.thumb(t) === value ? 0 : value
+        History.setThumb(t, now)
+        message(now > 0 ? qsTr("Thumbs up") + (Trakt.connected ? qsTr(" · rated on Trakt") : "")
+                : now < 0 ? qsTr("Thumbs down") + (Trakt.connected ? qsTr(" · rated on Trakt") : "")
+                : qsTr("Thumb taken off"))
+    }
     function toggleFavorite() {
         const fav = Vod.toggleFavorite(kind, itemId)
         info = Object.assign({}, info, { favorite: fav })
@@ -138,6 +151,9 @@ FocusScope {
         out.push({ id: "favorite", icon: Icons.heart, filled: !!info.favorite,
                    label: info.favorite ? qsTr("In your favorites") : qsTr("Add to favorites") })
         if (!isSeries) out.push({ id: "watched", icon: Icons.recordings, label: info.watched ? qsTr("Mark as not watched") : qsTr("Mark as watched") })
+        const thumb = (History.revision, History.thumb(thumbTarget()))
+        out.push({ id: "thumbUp", icon: Icons.thumbUp, filled: thumb > 0, label: thumb > 0 ? qsTr("You gave it a thumbs up") : qsTr("Thumbs up") })
+        out.push({ id: "thumbDown", icon: Icons.thumbDown, filled: thumb < 0, label: thumb < 0 ? qsTr("You gave it a thumbs down") : qsTr("Thumbs down") })
         if (Settings.twoPictures) out.push({ id: "multiview", icon: Icons.multiview, label: qsTr("Watch in multi-view") })
         out.push({ id: "credits", icon: Icons.info, label: qsTr("Credits & more info") })
         return out
@@ -151,6 +167,8 @@ FocusScope {
         case "queue": addToQueue(-1); break
         case "favorite": toggleFavorite(); break
         case "watched": toggleWatched(null); break
+        case "thumbUp": setThumb(1); break
+        case "thumbDown": setThumb(-1); break
         case "multiview": watchInMultiView(); break
         case "source": sourcePicker.open(root.sourceList, qsTr("Play from"), -1, -1); break
         case "credits": credits.open(Object.assign({ kind: kind }, preview), info); break

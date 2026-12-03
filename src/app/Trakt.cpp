@@ -496,6 +496,31 @@ void TraktService::markWatched(const QVariantMap &d, bool watched)
     });
 }
 
+void TraktService::rate(const QVariantMap &d, int thumb)
+{
+    if (!connected()) return;
+    const bool show = d.value(QStringLiteral("kind")).toString() != QLatin1String("movie");
+    QVariantMap q = d;
+    if (show) {
+        // Found as a show (identify looks a show up for an episode).
+        q.insert(QStringLiteral("kind"), QStringLiteral("episode"));
+        if (q.value(QStringLiteral("seriesTitle")).toString().isEmpty()) q.insert(QStringLiteral("seriesTitle"), d.value(QStringLiteral("title")));
+    }
+    identify(q, [=](const QJsonObject &what) {
+        if (what.isEmpty()) return;
+        QJsonObject item = what.value(show ? QLatin1String("show") : QLatin1String("movie")).toObject();
+        if (thumb != 0) item.insert(QStringLiteral("rating"), thumb > 0 ? 10 : 1);
+        const QJsonObject body{{show ? "shows" : "movies", QJsonArray{item}}};
+        api("POST", thumb != 0 ? QStringLiteral("/sync/ratings") : QStringLiteral("/sync/ratings/remove"), body,
+            [=](int http, const QByteArray &) {
+                qInfo().noquote() << QStringLiteral("Trakt: rated \"%1\" %2 (HTTP %3)")
+                                         .arg(d.value(QStringLiteral("title")).toString(),
+                                              thumb > 0 ? QStringLiteral("up") : thumb < 0 ? QStringLiteral("down") : QStringLiteral("none"))
+                                         .arg(http);
+            });
+    });
+}
+
 QVariantMap TraktService::parseWatched(const QJsonArray &movies, const QJsonArray &shows)
 {
     QVariantList outMovies, outEpisodes;

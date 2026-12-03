@@ -34,6 +34,8 @@ QtObject {
     readonly property string recordSeries: "M9 7a5 5 0 1 0 0.01 0z M14.5 7.3a5 5 0 0 1 0 9.4 M18.5 7.3a5 5 0 0 1 0 9.4"
     readonly property string bell: "M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z M10 20.5a2 2 0 0 0 4 0"
     readonly property string now: "M12 4a8 8 0 1 0 0.01 0z M12 8v4l3 2"
+    readonly property string thumbUp: "M7 11v9H4v-9z M7 11l4-7c1.5 0 2.5 1 2.2 2.6L12.6 10H18a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7"
+    readonly property string thumbDown: "M7 13V4H4v9z M7 13l4 7c1.5 0 2.5-1 2.2-2.6L12.6 14H18a2 2 0 0 0 2-2.3l-1.2-6A2 2 0 0 0 16.8 4H7"
     readonly property string fromStart: "M6 5v14 M19 5l-9 7l9 7z"
     readonly property string plus: "M12 5v14 M5 12h14"
     readonly property string remove: "M5 7h14 M10 7V4.5h4V7 M7 7l1 12.5h8L17 7"

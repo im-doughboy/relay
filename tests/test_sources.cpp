@@ -6,6 +6,7 @@
 #include "app/UserLibrary.h"
 #include "app/Parental.h"
 #include "app/Profiles.h"
+#include "app/WatchHistory.h"
 #include "app/OtherPlaylists.h"
 #include "app/Session.h"
 #include "models/ChannelModel.h"
@@ -238,7 +239,8 @@ protected:
             else if (path == "/oauth/token") reply = tokens("a2", "r2");
             else if (path == "/oauth/revoke") reply = "";
             else if (path.startsWith("/search/movie?")) reply = js("[{'movie':{'title':'Harbor Lights','ids':{'trakt':7}}}]");
-            else if (path.startsWith("/scrobble/")) status = "201 Created";
+            else if (path.startsWith("/search/show?")) reply = js("[{'show':{'title':'Harbor Lights','ids':{'trakt':9}}}]");
+            else if (path.startsWith("/scrobble/") || path.startsWith("/sync/ratings")) status = "201 Created";
             else if (path == "/users/settings") {
                 if (turnAwayOnce) { turnAwayOnce = false; status = "401 Unauthorized"; reply = "{}"; }
                 else reply = js("{'user':{'username':'viewer'}}");
@@ -4749,6 +4751,100 @@ private slots:
 
     // Trakt hears "start" when a movie starts and "stop" once when it's left
     // or finished, however often it's asked: a stop of 80% or more adds a play.
+    // Thumbs become Trakt ratings: 10 up, 1 down, for the movie or the show.
+    void trakt_ratings()
+    {
+        TraktServer trakt;
+        trakt.turnAwayOnce = false;
+        qputenv("RELAY_TRAKT_URL", trakt.base().toUtf8());
+        QSettings().remove("trakt");
+        {
+            TraktService t;
+            t.signIn(QStringLiteral("client-1"), QString());
+            QTRY_VERIFY(t.connected());
+            t.rate({{"kind", "movie"}, {"title", "Harbor Lights"}, {"year", "2024"}}, 1);
+            QTRY_VERIFY(trakt.asked("/sync/ratings"));
+            QCOMPARE(trakt.last("/sync/ratings").value("movies").toArray().first().toObject().value("rating").toInt(), 10);
+            t.rate({{"kind", "series"}, {"title", "Harbor Lights"}}, -1);
+            QTRY_VERIFY(trakt.last("/sync/ratings").contains("shows"));
+            const QJsonObject show = trakt.last("/sync/ratings").value("shows").toArray().first().toObject();
+            QCOMPARE(show.value("rating").toInt(), 1);
+            QCOMPARE(show.value("ids").toObject().value("trakt").toInt(), 9);
+            t.rate({{"kind", "movie"}, {"title", "Harbor Lights"}, {"year", "2024"}}, 0);
+            QTRY_VERIFY(trakt.asked("/sync/ratings/remove"));
+            t.signOut();
+        }
+        QSettings().remove("trakt");
+        qunsetenv("RELAY_TRAKT_URL");
+    }
+
+    // The watch history: per profile, finished or left early, episodes, thumbs, Trakt's.
+    void watch_history()
+    {
+        QTemporaryDir dir;
+        const QVariantMap movie{{"kind", "movie"}, {"title", "Harbor Lights"}, {"year", "2024"}};
+        const QVariantMap ep1{{"kind", "episode"}, {"title", "Pilot"}, {"seriesTitle", "Night Shift"}, {"season", 1}, {"episode", 1}};
+        const QVariantMap ep2{{"kind", "episode"}, {"title", "Two"}, {"seriesTitle", "Night Shift"}, {"season", 1}, {"episode", 2}};
+        auto find = [](const QVariantList &l, const QString &key) {
+            for (const QVariant &v : l) if (v.toMap().value("key") == key) return v.toMap();
+            return QVariantMap();
+        };
+        // The same film however a playlist names it.
+        QCOMPARE(WatchHistory::keyOf({{"kind", "movie"}, {"title", "Harbor Lights (2024)"}}), WatchHistory::keyOf(movie));
+        QCOMPARE(WatchHistory::keyOf(ep1), WatchHistory::keyOf(ep2));
+        const QString mk = WatchHistory::keyOf(movie), sk = WatchHistory::keyOf(ep1);
+        {
+            WatchHistory h(dir.path());
+            h.setDevice(QStringLiteral("tv"));
+            QSignalSpy thumbed(&h, &WatchHistory::thumbed);
+            h.record(movie, 300, 6000, false);                  // left after five minutes
+            QVariantMap m = find(h.entries(), mk);
+            QVERIFY(m.value("quit").toBool());
+            QVERIFY(!m.value("finished").toBool());
+            QCOMPARE(m.value("devices").toMap().value("tv").toInt(), 1);
+            h.record(movie, 5800, 6000, true);                  // came back and finished it
+            m = find(h.entries(), mk);
+            QVERIFY(m.value("finished").toBool());
+            QVERIFY(!m.value("quit").toBool());
+            QCOMPARE(m.value("plays").toInt(), 1);              // one sitting
+            h.record(ep1, 1500, 1500, true);
+            h.record(ep2, 1500, 1500, true);
+            const QVariantMap s = find(h.entries(), sk);
+            QCOMPARE(s.value("kind").toString(), QStringLiteral("series"));
+            QCOMPARE(s.value("episodes").toInt(), 2);
+            h.setThumb(ep2, 1);                                 // the series, not the episode
+            QCOMPARE(h.thumb(ep1), 1);
+            QCOMPARE(thumbed.size(), 1);
+            QCOMPARE(thumbed.first().at(0).toMap().value("kind").toString(), QStringLiteral("series"));
+            QCOMPARE(thumbed.first().at(0).toMap().value("title").toString(), QStringLiteral("Night Shift"));
+            h.setThumb(movie, -1);
+            QCOMPARE(h.thumb({{"kind", "movie"}, {"title", "Harbor Lights (2024)"}}), -1);
+            h.markWatched(movie, false);
+            QVERIFY(!find(h.entries(), mk).value("finished").toBool());
+            h.markWatched(movie, true);                          // by hand: not another sitting
+            QVERIFY(find(h.entries(), mk).value("finished").toBool());
+            QCOMPARE(find(h.entries(), mk).value("plays").toInt(), 1);
+
+            // Another profile starts empty, and Trakt fills it.
+            h.setProfile(QStringLiteral(".p1"));
+            QVERIFY(h.entries().isEmpty());
+            h.importTrakt({{"movies", QVariantList{QVariantMap{{"title", "Harbor Lights"}, {"year", 2024}}}},
+                           {"episodes", QVariantList{QVariantMap{{"title", "Night Shift"}, {"season", 1}, {"episode", 3}}}}});
+            QVERIFY(find(h.entries(), mk).value("finished").toBool());
+            QCOMPARE(find(h.entries(), sk).value("episodes").toInt(), 1);
+            h.setProfile(QString());
+            QCOMPARE(h.thumb(movie), -1);
+        }
+        {
+            WatchHistory again(dir.path());                     // kept after a restart
+            QCOMPARE(again.entries().size(), 2);
+            again.setProfile(QStringLiteral(".p1"));
+            QCOMPARE(again.entries().size(), 2);
+        }
+        QVERIFY(QFile::exists(dir.filePath("history.json")));
+        QVERIFY(QFile::exists(dir.filePath("history.p1.json")));
+    }
+
     void trakt_scrobbles_once()
     {
         TraktServer trakt;

@@ -91,6 +91,7 @@ add_library(relay_core STATIC
     src/app/SecretStore.h          src/app/SecretStore.cpp
     src/app/Parental.h             src/app/Parental.cpp
     src/app/Profiles.h             src/app/Profiles.cpp
+    src/app/WatchHistory.h         src/app/WatchHistory.cpp
     src/app/OtherPlaylists.h       src/app/OtherPlaylists.cpp
     src/app/Backup.h               src/app/Backup.cpp
     src/app/BackupLock.h           src/app/BackupLock.cpp

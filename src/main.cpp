@@ -19,6 +19,7 @@
 #include "app/UserLibrary.h"
 #include "app/Parental.h"
 #include "app/Profiles.h"
+#include "app/WatchHistory.h"
 #include "app/OtherPlaylists.h"
 #include "epg/EpgService.h"
 #include "models/ChannelModel.h"
@@ -238,6 +239,16 @@ int main(int argc, char *argv[])
     library->setProfile(Profiles::fileSuffix(profiles->current()));
     TraktService::setStartProfile(profiles->current());
     auto *trakt = new TraktService(&app);
+    auto *history = new WatchHistory(dataDir, &app);
+    history->setProfile(Profiles::fileSuffix(profiles->current()));
+    history->setDevice(settings->tv() ? QStringLiteral("tv") : QStringLiteral("pc"));
+    QObject::connect(&app, &QCoreApplication::aboutToQuit, history, &WatchHistory::saveNow);
+    QObject::connect(vod, &VodService::progressSaved, history, &WatchHistory::record);
+    QObject::connect(vod, &VodService::watchedByHand, history, [history](const QVariantMap &d, bool watched) {
+        if (!watched) history->markWatched(d, false);
+    });
+    QObject::connect(trakt, &TraktService::watchedFetched, history, &WatchHistory::importTrakt);
+    QObject::connect(history, &WatchHistory::thumbed, trakt, &TraktService::rate);
     QObject::connect(trakt, &TraktService::watchedFetched, vod, &VodService::applyTraktWatched);
     QObject::connect(vod, &VodService::watchedByHand, trakt, &TraktService::markWatched);
     QObject::connect(settings, &AppSettings::tmdbKeyChanged, vod, [vod, settings] { vod->setTmdbKey(settings->tmdbKey()); });
@@ -257,6 +268,7 @@ int main(int argc, char *argv[])
     QObject::connect(profiles, &Profiles::currentChanged, &app, [=] {
         library->setProfile(Profiles::fileSuffix(profiles->current()));
         trakt->setProfile(profiles->current());
+        history->setProfile(Profiles::fileSuffix(profiles->current()));
         parental->lock();
         channels->reloadLibrary();
         vod->refresh();
@@ -373,10 +385,12 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Schedule", schedule);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Parental", parental);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Profiles", profiles);
+    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "History", history);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "OtherPlaylists", others);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Failover", failover);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Health", health);
     auto *backup = new Backup(settings, library, dataDir, &app);
+    backup->setHistory(history);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Backup", backup);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Activity", new Activity(&app));
     phone->setBackupHandlers([backup](const QString &f) { return backup->describe(f); },

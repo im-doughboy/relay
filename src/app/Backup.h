@@ -7,6 +7,7 @@
 
 class AppSettings;
 class UserLibrary;
+class WatchHistory;
 
 // Backup and restore: one file with the settings, every playlist (with its
 // login), favorites, hidden and locked channels, custom names and order,
@@ -24,6 +25,7 @@ class Backup : public QObject
     Q_PROPERTY(bool reminderDue READ reminderDue NOTIFY savedChanged)
 public:
     Backup(AppSettings *settings, UserLibrary *library, const QString &dataDir, QObject *parent = nullptr);
+    void setHistory(WatchHistory *history) { m_history = history; }
 
     // Both return "" on success, or what went wrong. `file` may be a URL
     // from a file dialog or a plain path.
@@ -64,5 +66,6 @@ private:
     void markSaved();
     AppSettings *m_settings;
     UserLibrary *m_library;
+    WatchHistory *m_history = nullptr;
     QString m_dataDir;
 };

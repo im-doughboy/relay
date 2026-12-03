@@ -184,6 +184,7 @@ VodService::VodService(UserLibrary *library, const QString &cacheDir, QObject *p
       m_net(new QNetworkAccessManager(this)), m_items(new VodModel(this)),
       m_tmdb(new TmdbClient(cacheDir, this))
 {
+    setWatchedAt(QSettings().value(QStringLiteral("vod/watchedAt"), 90).toInt());
     m_items->setLibrary(library);
     connect(m_tmdb, &TmdbClient::keyRejected, this, &VodService::tmdbKeyRejected);
 #ifdef RELAY_WEBOS
@@ -1262,6 +1263,15 @@ QVector<VodModel::Row> VodService::favoriteRows() const
     return rows;
 }
 
+void VodService::setWatchedAt(int percent)
+{
+    percent = percent <= 85 ? 85 : percent <= 90 ? 90 : percent <= 95 ? 95 : 98;
+    if (percent == m_watchedAt) return;
+    m_watchedAt = percent;
+    QSettings().setValue(QStringLiteral("vod/watchedAt"), percent);
+    emit watchedAtChanged();
+}
+
 QVariantList VodService::allCategories(int section) const
 {
     QVariantList out;
@@ -1769,8 +1779,9 @@ void VodService::saveProgress(const QVariantMap &descriptor, double position, do
 {
     const QString key = descriptor.value(QStringLiteral("key")).toString();
     if (key.isEmpty() || position < 0) return;
-    const bool watched = duration > 0 && position / duration >= 0.9;
+    const bool watched = duration > 0 && position / duration >= m_watchedAt / 100.0;
     if (position < 15 && !watched) return;   // just a peek
+    emit progressSaved(descriptor, position, duration, watched);
 
     QVariantMap entry;
     // No "url": stream addresses contain the login.

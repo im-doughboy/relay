@@ -66,6 +66,8 @@ class VodService : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(bool available READ available NOTIFY availableChanged)
+    // Watched at: how far in (85, 90, 95 or 98 %) a movie or episode counts as watched.
+    Q_PROPERTY(int watchedAt READ watchedAt WRITE setWatchedAt NOTIFY watchedAtChanged)
     Q_PROPERTY(bool loading READ loading NOTIFY stateChanged)
     Q_PROPERTY(bool loaded READ loaded NOTIFY stateChanged)
     Q_PROPERTY(QString status READ status NOTIFY stateChanged)
@@ -207,6 +209,8 @@ public:
     // number (another playlist's copy of the series names episodes differently).
     QVariantMap episodeAfter(const QVariantMap &details, const QVariantMap &descriptor) const;
     Q_INVOKABLE void saveProgress(const QVariantMap &descriptor, double position, double duration);
+    int watchedAt() const { return m_watchedAt; }
+    void setWatchedAt(int percent);
     Q_INVOKABLE void forgetProgress(const QString &key);   // remove from Continue watching
     Q_INVOKABLE void setWatched(const QVariantMap &descriptor, bool watched);
     Q_INVOKABLE bool toggleFavorite(const QString &kind, const QString &id);
@@ -239,6 +243,9 @@ signals:
     void tmdbKeyRejected();
     // Marked watched / not watched by hand (for Trakt).
     void watchedByHand(const QVariantMap &descriptor, bool watched);
+    // Every time where a movie or episode got to is kept (the watch history follows).
+    void progressSaved(const QVariantMap &descriptor, double position, double duration, bool watched);
+    void watchedAtChanged();
     void combineChanged();
     void queueChanged();
     void playbackReady(const QVariantMap &descriptor);
@@ -361,6 +368,7 @@ private:
     QHash<QString, QVariantMap> m_seriesDetails;   // cache, by series id
 
     int m_section = 0;
+    int m_watchedAt = 90;
     QString m_category = QStringLiteral("all");
     QString m_filter;
     int m_sort = 0;

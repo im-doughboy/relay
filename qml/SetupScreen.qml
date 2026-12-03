@@ -1209,6 +1209,17 @@ FocusScope {
                     text: Previews.enabled ? qsTr("Previews: on") : qsTr("Previews: off")
                     onClicked: Previews.enabled = !Previews.enabled
                 }
+                Text {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: qsTr("Watched at: how far into a movie or episode it counts as watched (and leaves Continue watching).")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall
+                }
+                ActionButton {
+                    text: qsTr("Watched at %1%").arg(Vod.watchedAt)
+                    onClicked: Vod.watchedAt = Vod.watchedAt >= 98 ? 85 : Vod.watchedAt >= 95 ? 98 : Vod.watchedAt + 5
+                }
             }
             Column {
                 width: card.width
