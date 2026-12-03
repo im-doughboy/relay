@@ -70,7 +70,7 @@ Done when:
 | Feature | What it does |
 | --- | --- |
 | Switch to a working copy | When a channel dies, move to the same channel in another quality (FHD, HD, SD) or another playlist, and say so. **Other versions** to switch or link copies by hand. Movies and episodes too: when one stops with an error, carry on from the same point on another source, trying another provider's first (the same provider's limits stop its copies too), each source once, then offer the list. |
-| Trailers and previews | Inside Relay, the same on the PC and the TV. On the TV, direct trailer files play in the card, behind the title and full screen with sound, as on the PC. A title with no trailer Relay can play gets a scene from its own file in the same places, labelled **Preview**: for movies from the first third after the opening, for series from the first episode, in progress the half minute before where you stopped; black or near-empty pictures are skipped by their size in the file, and the spot is remembered. One preview at a time, only from a provider with a connection to spare (Xtream accounts say how many; one otherwise; live TV stops while Movies & series is open, agreed 30 November), from the smallest copy, closed when the focus moves or Play is pressed. Previews don't count as watching, respect the parental lock, and have a setting. |
+| Trailers and previews | Inside Relay on the TV, as on the PC: direct trailer files play in the card, behind the title and full screen with sound. A title with no trailer the TV can play gets a scene from its own file in the same places, labelled **Preview**: for movies from the first third after the opening, for series from the first episode, in progress the half minute before where you stopped; black or near-empty pictures are skipped by their size in the file, and the spot is remembered. One preview at a time, only from a provider with a connection to spare (Xtream accounts say how many; one otherwise; live TV stops while Movies & series is open, agreed 30 November), from the smallest copy, closed when the focus moves or Play is pressed. Previews don't count as watching, respect the parental lock, and have a setting. The PC stays as it is, with no previews (decided 2 December). |
 | Logs without logins | Mask usernames, passwords, tokens, server names and the user's account name in `relay.log`. (Done: a real session's log checked on the TV.) |
 | Report a problem | Save the masked log with version, system and a few settings, and open a filled-in GitHub issue. On the TV through the phone page. (Done: tried on the TV; the PC's window not yet looked at.) |
 | Encrypted backups | Lock `.relaybackup` files with a passphrase (AES-256-GCM). (Done: tried on the TV; the PC's window not yet looked at.) |
@@ -88,19 +88,45 @@ Trailers and previews are done when a direct trailer file and, without one, a pr
 card, behind the title and full screen with sound, a provider with no connection to spare gets no
 preview, and nothing previewed shows as watched:
 - [x] On the TV.
-- [ ] On the PC.
+
+The PC's trailers stay as they are, with no previews (decided 2 December).
 
 ## 0.8: Better watching
 
+The biggest release so far. Profiles, For you, AI with your own key, your own media and protected
+channels moved up from Later (agreed 2 December), and **0.9 doesn't start until every box below is
+ticked.** Build order: **profiles first**, because favourites, Continue watching, the watch history,
+thumbs, Trakt and For you all belong to a profile; then the watch history and thumbs, AI with your
+own key, and For you; then your own media, and protected channels (a test first). The rest can go
+in at any point.
+
 | Feature | What it does |
 | --- | --- |
+| Profiles | **Who's watching?** when Relay starts (skipped with one profile) and from Settings. Each profile has its own favourites, Continue watching, watch history, thumbs, For you and Trakt account, and can have a PIN. A **kids profile** shows only the categories you allow, and leaving it asks for the parental PIN. Profiles are in backups, and other Relays at home match them by name. |
 | Dialogue boost and night mode | Voices over music (Off, Low, High) and evened-out loud scenes, with mpv's audio filters. |
 | Skip intro, recap and credits | A button or automatic; times from chapters, then TheIntroDB and IntroDB. Skip credits brings up Up next. |
 | Subtitle search | OpenSubtitles by title, season and episode in the Settings language; also .srt files and from the phone. |
 | Watched at | When a movie counts as watched: 85, 90, 95 or 98%. |
-| Shared Continue watching | The same Continue watching on every Relay at home: where you stopped and the next episode, passed between Relays on the home network, no account needed. With Trakt connected, also through Trakt's paused-playback list, so it follows you away from home and to other Trakt apps. |
+| Shared Continue watching | The same Continue watching on every Relay at home, per profile: where you stopped and the next episode, passed between Relays on the home network, no account needed. With Trakt connected, also through Trakt's paused-playback list, so it follows you away from home and to other Trakt apps. |
+| Turn off when nobody's watching | "Are you still watching?" counts down (5 minutes, adjustable), then does what Settings says: **Turn off the TV**, **Close Relay** or **Leave it**. The same choice when the sleep timer runs out. Turning off the TV means standby through the TV's own remote-control service where that works (it asks once on screen; the key it gives is kept in Relay's private data folder), otherwise the screen off (rooted TVs), otherwise Relay closes. On a computer: back to the show's page, any cast stopped, and the computer sleeps by its own settings. |
+| Watch history and thumbs | Per profile, kept on the device and in backups: how far each title got, finished (by **Watched at**) or stopped in the first ten minutes and never resumed, how fast a series was watched, the time of day and the device. Thumbs up or down on every title, saved as Trakt ratings when Trakt is connected; Trakt's history fills a new profile on day one. No age, gender or other personal details. |
+| AI with your own key | Connect Claude, ChatGPT or Gemini with an API key from the company's developer site (a chat subscription doesn't include one), or a model on a computer at home (such as Ollama). The key stays in Relay's settings or the system's credential store; on the TV it's typed on the phone page. Settings shows what is sent (titles, thumbs and how far you got, or the subtitle lines being translated), never logins, server addresses or stream links. Used for For you, subtitle translation into the Settings language when Subtitle search finds none, and search in your own words ("football tonight", "a 90-minute thriller") over the guide and the catalogue. Optional: everything else works without it. |
+| For you | Recommendations from what your playlists and your own media have, per profile. Relay narrows the catalogue itself: Trakt's and TMDB's recommendations for titles you liked, TMDB keywords (time loop, found family) for the threads you like, recent viewing counting most; then it ranks. Rows are named after threads, not genres ("Because you finished *show*", "Slow-burn mysteries in small towns"), plus **Off your usual path**: titles that share threads with what you love, from genres, countries, languages or decades you rarely watch. Each title shows its reason, never a match percentage. Locked categories and adult-rated titles stay out while Relay is locked, and out of kids profiles. With AI connected, the AI ranks a shortlist of a couple of hundred titles, writes the reasons, names the rows and adds tone (slow burn, cozy); Relay checks every answer against the shortlist. |
+| Your own media | Plex, Jellyfin and Emby first: sign in (with a code where the server offers one, such as plex.tv/link or Jellyfin's Quick Connect); their movies and shows sit beside the provider's in the same screens, play straight from the server, keep watched marks and resume points in step with it, and bring their own trailers. Then SMB shares, DLNA servers and WebDAV folders, matched to TMDB for pictures and details. Your own titles join search, Continue watching and For you. Server tokens are kept like provider logins. |
+| Protected channels | Channels a playlist marks with Kodi-style lines (`#KODIPROP:inputstream.adaptive...`). ClearKey, with the keys written in the playlist, on the PC and the TV. Widevine and PlayReady only on the TV, through its own player and the licence server the playlist names, if webOS lets Relay use it; not on a computer, where mpv can't play them. Relay uses only what the playlist gives: it never fetches keys or decryption modules from anywhere else. A test first, with a ClearKey channel and the TV's player. |
 
-Done when: a movie stopped on the TV shows in Continue watching on the computer within a minute, and resumes from the same point; a finished episode's next one shows on both.
+Done when (0.9 starts when every box is ticked):
+- [ ] Two profiles on one TV keep separate favourites, Continue watching, history and For you, and a kids profile shows nothing outside its categories.
+- [ ] A movie stopped on the TV shows in the same profile's Continue watching on the computer within a minute and resumes from the same point; a finished episode's next one shows on both.
+- [ ] Dialogue boost is clearer on a film with loud music, with no clipping.
+- [ ] An episode with an IntroDB entry offers **Skip intro** at the right moment.
+- [ ] Subtitles in the Settings language load in two presses.
+- [ ] Nobody answering "Are you still watching?" for 5 minutes turns the TV off (or its screen, or closes Relay), and the sleep timer does the same.
+- [ ] A thumbs up shows on Trakt as a rating.
+- [ ] For you on a new profile with Trakt connected shows named rows with reasons and **Off your usual path**, only with titles the playlists have, and works with no AI connected.
+- [ ] With AI connected, nothing sent holds a login, server address or stream link, and every title it suggests is in the catalogue.
+- [ ] A Plex, a Jellyfin and an Emby library play beside the provider's, and watched marks match the server's both ways.
+- [ ] A ClearKey channel plays on the PC and the TV.
 
 ## 0.9: Tidy big playlists
 
@@ -189,12 +215,10 @@ one channel, as the webOS port did. Test TV: Samsung UN58TU700DFXZA (2020), soft
 T-KSU2EAKUC-2310.0. Until then, Samsung owners can cast from Relay on a PC or use the Android
 version on a streaming stick.
 
-Other ideas: your own media (Plex, Jellyfin and Emby first, then SMB, DLNA and WebDAV), user
-profiles (with a kids profile and a PIN per category), SIMKL beside Trakt, protected channels
-(MPEG-DASH with Widevine, PlayReady or ClearKey from Kodi-style playlist lines, research), optional
-AI extras with your own key or a local model (subtitle translation, "football tonight" search), radio channels, waking the PC for recordings, matching the screen's frame
-rate, subtitles when casting, and movie details without a TMDB token (needs a decision about
-running a service).
+Other ideas: SIMKL beside Trakt, radio channels, waking the PC for recordings, matching the
+screen's frame rate, subtitles when casting, and movie details without a TMDB token (needs a
+decision about running a service). Your own media, profiles, protected channels and the AI extras
+moved to 0.8 (2 December).
 
 ## Keep our lead
 
@@ -208,6 +232,10 @@ tests passing, and adds tests for what it brings.
 
 - 0.7 (decided): failover reaches across playlists. A provider that cuts a stream for its
   connection limit cuts its other copies too, so another playlist is often the only copy that works.
+- 0.8: can Relay put the TV in standby from inside the TV, through the TV's own remote-control
+  service? If not, the screen goes off instead.
+- 0.8: will webOS let Relay use the TV's Widevine and PlayReady? If not, protected channels are
+  ClearKey only.
 - 0.9: which open guide and logo sources are reliable enough, and what if one disappears?
 - 1.0: which languages first? Does the TV version ship at 1.0 or as a beta first?
 - Later: is a small Relay-run service acceptable for movie details without a token?
