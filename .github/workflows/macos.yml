@@ -46,7 +46,15 @@ jobs:
 
       - name: Version
         id: version
-        run: echo "version=$(sed -n 's/^project(Relay VERSION \([0-9][0-9.]*\).*/\1/p' CMakeLists.txt)" >> "$GITHUB_OUTPUT"
+        run: |
+          VERSION=$(sed -n 's/^project(Relay VERSION \([0-9][0-9.]*\).*/\1/p' CMakeLists.txt)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          # As the Windows build: a tag must match the version, and the release text is its CHANGELOG.md section.
+          if [[ "$GITHUB_REF" == refs/tags/v* && "${GITHUB_REF#refs/tags/v}" != "$VERSION" ]]; then
+            echo "::error::The tag ${GITHUB_REF#refs/tags/} doesn't match the version in CMakeLists.txt ($VERSION)."
+            exit 1
+          fi
+          awk -v v="$VERSION" '/^## /{on = ($2 == v); next} on' CHANGELOG.md | sed -e '/./,$!d' > release-notes.md
 
       - name: Build and run the tests
         env:
@@ -88,4 +96,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          # The same as the Windows build's, whichever of them makes the release first.
+          name: Relay ${{ steps.version.outputs.version }}
+          body_path: release-notes.md
           files: dist/Relay-*-macos.dmg
