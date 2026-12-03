@@ -509,13 +509,14 @@ void TraktService::rate(const QVariantMap &d, int thumb)
     identify(q, [=](const QJsonObject &what) {
         if (what.isEmpty()) return;
         QJsonObject item = what.value(show ? QLatin1String("show") : QLatin1String("movie")).toObject();
-        if (thumb != 0) item.insert(QStringLiteral("rating"), thumb > 0 ? 10 : 1);
+        if (thumb != 0) item.insert(QStringLiteral("rating"), thumb >= 2 ? 10 : thumb > 0 ? 8 : 2);
         const QJsonObject body{{show ? "shows" : "movies", QJsonArray{item}}};
         api("POST", thumb != 0 ? QStringLiteral("/sync/ratings") : QStringLiteral("/sync/ratings/remove"), body,
             [=](int http, const QByteArray &) {
                 qInfo().noquote() << QStringLiteral("Trakt: rated \"%1\" %2 (HTTP %3)")
                                          .arg(d.value(QStringLiteral("title")).toString(),
-                                              thumb > 0 ? QStringLiteral("up") : thumb < 0 ? QStringLiteral("down") : QStringLiteral("none"))
+                                              thumb >= 2 ? QStringLiteral("love") : thumb > 0 ? QStringLiteral("like")
+                                                         : thumb < 0 ? QStringLiteral("not for me") : QStringLiteral("none"))
                                          .arg(http);
             });
     });

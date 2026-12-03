@@ -4762,13 +4762,17 @@ private slots:
             TraktService t;
             t.signIn(QStringLiteral("client-1"), QString());
             QTRY_VERIFY(t.connected());
-            t.rate({{"kind", "movie"}, {"title", "Harbor Lights"}, {"year", "2024"}}, 1);
+            t.rate({{"kind", "movie"}, {"title", "Harbor Lights"}, {"year", "2024"}}, 2);
             QTRY_VERIFY(trakt.asked("/sync/ratings"));
             QCOMPARE(trakt.last("/sync/ratings").value("movies").toArray().first().toObject().value("rating").toInt(), 10);
+            trakt.requests.clear();
+            t.rate({{"kind", "movie"}, {"title", "Harbor Lights"}, {"year", "2024"}}, 1);
+            QTRY_VERIFY(trakt.asked("/sync/ratings"));
+            QCOMPARE(trakt.last("/sync/ratings").value("movies").toArray().first().toObject().value("rating").toInt(), 8);
             t.rate({{"kind", "series"}, {"title", "Harbor Lights"}}, -1);
             QTRY_VERIFY(trakt.last("/sync/ratings").contains("shows"));
             const QJsonObject show = trakt.last("/sync/ratings").value("shows").toArray().first().toObject();
-            QCOMPARE(show.value("rating").toInt(), 1);
+            QCOMPARE(show.value("rating").toInt(), 2);
             QCOMPARE(show.value("ids").toObject().value("trakt").toInt(), 9);
             t.rate({{"kind", "movie"}, {"title", "Harbor Lights"}, {"year", "2024"}}, 0);
             QTRY_VERIFY(trakt.asked("/sync/ratings/remove"));
@@ -4817,6 +4821,8 @@ private slots:
             QCOMPARE(thumbed.size(), 1);
             QCOMPARE(thumbed.first().at(0).toMap().value("kind").toString(), QStringLiteral("series"));
             QCOMPARE(thumbed.first().at(0).toMap().value("title").toString(), QStringLiteral("Night Shift"));
+            h.setThumb(movie, 2);
+            QCOMPARE(h.thumb(movie), 2);
             h.setThumb(movie, -1);
             QCOMPARE(h.thumb({{"kind", "movie"}, {"title", "Harbor Lights (2024)"}}), -1);
             h.markWatched(movie, false);

@@ -223,7 +223,7 @@ int WatchHistory::thumb(const QVariantMap &d) const
 void WatchHistory::setThumb(const QVariantMap &d, int value)
 {
     const QString key = keyOf(d);
-    value = qBound(-1, value, 1);
+    value = qBound(-1, value, 2);
     if (key.isEmpty() || thumb(d) == value) return;
     QJsonObject e = m_entries.contains(key) ? m_entries.value(key) : fresh(d, key);
     if (value == 0) e.remove(QStringLiteral("thumb"));

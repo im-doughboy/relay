@@ -41,7 +41,7 @@ public:
     // Trakt's history (TraktService::parseWatched): fills in what isn't here.
     void importTrakt(const QVariantMap &watched);
 
-    // 1 up, -1 down, 0 none.
+    // 2 love it, 1 like it, -1 not for me, 0 none.
     Q_INVOKABLE int thumb(const QVariantMap &descriptor) const;
     Q_INVOKABLE void setThumb(const QVariantMap &descriptor, int value);
 
@@ -55,7 +55,7 @@ public:
 
 signals:
     void changed();
-    // Thumbed up or down (Trakt rates it).
+    // Rated (Trakt rates it too).
     void thumbed(const QVariantMap &descriptor, int value);
 
 private:

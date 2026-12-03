@@ -77,7 +77,7 @@ public:
     Q_INVOKABLE void scrobble(const QString &action, const QVariantMap &descriptor, double progress);
     // Marked (or unmarked) watched by hand in Relay.
     void markWatched(const QVariantMap &descriptor, bool watched);
-    // A thumb up (10) or down (1) as a Trakt rating; 0 takes it off.
+    // A thumb as a Trakt rating: love this 10, like it 8, not for me 2; 0 takes it off.
     void rate(const QVariantMap &descriptor, int thumb);
 
     // Matching titles across services: folded title without provider tags.

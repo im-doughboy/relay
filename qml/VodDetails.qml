@@ -51,6 +51,7 @@ FocusScope {
         loading = true
         seasonIndex = 0
         actions.at = 0
+        actions.thumbAt = 1
         episodesPage.opened = false
         credits.close()
         opened = true
@@ -98,7 +99,13 @@ FocusScope {
         message(watched ? qsTr("Marked as not watched") : qsTr("Marked as watched"))
         refresh()
     }
-    // Thumbs: for the movie, or the series (whichever episode).
+    // Thumbs: for the movie, or the series (whichever episode). -1 not for me, 1 like, 2 love.
+    readonly property int thumb: (History.revision, opened ? History.thumb(thumbTarget()) : 0)
+    readonly property var thumbChoices: [
+        { value: -1, label: qsTr("Not for me"), icon: Icons.thumbDown },
+        { value: 1, label: qsTr("I like this"), icon: Icons.thumbUp },
+        { value: 2, label: qsTr("Love this!"), icon: Icons.thumbUp, twice: true }
+    ]
     function thumbTarget() {
         return isSeries ? { kind: "series", title: info.title || preview.title || "", year: info.year || "" }
                         : { kind: "movie", title: info.title || preview.title || "", year: info.year || "" }
@@ -107,9 +114,8 @@ FocusScope {
         const t = thumbTarget()
         const now = History.thumb(t) === value ? 0 : value
         History.setThumb(t, now)
-        message(now > 0 ? qsTr("Thumbs up") + (Trakt.connected ? qsTr(" · rated on Trakt") : "")
-                : now < 0 ? qsTr("Thumbs down") + (Trakt.connected ? qsTr(" · rated on Trakt") : "")
-                : qsTr("Thumb taken off"))
+        const said = now === 2 ? qsTr("Love this!") : now === 1 ? qsTr("I like this") : now === -1 ? qsTr("Not for me") : qsTr("Rating taken off")
+        message(said + (now !== 0 && Trakt.connected ? qsTr(" · rated on Trakt") : ""))
     }
     function toggleFavorite() {
         const fav = Vod.toggleFavorite(kind, itemId)
@@ -151,9 +157,6 @@ FocusScope {
         out.push({ id: "favorite", icon: Icons.heart, filled: !!info.favorite,
                    label: info.favorite ? qsTr("In your favorites") : qsTr("Add to favorites") })
         if (!isSeries) out.push({ id: "watched", icon: Icons.recordings, label: info.watched ? qsTr("Mark as not watched") : qsTr("Mark as watched") })
-        const thumb = (History.revision, History.thumb(thumbTarget()))
-        out.push({ id: "thumbUp", icon: Icons.thumbUp, filled: thumb > 0, label: thumb > 0 ? qsTr("You gave it a thumbs up") : qsTr("Thumbs up") })
-        out.push({ id: "thumbDown", icon: Icons.thumbDown, filled: thumb < 0, label: thumb < 0 ? qsTr("You gave it a thumbs down") : qsTr("Thumbs down") })
         if (Settings.twoPictures) out.push({ id: "multiview", icon: Icons.multiview, label: qsTr("Watch in multi-view") })
         out.push({ id: "credits", icon: Icons.info, label: qsTr("Credits & more info") })
         return out
@@ -167,8 +170,6 @@ FocusScope {
         case "queue": addToQueue(-1); break
         case "favorite": toggleFavorite(); break
         case "watched": toggleWatched(null); break
-        case "thumbUp": setThumb(1); break
-        case "thumbDown": setThumb(-1); break
         case "multiview": watchInMultiView(); break
         case "source": sourcePicker.open(root.sourceList, qsTr("Play from"), -1, -1); break
         case "credits": credits.open(Object.assign({ kind: kind }, preview), info); break
@@ -435,21 +436,32 @@ FocusScope {
             FocusScope {
                 id: actions
                 width: Math.min(about.width * 0.72, 460)
-                height: actionColumn.height
-                property int at: 0
+                height: thumbRow.height + thumbRow.anchors.bottomMargin + actionWindow.height
+                // Four actions at a time: the chosen one stays third once the list moves,
+                // and the ones at the edges fade (there's more that way).
+                readonly property int rowHeight: Math.round((root.font1 - 1) * 2.5) + actionColumn.spacing
+                readonly property int shown: 4
+                readonly property int first: Math.max(0, Math.min(at - 2, count - shown))
+                property int at: 0                 // -1: the thumbs
+                property int thumbAt: 1
                 readonly property int count: root.actionList.length
+                readonly property bool thumbsShown: count > 0 && root.actionList[0].id === "play" && !root.failure
                 Keys.onPressed: (e) => {
                     // Resting (only the title over the trailer): the first key just brings the page back.
                     const wasResting = root.resting
                     root.wake()
                     if (wasResting && e.key !== Qt.Key_Escape && e.key !== Qt.Key_Back && e.key !== Qt.Key_Backspace) { e.accepted = true; return }
                     switch (e.key) {
-                    case Qt.Key_Up: at = Math.max(0, at - 1); break
+                    case Qt.Key_Up: at = Math.max(thumbsShown ? -1 : 0, at - 1); break
                     case Qt.Key_Down: at = Math.min(count - 1, at + 1); break
+                    case Qt.Key_Left: if (at === -1) thumbAt = Math.max(0, thumbAt - 1); else return; break
+                    case Qt.Key_Right: if (at === -1) thumbAt = Math.min(2, thumbAt + 1); else return; break
                     case Qt.Key_Return:
                     case Qt.Key_Enter:
                     case Qt.Key_Select:
-                        if (root.actionList[at]) root.run(root.actionList[at].id); break
+                        if (at === -1) root.setThumb(root.thumbChoices[thumbAt].value)
+                        else if (root.actionList[at]) root.run(root.actionList[at].id)
+                        break
                     case Qt.Key_P: root.playMain(false); break
                     case Qt.Key_F: root.toggleFavorite(); break
                     case Qt.Key_M: root.bgMuted = !root.bgMuted; break
@@ -461,15 +473,86 @@ FocusScope {
                     }
                     e.accepted = true
                 }
+                // The thumbs, above Play.
+                Row {
+                    id: thumbRow
+                    visible: actions.thumbsShown
+                    height: visible ? Math.round(root.font1 * 2.6) : 0
+                    anchors.bottomMargin: visible ? Math.round(root.font1 * 0.5) : 0
+                    x: Math.round((root.font1 - 1) * 0.35)
+                    spacing: Math.round(root.font1 * 0.5)
+                    Repeater {
+                        model: root.thumbChoices
+                        delegate: Rectangle {
+                            required property var modelData
+                            required property int index
+                            readonly property bool lit: actions.activeFocus && actions.at === -1 && actions.thumbAt === index
+                            readonly property bool chosen: root.thumb === modelData.value
+                            width: thumbRow.height
+                            height: width
+                            radius: width / 2
+                            color: lit ? Theme.text : chosen ? "#3DFFFFFF" : "transparent"
+                            Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                            Item {
+                                anchors.centerIn: parent
+                                width: Math.round(root.font1 * 1.15) + (modelData.twice ? Math.round(root.font1 * 0.45) : 0)
+                                height: Math.round(root.font1 * 1.15)
+                                Icon {   // behind, for Love this
+                                    visible: !!modelData.twice
+                                    x: Math.round(root.font1 * 0.45); y: -Math.round(root.font1 * 0.2)
+                                    width: parent.height; height: width
+                                    path: modelData.icon
+                                    filled: chosen
+                                    color: lit ? Theme.background : chosen ? Theme.accent : Theme.text
+                                }
+                                Icon {
+                                    width: parent.height; height: width
+                                    path: modelData.icon
+                                    filled: chosen
+                                    color: lit ? Theme.background : chosen ? Theme.accent : Theme.text
+                                }
+                            }
+                            // What it means, over the one chosen with the keys.
+                            Rectangle {
+                                visible: parent.lit
+                                anchors.bottom: parent.top
+                                anchors.bottomMargin: 6
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                width: tip.implicitWidth + 16
+                                height: tip.implicitHeight + 8
+                                radius: 4
+                                color: Theme.text
+                                Text { id: tip; anchors.centerIn: parent; text: modelData.label; color: Theme.background; font.pixelSize: root.font1 - 5; font.weight: Font.DemiBold }
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: { actions.at = -1; actions.thumbAt = index; actions.forceActiveFocus(); root.setThumb(modelData.value) }
+                            }
+                        }
+                    }
+                }
+                Item {
+                    id: actionWindow
+                    anchors.top: thumbRow.bottom
+                    anchors.topMargin: thumbRow.anchors.bottomMargin
+                    width: parent.width
+                    height: Math.min(actions.count, actions.shown) * actions.rowHeight
+                    clip: true
                 Column {
                     id: actionColumn
                     width: parent.width
                     spacing: 2
+                    y: -actions.first * actions.rowHeight
+                    Behavior on y { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
                     Repeater {
                         model: root.actionList
                         delegate: PillButton {
                             required property var modelData
                             required property int index
+                            // Fainter at the edges of the four when there's more beyond.
+                            opacity: (index === actions.first && actions.first > 0)
+                                     || (index === actions.first + actions.shown - 1 && index < actions.count - 1) ? 0.4 : 1
+                            Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
                             width: actionColumn.width
                             wide: true
                             icon: modelData.icon || ""
@@ -482,6 +565,7 @@ FocusScope {
                             onClicked: { actions.at = index; actions.forceActiveFocus(); root.run(modelData.id) }
                         }
                     }
+                }
                 }
             }
         }

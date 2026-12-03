@@ -13,8 +13,10 @@ under **What's new** when it offers the update. Write it for the people using Re
   **What it shows…**. Leaving one, or opening Settings from it, asks for the parental PIN (set one
   in Parental controls first).
 - Profiles, and what each one has, are in backups.
-- **Thumbs up or down** on every movie and series (on its page). With Trakt connected they're saved
-  as your Trakt ratings.
+- **Rate what you watch:** on a movie's or series' page, above Play: **Not for me**, **I like this**
+  or **Love this!** With Trakt connected it's saved as your Trakt rating.
+- **A calmer title page:** four choices at a time, with Play chosen when it opens; Up goes to the
+  ratings, Down to the rest.
 - **Watch history:** each profile keeps what it watched, how far it got and when, on this device
   and in backups, ready for recommendations. Connecting Trakt fills it with what you watched on
   Trakt. Nothing about you goes in it: no age, gender or other details.
