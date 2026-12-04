@@ -20,8 +20,9 @@ QT_PREFIX=$(brew --prefix qt)
 BUILD=build-release
 DIST=$ROOT/dist
 
+# Homebrew's own folder too, where CMake finds libmpv when pkg-config can't give it.
 cmake -S . -B "$BUILD" -DCMAKE_BUILD_TYPE=Release -DRELAY_BUILD_TESTS=OFF \
-      -DCMAKE_PREFIX_PATH="$QT_PREFIX" -DOPENSSL_ROOT_DIR="$(brew --prefix openssl@3)"
+      -DCMAKE_PREFIX_PATH="$QT_PREFIX;$(brew --prefix)" -DOPENSSL_ROOT_DIR="$(brew --prefix openssl@3)"
 cmake --build "$BUILD" -j
 
 rm -rf "$DIST/Relay.app"

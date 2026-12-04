@@ -60,8 +60,10 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
+          # Homebrew's own folder too: CMake doesn't look there by itself, and finds
+          # libmpv there when pkg-config can't give it (CMakeLists.txt, libmpv).
           cmake -S . -B build-tests -G Ninja -DCMAKE_BUILD_TYPE=Release -DRELAY_BUILD_TESTS=ON \
-                -DCMAKE_PREFIX_PATH="$(brew --prefix qt)" -DOPENSSL_ROOT_DIR="$(brew --prefix openssl@3)"
+                -DCMAKE_PREFIX_PATH="$(brew --prefix qt);$(brew --prefix)" -DOPENSSL_ROOT_DIR="$(brew --prefix openssl@3)"
           cmake --build build-tests
           ctest --test-dir build-tests --output-on-failure --timeout 300
 
