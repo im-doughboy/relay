@@ -230,6 +230,10 @@
         <button type="button" class="accent" id="enterText">Enter</button>
       </div>
     </section>
+    <section class="card" id="subs">
+      <button type="button" id="subPick">Send subtitles for what's playing (.srt)</button>
+      <input id="subFile" type="file" accept=".srt,.vtt,text/vtt,application/x-subrip" class="hidden">
+    </section>
     <div class="status" id="status"></div>
   </section>
 </main>
@@ -270,6 +274,21 @@
   $("textForm").addEventListener("submit", async (e) => { e.preventDefault(); await sendText(); send("ok"); });
   $("enterText").addEventListener("click", async () => { await sendText(); send("ok"); });
   $("clearText").addEventListener("click", () => { $("text").value = ""; sendText(); $("text").focus(); });
+
+  // A subtitle file for the movie or episode playing in Relay.
+  $("subPick").addEventListener("click", () => $("subFile").click());
+  $("subFile").addEventListener("change", async () => {
+    const f = $("subFile").files[0];
+    $("subFile").value = "";
+    if (!f) return;
+    if (f.size > 4 * 1024 * 1024) { status("That file is too big for subtitles"); return; }
+    try {
+      const r = await fetch("/subtitle", { method: "POST", headers: { "X-Relay-Token": token, "Content-Type": "application/octet-stream",
+                                             "X-Relay-Name": encodeURIComponent(f.name.replace(/\.(srt|vtt)$/i, "")) }, body: await f.arrayBuffer() });
+      if (r.status === 403) { show(false); return; }
+      status(r.ok ? "Subtitles sent" : await r.text());
+    } catch (e) { status("Can't reach Relay. Is it open?"); }
+  });
 
   async function state() {
     try {

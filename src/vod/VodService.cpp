@@ -27,6 +27,7 @@
 #include <QSet>
 #include <QRegularExpression>
 #include <QSettings>
+#include <QStringDecoder>
 #include <QTimer>
 #include <QUrlQuery>
 #include <QtConcurrent>
@@ -1485,6 +1486,180 @@ void VodService::requestSkipTimes(const QVariantMap &descriptor)
             });
         });
     });
+}
+
+void VodService::setOpenSubtitlesKey(const QString &key)
+{
+    if (key == m_openSubtitlesKey) return;
+    m_openSubtitlesKey = key;
+    emit subtitleSearchChanged();
+}
+
+namespace {
+QNetworkRequest openSubtitlesRequest(const QString &base, const QString &path, const QString &key)
+{
+    QNetworkRequest req(QUrl(base + path));
+    req.setRawHeader("Api-Key", key.toUtf8());
+    // OpenSubtitles asks every app to name itself and its version.
+    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Relay v%1").arg(QCoreApplication::applicationVersion()));
+    req.setRawHeader("Accept", "application/json");
+    req.setTransferTimeout(15000);
+    return req;
+}
+QString openSubtitlesError(QNetworkReply *reply, const QByteArray &body)
+{
+    const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    const QString message = QJsonDocument::fromJson(body).object().value(QLatin1String("message")).toString();
+    if (status == 401 || status == 403) return VodService::tr("OpenSubtitles didn't accept the key. Check it in Settings → Movies & series.");
+    if (status == 406 || status == 429) return message.isEmpty() ? VodService::tr("OpenSubtitles' limit for today is reached. Try again tomorrow.") : message;
+    if (status == 0) return VodService::tr("Can't reach OpenSubtitles.");
+    return message.isEmpty() ? VodService::tr("OpenSubtitles answered with an error (%1).").arg(status) : message;
+}
+}
+
+void VodService::searchSubtitles(const QVariantMap &descriptor, const QString &languageIn)
+{
+    const QString key = descriptor.value(QStringLiteral("key")).toString();
+    const QString kind = descriptor.value(QStringLiteral("kind")).toString();
+    const bool episode = kind == QLatin1String("episode");
+    if (m_openSubtitlesKey.isEmpty() || key.isEmpty()) return;
+    if (!episode && kind != QLatin1String("movie")) { emit subtitleProblem(tr("Subtitle search is for movies and episodes.")); return; }
+    QString language = languageIn.trimmed().toLower();
+    if (language.isEmpty() || language == QLatin1String("off")) language = QStringLiteral("en");
+    if (language == QLatin1String("pt")) language = QStringLiteral("pt-pt,pt-br");
+    const int season = descriptor.value(QStringLiteral("season")).toInt();
+    const int number = descriptor.value(QStringLiteral("episode")).toInt();
+    const QString title = descriptor.value(episode ? QStringLiteral("seriesTitle") : QStringLiteral("title")).toString();
+    const QString year = episode ? QString() : descriptor.value(QStringLiteral("year")).toString();
+    QPointer<VodService> self(this);
+    auto search = [self, key, episode, season, number, title, year, language](int tmdbId) {
+        if (!self) return;
+        QUrlQuery q;
+        if (episode) {
+            if (tmdbId > 0) q.addQueryItem(QStringLiteral("parent_tmdb_id"), QString::number(tmdbId));
+            q.addQueryItem(QStringLiteral("season_number"), QString::number(season));
+            q.addQueryItem(QStringLiteral("episode_number"), QString::number(number));
+        } else if (tmdbId > 0) {
+            q.addQueryItem(QStringLiteral("tmdb_id"), QString::number(tmdbId));
+        }
+        if (tmdbId <= 0) {
+            const TmdbClient::Query clean = TmdbClient::clean(title, year);
+            q.addQueryItem(QStringLiteral("query"), clean.title);
+            if (!episode && !clean.year.isEmpty()) q.addQueryItem(QStringLiteral("year"), clean.year);
+        }
+        q.addQueryItem(QStringLiteral("languages"), language);
+        q.addQueryItem(QStringLiteral("order_by"), QStringLiteral("download_count"));
+        QNetworkRequest req = openSubtitlesRequest(self->m_openSubtitles, QStringLiteral("/subtitles"), self->m_openSubtitlesKey);
+        QUrl url = req.url();
+        url.setQuery(q);
+        req.setUrl(url);
+        QNetworkReply *reply = self->m_net->get(req);
+        QObject::connect(reply, &QNetworkReply::finished, self, [self, reply, key] {
+            reply->deleteLater();
+            const QByteArray body = reply->readAll();
+            if (reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() != 200) {
+                emit self->subtitleProblem(openSubtitlesError(reply, body));
+                return;
+            }
+            QVariantList found;
+            for (const QJsonValue &v : QJsonDocument::fromJson(body).object().value(QLatin1String("data")).toArray()) {
+                const QJsonObject a = v.toObject().value(QLatin1String("attributes")).toObject();
+                const QJsonObject file = a.value(QLatin1String("files")).toArray().first().toObject();
+                const int id = file.value(QLatin1String("file_id")).toInt();
+                if (id <= 0) continue;
+                QString name = a.value(QLatin1String("release")).toString();
+                if (name.isEmpty()) name = file.value(QLatin1String("file_name")).toString();
+                found << QVariantMap{{QStringLiteral("fileId"), id}, {QStringLiteral("name"), name},
+                                     {QStringLiteral("lang"), a.value(QLatin1String("language")).toString()},
+                                     {QStringLiteral("hearingImpaired"), a.value(QLatin1String("hearing_impaired")).toBool()}};
+            }
+            emit self->subtitlesFound(key, found);
+        });
+    };
+    if (m_tmdb && m_tmdb->active())
+        m_tmdb->lookup(episode ? QStringLiteral("series") : QStringLiteral("movie"), title, year, this,
+                       [search](const QVariantMap &found) { search(found.value(QStringLiteral("id")).toInt()); });
+    else
+        search(0);
+}
+
+void VodService::fetchSubtitle(int fileId, const QString &label)
+{
+    if (m_openSubtitlesKey.isEmpty() || fileId <= 0) return;
+    QNetworkRequest req = openSubtitlesRequest(m_openSubtitles, QStringLiteral("/download"), m_openSubtitlesKey);
+    req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+    QNetworkReply *reply = m_net->post(req, QJsonDocument(QJsonObject{{QStringLiteral("file_id"), fileId}}).toJson(QJsonDocument::Compact));
+    QPointer<VodService> self(this);
+    connect(reply, &QNetworkReply::finished, this, [self, reply, label] {
+        reply->deleteLater();
+        const QByteArray body = reply->readAll();
+        const QString link = QJsonDocument::fromJson(body).object().value(QLatin1String("link")).toString();
+        if (reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() != 200 || !link.startsWith(QLatin1String("http"))) {
+            emit self->subtitleProblem(openSubtitlesError(reply, body));
+            return;
+        }
+        QNetworkRequest get{QUrl(link)};
+        get.setTransferTimeout(20000);
+        QNetworkReply *file = self->m_net->get(get);
+        QObject::connect(file, &QNetworkReply::finished, self, [self, file, label] {
+            file->deleteLater();
+            const QVariantList cues = file->error() == QNetworkReply::NoError ? parseSubtitles(subtitleText(file->readAll())) : QVariantList();
+            if (cues.isEmpty()) emit self->subtitleProblem(tr("That subtitle file didn't load."));
+            else emit self->subtitleLoaded(cues, label);
+        });
+    });
+}
+
+QString VodService::subtitleText(const QByteArray &bytes)
+{
+    QByteArray b = bytes;
+    if (b.startsWith("\xEF\xBB\xBF")) b.remove(0, 3);
+    QStringDecoder utf8(QStringDecoder::Utf8, QStringDecoder::Flag::Stateless);
+    const QString text = utf8.decode(b);
+    if (!utf8.hasError()) return text;
+    QStringDecoder latin(QStringDecoder::Latin1);   // most older .srt files are Windows-1252
+    return latin.decode(b);
+}
+
+QVariantList VodService::parseSubtitles(const QString &textIn)
+{
+    // "00:01:02,345 --> 00:01:04,000" (SRT) or "01:02.345 --> 01:04.000" (WebVTT).
+    static const QRegularExpression timing(QStringLiteral("^\\s*(?:(\\d+):)?(\\d{1,2}):(\\d{2})[,.](\\d{1,3})\\s*-->\\s*(?:(\\d+):)?(\\d{1,2}):(\\d{2})[,.](\\d{1,3})"));
+    static const QRegularExpression tags(QStringLiteral("<[^>]*>|\\{\\\\[^}]*\\}"));
+    auto seconds = [](const QRegularExpressionMatch &m, int at) {
+        const QString ms = m.captured(at + 3).leftJustified(3, QLatin1Char('0'));
+        return m.captured(at).toInt() * 3600 + m.captured(at + 1).toInt() * 60 + m.captured(at + 2).toInt() + ms.toInt() / 1000.0;
+    };
+    QString text = textIn;
+    text.replace(QLatin1String("\r\n"), QLatin1String("\n")).replace(QLatin1Char('\r'), QLatin1Char('\n'));
+    const QStringList lines = text.split(QLatin1Char('\n'));
+    QVariantList cues;
+    for (int i = 0; i < lines.size(); ++i) {
+        const QRegularExpressionMatch m = timing.match(lines[i]);
+        if (!m.hasMatch()) continue;
+        QStringList body;
+        int j = i + 1;
+        for (; j < lines.size() && !lines[j].trimmed().isEmpty(); ++j) {
+            if (timing.match(lines[j]).hasMatch()) break;
+            body << QString(lines[j]).remove(tags).trimmed();
+        }
+        const double start = seconds(m, 1), end = seconds(m, 5);
+        const QString words = body.join(QLatin1Char('\n')).trimmed();
+        if (end > start && !words.isEmpty())
+            cues << QVariantMap{{QStringLiteral("start"), start}, {QStringLiteral("end"), end}, {QStringLiteral("text"), words}};
+        i = j - 1;
+    }
+    std::sort(cues.begin(), cues.end(), [](const QVariant &a, const QVariant &b) {
+        return a.toMap().value(QStringLiteral("start")).toDouble() < b.toMap().value(QStringLiteral("start")).toDouble();
+    });
+    return cues;
+}
+
+QVariantList VodService::readSubtitleFile(const QUrl &url) const
+{
+    QFile f(url.isLocalFile() ? url.toLocalFile() : url.toString());
+    if (f.size() > 8 * 1024 * 1024 || !f.open(QIODevice::ReadOnly)) return {};
+    return parseSubtitles(subtitleText(f.readAll()));
 }
 
 QVariantList VodService::allCategories(int section) const

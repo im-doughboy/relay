@@ -13,6 +13,10 @@ FocusScope {
     property int sleepChoice: 0          // what it was set to
     signal closed()
     signal sleepRequested(int minutes)
+    // Subtitle search and files (Main shows them): what's loaded, in a few words.
+    property string foundSubtitles: ""
+    signal findSubtitlesRequested(int dir)
+    signal subtitleFileRequested()
 
     property var audioTracks: []
     property var subTracks: []
@@ -107,6 +111,12 @@ FocusScope {
                 { id: "voice", label: qsTr("Dialogue boost"), value: boostLevels[Settings.dialogueBoost] },
                 { id: "night", label: qsTr("Night mode"), value: Settings.nightMode ? qsTr("On") : qsTr("Off") })
         }
+        if (movie && Vod.subtitleSearch)
+            list.unshift(   // first, so subtitles are two presses away
+                        { id: "findsub", label: qsTr("Find subtitles"), key: "S", value: foundSubtitles || qsTr("Search OpenSubtitles") })
+        if (movie && !Settings.tv)
+            list.splice(list.findIndex(r => r.id === "sub") + 1, 0,
+                        { id: "subfile", label: qsTr("Subtitle file"), value: qsTr("Open an .srt file…") })
         if (movie)
             list.push({ id: "speed", label: qsTr("Speed"), value: video.speed === 1 ? qsTr("Normal") : video.speed + "×" })
         list.push({ id: "sleep", label: qsTr("Sleep timer"),
@@ -122,6 +132,8 @@ FocusScope {
         case "voice": Settings.dialogueBoost = (Settings.dialogueBoost + dir + 3) % 3; break
         case "night": Settings.nightMode = !Settings.nightMode; break
         case "sub": nextSub(dir); break
+        case "findsub": findSubtitlesRequested(dir); break
+        case "subfile": close(); subtitleFileRequested(); break
         case "deint": Settings.deinterlace = step(deinterlaceModes, Settings.deinterlace, dir, "value").value; break
         case "speed": video.speed = step(speeds, video.speed, dir); break
         case "sleep": {

@@ -205,10 +205,12 @@ int main(int argc, char *argv[])
             for (const QString &b : AppSettings::splitServers(settings->backupServersFor(id))) Log::hideAddress(b);
         }
         Log::hideSecret(settings->tmdbKey());
+        Log::hideSecret(settings->openSubtitlesKey());
     };
     QObject::connect(settings, &AppSettings::playlistsChanged, &app, hideLogins);
     QObject::connect(settings, &AppSettings::sourceChanged, &app, hideLogins);
     QObject::connect(settings, &AppSettings::tmdbKeyChanged, &app, hideLogins);
+    QObject::connect(settings, &AppSettings::openSubtitlesKeyChanged, &app, hideLogins);
     hideLogins();
     Log::maskPrevious();
     // Each playlist's addresses (its backups), and the one that worked last.
@@ -284,6 +286,8 @@ int main(int argc, char *argv[])
     QObject::connect(trakt, &TraktService::watchedFetched, vod, &VodService::applyTraktWatched);
     QObject::connect(vod, &VodService::watchedByHand, trakt, &TraktService::markWatched);
     QObject::connect(settings, &AppSettings::tmdbKeyChanged, vod, [vod, settings] { vod->setTmdbKey(settings->tmdbKey()); });
+    vod->setOpenSubtitlesKey(settings->openSubtitlesKey());
+    QObject::connect(settings, &AppSettings::openSubtitlesKeyChanged, vod, [vod, settings] { vod->setOpenSubtitlesKey(settings->openSubtitlesKey()); });
     auto *parental = new Parental(channels, library, &app);
     player->setParental(parental);
     vod->setBlockedCategoryCheck([parental](int section, const QString &id) {

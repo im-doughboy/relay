@@ -111,6 +111,8 @@ signals:
     void providerSubmitted(const QVariantMap &provider);
     void testRequested(const QVariantMap &provider);   // Test on the phone: answer with setTestResult
     void backupDownloaded();
+    // A subtitle file sent from the phone for what's playing: its cues (VodService::parseSubtitles).
+    void subtitleReceived(const QVariantList &cues, const QString &name);
 
 private:
     void start();

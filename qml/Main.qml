@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import QtQuick.Dialogs
 import QtQuick.Window
 import Relay.Core
 import Relay.Video
@@ -819,6 +820,7 @@ Window {
                 vodOsd.toggle(); break
             case Qt.Key_A: toast.show(vodOsd.cycleTrack("audio")); break
             case Qt.Key_C: toast.show(vodOsd.cycleTrack("sub")); break
+            case Qt.Key_S: if (Vod.subtitleSearch) extSubs.find(1); break
             case Qt.Key_Z: toast.show(playerOptions.nextShape(1)); break
             case Qt.Key_O: win.openPlayerOptions(); break
             case Qt.Key_N:
@@ -1158,6 +1160,97 @@ Window {
         }
     }
 
+    // Subtitles Relay shows itself (found on OpenSubtitles, a file, or sent
+    // from the phone), over either player.
+    QtObject {
+        id: extSubs
+        property var cues: []
+        property string label: ""
+        property var found: []           // search results, best first
+        property int pick: -1            // which of them is showing (-1: none)
+        property bool searching: false
+        property string status: searching ? qsTr("Searching…") : label
+        property double anchorPos: 0     // the player's last position, and when it came
+        property double anchorAt: 0
+        property string text: ""
+        function clear() { cues = []; label = ""; found = []; pick = -1; searching = false; text = "" }
+        function show(list, name) {
+            cues = list; label = name
+            video.setTrack("sub", -1)    // not two sets at once
+            toast.show(qsTr("Subtitles: %1").arg(name))
+        }
+        function find(dir) {
+            if (searching) return
+            if (!found.length) {
+                searching = true
+                Vod.searchSubtitles(Player.vod, Settings.subtitleLanguage)
+                return
+            }
+            // Next (or previous) result, then off.
+            pick = (pick + 1 + dir + found.length + 1) % (found.length + 1) - 1
+            if (pick < 0) { cues = []; label = qsTr("Off"); text = ""; toast.show(qsTr("Subtitles off")); return }
+            fetch(found[pick])
+        }
+        function fetch(f) {
+            searching = true
+            Vod.fetchSubtitle(f.fileId, (f.lang || "").toUpperCase() + " · " + (pick + 1) + "/" + found.length)
+        }
+        function update() {
+            if (!cues.length) { text = ""; return }
+            const pos = anchorPos + (video.paused ? 0 : (Date.now() - anchorAt) / 1000)
+            let lo = 0, hi = cues.length - 1, at = -1
+            while (lo <= hi) {
+                const mid = (lo + hi) >> 1
+                if (cues[mid].start <= pos) { at = mid; lo = mid + 1 } else hi = mid - 1
+            }
+            text = at >= 0 && pos < cues[at].end ? cues[at].text : ""
+        }
+    }
+    Connections {
+        target: video
+        function onPositionChanged() { extSubs.anchorPos = video.position; extSubs.anchorAt = Date.now() }
+    }
+    Connections {
+        target: Player
+        function onVodChanged() { extSubs.clear() }
+    }
+    Connections {
+        target: Vod
+        function onSubtitlesFound(key, found) {
+            if (!Player.vodActive || key !== Player.vod.key) return
+            extSubs.searching = false
+            extSubs.found = found
+            if (!found.length) { extSubs.label = qsTr("None found"); toast.show(qsTr("No subtitles found in that language")); return }
+            extSubs.pick = 0
+            extSubs.fetch(found[0])
+        }
+        function onSubtitleLoaded(cues, label) { extSubs.searching = false; if (Player.vodActive) extSubs.show(cues, label) }
+        function onSubtitleProblem(message) { extSubs.searching = false; toast.show(message) }
+    }
+    Connections {
+        target: Phone
+        function onSubtitleReceived(cues, name) {
+            if (!Player.vodActive) { toast.show(qsTr("Play a movie or episode first, then send its subtitles")); return }
+            extSubs.show(cues, name || qsTr("From the phone"))
+        }
+    }
+    Timer { interval: 100; repeat: true; running: extSubs.cues.length > 0; onTriggered: extSubs.update() }
+    Text {
+        visible: extSubs.text.length > 0 && Player.vodActive
+        z: 4
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: vodOsd.shown ? 210 : parent.height * 0.07
+        width: parent.width * 0.8
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.Wrap
+        text: extSubs.text
+        color: "white"
+        font.pixelSize: Math.max(24, parent.height * 0.045)
+        style: Text.Outline
+        styleColor: "black"
+    }
+
     // Live TV's player controls (bottom; appear with the mouse or after a skip).
     TimeshiftBar {
         id: liveBar
@@ -1485,6 +1578,19 @@ Window {
         sleepChoice: win.sleepChoice
         onClosed: win.returnFocus()
         onSleepRequested: (minutes) => win.setSleepTimer(minutes)
+        foundSubtitles: extSubs.status
+        onFindSubtitlesRequested: (dir) => extSubs.find(dir)
+        onSubtitleFileRequested: subtitleFileDialog.open()
+    }
+    FileDialog {
+        id: subtitleFileDialog
+        title: qsTr("Subtitles for what's playing")
+        nameFilters: [qsTr("Subtitles (*.srt *.vtt)")]
+        onAccepted: {
+            const cues = Vod.readSubtitleFile(selectedFile)
+            if (cues.length) extSubs.show(cues, decodeURIComponent(selectedFile.toString().split("/").pop()))
+            else toast.show(qsTr("No subtitles in that file"))
+        }
     }
 
     // ---- Sleep timer ---------------------------------------------------------

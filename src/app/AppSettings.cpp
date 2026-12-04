@@ -468,6 +468,37 @@ void AppSettings::setTmdbKey(const QString &keyIn)
     emit tmdbKeyChanged();
 }
 
+QString AppSettings::openSubtitlesKey() const
+{
+    if (m_s.value(QStringLiteral("opensubtitles/keySecure")).toBool()) {
+        auto it = m_secretCache.constFind(QStringLiteral("opensubtitles-key"));
+        if (it != m_secretCache.constEnd()) return it.value();
+        const QString v = SecretStore::read(QStringLiteral("opensubtitles-key"));
+        m_secretCache.insert(QStringLiteral("opensubtitles-key"), v);
+        return v;
+    }
+    return m_s.value(QStringLiteral("opensubtitles/key")).toString();
+}
+
+void AppSettings::setOpenSubtitlesKey(const QString &keyIn)
+{
+    const QString k = keyIn.trimmed();
+    if (k == openSubtitlesKey()) return;
+    m_secretCache.remove(QStringLiteral("opensubtitles-key"));
+    SecretStore::remove(QStringLiteral("opensubtitles-key"));
+    m_s.remove(QStringLiteral("opensubtitles/keySecure"));
+    m_s.remove(QStringLiteral("opensubtitles/key"));
+    if (!k.isEmpty()) {
+        if (SecretStore::available() && SecretStore::write(QStringLiteral("opensubtitles-key"), k)) {
+            m_s.setValue(QStringLiteral("opensubtitles/keySecure"), true);
+            m_secretCache.insert(QStringLiteral("opensubtitles-key"), k);
+        } else {
+            m_s.setValue(QStringLiteral("opensubtitles/key"), k);
+        }
+    }
+    emit openSubtitlesKeyChanged();
+}
+
 void AppSettings::resetKeys()
 {
     m_s.remove(QStringLiteral("keys"));

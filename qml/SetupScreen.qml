@@ -1233,6 +1233,32 @@ FocusScope {
                     text: [qsTr("Skip intro: a button"), qsTr("Skip intro: by itself"), qsTr("Skip intro: off")][Vod.skipMode]
                     onClicked: Vod.skipMode = (Vod.skipMode + 1) % 3
                 }
+                Text {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: Settings.openSubtitlesKey.length
+                          ? qsTr("Subtitle search: on. While a movie or episode plays, Find subtitles (in the player's options, or S) loads them in your subtitle language from OpenSubtitles.")
+                          : qsTr("Subtitle search: off. With your own free OpenSubtitles API key (opensubtitles.com → your profile → API consumers), Find subtitles loads them in your subtitle language. The title, season and episode are sent to OpenSubtitles to look them up.")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall
+                }
+                Row {
+                    spacing: 8
+                    FieldInput {
+                        id: osField
+                        width: Math.min(card.width - 220, 420)
+                        label: Settings.openSubtitlesKey.length ? qsTr("Replace the key") : qsTr("OpenSubtitles API key")
+                        placeholder: Settings.openSubtitlesKey.length ? qsTr("Saved") : ""
+                        echoMode: TextInput.Password
+                        onAccepted: { Settings.setOpenSubtitlesKey(text.trim()); text = "" }
+                    }
+                    ActionButton {
+                        anchors.bottom: parent.bottom
+                        text: osField.text.trim().length || !Settings.openSubtitlesKey.length ? qsTr("Save key") : qsTr("Remove key")
+                        enabled: osField.text.trim().length > 0 || Settings.openSubtitlesKey.length > 0
+                        onClicked: { Settings.setOpenSubtitlesKey(osField.text.trim()); osField.text = "" }
+                    }
+                }
             }
             Column {
                 width: card.width

@@ -54,6 +54,8 @@ class AppSettings : public QObject
     Q_PROPERTY(QVariantMap keys READ keys NOTIFY keysChanged)
     // The user's TMDB key (posters and details); in the credential store where there is one.
     Q_PROPERTY(QString tmdbKey READ tmdbKey NOTIFY tmdbKeyChanged)
+    // The user's own OpenSubtitles API key (Subtitle search), kept like the TMDB key.
+    Q_PROPERTY(QString openSubtitlesKey READ openSubtitlesKey NOTIFY openSubtitlesKeyChanged)
     // The active playlist's: what Relay calls itself to the provider (empty =
     // the default), and minutes to move every guide listing by.
     Q_PROPERTY(QString userAgent READ userAgent WRITE setUserAgent NOTIFY sourceChanged)
@@ -181,6 +183,8 @@ public:
     Q_INVOKABLE void resetKeys();
     QString tmdbKey() const;
     Q_INVOKABLE void setTmdbKey(const QString &key);   // "" removes it
+    QString openSubtitlesKey() const;
+    Q_INVOKABLE void setOpenSubtitlesKey(const QString &key);   // "" removes it
     void setPlaylistRefreshHours(int v);
     QString userAgent() const { return userAgentFor(m_active); }
     QString userAgentFor(const QString &id) const;
@@ -218,6 +222,7 @@ signals:
     void optionsChanged();
     void keysChanged();
     void tmdbKeyChanged();
+    void openSubtitlesKeyChanged();
     void multiviewKeysChanged();
     void multiviewLayoutChanged();
     void pipCornerChanged();

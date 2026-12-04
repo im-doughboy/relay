@@ -71,6 +71,8 @@ class VodService : public QObject
     Q_PROPERTY(int watchedAt READ watchedAt WRITE setWatchedAt NOTIFY watchedAtChanged)
     // Skip intro, recap and credits: 0 a button, 1 by itself, 2 off.
     Q_PROPERTY(int skipMode READ skipMode WRITE setSkipMode NOTIFY skipModeChanged)
+    // Subtitle search: with the user's own OpenSubtitles key.
+    Q_PROPERTY(bool subtitleSearch READ subtitleSearch NOTIFY subtitleSearchChanged)
     Q_PROPERTY(bool loading READ loading NOTIFY stateChanged)
     Q_PROPERTY(bool loaded READ loaded NOTIFY stateChanged)
     Q_PROPERTY(QString status READ status NOTIFY stateChanged)
@@ -248,6 +250,19 @@ public:
     // Looks the movie or episode up (TMDB for its ids; then TheIntroDB, then
     // IntroDB for what that lacks): answers with skipTimesFound.
     Q_INVOKABLE void requestSkipTimes(const QVariantMap &descriptor);
+    // Subtitle search. searchSubtitles answers with subtitlesFound(key,
+    // [{fileId, name, lang}], best first) or subtitleProblem(message);
+    // fetchSubtitle with subtitleLoaded(cues, label). Cues: [{start, end,
+    // text}] in seconds, from SRT or WebVTT text (parseSubtitles).
+    void setOpenSubtitlesKey(const QString &key);
+    bool subtitleSearch() const { return !m_openSubtitlesKey.isEmpty(); }
+    Q_INVOKABLE void searchSubtitles(const QVariantMap &descriptor, const QString &language);
+    Q_INVOKABLE void fetchSubtitle(int fileId, const QString &label);
+    Q_INVOKABLE static QVariantList parseSubtitles(const QString &text);
+    static QString subtitleText(const QByteArray &bytes);   // UTF-8, else Windows-1252
+    // A subtitle file on this computer: its cues ([] if it has none).
+    Q_INVOKABLE QVariantList readSubtitleFile(const QUrl &file) const;
+    void setSubtitleService(const QString &base) { m_openSubtitles = base; }
     // Where the skip services are (tests point them at a local server).
     void setSkipServices(const QString &theIntroDb, const QString &introDb) { m_theIntroDb = theIntroDb; m_introDb = introDb; }
     Q_INVOKABLE void forgetProgress(const QString &key);   // remove from Continue watching
@@ -295,6 +310,10 @@ signals:
     void progressSaved(const QVariantMap &descriptor, double position, double duration, bool watched);
     void watchedAtChanged();
     void skipModeChanged();
+    void subtitleSearchChanged();
+    void subtitlesFound(const QString &key, const QVariantList &found);
+    void subtitleLoaded(const QVariantList &cues, const QString &label);
+    void subtitleProblem(const QString &message);
     void skipTimesFound(const QString &key, const QVariantList &skips);
     void combineChanged();
     void queueChanged();
@@ -433,6 +452,8 @@ private:
     int m_section = 0;
     int m_watchedAt = 90;
     int m_skipMode = 0;
+    QString m_openSubtitlesKey;
+    QString m_openSubtitles = QStringLiteral("https://api.opensubtitles.com/api/v1");
     QString m_theIntroDb = QStringLiteral("https://api.theintrodb.org/v2/media");
     QString m_introDb = QStringLiteral("https://api.introdb.app/segments");
     QHash<QString, QVariantList> m_skipTimes;   // by descriptor key, this run

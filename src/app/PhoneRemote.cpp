@@ -2,6 +2,7 @@
 
 #include "RemoteInput.h"
 #include "BackupLock.h"
+#include "vod/VodService.h"
 #include "third_party/qrcodegen/qrcodegen.hpp"
 
 #include <QCryptographicHash>
@@ -285,7 +286,8 @@ void PhoneRemote::start()
                 connect(socket, &QTcpSocket::readyRead, this, [this, socket, buffer] {
                     buffer->append(socket->readAll());
                     // A backup from the phone may be bigger; anything else stays small.
-                    const qint64 limit = buffer->startsWith("POST /setup/backup ") ? 16 * 1024 * 1024 : 64 * 1024;
+                    const qint64 limit = buffer->startsWith("POST /setup/backup ") ? 16 * 1024 * 1024
+                                       : buffer->startsWith("POST /subtitle") ? 4 * 1024 * 1024 : 64 * 1024;
                     if (buffer->size() > limit) { socket->abort(); return; }
                     const int end = buffer->indexOf("\r\n\r\n");
                     if (end < 0) return;
@@ -532,6 +534,14 @@ void PhoneRemote::onRequest(QTcpSocket *socket, const QByteArray &method, const 
         const QJsonValue text = QJsonDocument::fromJson(body).object().value(QLatin1String("text"));
         if (!text.isString()) { reply(socket, 400, "text/plain", "No text."); return; }
         if (!m_remote->setFieldText(text.toString())) { reply(socket, 409, "text/plain", "Nothing to type into."); return; }
+        reply(socket, 204, QByteArray(), QByteArray());
+        return;
+    }
+    if (method == "POST" && path == QLatin1String("/subtitle")) {
+        if (!tokenValid(token)) { refused(socket, token); return; }
+        const QVariantList cues = VodService::parseSubtitles(VodService::subtitleText(body));
+        if (cues.isEmpty()) { reply(socket, 400, "text/plain", "No subtitles in that file (.srt or .vtt)."); return; }
+        emit subtitleReceived(cues, QString::fromUtf8(QByteArray::fromPercentEncoding(headers.value("x-relay-name"))).left(80));
         reply(socket, 204, QByteArray(), QByteArray());
         return;
     }

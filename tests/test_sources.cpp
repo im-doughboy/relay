@@ -294,6 +294,17 @@ protected:
             *status = "404 Not Found";
             return "";
         }
+        if (m_kind == "opensubtitles") {
+            if (path.startsWith("/file.srt")) return "1\r\n00:00:01,500 --> 00:00:03,000\r\n<i>Hello</i> there\r\n\r\n";
+            if (!head.contains("api-key: k1") || !head.contains("user-agent: relay v")) { *status = "401 Unauthorized"; return "{}"; }
+            if (path.startsWith("/subtitles?"))
+                return js("{'data':[{'attributes':{'language':'en','release':'Show.S01E02.WEB','hearing_impaired':false,"
+                          "'files':[{'file_id':42,'file_name':'a.srt'}]}}]}");
+            if (path == "/download" && body.contains("\"file_id\":42"))
+                return QByteArray("{\"link\":\"") + base().toUtf8() + "/file.srt\"}";
+            *status = "404 Not Found";
+            return "{}";
+        }
         if (m_kind == "dlna") {
             if (path == "/desc.xml")
                 return "<?xml version=\"1.0\"?><root xmlns=\"urn:schemas-upnp-org:device-1-0\"><device><friendlyName>Shelf</friendlyName>"
@@ -5424,6 +5435,53 @@ private slots:
     }
 
     // WebDAV and DLNA files: movies and episodes told apart by their names and folders.
+    // Subtitle search (OpenSubtitles, with the user's key), and SRT / WebVTT.
+    void subtitles()
+    {
+        const QVariantList srt = VodService::parseSubtitles(QString(QChar(0xFEFF)) + QStringLiteral(
+            "1\r\n00:00:01,000 --> 00:00:02,500\r\n<b>One</b>\r\nline two\r\n\r\n"
+            "2\r\n01:00:00,000 --> 01:00:01,000\r\n{\\an8}Top\r\n\r\n"));
+        QCOMPARE(srt.size(), 2);
+        QCOMPARE(srt[0].toMap().value("start").toDouble(), 1.0);
+        QCOMPARE(srt[0].toMap().value("end").toDouble(), 2.5);
+        QCOMPARE(srt[0].toMap().value("text").toString(), QString("One\nline two"));
+        QCOMPARE(srt[1].toMap().value("start").toDouble(), 3600.0);
+        QCOMPARE(srt[1].toMap().value("text").toString(), QString("Top"));
+        const QVariantList vtt = VodService::parseSubtitles(QStringLiteral("WEBVTT\n\n00:05.5 --> 00:07.000 align:middle\n- Hi\n"));
+        QCOMPARE(vtt.size(), 1);
+        QCOMPARE(vtt[0].toMap().value("start").toDouble(), 5.5);
+        QCOMPARE(VodService::subtitleText(QByteArray("caf\xe9")), QString::fromUtf8("caf\xc3\xa9"));   // Windows-1252
+
+        MediaServer os("opensubtitles");
+        QTemporaryDir dir;
+        UserLibrary lib(dir.filePath("library.json"));
+        VodService vod(&lib, dir.filePath("vod"));
+        vod.setSubtitleService(os.base());
+        QVERIFY(!vod.subtitleSearch());
+        vod.setOpenSubtitlesKey("k1");
+        QVERIFY(vod.subtitleSearch());
+        QSignalSpy found(&vod, &VodService::subtitlesFound), loaded(&vod, &VodService::subtitleLoaded), problem(&vod, &VodService::subtitleProblem);
+        const QVariantMap ep{{"kind", "episode"}, {"key", "episode:9"}, {"seriesTitle", "Show"}, {"season", 1}, {"episode", 2}};
+        vod.searchSubtitles(ep, "en");
+        QTRY_COMPARE(found.size(), 1);
+        QCOMPARE(found[0][0].toString(), QString("episode:9"));
+        const QVariantList list = found[0][1].toList();
+        QCOMPARE(list.size(), 1);
+        QCOMPARE(list[0].toMap().value("fileId").toInt(), 42);
+        const QByteArray asked = os.pathOf("/subtitles?");
+        QVERIFY2(asked.contains("query=Show") && asked.contains("season_number=1") && asked.contains("episode_number=2")
+                 && asked.contains("languages=en"), asked.constData());
+        vod.fetchSubtitle(42, "EN");
+        QTRY_COMPARE(loaded.size(), 1);
+        QCOMPARE(loaded[0][0].toList().size(), 1);
+        QCOMPARE(loaded[0][0].toList()[0].toMap().value("text").toString(), QString("Hello there"));
+        // A key OpenSubtitles turns away says so.
+        vod.setOpenSubtitlesKey("bad");
+        vod.searchSubtitles(ep, "en");
+        QTRY_COMPARE(problem.size(), 1);
+        QVERIFY(problem[0][0].toString().contains("key"));
+    }
+
     // Skip intro, recap and credits: chapters, TheIntroDB and IntroDB.
     void skip_times()
     {

@@ -52,6 +52,11 @@ under **What's new** when it offers the update. Write it for the people using Re
   **Skip recap** shows in the corner (OK skips it); in an episode's credits, **Next episode**. Or
   have Relay skip them by itself, or turn it off, in Settings → Movies & series. The times come from
   the file's own chapters, then TheIntroDB and IntroDB (this needs a TMDB key).
+- **Subtitle search:** with your own free OpenSubtitles key (Settings → Movies & series),
+  **Find subtitles**, first in the player's options (or S on a keyboard), loads subtitles in your
+  subtitle language for the movie or episode playing; press it again for the next one. On a
+  computer you can also open an .srt file, and from the phone page send one to Relay (on the TV
+  too).
 - **AI with your own key** (Settings → AI, optional): connect Claude, ChatGPT or Gemini with an API
   key from the company's developer site, or a model on a computer at home with Ollama. Pick the
   model, try it, and see exactly what was sent last. Your logins, server addresses and stream links
