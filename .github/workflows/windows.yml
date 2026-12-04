@@ -76,9 +76,12 @@ jobs:
           # Their console output doesn't reach this log, so through a file
           # (written line by line: what was reached shows even after a crash).
           ctest --test-dir build-tests --output-on-failure --timeout 300 || {
+            echo "--- what test_sources said under ctest:"
+            grep -av '^PASS' build-tests/test_sources.txt | tail -n 80
+            echo "--- run again directly:"
             for t in test_sources test_epg; do
               (cd build-tests && QT_FORCE_STDERR_LOGGING=1 ./$t.exe -o $t.txt,txt 2> $t.err; echo "$t exited with $?")
-              grep -v '^PASS' build-tests/$t.txt | tail -n 60
+              grep -av '^PASS' build-tests/$t.txt | tail -n 60
               tail -n 40 build-tests/$t.err
             done
             exit 1
