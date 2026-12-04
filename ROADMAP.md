@@ -140,6 +140,10 @@ Done when (0.9 starts when every box is ticked):
 | Bulk editing | The phone page grows a channel editor: hide, sort, rename and move many channels, then send to Relay. Built as one browser panel that a phone or a computer can open. |
 | Very large playlists | A target to test against: 200,000 channels, movies and episodes load, and search answers as you type (under 100 ms) on a PC; on the TV within its memory limits. |
 | Catch-up for every M3U format | Beside `default` and `append`: `shift`, `archive`, `timeshift`, `flussonic` and `xc`, as other players read them. |
+| Tidy Settings and menus | Settings grows with every release and things get hard to find (the TV's standby permission took searching). Regroup it into fewer, clearly named sections in the order people look (Playlists, Watching, Movies & series, Your own media, TV and remote, Privacy and AI, Backups), with a search box that finds any setting by its words. A setting that belongs to something you're doing is also offered there: the player's options open the sound, subtitle and skip settings; "Are you still watching?" links to what happens next and the TV's permission. Menus and their order the same on the computer and the TV. |
+
+Done when:
+- [ ] Any setting named in CHANGELOG.md is found by typing a word of it in Settings' search, and reached from the TV remote in four presses or fewer.
 
 ## 1.0: Reach
 
