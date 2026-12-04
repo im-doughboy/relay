@@ -90,6 +90,10 @@ public:
     static QString builtInClientId();
     static void setBuiltInClientId(const QString &id);   // tests
 
+    // Trakt's recommendations for the one signed in ("movie" or "series"):
+    // [{title, year, tmdb}], [] when not connected or it failed.
+    void recommendations(const QString &kind, std::function<void(const QVariantList &)> done);
+
 signals:
     void changed();
     void message(const QString &text);

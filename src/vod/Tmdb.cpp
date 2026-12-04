@@ -391,6 +391,21 @@ void TmdbClient::lookup(const QString &kind, const QString &title, const QString
     (*search)(0);
 }
 
+void TmdbClient::fetch(const QString &path, const QUrlQuery &query, QObject *context,
+                       std::function<void(const QJsonObject &)> done)
+{
+    if (!active()) { done({}); return; }
+    const QString key = QStringLiteral("get|") + path + QLatin1Char('?') + query.toString();
+    bool found = false;
+    const QJsonObject hit = cached(key, &found);
+    if (found) { done(hit.value(QLatin1String("body")).toObject()); return; }
+    QPointer<QObject> ctx(context);
+    get(path, query, this, [this, key, ctx, done](int http, const QJsonObject &body) {
+        if (http == 200) store(key, QJsonObject{{"body", body}});
+        if (ctx) done(http == 200 ? body : QJsonObject());
+    });
+}
+
 void TmdbClient::details(const QString &kind, const QString &title, const QString &year, const QList<int> &seasons,
                          QObject *context, std::function<void(const QVariantMap &)> done)
 {

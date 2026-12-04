@@ -21,6 +21,7 @@
 #include "app/Profiles.h"
 #include "app/WatchHistory.h"
 #include "app/Ai.h"
+#include "vod/ForYou.h"
 #include "app/OtherPlaylists.h"
 #include "epg/EpgService.h"
 #include "models/ChannelModel.h"
@@ -281,6 +282,9 @@ int main(int argc, char *argv[])
     channels->setGroupFilter([profiles, settings](const QString &group) {
         return profiles->groupAllowed(settings->activeId(), group);
     });
+    // For you: recommendations from the catalogue, per profile.
+    auto *forYou = new ForYou(dataDir, vod, history, trakt, ai, &app);
+    forYou->setProfile(Profiles::fileSuffix(profiles->current()));
     vod->setAllowedCategoryCheck([profiles, settings](int section, const QString &id) {
         return profiles->vodCategoryAllowed(settings->activeId(), section, id);
     });
@@ -288,6 +292,7 @@ int main(int argc, char *argv[])
         library->setProfile(Profiles::fileSuffix(profiles->current()));
         trakt->setProfile(profiles->current());
         history->setProfile(Profiles::fileSuffix(profiles->current()));
+        forYou->setProfile(Profiles::fileSuffix(profiles->current()));
         parental->lock();
         channels->reloadLibrary();
         vod->refresh();
@@ -377,6 +382,7 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Vod", vod);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Trakt", trakt);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Ai", ai);
+    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "ForYou", forYou);
     auto *updates = new Updater(&app);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Updates", updates);
     auto *report = new Report(settings, updates->repository(), &app);

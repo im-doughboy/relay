@@ -227,6 +227,15 @@ public:
     // Title as compared across services (provider tags removed, folded).
     static QString matchKey(const QString &title);
 
+    // For you (ForYou): the catalogue, whether a title is out of bounds
+    // (locked, or outside a kids profile), TMDB, and the rows to show after
+    // Continue watching: [{label, picks: [(item id, reason)]}].
+    const QVector<VodItem> &catalogue(int section) const { return section == 0 ? m_movies : m_series; }
+    bool hiddenItem(int section, const VodItem &item) const { return blockedItem(section, item); }
+    TmdbClient *tmdb() const { return m_tmdb; }
+    struct PickRow { QString label; QVector<QPair<QString, QString>> picks; };
+    void setPicks(std::function<QVector<PickRow>(int section)> picks) { m_picks = std::move(picks); }
+
 signals:
     void availableChanged();
     void stateChanged();
@@ -374,6 +383,7 @@ private:
     int m_sort = 0;
     QVariantList m_categoryList;
     std::function<bool(int, const QString &)> m_catBlocked, m_catAllowed;
+    std::function<QVector<PickRow>(int)> m_picks;
     bool barredItem(int section, const VodItem &item) const {
         return m_catAllowed && !m_catAllowed(section, item.categoryId);
     }

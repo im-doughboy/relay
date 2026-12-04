@@ -548,6 +548,25 @@ QVariantMap TraktService::parseWatched(const QJsonArray &movies, const QJsonArra
     return {{QStringLiteral("movies"), outMovies}, {QStringLiteral("episodes"), outEpisodes}};
 }
 
+void TraktService::recommendations(const QString &kind, std::function<void(const QVariantList &)> done)
+{
+    if (!connected()) { done({}); return; }
+    const bool movies = kind == QLatin1String("movie");
+    api("GET", movies ? QStringLiteral("/recommendations/movies?limit=60&ignore_collected=true")
+                      : QStringLiteral("/recommendations/shows?limit=60&ignore_collected=true"), {},
+        [done](int http, const QByteArray &data) {
+            QVariantList out;
+            if (http == 200)
+                for (const QJsonValue &v : QJsonDocument::fromJson(data).array()) {
+                    const QJsonObject o = v.toObject();
+                    out.append(QVariantMap{{"title", o.value("title").toString()},
+                                           {"year", o.value("year").toInt() > 0 ? QString::number(o.value("year").toInt()) : QString()},
+                                           {"tmdb", o.value("ids").toObject().value("tmdb").toInt()}});
+                }
+            done(out);
+        });
+}
+
 void TraktService::syncNow()
 {
     if (!connected()) return;

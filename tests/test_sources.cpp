@@ -8,6 +8,7 @@
 #include "app/Profiles.h"
 #include "app/WatchHistory.h"
 #include "app/Ai.h"
+#include "vod/ForYou.h"
 #include "app/OtherPlaylists.h"
 #include "app/Session.h"
 #include "models/ChannelModel.h"
@@ -4909,6 +4910,154 @@ private slots:
 
         for (const char *p : {"claude", "openai", "gemini"}) { ai.setProvider(p); ai.removeKey(); }
         QSettings().remove("ai");
+    }
+
+    // For you: similar titles and threads from TMDB, only what the catalogue
+    // has and nothing already rated; rows, reasons, Off your usual path and
+    // We think you'll love this!; then the AI's rows, checked against the
+    // shortlist.
+    void for_you_rows()
+    {
+        QSettings().remove("ai");
+        QTemporaryDir dir;
+        // TMDB: two liked films that share "time loop", their similar titles,
+        // and what else has a time loop.
+        auto movie = [](int id, const char *title, const char *date, int genre, const char *lang = "en") {
+            return QJsonObject{{"id", id}, {"title", title}, {"original_title", title}, {"release_date", date},
+                               {"genre_ids", QJsonArray{genre}}, {"original_language", lang}, {"vote_average", 7.0},
+                               {"overview", "A story."}};
+        };
+        const QJsonArray recs1{movie(3, "Quiet Bay", "2021-05-01", 18), movie(4, "Deep Water", "2018-01-01", 18),
+                               movie(9, "Ghost Title", "2015-01-01", 18)};
+        const QJsonArray recs2{movie(3, "Quiet Bay", "2021-05-01", 18), movie(5, "Long Road", "2017-01-01", 53)};
+        const QJsonArray loop{movie(3, "Quiet Bay", "2021-05-01", 18), movie(6, "Ember Hall", "2016-01-01", 18),
+                              movie(7, "Seoul Nights", "1985-01-01", 10749, "ko"), movie(8, "Hanok Story", "1988-01-01", 10749, "ko"),
+                              movie(10, "Paris Rain", "1962-01-01", 10749, "fr")};
+        auto details = [](int id, const char *title, const char *date, int genre, const QJsonArray &recs) {
+            return QJsonObject{{"id", id}, {"title", title}, {"release_date", date}, {"original_language", "en"},
+                               {"genres", QJsonArray{QJsonObject{{"id", genre}}}},
+                               {"keywords", QJsonObject{{"keywords", QJsonArray{QJsonObject{{"id", 50}, {"name", "time loop"}}}}}},
+                               {"recommendations", QJsonObject{{"results", recs}}}};
+        };
+        QHash<QByteArray, QJsonObject> answers{
+            {"/search/movie?query=Harbor", QJsonObject{{"results", QJsonArray{QJsonObject{{"id", 1}, {"title", "Harbor Lights"}, {"release_date", "2020-01-01"}}}}}},
+            {"/search/movie?query=Night", QJsonObject{{"results", QJsonArray{QJsonObject{{"id", 2}, {"title", "Night Shift"}, {"release_date", "2019-01-01"}}}}}},
+            {"/movie/1?", details(1, "Harbor Lights", "2020-01-01", 18, recs1)},
+            {"/movie/2?", details(2, "Night Shift", "2019-01-01", 53, recs2)},
+            {"/discover/movie?", QJsonObject{{"results", loop}}},
+            {"/discover/tv?", QJsonObject{{"results", QJsonArray{}}}}};
+        QTcpServer tmdb;
+        tmdb.listen(QHostAddress::LocalHost);
+        connect(&tmdb, &QTcpServer::newConnection, &tmdb, [&] {
+            QTcpSocket *sock = tmdb.nextPendingConnection();
+            connect(sock, &QTcpSocket::disconnected, sock, &QObject::deleteLater);
+            connect(sock, &QTcpSocket::readyRead, sock, [&, sock] {
+                const QByteArray head = sock->readAll();
+                const QByteArray path = head.split(' ').value(1);
+                QJsonObject reply{{"results", QJsonArray{}}};
+                for (auto it = answers.cbegin(); it != answers.cend(); ++it)
+                    if (path.startsWith(it.key())) reply = it.value();
+                const QByteArray body = QJsonDocument(reply).toJson(QJsonDocument::Compact);
+                sock->write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: "
+                            + QByteArray::number(body.size()) + "\r\nConnection: close\r\n\r\n" + body);
+                sock->disconnectFromHost();
+            });
+        });
+        qputenv("RELAY_TMDB_URL", QStringLiteral("http://127.0.0.1:%1").arg(tmdb.serverPort()).toUtf8());
+
+        UserLibrary lib(dir.filePath("library.json"));
+        VodService vod(&lib, dir.filePath("vod"));
+        PlaylistResult r;
+        for (const char *name : {"Harbor Lights (2020)", "Night Shift (2019)", "Quiet Bay (2021)", "Deep Water (2018)",
+                                 "Long Road (2017)", "Ember Hall (2016)", "Seoul Nights (1985)", "Hanok Story (1988)",
+                                 "Paris Rain (1962)", "Unrelated (2010)"}) {
+            Channel c;
+            c.name = QString::fromLatin1(name); c.group = QStringLiteral("Movies");
+            c.url = QStringLiteral("http://one/") + QString::number(qHash(c.name)) + QStringLiteral(".mp4");
+            r.vodMovies << c;
+        }
+        vod.setSource(r);
+        vod.ensureLoaded();
+        QTRY_COMPARE(vod.movieCount(), 10);
+        vod.setTmdbKey(QStringLiteral("k"));
+        auto idOf = [&](const QString &title) {
+            for (const VodItem &it : vod.catalogue(0)) if (it.title.startsWith(title)) return it.id;
+            return QString();
+        };
+
+        WatchHistory history(dir.path());
+        history.setThumb({{"kind", "movie"}, {"title", "Harbor Lights"}, {"year", "2020"}}, 2);
+        history.setThumb({{"kind", "movie"}, {"title", "Night Shift"}, {"year", "2019"}}, 1);
+        AiService ai;
+        ForYou fy(dir.path(), &vod, &history, nullptr, &ai);
+        fy.refresh();
+        QTRY_VERIFY(!fy.busy());
+        QVERIFY(!fy.byAi());
+
+        const QVector<ForYou::Row> rows = fy.allRows();
+        QVERIFY(!rows.isEmpty());
+        const ForYou::Row top = rows.first();
+        QCOMPARE(top.label, QStringLiteral("Top picks for you"));
+        QCOMPARE(top.picks.first().first, idOf("Quiet Bay"));   // both liked films lead to it
+        QCOMPARE(top.picks.first().second, QStringLiteral("Because you loved Harbor Lights and Night Shift"));
+        QSet<QString> picked;
+        for (const ForYou::Row &row : rows) for (const auto &p : row.picks) picked << p.first;
+        QVERIFY(!picked.contains(idOf("Harbor Lights")));        // already rated
+        QVERIFY(!picked.contains(idOf("Night Shift")));
+        QVERIFY(!picked.contains(idOf("Unrelated")));
+        auto rowNamed = [&](const QString &label) {
+            for (const ForYou::Row &row : rows) if (row.label == label) return row;
+            return ForYou::Row();
+        };
+        QCOMPARE(rowNamed("Time loop").picks.size(), 5);
+        const ForYou::Row off = rowNamed("Off your usual path");
+        QVERIFY(off.picks.size() >= 3);
+        QVERIFY(std::any_of(off.picks.begin(), off.picks.end(), [&](const auto &p) { return p.first == idOf("Seoul Nights"); }));
+        QVERIFY(std::none_of(off.picks.begin(), off.picks.end(), [&](const auto &p) { return p.first == idOf("Quiet Bay"); }));
+        QVERIFY(fy.lovesIt("movie", idOf("Quiet Bay")));
+        QVERIFY(!fy.lovesIt("movie", idOf("Ember Hall")));
+        QCOMPARE(fy.reasonFor("movie", idOf("Quiet Bay")), QStringLiteral("Because you loved Harbor Lights and Night Shift"));
+
+        // On the Movies home, after Continue watching, with the reasons.
+        const QVariantList shelves = vod.shelves(24);
+        const QVariantMap first = shelves.first().toMap();
+        QCOMPARE(first.value("label").toString(), QStringLiteral("Top picks for you"));
+        QVERIFY(first.value("forYou").toBool());
+        QCOMPARE(first.value("items").toList().first().toMap().value("subtitle").toString(),
+                 QStringLiteral("Because you loved Harbor Lights and Night Shift"));
+
+        // Kept: the same rows after a restart, without asking again.
+        {
+            ForYou again(dir.path(), &vod, &history, nullptr, &ai);
+            QCOMPARE(again.allRows().size(), rows.size());
+            again.refresh();
+            QVERIFY(!again.busy());
+        }
+
+        // With AI: its rows, with anything not on the shortlist dropped.
+        AiServer server;
+        server.answer = R"({"rows":[{"name":"Quiet dread by the sea","kind":"movie","items":[{"i":0,"reason":"Same calm as Harbor Lights"},{"i":1,"reason":"r1"},{"i":2,"reason":"r2"},{"i":999,"reason":"made up"}]}],"offPath":[],"love":[0,999]})";
+        ai.setBaseUrl(server.base());
+        ai.setProvider("ollama");
+        QTRY_VERIFY(ai.connected());
+        fy.refresh();   // AI now connected: made again
+        QTRY_VERIFY(fy.byAi());
+        QTRY_VERIFY(!fy.busy());
+        const QVector<ForYou::Row> aiRows = fy.allRows();
+        QCOMPARE(aiRows.first().label, QStringLiteral("Quiet dread by the sea"));
+        QCOMPARE(aiRows.first().picks.size(), 3);
+        QCOMPARE(aiRows.first().picks.first().first, idOf("Quiet Bay"));
+        QCOMPARE(fy.reasonFor("movie", idOf("Quiet Bay")), QStringLiteral("Same calm as Harbor Lights"));
+        QVERIFY(fy.lovesIt("movie", idOf("Quiet Bay")));
+        // What went to the AI: titles and ratings, no addresses.
+        const QByteArray sent = server.requests.last().body;
+        QVERIFY(sent.contains("Harbor Lights"));
+        QVERIFY(!sent.contains("http://one/"));
+        QVERIFY(!sent.contains("127.0.0.1"));
+
+        ai.setProvider("");
+        QSettings().remove("ai");
+        qunsetenv("RELAY_TMDB_URL");
     }
 
     void trakt_ratings()

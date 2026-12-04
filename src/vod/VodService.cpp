@@ -1377,6 +1377,27 @@ QVariantList VodService::shelves(int perRow) const
     };
     const QVector<VodModel::Row> cont = continueRows(), favs = favoriteRows();
     shelf(QStringLiteral("continue"), tr("Continue watching"), int(cont.size()), fromRows(cont));
+    // For you: rows named after what was liked, each title with its reason.
+    if (m_picks) {
+        const QHash<QString, int> &index = movies ? m_movieIndex : m_seriesIndex;
+        int n = 0;
+        for (const PickRow &row : m_picks(m_section)) {
+            QVariantList list;
+            for (const auto &pick : row.picks) {
+                const int i = index.value(pick.first, -1);
+                if (i < 0 || i >= items.size() || blockedItem(m_section, items[i])) continue;
+                QVariantMap m = shelfItem(VodModel::Row{items[i], kind, QString(), QString()});
+                if (m.value(QStringLiteral("watched")).toBool()) continue;
+                m.insert(QStringLiteral("subtitle"), pick.second);
+                list.append(m);
+                if (list.size() >= perRow) break;
+            }
+            if (list.size() >= 3)
+                out.append(QVariantMap{{QStringLiteral("id"), QStringLiteral("fy:%1").arg(n++)}, {QStringLiteral("label"), row.label},
+                                       {QStringLiteral("count"), int(list.size())}, {QStringLiteral("items"), list},
+                                       {QStringLiteral("forYou"), true}});
+        }
+    }
     shelf(QStringLiteral("favorites"), tr("Favorites"), int(favs.size()), fromRows(favs));
 
     auto topBy = [&](auto better, auto keep) {

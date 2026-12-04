@@ -60,6 +60,11 @@ public:
     // {title, plot, still}} for the seasons asked for.
     void details(const QString &kind, const QString &title, const QString &year, const QList<int> &seasons,
                  QObject *context, std::function<void(const QVariantMap &)> done);
+    // Any TMDB answer (For you: a title's keywords and recommendations,
+    // titles with a keyword), kept like the rest for 30 days. done(answer):
+    // {} when it failed or there's no key.
+    void fetch(const QString &path, const QUrlQuery &query, QObject *context,
+               std::function<void(const QJsonObject &)> done);
     // Tries the key: done(ok, message).
     void check(const QString &key, QObject *context, std::function<void(bool, const QString &)> done);
 

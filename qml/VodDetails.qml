@@ -380,6 +380,17 @@ FocusScope {
                 font.weight: Font.DemiBold
             }
         }
+        // Why For you picked it.
+        Text {
+            readonly property string reason: (ForYou.revision, root.opened ? ForYou.reasonFor(root.kind, root.itemId) : "")
+            visible: reason.length > 0
+            width: Math.min(parent.width, root.width * 0.5)
+            elide: Text.ElideRight
+            text: reason
+            color: Theme.textSecondary
+            font.pixelSize: root.font1 - 3
+            font.italic: true
+        }
 
         Column {
             id: extra
@@ -535,6 +546,45 @@ FocusScope {
                                 anchors.fill: parent
                                 onClicked: { actions.at = -1; actions.thumbAt = index; actions.forceActiveFocus(); root.setThumb(modelData.value) }
                             }
+                        }
+                    }
+                    // For you's strongest picks, beside Love this!
+                    Row {
+                        visible: (ForYou.revision, root.opened && root.thumb >= 0 && ForYou.lovesIt(root.kind, root.itemId))
+                        anchors.verticalCenter: parent.verticalCenter
+                        leftPadding: Math.round(root.font1 * 0.2)
+                        spacing: Math.round(root.font1 * 0.45)
+                        Item {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Math.round(root.font1 * 1.6)
+                            height: Math.round(root.font1 * 1.15)
+                            Icon {
+                                x: Math.round(root.font1 * 0.55); y: -Math.round(root.font1 * 0.25)
+                                width: Math.round(parent.height * 0.9); height: width
+                                path: Icons.thumbUp
+                                filled: true
+                                color: Theme.accent
+                            }
+                            Icon {   // the gap between the two
+                                width: parent.height; height: width
+                                path: Icons.thumbUp
+                                solid: true
+                                strokeWidth: 5
+                                color: Theme.background
+                            }
+                            Icon {
+                                width: parent.height; height: width
+                                path: Icons.thumbUp
+                                filled: true
+                                color: Theme.accent
+                            }
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: qsTr("We think you'll love this!")
+                            color: Theme.accent
+                            font.pixelSize: root.font1 - 2
+                            font.weight: Font.DemiBold
                         }
                     }
                 }

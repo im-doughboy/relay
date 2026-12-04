@@ -185,10 +185,15 @@ FocusScope {
         function onCategoriesChanged() { reloadTimer.restart() }
         function onContinueChanged() { reloadTimer.restart() }   // the next episode was queued
     }
+    Connections {
+        target: ForYou
+        function onChanged() { reloadTimer.restart() }
+    }
     TitleClip { id: clip; player: trailer }
     onVisibleChanged: {
         if (!visible) { stopTrailer(); return }
         reload()
+        ForYou.refresh()
         Previews.prepare()
         if (selected) detailsTimer.restart()
     }
@@ -301,7 +306,7 @@ FocusScope {
             const e = root.entries[currentIndex]
             if (!e) return
             if (e.type === "hero") { heroButtons.move(dc); return }
-            const n = e.type === "chips" ? root.chips.length - 1 : e.shelf.items.length   // the last: See all
+            const n = e.type === "chips" ? root.chips.length - 1 : e.shelf.items.length - (e.shelf.forYou ? 1 : 0)   // the last: See all (For you rows have none)
             // A row of titles goes round: right from its end (See all) is its
             // first again; left stops at the first.
             const c = col(currentIndex) + dc
@@ -314,7 +319,7 @@ FocusScope {
             if (e.type === "hero") { heroButtons.press(); return }
             if (e.type === "chips") { const c = root.chips[col(currentIndex)]; if (c) root.seeAll(c.id); return }
             const c = col(currentIndex)
-            if (c >= e.shelf.items.length) root.seeAll(e.shelf.id)
+            if (c >= e.shelf.items.length) { if (!e.shelf.forYou) root.seeAll(e.shelf.id) }
             else { const it = e.shelf.items[c]; root.openDetails(it.kind, it.id, it) }
         }
         onActiveFocusChanged: {
@@ -707,6 +712,7 @@ FocusScope {
                     font.weight: Font.DemiBold
                 }
                 Text {
+                    visible: !shelf.data_.forYou
                     anchors.baseline: parent.children[0].baseline
                     text: qsTr("See all ›")
                     color: seeAllMouse.containsMouse ? Theme.accent : Theme.textMuted
@@ -727,7 +733,7 @@ FocusScope {
                 width: parent.width
                 height: root.cardH
                 orientation: ListView.Horizontal
-                model: shelf.items.length + 1     // + See all
+                model: shelf.items.length + (shelf.data_.forYou ? 0 : 1)     // + See all (not For you's)
                 spacing: Math.round(root.cardW * 0.06)
                 currentIndex: shelf.at
                 interactive: false
@@ -753,7 +759,7 @@ FocusScope {
                     onTranslationChanged: {
                         if (!active) return
                         const step = Math.round(-translation.x / (root.cardW + cards.spacing))
-                        const c = Math.max(0, Math.min(shelf.items.length, startCol + step))
+                        const c = Math.max(0, Math.min(shelf.items.length - (shelf.data_.forYou ? 1 : 0), startCol + step))
                         if (c === shelf.at) return
                         rows.setCol(shelf.row, c)
                         if (shelf.row === rows.currentIndex) root.syncSelection()
