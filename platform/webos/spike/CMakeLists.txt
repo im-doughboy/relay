@@ -32,6 +32,10 @@ target_link_libraries(relay-spike PRIVATE qsdl Qt6::Gui Qt6::Qml Qt6::Quick Qt6:
     ${FFMPEG_PREFIX}/lib/libswresample.a ${FFMPEG_PREFIX}/lib/libavutil.a
     ${WEBOS_SYSROOT}/usr/lib/libssl.a ${WEBOS_SYSROOT}/usr/lib/libcrypto.a
     GLESv2 z m dl pthread)
+# FFmpeg's DASH reader needs the libxml2 that build-ffmpeg.sh builds beside it.
+if(EXISTS ${FFMPEG_PREFIX}/lib/libxml2.a)
+    target_link_libraries(relay-spike PRIVATE ${FFMPEG_PREFIX}/lib/libxml2.a)
+endif()
 # The TV's own libstdc++ is older than this compiler's; the package ships ours.
 set_target_properties(relay-spike PROPERTIES BUILD_RPATH "$ORIGIN/lib")
 qt_import_qml_plugins(relay-spike)
