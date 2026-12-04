@@ -5008,6 +5008,9 @@ private slots:
         }
         QVERIFY(sent.body.contains("Harbor Lights"));
         QVERIFY(sent.body.contains("Night Shift"));
+
+
+        QCOMPARE(AiService::languageName("de"), QString("German"));
         const QJsonObject body = QJsonDocument::fromJson(sent.body).object();
         QCOMPARE(body.value("model").toString(), QStringLiteral("claude-opus-5-5"));
         QCOMPARE(body.value("output_config").toObject().value("format").toObject().value("type").toString(), QStringLiteral("json_schema"));
@@ -5058,6 +5061,20 @@ private slots:
         ai.ask("Pick one.", QJsonObject{{"t", 1}}, {}, [&](const QJsonObject &a, const QString &e) { got = a; error = e; });
         QTRY_VERIFY(error != QLatin1String("pending"));
         QVERIFY(!error.isEmpty());
+
+        // Subtitle lines translated: the same number back, in order, or it says so.
+        QSignalSpy translated(&ai, &AiService::linesTranslated), notTranslated(&ai, &AiService::translateFailed);
+        const QByteArray answerBefore = server.answer;
+        server.answer = "{\"lines\":[\"Hola\",\"Adios\"]}";
+        ai.translateLines({"Hello there", "Goodbye"}, "es", 7);
+        QTRY_COMPARE(translated.count(), 1);
+        QCOMPARE(translated[0][0].toInt(), 7);
+        QCOMPARE(translated[0][1].toStringList(), QStringList({"Hola", "Adios"}));
+        QVERIFY(server.requests.last().body.contains("Spanish"));
+        ai.translateLines({"One", "Two", "Three"}, "es", 8);
+        QTRY_COMPARE(notTranslated.count(), 1);
+        QCOMPARE(notTranslated[0][0].toInt(), 8);
+        server.answer = answerBefore;
 
         // Off: nothing is asked.
         ai.setProvider("");

@@ -3,6 +3,7 @@
 #include "SecretStore.h"
 
 #include <QJsonArray>
+#include <QLocale>
 #include <QJsonDocument>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
@@ -329,6 +330,39 @@ QJsonObject AiService::clean(const QJsonObject &input) const
         std::sort(words.begin(), words.end(), [](const QString &a, const QString &b) { return a.size() > b.size(); });
     }
     return cleanValue(input, words).toObject();
+}
+
+QString AiService::languageName(const QString &code)
+{
+    const QLocale::Language l = QLocale(code).language();
+    return l == QLocale::C || l == QLocale::AnyLanguage ? code : QLocale::languageToString(l);
+}
+
+void AiService::translateLines(const QStringList &lines, const QString &language, int tag)
+{
+    if (lines.isEmpty()) { emit linesTranslated(tag, {}); return; }
+    const QString name = languageName(language);
+    const QJsonObject schema{{QStringLiteral("type"), QStringLiteral("object")},
+                             {QStringLiteral("properties"), QJsonObject{{QStringLiteral("lines"), QJsonObject{
+                                  {QStringLiteral("type"), QStringLiteral("array")},
+                                  {QStringLiteral("items"), QJsonObject{{QStringLiteral("type"), QStringLiteral("string")}}}}}}},
+                             {QStringLiteral("required"), QJsonArray{QStringLiteral("lines")}}};
+    QPointer<AiService> self(this);
+    const int count = int(lines.size());
+    ask(QStringLiteral("Translate each subtitle line of a film or episode into %1, as natural spoken %1 that fits on screen. "
+                       "Keep each line's own line breaks. Answer with exactly %2 lines, in the same order, one for each line given.")
+            .arg(name).arg(count),
+        QJsonObject{{QStringLiteral("language"), name}, {QStringLiteral("lines"), QJsonArray::fromStringList(lines)}}, schema,
+        [self, tag, count](const QJsonObject &answer, const QString &error) {
+            if (!self) return;
+            QStringList out;
+            for (const QJsonValue &v : answer.value(QLatin1String("lines")).toArray()) out << v.toString();
+            if (!error.isEmpty() || out.size() != count) {
+                emit self->translateFailed(tag, error.isEmpty() ? tr("The AI's translation didn't line up with the subtitles.") : error);
+                return;
+            }
+            emit self->linesTranslated(tag, out);
+        });
 }
 
 void AiService::ask(const QString &instructions, const QJsonObject &inputIn, const QJsonObject &schema, Done done)

@@ -1173,7 +1173,29 @@ Window {
         property double anchorPos: 0     // the player's last position, and when it came
         property double anchorAt: 0
         property string text: ""
-        function clear() { cues = []; label = ""; found = []; pick = -1; searching = false; text = "" }
+        // None in the subtitle language: English ones, translated by the AI as it plays.
+        readonly property string language: Settings.subtitleLanguage === "off" ? "" : Settings.subtitleLanguage
+        property bool fallback: false
+        property int generation: 0
+        property var todo: []            // cue indexes still to translate, in order
+        function clear() { cues = []; label = ""; found = []; pick = -1; searching = false; text = ""; fallback = false; todo = []; generation++ }
+        function translate() {
+            generation++
+            const pos = video.position
+            let begin = cues.findIndex(c => c.end > pos)
+            begin = Math.max(0, Math.floor(begin / 40) * 40)   // where it's playing first, then the rest
+            const order = []
+            for (let i = begin; i < cues.length; i += 40) order.push(i)
+            for (let i = begin - 40; i >= 0; i -= 40) order.push(i)
+            todo = order
+            nextChunk()
+        }
+        function nextChunk() {
+            if (!todo.length) { label = label.replace(qsTr(" (translating…)"), ""); return }
+            const start = todo[0]
+            const lines = cues.slice(start, start + 40).map(c => c.text)
+            Ai.translateLines(lines, language, generation * 100000 + start)
+        }
         function show(list, name) {
             cues = list; label = name
             video.setTrack("sub", -1)    // not two sets at once
@@ -1220,12 +1242,40 @@ Window {
             if (!Player.vodActive || key !== Player.vod.key) return
             extSubs.searching = false
             extSubs.found = found
+            if (!found.length && !extSubs.fallback && Ai.connected && extSubs.language && extSubs.language !== "en") {
+                extSubs.fallback = true
+                extSubs.searching = true
+                toast.show(qsTr("None in your language: translating English ones with the AI"))
+                Vod.searchSubtitles(Player.vod, "en")
+                return
+            }
             if (!found.length) { extSubs.label = qsTr("None found"); toast.show(qsTr("No subtitles found in that language")); return }
             extSubs.pick = 0
             extSubs.fetch(found[0])
         }
-        function onSubtitleLoaded(cues, label) { extSubs.searching = false; if (Player.vodActive) extSubs.show(cues, label) }
+        function onSubtitleLoaded(cues, label) {
+            extSubs.searching = false
+            if (!Player.vodActive) return
+            extSubs.show(cues, extSubs.fallback ? label + " → " + extSubs.language.toUpperCase() + qsTr(" (translating…)") : label)
+            if (extSubs.fallback) extSubs.translate()
+        }
         function onSubtitleProblem(message) { extSubs.searching = false; toast.show(message) }
+    }
+    Connections {
+        target: Ai
+        function onLinesTranslated(tag, lines) {
+            if (Math.floor(tag / 100000) !== extSubs.generation) return
+            const start = tag % 100000
+            for (let i = 0; i < lines.length && start + i < extSubs.cues.length; ++i) extSubs.cues[start + i].text = lines[i]
+            extSubs.todo = extSubs.todo.slice(1)
+            extSubs.nextChunk()
+        }
+        function onTranslateFailed(tag, message) {
+            if (Math.floor(tag / 100000) !== extSubs.generation) return
+            extSubs.todo = []
+            extSubs.label = extSubs.label.replace(qsTr(" (translating…)"), "")
+            toast.show(qsTr("Translating stopped: %1").arg(message))
+        }
     }
     Connections {
         target: Phone

@@ -61,6 +61,11 @@ public:
     Q_INVOKABLE void refreshModels();
     // A small question, to show it works.
     Q_INVOKABLE void test();
+    // Subtitle lines into a language (a code such as "es"): answers with
+    // linesTranslated(tag, lines), the same number in the same order, or
+    // translateFailed(tag, message).
+    Q_INVOKABLE void translateLines(const QStringList &lines, const QString &language, int tag);
+    static QString languageName(const QString &code);
 
     // Asks for a JSON object. instructions: what to do; input: the data (it
     // is cleaned before it goes); schema: the answer's JSON schema (may be
@@ -79,6 +84,8 @@ public:
     static QString defaultModel(const QString &provider);
 
 signals:
+    void linesTranslated(int tag, const QStringList &lines);
+    void translateFailed(int tag, const QString &message);
     void changed();
     void busyChanged();
     void statusChanged();

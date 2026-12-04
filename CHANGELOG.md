@@ -57,6 +57,8 @@ under **What's new** when it offers the update. Write it for the people using Re
   subtitle language for the movie or episode playing; press it again for the next one. On a
   computer you can also open an .srt file, and from the phone page send one to Relay (on the TV
   too).
+  With AI connected and none in your language, Relay loads English ones and has the AI translate
+  them as you watch, from where you are.
 - **Shared Continue watching:** stop a movie or episode on the TV and it's in Continue watching on
   the computer (and the other way round) within a minute, at the same point, for the profile with
   the same name; a finished episode's next one shows on both. Only titles and where you got to go
