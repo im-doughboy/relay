@@ -9,6 +9,7 @@
 #include "app/WatchHistory.h"
 #include "app/Ai.h"
 #include "vod/ForYou.h"
+#include "media/OwnMedia.h"
 #include "app/OtherPlaylists.h"
 #include "app/Session.h"
 #include "models/ChannelModel.h"
@@ -238,6 +239,93 @@ protected:
             sock->disconnectFromHost();
         });
     }
+};
+
+// Stands in for plex.tv and a Plex server, a Jellyfin server or an Emby
+// server: keeps each request (path, headers in lower case, body).
+class MediaServer : public QTcpServer
+{
+public:
+    struct Request { QByteArray path, head, body; };
+    QList<Request> requests;
+    QByteArray resources;
+    int pinPolls = 0;
+    explicit MediaServer(const char *kind) : m_kind(kind) { listen(QHostAddress::LocalHost); }
+    QString base() const { return QStringLiteral("http://127.0.0.1:%1").arg(serverPort()); }
+    const Request *last(const QByteArray &prefix) const
+    {
+        for (qsizetype i = requests.size() - 1; i >= 0; --i) if (requests[i].path.startsWith(prefix)) return &requests[i];
+        return nullptr;
+    }
+    bool asked(const QByteArray &prefix) const { return last(prefix) != nullptr; }
+    QByteArray head(const QByteArray &prefix) const { const Request *r = last(prefix); return r ? r->head : QByteArray(); }
+    QByteArray pathOf(const QByteArray &prefix) const { const Request *r = last(prefix); return r ? r->path : QByteArray(); }
+    QByteArray bodyOf(const QByteArray &prefix) const { const Request *r = last(prefix); return r ? r->body : QByteArray(); }
+protected:
+    QByteArray answer(const QByteArray &path, const QByteArray &body, QByteArray *status)
+    {
+        auto media = [](const char *rk) {
+            return QString::fromUtf8(js("'Media':[{'Part':[{'key':'/library/parts/%1/file.mkv'}]}]")).arg(rk).toUtf8();
+        };
+        if (m_kind == "plex") {
+            if (path.startsWith("/api/v2/pins?")) return js("{'id':42,'code':'ABCD'}");
+            if (path == "/api/v2/pins/42") return ++pinPolls < 2 ? js("{'id':42,'authToken':null}") : js("{'id':42,'authToken':'user-tok'}");
+            if (path.startsWith("/api/v2/resources")) return resources;
+            if (path == "/identity") return "{}";
+            if (path == "/library/sections")
+                return js("{'MediaContainer':{'Directory':[{'key':'1','type':'movie'},{'key':'2','type':'show'}]}}");
+            if (path == "/library/sections/1/all?type=1")
+                return js("{'MediaContainer':{'Metadata':[ {'ratingKey':'101','type':'movie','title':'Harbor Lights','year':2020,'thumb':'/t/101','duration':6000000, 'viewOffset':1200000,'lastViewedAt':1764000000,") + media("101") + js("}, {'ratingKey':'102','type':'movie','title':'Quiet Bay','year':2021,'viewCount':1,'duration':5000000, 'lastViewedAt':1764000000,") + media("102") + js("}]}}");
+            if (path == "/library/sections/2/all?type=4")
+                return js("{'MediaContainer':{'Metadata':[ {'ratingKey':'201','type':'episode','title':'Pilot','grandparentTitle':'Night Shift','parentIndex':1,'index':1, 'duration':3000000,'viewCount':1,'lastViewedAt':1764000000,") + media("201") + js("}]}}");
+            return "{}";
+        }
+        if (path == "/System/Info/Public") return m_kind == "emby" ? js("{'ServerName':'Attic'}") : js("{'ServerName':'Den'}");
+        if (m_kind == "jellyfin") {
+            if (path == "/QuickConnect/Enabled") return "true";
+            if (path == "/QuickConnect/Initiate") return js("{'Secret':'s1','Code':'123456'}");
+            if (path.startsWith("/QuickConnect/Connect?Secret=s1")) return js("{'Authenticated':true}");
+            if (path == "/Users/AuthenticateWithQuickConnect") return js("{'AccessToken':'jf-tok','User':{'Id':'u1'}}");
+            if (path.startsWith("/Items?userId=u1&"))
+                return js("{'Items':[{'Type':'Movie','Id':'m1','Name':'Long Road','ProductionYear':2017,'RunTimeTicks':54000000000, 'ImageTags':{'Primary':'tag'},'UserData':{'Played':false,'PlaybackPositionTicks':6000000000, 'LastPlayedDate':'2026-11-30T20:00:00.0000000Z'}}]}");
+            return "";
+        }
+        if (path == "/Users/AuthenticateByName") {
+            if (QJsonDocument::fromJson(body).object().value("Pw").toString() == QLatin1String("right-pass"))
+                return js("{'AccessToken':'em-tok','User':{'Id':'u2'}}");
+            *status = "401 Unauthorized";
+            return "{}";
+        }
+        if (path.startsWith("/Users/u2/Items?")) return js("{'Items':[]}");
+        return "";
+    }
+    void incomingConnection(qintptr fd) override
+    {
+        auto *sock = new QTcpSocket(this);
+        sock->setSocketDescriptor(fd);
+        connect(sock, &QTcpSocket::disconnected, sock, &QObject::deleteLater);
+        auto buffer = std::make_shared<QByteArray>();
+        connect(sock, &QTcpSocket::readyRead, sock, [this, sock, buffer] {
+            buffer->append(sock->readAll());
+            const qsizetype end = buffer->indexOf("\r\n\r\n");
+            if (end < 0) return;
+            qsizetype length = 0;
+            for (const QByteArray &line : buffer->left(end).split('\n'))
+                if (line.toLower().startsWith("content-length:")) length = line.mid(15).trimmed().toLongLong();
+            if (buffer->size() < end + 4 + length) return;
+            const QByteArray head = buffer->left(end), body = buffer->mid(end + 4, length);
+            const QByteArray path = head.split(' ').value(1);
+            requests << Request{path, head.toLower(), body};
+            buffer->clear();
+            QByteArray status = "200 OK";
+            const QByteArray reply = answer(path, body, &status);
+            sock->write("HTTP/1.1 " + status + "\r\nContent-Type: application/json\r\nContent-Length: "
+                        + QByteArray::number(reply.size()) + "\r\nConnection: close\r\n\r\n" + reply);
+            sock->disconnectFromHost();
+        });
+    }
+private:
+    QByteArray m_kind;
 };
 
 class TraktServer : public QTcpServer
@@ -5058,6 +5146,128 @@ private slots:
         ai.setProvider("");
         QSettings().remove("ai");
         qunsetenv("RELAY_TMDB_URL");
+    }
+
+    // Your own media: signing in to Plex (a code at plex.tv/link), Jellyfin
+    // (Quick Connect) and Emby (name and password); their libraries in Movies
+    // and Series beside the provider's; the server's watched marks and resume
+    // points here; what's watched here back on the server.
+    void own_media()
+    {
+        QSettings().remove("media");
+        MediaServer plex("plex"), jellyfin("jellyfin"), emby("emby");
+        qputenv("RELAY_PLEX_TV_URL", plex.base().toUtf8());
+        plex.resources = QString::fromUtf8(js("[{'name':'Home','provides':'server','accessToken':'srv-tok','connections':[ {'uri':'http://127.0.0.1:1','local':false,'relay':true},{'uri':'%1','local':true,'relay':false}]}]")).arg(plex.base()).toUtf8();
+
+        QTemporaryDir dir;
+        UserLibrary lib(dir.filePath("library.json"));
+        VodService vod(&lib, dir.filePath("vod"));
+        PlaylistResult r;
+        for (const char *name : {"Harbor Lights (2020)", "Other Film (2001)"}) {
+            Channel c;
+            c.name = QString::fromLatin1(name); c.group = QStringLiteral("Movies");
+            c.url = QStringLiteral("http://provider.example/") + QString::number(qHash(c.name)) + QStringLiteral(".mp4");
+            r.vodMovies << c;
+        }
+        vod.setSource(r);
+        vod.ensureLoaded();
+        QTRY_COMPARE(vod.movieCount(), 2);
+        auto idOf = [&](const QString &title) {
+            for (const VodItem &it : vod.catalogue(0)) if (it.title.startsWith(title)) return it.id;
+            return QString();
+        };
+
+        OwnMedia media(&vod);
+        QVERIFY(media.accounts().isEmpty());
+
+        // Plex: the code, then the server that answers.
+        media.signInPlex();
+        QTRY_COMPARE(media.code(), QStringLiteral("ABCD"));
+        QCOMPARE(media.codeWhere(), QStringLiteral("plex.tv/link"));
+        QVERIFY(plex.head("/api/v2/pins?strong=false").contains("x-plex-client-identifier:"));
+        QTRY_VERIFY_WITH_TIMEOUT(media.accounts().size() == 1, 15000);
+        QVERIFY(media.code().isEmpty());
+        QCOMPARE(media.accounts().first().toMap().value("name").toString(), QStringLiteral("Home"));
+        QVERIFY(plex.head("/identity").contains("x-plex-token: srv-tok"));
+        // Its movies join the provider's: Harbor Lights is one title with two sources.
+        QTRY_COMPARE(vod.movieCount(), 3);
+        QTRY_COMPARE(vod.seriesCount(), 1);
+        QCOMPARE(vod.sources("movie", idOf("Harbor Lights")).size(), 2);
+        QTRY_COMPARE(media.accounts().first().toMap().value("movies").toInt(), 2);
+        // The server's marks: Quiet Bay watched, Harbor Lights stopped at 20 minutes.
+        QTRY_VERIFY(lib.vodProgress("movie:" + idOf("Quiet Bay")).value("watched").toBool());
+        QCOMPARE(lib.vodProgress("movie:" + idOf("Harbor Lights")).value("pos").toDouble(), 1200.0);
+        QVERIFY(!lib.vodProgress("movie:" + idOf("Harbor Lights")).value("watched").toBool());
+        const QVariantMap pilot = lib.vodProgress("episode:@media-" + media.accounts().first().toMap().value("id").toString()
+                                                  + ":u:" + plex.base() + "/library/parts/201/file.mkv?X-Plex-Token=srv-tok");
+        QVERIFY(pilot.value("watched").toBool());
+        QCOMPARE(pilot.value("seriesTitle").toString(), QStringLiteral("Night Shift"));
+
+        // Played here from the server: where it got to, then watched.
+        const QVariantMap harbor{{"kind", "movie"}, {"url", plex.base() + "/library/parts/101/file.mkv?X-Plex-Token=srv-tok"}};
+        media.played(harbor, 600, 6000, false);
+        QTRY_VERIFY(plex.asked("/:/timeline?"));
+        QVERIFY(plex.pathOf("/:/timeline?").contains("ratingKey=101"));
+        QVERIFY(plex.pathOf("/:/timeline?").contains("time=600000"));
+        media.played(harbor, 5990, 6000, true);
+        QTRY_VERIFY(plex.asked("/:/scrobble?"));
+        QVERIFY(plex.pathOf("/:/scrobble?").contains("key=101"));
+        // Not the server's: nothing sent.
+        const int before = int(plex.requests.size());
+        media.played({{"url", "http://provider.example/x.mp4"}}, 600, 6000, true);
+        QTest::qWait(200);
+        QCOMPARE(int(plex.requests.size()), before);
+
+        // Jellyfin: Quick Connect.
+        media.addServer("jellyfin", jellyfin.base());
+        QTRY_COMPARE(media.code(), QStringLiteral("123456"));
+        QTRY_VERIFY_WITH_TIMEOUT(media.accounts().size() == 2, 15000);
+        QTRY_VERIFY(jellyfin.head("/Items?userId=u1&").contains("authorization: mediabrowser client=\"relay\""));
+        QVERIFY(jellyfin.head("/Items?userId=u1&").contains("token=\"jf-tok\""));
+        QTRY_COMPARE(vod.movieCount(), 4);
+        QTRY_COMPARE(lib.vodProgress("movie:" + idOf("Long Road")).value("pos").toDouble(), 600.0);
+        const QVariantMap road{{"kind", "movie"}, {"url", jellyfin.base() + "/Videos/m1/stream?static=true&api_key=jf-tok"}};
+        media.played(road, 900, 5400, false);
+        QTRY_VERIFY(jellyfin.asked("/Sessions/Playing/Stopped"));
+        const QJsonObject stopped = QJsonDocument::fromJson(jellyfin.bodyOf("/Sessions/Playing/Stopped")).object();
+        QCOMPARE(stopped.value("ItemId").toString(), QStringLiteral("m1"));
+        QCOMPARE(stopped.value("PositionTicks").toInteger(), 9000000000LL);
+        media.markedByHand(road, true);
+        QTRY_VERIFY(jellyfin.asked("/UserPlayedItems/m1?userId=u1"));
+
+        // Emby: a name and password; a wrong one isn't taken, the password isn't kept.
+        media.addServer("emby", emby.base());
+        QTRY_VERIFY(media.needsPassword());
+        media.signInWithPassword("me", "wrong");
+        QTRY_VERIFY(media.statusBad());
+        QCOMPARE(media.accounts().size(), 2);
+        media.signInWithPassword("me", "right-pass");
+        QTRY_COMPARE(media.accounts().size(), 3);
+        QVERIFY(emby.head("/Users/AuthenticateByName").contains("x-emby-authorization: mediabrowser client=\"relay\""));
+        QTRY_VERIFY(emby.head("/Users/u2/Items?").contains("x-emby-token: em-tok"));
+        {
+            QSettings s;
+            for (const QString &k : s.allKeys()) {
+                const QString v = s.value(k).toString();
+                QVERIFY2(!v.contains("right-pass"), qPrintable(k));
+                if (SecretStore::available()) QVERIFY2(!v.contains("srv-tok") && !v.contains("jf-tok") && !v.contains("em-tok"), qPrintable(k));
+            }
+        }
+        // Their addresses and tokens never go to the AI.
+        QVERIFY(media.privateWords().contains("jf-tok"));
+        QVERIFY(media.privateWords().contains(QUrl(jellyfin.base()).host()));
+
+        // Kept: signed in again after a restart.
+        {
+            OwnMedia again(&vod);
+            QCOMPARE(again.accounts().size(), 3);
+        }
+        // Removed: their titles go, the provider's stay.
+        for (const QVariant &a : media.accounts()) media.remove(a.toMap().value("id").toString());
+        QVERIFY(media.accounts().isEmpty());
+        QTRY_COMPARE(vod.movieCount(), 2);
+        QSettings().remove("media");
+        qunsetenv("RELAY_PLEX_TV_URL");
     }
 
     void trakt_ratings()

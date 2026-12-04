@@ -86,6 +86,7 @@ FocusScope {
         { id: "guide", title: qsTr("TV guide"), icon: Icons.guide },
         { id: "playback", title: qsTr("Playback & recording"), icon: Icons.play },
         { id: "vod", title: qsTr("Movies & series"), icon: Icons.movies },
+        { id: "media", title: qsTr("Your own media"), icon: Icons.movies },
         { id: "trakt", title: qsTr("Trakt"), icon: Icons.recordings },
         { id: "ai", title: qsTr("AI"), icon: Icons.settings },
         { id: "controls", title: qsTr("Controls"), icon: Icons.keyboard },
@@ -1268,6 +1269,160 @@ FocusScope {
                 }
             }
 
+        }
+
+        // ---- Your own media: Plex, Jellyfin, Emby ----
+        Column {
+            id: mediaBox
+            visible: root.shown === "media"
+            width: card.width
+            spacing: card.spacing
+            property string adding: ""        // "jellyfin" or "emby" while its address is typed
+            readonly property bool signingIn: Media.code.length > 0 || Media.needsPassword
+            Text {
+                visible: root.sidebar
+                text: qsTr("Your own media")
+                color: Theme.text
+                font.pixelSize: Theme.fontTitle
+                font.weight: Font.DemiBold
+            }
+            Text {
+                width: parent.width
+                wrapMode: Text.Wrap
+                text: qsTr("Your Plex, Jellyfin or Emby movies and shows beside the provider's, in the same screens. They play straight from your server, and watched marks and where you stopped stay in step with it.")
+                color: Theme.textSecondary
+                font.pixelSize: Theme.fontSmall
+            }
+            // The servers signed in to.
+            Repeater {
+                model: Media.accounts
+                delegate: Row {
+                    required property var modelData
+                    spacing: 12
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(card.width - 140, 520)
+                        Text {
+                            width: parent.width
+                            elide: Text.ElideRight
+                            text: modelData.name + "  ·  " + modelData.typeName
+                            color: Theme.text
+                            font.pixelSize: Theme.fontBody
+                        }
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.Wrap
+                            text: modelData.status.length ? modelData.status
+                                  : qsTr("%1 movies · %2 episodes").arg(modelData.movies).arg(modelData.episodes)
+                            color: modelData.status.length ? Theme.danger : Theme.textSecondary
+                            font.pixelSize: Theme.fontSmall
+                        }
+                    }
+                    ActionButton {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Remove")
+                        onClicked: Media.remove(modelData.id)
+                    }
+                }
+            }
+            Flow {
+                visible: !mediaBox.signingIn && !mediaBox.adding.length
+                width: parent.width
+                spacing: 8
+                ActionButton { text: qsTr("Sign in to Plex"); onClicked: Media.signInPlex() }
+                ActionButton { text: qsTr("Add Jellyfin"); onClicked: { mediaBox.adding = "jellyfin"; Qt.callLater(() => mediaAddress.field.forceActiveFocus()) } }
+                ActionButton { text: qsTr("Add Emby"); onClicked: { mediaBox.adding = "emby"; Qt.callLater(() => mediaAddress.field.forceActiveFocus()) } }
+                ActionButton {
+                    visible: Media.accounts.length > 0
+                    text: Media.busy ? qsTr("Updating…") : qsTr("Update now")
+                    enabled: !Media.busy
+                    onClicked: Media.refresh()
+                }
+            }
+            // A Jellyfin or Emby server's address.
+            Row {
+                visible: mediaBox.adding.length > 0 && !mediaBox.signingIn
+                spacing: 8
+                FieldInput {
+                    id: mediaAddress
+                    width: Math.min(card.width - 240, 420)
+                    label: mediaBox.adding === "emby" ? qsTr("Your Emby server's address") : qsTr("Your Jellyfin server's address")
+                    placeholder: "192.168.1.20:8096"
+                    onAccepted: { Media.addServer(mediaBox.adding, text); mediaBox.adding = "" }
+                }
+                ActionButton {
+                    anchors.bottom: parent.bottom
+                    text: qsTr("Find it")
+                    enabled: mediaAddress.text.trim().length > 0
+                    onClicked: { Media.addServer(mediaBox.adding, mediaAddress.text); mediaBox.adding = "" }
+                }
+                ActionButton {
+                    anchors.bottom: parent.bottom
+                    text: qsTr("Cancel")
+                    onClicked: mediaBox.adding = ""
+                }
+            }
+            // The code to enter (plex.tv/link, or Jellyfin's Quick Connect).
+            Column {
+                visible: Media.code.length > 0
+                spacing: 6
+                Text {
+                    text: Media.codeWhere
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall
+                }
+                Text {
+                    text: Media.code
+                    color: Theme.accent
+                    font.pixelSize: Theme.fontTitle * 1.6
+                    font.weight: Font.Bold
+                    font.letterSpacing: 4
+                }
+            }
+            // Name and password (Emby, or Jellyfin without Quick Connect).
+            Row {
+                visible: Media.needsPassword
+                spacing: 8
+                FieldInput {
+                    id: mediaUser
+                    width: Math.min((card.width - 240) / 2, 260)
+                    label: qsTr("Name")
+                }
+                FieldInput {
+                    id: mediaPassword
+                    width: Math.min((card.width - 240) / 2, 260)
+                    label: qsTr("Password")
+                    echoMode: TextInput.Password
+                    onAccepted: Media.signInWithPassword(mediaUser.text, mediaPassword.text)
+                }
+                ActionButton {
+                    anchors.bottom: parent.bottom
+                    text: qsTr("Sign in")
+                    enabled: mediaUser.text.trim().length > 0 && !Media.busy
+                    onClicked: { Media.signInWithPassword(mediaUser.text, mediaPassword.text); mediaPassword.text = "" }
+                }
+            }
+            ActionButton {
+                visible: mediaBox.signingIn
+                text: qsTr("Cancel")
+                onClicked: Media.cancelSignIn()
+            }
+            Text {
+                visible: Media.status.length > 0
+                width: parent.width
+                wrapMode: Text.Wrap
+                text: Media.status
+                color: Media.statusBad ? Theme.danger : Theme.accent
+                font.pixelSize: Theme.fontSmall
+            }
+            Text {
+                visible: Settings.tv
+                width: parent.width
+                wrapMode: Text.Wrap
+                text: qsTr("Typing an address or a password with the remote is slow: turn on the phone remote (Controls) and type it on your phone.")
+                color: Theme.textMuted
+                font.pixelSize: Theme.fontSmall
+            }
         }
 
         // ---- AI with your own key ----

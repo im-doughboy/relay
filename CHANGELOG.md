@@ -29,6 +29,11 @@ under **What's new** when it offers the update. Write it for the people using Re
   and the strongest say **We think you'll love this!** on their page. Built from your ratings and
   what you finished, with TMDB's similar titles and keywords (a TMDB key) and Trakt's picks when
   connected. With AI connected, the AI ranks them, names the rows and writes the reasons.
+- **Your own media** (Settings → Your own media): your Plex, Jellyfin or Emby movies and shows beside
+  the provider's, in the same screens. Sign in to Plex with a code at plex.tv/link, to Jellyfin with
+  Quick Connect (or name and password), to Emby with name and password. A title both have shows once,
+  with your server as one of its sources. It plays straight from your server, the server's watched
+  marks and where you stopped show here, and what you watch here goes back to the server.
 - **AI with your own key** (Settings → AI, optional): connect Claude, ChatGPT or Gemini with an API
   key from the company's developer site, or a model on a computer at home with Ollama. Pick the
   model, try it, and see exactly what was sent last. Your logins, server addresses and stream links

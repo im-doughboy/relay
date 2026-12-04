@@ -132,8 +132,17 @@ public:
     bool combine() const { return m_combine; }
     void setCombine(bool on);
     void setOwnSource(const QString &playlistId, const QString &name) { m_ownId = playlistId; m_ownName = name; }
-    void addExtraSource(const QString &playlistId, const QString &name, const struct PlaylistResult &result);
-    void clearExtraSources();
+    // always: shown even with combining off, kept by clearExtraSources() and
+    // replaced when added again (your own media: Plex, Jellyfin, Emby).
+    void addExtraSource(const QString &playlistId, const QString &name, const struct PlaylistResult &result,
+                        bool always = false);
+    void clearExtraSources();                        // the other playlists' (not your own media)
+    void removeExtraSource(const QString &playlistId);
+    // Your own media's watched marks and resume points ([{kind: "movie" |
+    // "episode", title, year, id (an episode's, as its page has it), seriesId, seriesTitle, seriesPoster,
+    // season, episode, pos, dur, watched, at (ms)}]), as the server has them.
+    // Relay's own newer progress wins; marks it set before are updated.
+    void setServerMarks(const QString &source, const QVariantList &marks);
     // Is a playlist's account busy right now (a recording, multi-view…)?
     void setBusyCheck(std::function<bool(const QString &playlistId)> check) { m_busy = std::move(check); }
     // Where a title plays: [{index, playlistId, name, quality ("4K", "FHD", "HD", "SD" or ""), busy, best}].
@@ -315,7 +324,14 @@ private:
 
     // ---- several playlists ----
     struct SourceRef { int extra = -1; QString id; int quality = 0; };   // extra -1: this playlist
-    struct Extra { QString playlistId, name; VodService *svc = nullptr; };
+    struct Extra { QString playlistId, name; VodService *svc = nullptr; bool always = false; };
+    int extraIndex(const VodService *svc) const {
+        for (int i = 0; i < m_extras.size(); ++i) if (m_extras[i].svc == svc) return i;
+        return -1;
+    }
+    bool extraShown(const Extra &e) const { return m_combine || e.always; }
+    void applyServerMarks();
+    QHash<QString, QVariantList> m_serverMarks;
     QVector<Extra> m_extras;
     QHash<QString, QVector<SourceRef>> m_sourcesOf;   // "movie:<id>" / "series:<id>": where it plays (first: its own details)
     QVector<VodItem> m_ownMovies, m_ownSeries;

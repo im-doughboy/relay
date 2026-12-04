@@ -553,7 +553,7 @@ void VodService::clear()
 void VodService::ensureLoaded()
 {
     // Other playlists' catalogues only show when combined.
-    if (m_combine) for (const Extra &e : std::as_const(m_extras)) e.svc->ensureLoaded();
+    for (const Extra &e : std::as_const(m_extras)) if (extraShown(e)) e.svc->ensureLoaded();
     if (m_mode == Mode::None || m_loaded || m_loading) return;
     loadFromCacheOrNetwork(false);
 }
@@ -1913,33 +1913,129 @@ void VodService::setCombine(bool on)
     rebuild();
 }
 
-void VodService::addExtraSource(const QString &playlistId, const QString &name, const PlaylistResult &result)
+void VodService::addExtraSource(const QString &playlistId, const QString &name, const PlaylistResult &result, bool always)
 {
     if (m_isExtra || playlistId.isEmpty() || playlistId == m_ownId) return;
-    for (const Extra &e : std::as_const(m_extras)) if (e.playlistId == playlistId) return;
+    for (const Extra &e : std::as_const(m_extras)) {
+        if (e.playlistId != playlistId) continue;
+        if (!always) return;
+        removeExtraSource(playlistId);   // your own media, loaded again
+        break;
+    }
     auto *svc = new VodService(m_library, m_cacheRoot, this);
     svc->m_isExtra = true;
     svc->setSource(result);
-    if (!svc->available()) { svc->deleteLater(); return; }
-    const int index = int(m_extras.size());
-    m_extras.append(Extra{playlistId, name, svc});
-    connect(svc, &VodService::stateChanged, this, [this, svc] { if (svc->loaded() && m_combine) m_mergeTimer->start(); });
-    connect(svc, &VodService::detailsReady, this, [this, index](const QVariantMap &d) { extraDetails(index, d); });
-    connect(svc, &VodService::detailsFailed, this, [this, index](const QString &kind, const QString &id, const QString &message) {
+    if (!svc->available()) { svc->deleteLater(); m_mergeTimer->start(); return; }
+    m_extras.append(Extra{playlistId, name, svc, always});
+    connect(svc, &VodService::stateChanged, this, [this, svc] {
+        const int i = extraIndex(svc);
+        if (i >= 0 && svc->loaded() && extraShown(m_extras[i])) m_mergeTimer->start();
+    });
+    connect(svc, &VodService::detailsReady, this, [this, svc](const QVariantMap &d) {
+        const int i = extraIndex(svc);
+        if (i >= 0) extraDetails(i, d);
+    });
+    connect(svc, &VodService::detailsFailed, this, [this, svc](const QString &kind, const QString &id, const QString &message) {
+        const int index = extraIndex(svc);
+        if (index < 0) return;
         const QString key = QString::number(index) + QLatin1Char('|') + kind + QLatin1Char(':') + id;
         if (auto done = m_waitingExtra.take(key)) done({});
         if (m_extraPages.remove(key))
             emit detailsFailed(kind, QLatin1Char('@') + m_extras.value(index).playlistId + QLatin1Char(':') + id, message);
     });
     qInfo().noquote() << "VOD: adding the movies and series of" << name;
-    if (m_combine && (m_loaded || m_loading)) svc->ensureLoaded();
+    if ((m_combine || always) && (m_loaded || m_loading || m_mode == Mode::None)) svc->ensureLoaded();
+}
+
+void VodService::removeExtraSource(const QString &playlistId)
+{
+    for (int i = 0; i < m_extras.size(); ++i) {
+        if (m_extras[i].playlistId != playlistId) continue;
+        m_extras[i].svc->deleteLater();
+        m_extras.removeAt(i);
+        m_waitingExtra.clear();   // kept by index: they'd point at the wrong one
+        m_extraPages.clear();
+        m_mergeTimer->start();
+        return;
+    }
+}
+
+void VodService::setServerMarks(const QString &source, const QVariantList &marks)
+{
+    if (marks.isEmpty()) m_serverMarks.remove(source);
+    else m_serverMarks.insert(source, marks);
+    applyServerMarks();
+}
+
+void VodService::applyServerMarks()
+{
+    if (m_serverMarks.isEmpty() || m_isExtra) return;
+    int changed = 0;
+    for (const QVariantList &marks : std::as_const(m_serverMarks)) {
+        for (const QVariant &v : marks) {
+            const QVariantMap m = v.toMap();
+            const bool movie = m.value(QStringLiteral("kind")).toString() == QLatin1String("movie");
+            const bool watched = m.value(QStringLiteral("watched")).toBool();
+            const double pos = m.value(QStringLiteral("pos")).toDouble(), dur = m.value(QStringLiteral("dur")).toDouble();
+            QString key;
+            QVariantMap entry;
+            if (movie) {
+                // The title it's part of here (the provider's, when both have it).
+                const QString want = matchKey(m.value(QStringLiteral("title")).toString());
+                const int year = m.value(QStringLiteral("year")).toInt();
+                const VodItem *found = nullptr;
+                for (const VodItem &it : std::as_const(m_movies)) {
+                    if (matchKey(it.title) != want) continue;
+                    const int y = TmdbClient::clean(it.title, it.year).year.toInt();
+                    if (year <= 0 || y <= 0 || qAbs(y - year) <= 1) { found = &it; break; }
+                }
+                if (!found) continue;
+                key = QStringLiteral("movie:") + found->id;
+                entry = itemMap(*found, QStringLiteral("movie"));
+                entry.remove(QStringLiteral("url"));
+            } else {
+                key = QStringLiteral("episode:") + m.value(QStringLiteral("id")).toString();
+                entry = QVariantMap{{QStringLiteral("kind"), QStringLiteral("episode")}, {QStringLiteral("id"), m.value(QStringLiteral("id"))}};
+                for (const char *k : {"seriesId", "seriesTitle", "seriesPoster", "season", "episode", "title"})
+                    entry.insert(QLatin1String(k), m.value(QLatin1String(k)));
+            }
+            const QVariantMap mine = m_library->vodProgress(key);
+            const qint64 at = m.value(QStringLiteral("at")).toLongLong();
+            const bool fromServer = mine.value(QStringLiteral("server")).toBool();
+            // Relay's own, newer than the server's: kept (it's sent to the server as it plays).
+            if (!mine.isEmpty() && !fromServer && mine.value(QStringLiteral("t")).toLongLong() >= at) continue;
+            if (!watched && pos <= 0) {
+                if (fromServer) { m_library->removeVodProgress(key); ++changed; }   // unmarked on the server
+                continue;
+            }
+            entry.insert(QStringLiteral("pos"), watched ? qMax(1.0, dur) : pos);
+            entry.insert(QStringLiteral("dur"), qMax(1.0, dur));
+            entry.insert(QStringLiteral("t"), at > 0 ? at : QDateTime::currentMSecsSinceEpoch() - 30LL * 24 * 3600 * 1000);
+            entry.insert(QStringLiteral("watched"), watched);
+            entry.insert(QStringLiteral("server"), true);
+            if (fromServer && mine.value(QStringLiteral("watched")) == entry.value(QStringLiteral("watched"))
+                && qAbs(mine.value(QStringLiteral("pos")).toDouble() - entry.value(QStringLiteral("pos")).toDouble()) < 1)
+                continue;
+            m_library->setVodProgress(key, entry);
+            ++changed;
+        }
+    }
+    if (changed > 0) {
+        qInfo().noquote() << QStringLiteral("Your own media: %1 watched marks and resume points from the server").arg(changed);
+        m_items->refreshMarks();
+        emit continueChanged();
+    }
 }
 
 void VodService::clearExtraSources()
 {
     if (m_extras.isEmpty()) return;
-    for (const Extra &e : std::as_const(m_extras)) e.svc->deleteLater();
-    m_extras.clear();
+    QVector<Extra> kept;
+    for (const Extra &e : std::as_const(m_extras)) {
+        if (e.always) kept.append(e);
+        else e.svc->deleteLater();
+    }
+    m_extras = kept;
     m_waitingExtra.clear();
     m_extraPages.clear();
     m_mergeTimer->start();
@@ -1956,7 +2052,9 @@ void VodService::indexTitles()
 bool VodService::merge()
 {
     const quint64 gen = ++m_mergeGeneration;
-    const bool combining = !m_isExtra && m_combine;
+    bool always = false;
+    for (const Extra &e : std::as_const(m_extras)) always = always || e.always;
+    const bool combining = !m_isExtra && (m_combine || always);
     if (!combining || (m_movies.isEmpty() && m_series.isEmpty())) {
         // This playlist's own titles, at once (and until the combined ones are ready).
         m_sourcesOf.clear();
@@ -1981,7 +2079,7 @@ bool VodService::merge()
                                m_ownMovieFolded, m_ownSeriesFolded});
     for (int i = 0; i < m_extras.size(); ++i) {
         const VodService *svc = m_extras[i].svc;
-        if (!svc->loaded()) continue;
+        if (!svc->loaded() || !extraShown(m_extras[i])) continue;
         sources.append(MergeSource{i, QLatin1Char('@') + m_extras[i].playlistId + QLatin1Char(':'),
                                    svc->m_ownMovies, svc->m_ownSeries, svc->m_ownMovieCats, svc->m_ownSeriesCats,
                                    svc->m_ownMovieFolded, svc->m_ownSeriesFolded});
@@ -2009,6 +2107,7 @@ bool VodService::merge()
         emit stateChanged();
         rebuildCategories();
         rebuild();
+        applyServerMarks();
         if (std::exchange(m_fillAfterMerge, false)) {
             fillPosters();
             markTraktMovies();

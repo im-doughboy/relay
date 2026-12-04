@@ -94,6 +94,7 @@ add_library(relay_core STATIC
     src/app/WatchHistory.h         src/app/WatchHistory.cpp
     src/app/Ai.h                   src/app/Ai.cpp
     src/vod/ForYou.h               src/vod/ForYou.cpp
+    src/media/OwnMedia.h           src/media/OwnMedia.cpp
     src/app/OtherPlaylists.h       src/app/OtherPlaylists.cpp
     src/app/Backup.h               src/app/Backup.cpp
     src/app/BackupLock.h           src/app/BackupLock.cpp

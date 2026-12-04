@@ -22,6 +22,7 @@
 #include "app/WatchHistory.h"
 #include "app/Ai.h"
 #include "vod/ForYou.h"
+#include "media/OwnMedia.h"
 #include "app/OtherPlaylists.h"
 #include "epg/EpgService.h"
 #include "models/ChannelModel.h"
@@ -254,9 +255,13 @@ int main(int argc, char *argv[])
     QObject::connect(trakt, &TraktService::watchedFetched, history, &WatchHistory::importTrakt);
     QObject::connect(history, &WatchHistory::thumbed, trakt, &TraktService::rate);
 
+    // Your own media: Plex, Jellyfin and Emby beside the provider's movies and series.
+    auto *media = new OwnMedia(vod, &app);
+    QObject::connect(vod, &VodService::progressSaved, media, &OwnMedia::played);
+    QObject::connect(vod, &VodService::watchedByHand, media, &OwnMedia::markedByHand);
     // AI with your own key: the playlists' logins and servers never go out.
     auto *ai = new AiService(&app);
-    ai->setPrivateWords([settings] {
+    ai->setPrivateWords([settings, media] {
         QStringList words;
         for (const QString &id : settings->playlistIds()) {
             const AppSettings::Source src = settings->source(id);
@@ -267,6 +272,7 @@ int main(int argc, char *argv[])
             for (const QString &server : AppSettings::splitServers(settings->backupServersFor(id)))
                 words << server << QUrl(server).host();
         }
+        words << media->privateWords();
         return words;
     });
     QObject::connect(trakt, &TraktService::watchedFetched, vod, &VodService::applyTraktWatched);
@@ -383,6 +389,7 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Trakt", trakt);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Ai", ai);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "ForYou", forYou);
+    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Media", media);
     auto *updates = new Updater(&app);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Updates", updates);
     auto *report = new Report(settings, updates->repository(), &app);
