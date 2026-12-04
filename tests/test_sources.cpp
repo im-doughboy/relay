@@ -5505,7 +5505,10 @@ private slots:
                 }
             });
         });
-        SecretStore::remove("tv-power-key");
+        // Kept in a private file, as on the TV (CI's Linux has no keyring).
+        QTemporaryDir keys;
+        SecretStore::useFile(keys.filePath(QStringLiteral("private/logins.json")));
+        struct Back { ~Back() { SecretStore::useFile(QString()); } } back;
         TvPower power;
         power.setAddress("127.0.0.1", tv.serverPort());
         QVERIFY(!power.paired());
