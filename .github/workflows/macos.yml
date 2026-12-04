@@ -1,10 +1,14 @@
 # Builds Relay for Macs with Apple silicon on GitHub's machines: Qt, mpv and
 # FFmpeg from Homebrew, the unit tests, then packaging/package-macos.sh.
 #
-# - Every push to main and every pull request: build, test, and keep the .dmg
-#   with the run (Actions → macOS build → the run → Artifacts).
+# While GitHub is short of Apple-silicon Macs (agreed 4 December 2026), it runs
+# only these times, not on every push and pull request, which queued Mac jobs
+# that waited 15 minutes and were cancelled:
+# - Once a night on main (07:17 UTC, the middle of the night in New York): build,
+#   test, and keep the .dmg with the run (Actions → macOS build → the run → Artifacts).
 # - A version tag: the same, and the .dmg goes on that version's release.
 # - Or start it by hand: Actions → macOS build → Run workflow.
+# When Macs are easy to get again, the push to main and pull_request triggers can come back.
 #
 # Signed and notarized with Apple when the repository has these secrets (an
 # Apple Developer account's "Developer ID Application" certificate):
@@ -16,11 +20,9 @@ name: macOS build
 
 on:
   push:
-    branches: [main]
     tags: ['v*']
-    paths-ignore: ['README.md', '**/*.md']
-  pull_request:
-    paths-ignore: ['README.md', '**/*.md']
+  schedule:
+    - cron: '17 7 * * *'
   workflow_dispatch:
 
 concurrency:
