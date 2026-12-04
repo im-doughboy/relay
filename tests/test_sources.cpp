@@ -5011,6 +5011,8 @@ private slots:
         QCOMPARE(QJsonDocument::fromJson(server.requests.last().body).object().value("model").toString(), QStringLiteral("o4-mini"));
         ai.setProvider("claude");
         QVERIFY(ai.hasKey());
+        // Its models are asked for again: wait, so that request doesn't land after Gemini's.
+        QTRY_VERIFY(!ai.models().isEmpty());
 
         ai.setProvider("gemini");
         ai.setKey("good-key-3");
