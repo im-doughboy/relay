@@ -33,7 +33,8 @@ under **What's new** when it offers the update. Write it for the people using Re
   the provider's, in the same screens. Sign in to Plex with a code at plex.tv/link, to Jellyfin with
   Quick Connect (or name and password), to Emby with name and password. A title both have shows once,
   with your server as one of its sources. It plays straight from your server, the server's watched
-  marks and where you stopped show here, and what you watch here goes back to the server.
+  marks and where you stopped show here, and what you watch here goes back to the server. A movie
+  with a trailer on your server plays that one (on the TV too, where YouTube trailers can't).
   **SMB shares** (a computer's or NAS's shared folder, such as *smb://nas/video*), **WebDAV
   folders** (both with a name and password if they ask) and **DLNA servers** on your home network
   work too, on the TV as well: Relay tells movies from episodes by their file and folder names, such as

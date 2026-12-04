@@ -79,6 +79,9 @@ public:
     // when it's one of its files.
     void played(const QVariantMap &descriptor, double position, double duration, bool watched);
     void markedByHand(const QVariantMap &descriptor, bool watched);
+    // A movie's trailer on its Plex, Jellyfin or Emby server (the first of
+    // `urls` that's one of theirs), as an address to play; "" when none.
+    void findTrailer(const QStringList &urls, std::function<void(const QString &)> done);
 
     // Server addresses and tokens: never sent to the AI.
     QStringList privateWords() const;

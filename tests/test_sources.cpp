@@ -324,6 +324,8 @@ protected:
             if (path == "/api/v2/pins/42") return ++pinPolls < 2 ? js("{'id':42,'authToken':null}") : js("{'id':42,'authToken':'user-tok'}");
             if (path.startsWith("/api/v2/resources")) return resources;
             if (path == "/identity") return "{}";
+            if (path == "/library/metadata/101?includeExtras=1")
+                return js("{'MediaContainer':{'Metadata':[{'ratingKey':'101','Extras':{'Metadata':[ {'extraType':5,'Media':[{'Part':[{'key':'/library/parts/900/scene.mp4'}]}]}, {'extraType':1,'Media':[{'Part':[{'key':'/library/parts/901/trailer.mp4'}]}]}]}}]}}");
             if (path == "/library/sections")
                 return js("{'MediaContainer':{'Directory':[{'key':'1','type':'movie'},{'key':'2','type':'show'}]}}");
             if (path == "/library/sections/1/all?type=1")
@@ -338,6 +340,7 @@ protected:
             if (path == "/QuickConnect/Initiate") return js("{'Secret':'s1','Code':'123456'}");
             if (path.startsWith("/QuickConnect/Connect?Secret=s1")) return js("{'Authenticated':true}");
             if (path == "/Users/AuthenticateWithQuickConnect") return js("{'AccessToken':'jf-tok','User':{'Id':'u1'}}");
+            if (path == "/Items/m1/LocalTrailers?userId=u1") return js("[{'Id':'t1'}]");
             if (path.startsWith("/Items?userId=u1&"))
                 return js("{'Items':[{'Type':'Movie','Id':'m1','Name':'Long Road','ProductionYear':2017,'RunTimeTicks':54000000000, 'ImageTags':{'Primary':'tag'},'UserData':{'Played':false,'PlaybackPositionTicks':6000000000, 'LastPlayedDate':'2026-11-30T20:00:00.0000000Z'}}]}");
             return "";
@@ -5288,6 +5291,18 @@ private slots:
         QCOMPARE(stopped.value("PositionTicks").toInteger(), 9000000000LL);
         media.markedByHand(road, true);
         QTRY_VERIFY(jellyfin.asked("/UserPlayedItems/m1?userId=u1"));
+
+        // The servers' own trailers, on the movie's page.
+        vod.setTrailerFinder([&media](const QStringList &urls, std::function<void(const QString &)> done) { media.findTrailer(urls, done); });
+        QHash<QString, QString> trailers;
+        const auto seen = QObject::connect(&vod, &VodService::detailsReady, [&](const QVariantMap &d) {
+            trailers.insert(d.value("id").toString(), d.value("trailer").toString());
+        });
+        vod.requestDetails("movie", idOf("Harbor Lights"));
+        vod.requestDetails("movie", idOf("Long Road"));
+        QTRY_COMPARE(trailers.value(idOf("Harbor Lights")), plex.base() + "/library/parts/901/trailer.mp4?X-Plex-Token=srv-tok");
+        QTRY_COMPARE(trailers.value(idOf("Long Road")), jellyfin.base() + "/Videos/t1/stream?static=true&api_key=jf-tok");
+        QObject::disconnect(seen);
 
         // Emby: a name and password; a wrong one isn't taken, the password isn't kept.
         media.addServer("emby", emby.base());

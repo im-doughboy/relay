@@ -23,6 +23,7 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QSaveFile>
+#include <QPointer>
 #include <QSet>
 #include <QRegularExpression>
 #include <QSettings>
@@ -336,9 +337,53 @@ void VodService::fillPosters()
         qInfo().noquote() << QStringLiteral("TMDB: looking up %1 titles without a poster").arg(asked.size());
 }
 
-void VodService::publish(const QVariantMap &d)
+QStringList VodService::movieUrls(const QString &id) const
 {
-    auto send = [this](const QVariantMap &out) {
+    QStringList out;
+    if (const VodItem *own = find(QStringLiteral("movie"), id); own && !own->url.isEmpty()) out << own->url;
+    for (const SourceRef &r : m_sourcesOf.value(QStringLiteral("movie:") + id)) {
+        const VodService *svc = r.extra >= 0 && r.extra < m_extras.size() ? m_extras[r.extra].svc : this;
+        if (const VodItem *it = svc ? svc->find(QStringLiteral("movie"), r.id) : nullptr; it && !it->url.isEmpty() && !out.contains(it->url))
+            out << it->url;
+    }
+    return out;
+}
+
+void VodService::publish(const QVariantMap &dIn)
+{
+    QVariantMap d = dIn;
+    // A movie on your own server: the server's trailer, when it has one.
+    if (m_trailerFinder && d.value(QStringLiteral("kind")).toString() == QLatin1String("movie")) {
+        const QString id = d.value(QStringLiteral("id")).toString();
+        const auto known = m_serverTrailers.constFind(id);
+        if (known != m_serverTrailers.constEnd()) {
+            if (!known->isEmpty()) d.insert(QStringLiteral("trailer"), *known);
+        } else if (!m_askingTrailer.contains(id)) {
+            const QStringList urls = movieUrls(id);
+            if (!urls.isEmpty()) {
+                m_askingTrailer.insert(id);
+                QPointer<VodService> self(this);
+                m_trailerFinder(urls, [self, id](const QString &trailer) {
+                    if (!self) return;
+                    self->m_askingTrailer.remove(id);
+                    self->m_serverTrailers.insert(id, trailer);
+                    if (trailer.isEmpty()) return;
+                    // The page as last sent, now with the trailer.
+                    const QString key = QStringLiteral("movie:") + id;
+                    auto recent = self->m_recentDetails.find(key);
+                    if (recent == self->m_recentDetails.end()) return;
+                    recent->second.insert(QStringLiteral("trailer"), trailer);
+                    emit self->detailsReady(recent->second);
+                });
+            }
+        }
+    }
+    auto send = [this](const QVariantMap &sent) {
+        QVariantMap out = sent;
+        if (out.value(QStringLiteral("kind")).toString() == QLatin1String("movie")) {
+            const QString server = m_serverTrailers.value(out.value(QStringLiteral("id")).toString());
+            if (!server.isEmpty()) out.insert(QStringLiteral("trailer"), server);
+        }
         // Kept a while: browsing moves across many titles and back.
         if (m_recentDetails.size() > 400) m_recentDetails.clear();
         m_recentDetails.insert(out.value(QStringLiteral("kind")).toString() + QLatin1Char(':') + out.value(QStringLiteral("id")).toString(),
@@ -1946,6 +1991,7 @@ void VodService::addExtraSource(const QString &playlistId, const QString &name, 
     }
     auto *svc = new VodService(m_library, m_cacheRoot, this);
     svc->m_isExtra = true;
+    svc->m_trailerFinder = m_trailerFinder;
     svc->setSource(result);
     if (!svc->available()) { svc->deleteLater(); m_mergeTimer->start(); return; }
     m_extras.append(Extra{playlistId, name, svc, always});

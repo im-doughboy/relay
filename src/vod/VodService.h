@@ -146,6 +146,15 @@ public:
     void setServerMarks(const QString &source, const QVariantList &marks);
     // Is a playlist's account busy right now (a recording, multi-view…)?
     void setBusyCheck(std::function<bool(const QString &playlistId)> check) { m_busy = std::move(check); }
+    // Your own media's trailers (OwnMedia::findTrailer): asked for, with a
+    // movie's addresses, when its page opens; one found is its trailer (a
+    // video address, which plays without yt-dlp).
+    using TrailerFinder = std::function<void(const QStringList &urls, std::function<void(const QString &trailer)> done)>;
+    void setTrailerFinder(TrailerFinder finder)
+    {
+        m_trailerFinder = std::move(finder);
+        for (const auto &e : std::as_const(m_extras)) if (e.svc) e.svc->m_trailerFinder = m_trailerFinder;
+    }
     // Where a title plays: [{index, playlistId, name, quality ("4K", "FHD", "HD", "SD" or ""), busy, best}].
     Q_INVOKABLE QVariantList sources(const QString &kind, const QString &id) const;
     // Plays a title or episode (as playback() describes) from its best
@@ -344,6 +353,10 @@ private:
     bool m_isExtra = false;           // a helper holding another playlist's catalogue
     QString m_ownId, m_ownName;
     std::function<bool(const QString &)> m_busy;
+    TrailerFinder m_trailerFinder;
+    QHash<QString, QString> m_serverTrailers;          // movie id: its server's trailer ("" none)
+    QSet<QString> m_askingTrailer;
+    QStringList movieUrls(const QString &id) const;
     QTimer *m_mergeTimer = nullptr;
     // Shows the titles as they are now; false when the combined ones are
     // still being made in the background (they replace these when ready).

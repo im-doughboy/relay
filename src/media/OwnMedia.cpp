@@ -1209,6 +1209,44 @@ void OwnMedia::played(const QVariantMap &d, double position, double duration, bo
     tell(it.value(), position, duration, watched, false);
 }
 
+void OwnMedia::findTrailer(const QStringList &urls, std::function<void(const QString &)> done)
+{
+    const Ref *ref = nullptr;
+    for (const QString &u : urls)
+        if (const auto it = m_byUrl.constFind(u); it != m_byUrl.constEnd()) { ref = &it.value(); break; }
+    const Account *a = ref ? find(ref->account) : nullptr;
+    if (!a) { done(QString()); return; }
+    const QString id = a->id;
+    if (a->type == QLatin1String("plex")) {
+        // The movie's extras: its trailers are extraType 1.
+        call("GET", request(*a, QStringLiteral("/library/metadata/%1?includeExtras=1").arg(ref->item)), QByteArray(),
+             [this, id, done](int http, const QByteArray &data) {
+            const Account *acc = find(id);
+            const QJsonArray movies = QJsonDocument::fromJson(data).object().value("MediaContainer").toObject().value("Metadata").toArray();
+            const QJsonArray extras = movies.first().toObject().value("Extras").toObject().value("Metadata").toArray();
+            for (const QJsonValue &v : extras) {
+                const QJsonObject e = v.toObject();
+                if (e.value("extraType").toInt() != 1 && e.value("subtype").toString() != QLatin1String("trailer")) continue;
+                const QString part = e.value("Media").toArray().first().toObject().value("Part").toArray().first().toObject().value("key").toString();
+                if (http != 200 || !acc || part.isEmpty()) continue;
+                done(acc->url + part + (part.contains(QLatin1Char('?')) ? QLatin1Char('&') : QLatin1Char('?')) + QStringLiteral("X-Plex-Token=") + acc->token);
+                return;
+            }
+            done(QString());
+        });
+        return;
+    }
+    // Jellyfin and Emby: the movie's local trailers.
+    const QString path = a->type == QLatin1String("jellyfin") ? QStringLiteral("/Items/%1/LocalTrailers?userId=%2").arg(ref->item, a->user)
+                                                              : QStringLiteral("/Users/%1/Items/%2/LocalTrailers").arg(a->user, ref->item);
+    call("GET", request(*a, path), QByteArray(), [this, id, done](int http, const QByteArray &data) {
+        const Account *acc = find(id);
+        const QString trailer = QJsonDocument::fromJson(data).array().first().toObject().value("Id").toString();
+        if (http != 200 || !acc || trailer.isEmpty()) { done(QString()); return; }
+        done(QStringLiteral("%1/Videos/%2/stream?static=true&api_key=%3").arg(acc->url, trailer, acc->token));
+    });
+}
+
 void OwnMedia::markedByHand(const QVariantMap &d, bool watched)
 {
     const auto it = m_byUrl.constFind(d.value("url").toString());

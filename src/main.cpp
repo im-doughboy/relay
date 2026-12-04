@@ -23,6 +23,8 @@
 #include "app/Ai.h"
 #include "vod/ForYou.h"
 #include "media/OwnMedia.h"
+
+#include <QPointer>
 #include "app/OtherPlaylists.h"
 #include "epg/EpgService.h"
 #include "models/ChannelModel.h"
@@ -259,6 +261,10 @@ int main(int argc, char *argv[])
     auto *media = new OwnMedia(vod, &app);
     QObject::connect(vod, &VodService::progressSaved, media, &OwnMedia::played);
     QObject::connect(vod, &VodService::watchedByHand, media, &OwnMedia::markedByHand);
+    vod->setTrailerFinder([media = QPointer<OwnMedia>(media)](const QStringList &urls, std::function<void(const QString &)> done) {
+        if (media) media->findTrailer(urls, std::move(done));
+        else done(QString());
+    });
     // AI with your own key: the playlists' logins and servers never go out.
     auto *ai = new AiService(&app);
     ai->setPrivateWords([settings, media] {
