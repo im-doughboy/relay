@@ -1271,13 +1271,13 @@ FocusScope {
 
         }
 
-        // ---- Your own media: Plex, Jellyfin, Emby ----
+        // ---- Your own media: Plex, Jellyfin, Emby, WebDAV, DLNA ----
         Column {
             id: mediaBox
             visible: root.shown === "media"
             width: card.width
             spacing: card.spacing
-            property string adding: ""        // "jellyfin" or "emby" while its address is typed
+            property string adding: ""        // "jellyfin", "emby" or "webdav" while its address is typed
             readonly property bool signingIn: Media.code.length > 0 || Media.needsPassword
             Text {
                 visible: root.sidebar
@@ -1289,7 +1289,8 @@ FocusScope {
             Text {
                 width: parent.width
                 wrapMode: Text.Wrap
-                text: qsTr("Your Plex, Jellyfin or Emby movies and shows beside the provider's, in the same screens. They play straight from your server, and watched marks and where you stopped stay in step with it.")
+                text: qsTr("Your Plex, Jellyfin or Emby movies and shows beside the provider's, in the same screens. They play straight from your server, and watched marks and where you stopped stay in step with it.") + " "
+                      + qsTr("WebDAV folders and DLNA servers work too: Relay tells movies and episodes apart by their file and folder names (\"Show/Season 1/Show S01E02.mkv\", \"Film (2020).mkv\"), and their watched marks stay in Relay.")
                 color: Theme.textSecondary
                 font.pixelSize: Theme.fontSmall
             }
@@ -1332,6 +1333,8 @@ FocusScope {
                 ActionButton { text: qsTr("Sign in to Plex"); onClicked: Media.signInPlex() }
                 ActionButton { text: qsTr("Add Jellyfin"); onClicked: { mediaBox.adding = "jellyfin"; Qt.callLater(() => mediaAddress.field.forceActiveFocus()) } }
                 ActionButton { text: qsTr("Add Emby"); onClicked: { mediaBox.adding = "emby"; Qt.callLater(() => mediaAddress.field.forceActiveFocus()) } }
+                ActionButton { text: qsTr("Add a WebDAV folder"); onClicked: { mediaBox.adding = "webdav"; Qt.callLater(() => mediaAddress.field.forceActiveFocus()) } }
+                ActionButton { text: qsTr("Find DLNA servers"); enabled: !Media.busy; onClicked: Media.findDlna() }
                 ActionButton {
                     visible: Media.accounts.length > 0
                     text: Media.busy ? qsTr("Updating…") : qsTr("Update now")
@@ -1346,8 +1349,10 @@ FocusScope {
                 FieldInput {
                     id: mediaAddress
                     width: Math.min(card.width - 240, 420)
-                    label: mediaBox.adding === "emby" ? qsTr("Your Emby server's address") : qsTr("Your Jellyfin server's address")
-                    placeholder: "192.168.1.20:8096"
+                    label: mediaBox.adding === "emby" ? qsTr("Your Emby server's address")
+                         : mediaBox.adding === "webdav" ? qsTr("The WebDAV folder's address")
+                         : qsTr("Your Jellyfin server's address")
+                    placeholder: mediaBox.adding === "webdav" ? "http://192.168.1.20:5005/video" : "192.168.1.20:8096"
                     onAccepted: { Media.addServer(mediaBox.adding, text); mediaBox.adding = "" }
                 }
                 ActionButton {
@@ -1379,7 +1384,7 @@ FocusScope {
                     font.letterSpacing: 4
                 }
             }
-            // Name and password (Emby, or Jellyfin without Quick Connect).
+            // Name and password (Emby, Jellyfin without Quick Connect, or a WebDAV folder that asks).
             Row {
                 visible: Media.needsPassword
                 spacing: 8

@@ -34,6 +34,10 @@ under **What's new** when it offers the update. Write it for the people using Re
   Quick Connect (or name and password), to Emby with name and password. A title both have shows once,
   with your server as one of its sources. It plays straight from your server, the server's watched
   marks and where you stopped show here, and what you watch here goes back to the server.
+  **WebDAV folders** (with a name and password if the folder asks) and **DLNA servers** on your
+  home network work too: Relay tells movies from episodes by their file and folder names, such as
+  *Show/Season 1/Show S01E02.mkv* or *Film (2020).mkv*, and gets their pictures from TMDB. Their
+  watched marks stay in Relay.
 - **AI with your own key** (Settings → AI, optional): connect Claude, ChatGPT or Gemini with an API
   key from the company's developer site, or a model on a computer at home with Ollama. Pick the
   model, try it, and see exactly what was sent last. Your logins, server addresses and stream links

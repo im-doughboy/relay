@@ -262,11 +262,62 @@ public:
     QByteArray pathOf(const QByteArray &prefix) const { const Request *r = last(prefix); return r ? r->path : QByteArray(); }
     QByteArray bodyOf(const QByteArray &prefix) const { const Request *r = last(prefix); return r ? r->body : QByteArray(); }
 protected:
-    QByteArray answer(const QByteArray &path, const QByteArray &body, QByteArray *status)
+    QByteArray answer(const QByteArray &path, const QByteArray &head, const QByteArray &body, QByteArray *status)
     {
         auto media = [](const char *rk) {
             return QString::fromUtf8(js("'Media':[{'Part':[{'key':'/library/parts/%1/file.mkv'}]}]")).arg(rk).toUtf8();
         };
+        if (m_kind == "webdav") {
+            // Name "me", password "pw".
+            if (!head.contains("authorization: basic " + QByteArray("me:pw").toBase64().toLower())) { *status = "401 Unauthorized"; return ""; }
+            *status = "207 Multi-Status";
+            auto list = [&](const QList<QPair<QByteArray, bool>> &entries) {
+                QByteArray out = "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\">";
+                for (const auto &e : QList<QPair<QByteArray, bool>>{{path, true}} + entries)
+                    out += "<D:response><D:href>" + e.first + "</D:href><D:propstat><D:prop><D:resourcetype>"
+                         + (e.second ? "<D:collection/>" : "") + "</D:resourcetype></D:prop></D:propstat></D:response>";
+                return out + "</D:multistatus>";
+            };
+            if (head.contains("depth: 0")) return list({});
+            if (path == "/dav/") return list({{"/dav/Movies/", true}, {"/dav/Shows/", true}, {"/dav/.hidden/", true}});
+            if (path == "/dav/Movies/") return list({{"/dav/Movies/Harbor.Lights.2020.1080p.WEB-DL.mkv", false}, {"/dav/Movies/notes.txt", false},
+                                                     {"/dav/Movies/Quiet%20Bay%20(2021)/", true}});
+            if (path == "/dav/Movies/Quiet%20Bay%20(2021)/") return list({{"/dav/Movies/Quiet%20Bay%20(2021)/qb-1080p.mkv", false},
+                                                                         {"/dav/Movies/Quiet%20Bay%20(2021)/qb-sample.mkv", false}});
+            if (path == "/dav/Shows/") return list({{"/dav/Shows/Night%20Shift/", true}});
+            if (path == "/dav/Shows/Night%20Shift/") return list({{"/dav/Shows/Night%20Shift/Season%201/", true}});
+            if (path == "/dav/Shows/Night%20Shift/Season%201/")
+                return list({{"/dav/Shows/Night%20Shift/Season%201/Night.Shift.S01E02.Second.mkv", false},
+                             {"/dav/Shows/Night%20Shift/Season%201/03%20-%20Third.mp4", false}});
+            *status = "404 Not Found";
+            return "";
+        }
+        if (m_kind == "dlna") {
+            if (path == "/desc.xml")
+                return "<?xml version=\"1.0\"?><root xmlns=\"urn:schemas-upnp-org:device-1-0\"><device><friendlyName>Shelf</friendlyName>"
+                       "<UDN>uuid:shelf-1</UDN><serviceList><service><serviceType>urn:schemas-upnp-org:service:ConnectionManager:1</serviceType>"
+                       "<controlURL>/cm</controlURL></service><service><serviceType>urn:schemas-upnp-org:service:ContentDirectory:1</serviceType>"
+                       "<controlURL>/cd</controlURL></service></serviceList></device></root>";
+            if (path != "/cd") return "";
+            const QByteArray object = body.mid(body.indexOf("<ObjectID>") + 10).split('<').first();
+            QByteArray didl;
+            if (object == "0")
+                didl = "<container id=\"v\"><dc:title>Video</dc:title></container><container id=\"m\"><dc:title>Music</dc:title></container>";
+            else if (object == "v")
+                didl = "<item id=\"i1\"><dc:title>Long Road (2017)</dc:title><upnp:class>object.item.videoItem.movie</upnp:class>"
+                       "<res duration=\"1:30:00.000\" protocolInfo=\"http-get:*:video/x-matroska:*\">" + base().toUtf8() + "/v/1.mkv</res></item>"
+                       "<item id=\"i2\"><dc:title>Pilot</dc:title><upnp:class>object.item.videoItem</upnp:class><upnp:seriesTitle>Night Shift</upnp:seriesTitle>"
+                       "<upnp:episodeSeason>1</upnp:episodeSeason><upnp:episodeNumber>1</upnp:episodeNumber>"
+                       "<res protocolInfo=\"http-get:*:video/mp4:*\">" + base().toUtf8() + "/v/2.mp4</res></item>"
+                       "<item id=\"i3\"><dc:title>Song</dc:title><upnp:class>object.item.audioItem.musicTrack</upnp:class><res>" + base().toUtf8() + "/a.mp3</res></item>";
+            const QByteArray full = "<DIDL-Lite xmlns=\"urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" "
+                                    "xmlns:upnp=\"urn:schemas-upnp-org:metadata-1-0/upnp/\">" + didl + "</DIDL-Lite>";
+            const int n = int(didl.count("<item") + didl.count("<container"));
+            return "<?xml version=\"1.0\"?><s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body>"
+                   "<u:BrowseResponse xmlns:u=\"urn:schemas-upnp-org:service:ContentDirectory:1\"><Result>"
+                   + QString::fromUtf8(full).toHtmlEscaped().toUtf8() + "</Result><NumberReturned>" + QByteArray::number(n)
+                   + "</NumberReturned><TotalMatches>" + QByteArray::number(n) + "</TotalMatches></u:BrowseResponse></s:Body></s:Envelope>";
+        }
         if (m_kind == "plex") {
             if (path.startsWith("/api/v2/pins?")) return js("{'id':42,'code':'ABCD'}");
             if (path == "/api/v2/pins/42") return ++pinPolls < 2 ? js("{'id':42,'authToken':null}") : js("{'id':42,'authToken':'user-tok'}");
@@ -318,7 +369,7 @@ protected:
             requests << Request{path, head.toLower(), body};
             buffer->clear();
             QByteArray status = "200 OK";
-            const QByteArray reply = answer(path, body, &status);
+            const QByteArray reply = answer(path, head.toLower(), body, &status);
             sock->write("HTTP/1.1 " + status + "\r\nContent-Type: application/json\r\nContent-Length: "
                         + QByteArray::number(reply.size()) + "\r\nConnection: close\r\n\r\n" + reply);
             sock->disconnectFromHost();
@@ -5257,10 +5308,48 @@ private slots:
         QVERIFY(media.privateWords().contains("jf-tok"));
         QVERIFY(media.privateWords().contains(QUrl(jellyfin.base()).host()));
 
+        // A WebDAV folder: it asks for a name and password; movies and episodes from the names.
+        MediaServer dav("webdav");
+        media.addServer("webdav", dav.base() + "/dav");
+        QTRY_VERIFY(media.needsPassword());
+        QCOMPARE(media.accounts().size(), 3);
+        media.signInWithPassword("me", "wrong");
+        QTRY_VERIFY(media.statusBad());
+        media.signInWithPassword("me", "pw");
+        QTRY_COMPARE(media.accounts().size(), 4);
+        QTRY_COMPARE(media.accounts().last().toMap().value("movies").toInt(), 2);
+        QCOMPARE(media.accounts().last().toMap().value("episodes").toInt(), 2);
+        QVERIFY(!dav.asked("/dav/.hidden/"));
+        QTRY_COMPARE(vod.sources("movie", idOf("Harbor Lights")).size(), 3);
+        QTRY_VERIFY(!idOf("Quiet Bay").isEmpty());
+        // Played from the folder: nothing sent to it.
+        const int davAsked = int(dav.requests.size());
+        media.played({{"url", dav.base() + "/dav/Movies/Harbor.Lights.2020.1080p.WEB-DL.mkv"}}, 600, 6000, true);
+        QTest::qWait(100);
+        QCOMPARE(int(dav.requests.size()), davAsked);
+
+        // DLNA: the server found, its videos (not its music).
+        MediaServer dlna("dlna");
+        qputenv("RELAY_DLNA_DESCRIPTION", (dlna.base() + "/desc.xml").toUtf8());
+        media.findDlna();
+        QTRY_COMPARE(media.accounts().size(), 5);
+        QCOMPARE(media.accounts().last().toMap().value("name").toString(), QStringLiteral("Shelf"));
+        QTRY_COMPARE(media.accounts().last().toMap().value("episodes").toInt(), 1);
+        QCOMPARE(media.accounts().last().toMap().value("movies").toInt(), 1);
+        QVERIFY(dlna.head("/cd").contains("soapaction: \"urn:schemas-upnp-org:service:contentdirectory:1#browse\""));
+        QVERIFY(!dlna.bodyOf("/cd").isEmpty());
+        for (const auto &r : dlna.requests) QVERIFY(!r.body.contains("<ObjectID>m</ObjectID>"));
+        QTRY_COMPARE(vod.sources("movie", idOf("Long Road")).size(), 2);
+        // Found again: the same server, not a second one.
+        media.findDlna();
+        QTest::qWait(300);
+        QCOMPARE(media.accounts().size(), 5);
+        qunsetenv("RELAY_DLNA_DESCRIPTION");
+
         // Kept: signed in again after a restart.
         {
             OwnMedia again(&vod);
-            QCOMPARE(again.accounts().size(), 3);
+            QCOMPARE(again.accounts().size(), 5);
         }
         // Removed: their titles go, the provider's stay.
         for (const QVariant &a : media.accounts()) media.remove(a.toMap().value("id").toString());
@@ -5268,6 +5357,38 @@ private slots:
         QTRY_COMPARE(vod.movieCount(), 2);
         QSettings().remove("media");
         qunsetenv("RELAY_PLEX_TV_URL");
+    }
+
+    // WebDAV and DLNA files: movies and episodes told apart by their names and folders.
+    void own_media_names()
+    {
+        auto item = [](const QStringList &folders, const QString &name) {
+            return QString::fromUtf8(QJsonDocument(OwnMedia::fileItem(folders, name)).toJson(QJsonDocument::Compact));
+        };
+        auto movie = [](const char *title, int year) {
+            QJsonObject o{{"kind", "movie"}, {"title", title}};
+            if (year) o.insert("year", year);
+            return QString::fromUtf8(QJsonDocument(o).toJson(QJsonDocument::Compact));
+        };
+        auto episode = [](const char *show, int s, int e, const char *title) {
+            return QString::fromUtf8(QJsonDocument(QJsonObject{{"kind", "episode"}, {"series", show}, {"season", s}, {"episode", e},
+                                                               {"title", title}}).toJson(QJsonDocument::Compact));
+        };
+        QCOMPARE(item({}, "Harbor.Lights.2020.1080p.WEB-DL.x264-GRP.mkv"), movie("Harbor Lights", 2020));
+        QCOMPARE(item({}, "Harbor Lights (2020).mp4"), movie("Harbor Lights", 2020));
+        QCOMPARE(item({}, "1917 (2019) [1080p].mkv"), movie("1917", 2019));
+        QCOMPARE(item({}, "Blade Runner 2049.mkv"), movie("Blade Runner 2049", 0));
+        QCOMPARE(item({}, "Mr. Smith Goes to Town.avi"), movie("Mr. Smith Goes to Town", 0));
+        QCOMPARE(item({"Movies", "Quiet Bay (2021)"}, "qb-1080p.mkv"), movie("Quiet Bay", 2021));
+        QCOMPARE(item({"Shows", "Night Shift"}, "Night.Shift.S01E02.Second.Night.720p.mkv"), episode("Night Shift", 1, 2, "Second Night"));
+        QCOMPARE(item({"Night Shift (2019)", "Season 1"}, "S01E03.mkv"), episode("Night Shift", 1, 3, ""));
+        QCOMPARE(item({"Night Shift", "Season 2"}, "04 - The Fourth.mkv"), episode("Night Shift", 2, 4, "The Fourth"));
+        QCOMPARE(item({}, "Night Shift 1x05 Fifth.mkv"), episode("Night Shift", 1, 5, "Fifth"));
+        QVERIFY(OwnMedia::fileItem({}, "notes.txt").isEmpty());
+        QVERIFY(OwnMedia::fileItem({}, "Harbor.Lights.sample.mkv").isEmpty());
+        // DLNA titles have no extension.
+        QCOMPARE(QString::fromUtf8(QJsonDocument(OwnMedia::fileItem({"Video"}, "Long Road (2017)", false)).toJson(QJsonDocument::Compact)),
+                 movie("Long Road", 2017));
     }
 
     void trakt_ratings()

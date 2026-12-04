@@ -10,14 +10,19 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QNetworkAccessManager>
+#include <QNetworkDatagram>
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QPointer>
+#include <QRegularExpression>
+#include <QSet>
 #include <QSettings>
 #include <QSysInfo>
 #include <QUrl>
 #include <QUrlQuery>
+#include <QUdpSocket>
 #include <QUuid>
+#include <QXmlStreamReader>
 #include <QtDebug>
 
 #include <memory>
@@ -26,12 +31,22 @@ namespace {
 constexpr double kTicks = 10000000.0;     // Jellyfin and Emby count time in 100 ns
 constexpr int kRefreshHours = 6;
 constexpr int kTellEvery = 30;            // seconds between positions sent while playing
+constexpr int kMaxFolders = 3000;         // WebDAV folders or DLNA pages read per library
+constexpr int kAtOnce = 4;                // of them at a time
 
 QString typeName(const QString &type)
 {
     if (type == QLatin1String("plex")) return QStringLiteral("Plex");
     if (type == QLatin1String("jellyfin")) return QStringLiteral("Jellyfin");
+    if (type == QLatin1String("webdav")) return QStringLiteral("WebDAV");
+    if (type == QLatin1String("dlna")) return QStringLiteral("DLNA");
     return QStringLiteral("Emby");
+}
+
+// Servers that keep watched marks (the others' stay in Relay).
+bool keepsMarks(const QString &type)
+{
+    return type == QLatin1String("plex") || type == QLatin1String("jellyfin") || type == QLatin1String("emby");
 }
 
 QString address(QString a)
@@ -103,7 +118,8 @@ void OwnMedia::loadAccounts()
         const bool secure = s.value(QStringLiteral("tokenSecure")).toBool();
         a.token = secure ? SecretStore::read(QStringLiteral("media-") + id) : s.value(QStringLiteral("token")).toString();
         s.endGroup();
-        if (a.type.isEmpty() || a.url.isEmpty() || a.token.isEmpty()) continue;
+        // WebDAV folders without a password and DLNA servers have no token.
+        if (a.type.isEmpty() || a.url.isEmpty() || (a.token.isEmpty() && keepsMarks(a.type))) continue;
         Log::hideAddress(a.url);
         Log::hideSecret(a.token);
         m_accounts.append(a);
@@ -134,9 +150,14 @@ void OwnMedia::addAccount(Account a)
 {
     // The same server signed in to again: its new token.
     for (Account &known : m_accounts) {
-        if (known.type == a.type && known.url == a.url && known.user == a.user) {
+        // A DLNA server is known by its own id (its address can change).
+        const bool same = a.type == QLatin1String("dlna") ? known.type == a.type && known.user == a.user
+                                                           : known.type == a.type && known.url == a.url && known.user == a.user;
+        if (same) {
             known.token = a.token;
             known.name = a.name;
+            known.url = a.url;
+            Log::hideAddress(a.url);
             saveAccount(known);
             Log::hideSecret(a.token);
             loadLibrary(known.id);
@@ -212,7 +233,11 @@ QNetworkRequest OwnMedia::request(const Account &a, const QString &pathOrUrl) co
     req.setRawHeader("Accept", "application/json");
     req.setTransferTimeout(30000);
     const QByteArray version = QCoreApplication::applicationVersion().toUtf8();
-    if (a.type == QLatin1String("plex")) {
+    if (a.type == QLatin1String("webdav")) {
+        if (!a.user.isEmpty())
+            req.setRawHeader("Authorization", "Basic " + (a.user + QLatin1Char(':') + a.token).toUtf8().toBase64());
+    } else if (a.type == QLatin1String("dlna")) {
+    } else if (a.type == QLatin1String("plex")) {
         req.setRawHeader("X-Plex-Product", "Relay");
         req.setRawHeader("X-Plex-Version", version.isEmpty() ? "1" : version);
         req.setRawHeader("X-Plex-Client-Identifier", deviceId().toUtf8());
@@ -359,6 +384,16 @@ void OwnMedia::addServer(const QString &type, const QString &addressIn)
 {
     cancelSignIn();
     const int attempt = ++m_signIn;
+    if (type == QLatin1String("webdav")) {
+        m_pending = Account{QString(), type, QString(), address(addressIn), QString(), QString()};
+        if (m_pending.url.isEmpty()) return;
+        const QUrl url(m_pending.url);
+        const QStringList parts = url.path(QUrl::FullyDecoded).split(QLatin1Char('/'), Qt::SkipEmptyParts);
+        m_pending.name = parts.isEmpty() ? url.host() : parts.last();
+        setStatus(tr("Looking for the folder…"));
+        checkFolder(QString(), QString());
+        return;
+    }
     m_pending = Account{QString(), type == QLatin1String("emby") ? QStringLiteral("emby") : QStringLiteral("jellyfin"),
                         QString(), address(addressIn), QString(), QString()};
     if (m_pending.url.isEmpty()) return;
@@ -436,6 +471,7 @@ void OwnMedia::signInWithPassword(const QString &user, const QString &password)
     if (m_pending.url.isEmpty() || user.trimmed().isEmpty()) return;
     const int attempt = m_signIn;
     setStatus(tr("Signing in…"));
+    if (m_pending.type == QLatin1String("webdav")) { checkFolder(user.trimmed(), password); return; }
     call("POST", request(m_pending, QStringLiteral("/Users/AuthenticateByName")),
          QJsonDocument(QJsonObject{{"Username", user.trimmed()}, {"Pw", password}}).toJson(QJsonDocument::Compact),
          [this, attempt](int http, const QByteArray &data) {
@@ -487,6 +523,8 @@ void OwnMedia::loadLibrary(const QString &id)
     const Account *a = find(id);
     if (!a) return;
     if (a->type == QLatin1String("plex")) loadPlex(*a);
+    else if (a->type == QLatin1String("webdav")) loadWebDav(*a);
+    else if (a->type == QLatin1String("dlna")) loadDlna(*a);
     else loadEmby(*a);
 }
 
@@ -646,7 +684,7 @@ void OwnMedia::publish(const Account &a, const QVector<QJsonObject> &items)
             mark.insert("episode", number);
             mark.insert("title", o.value("title").toString());
         }
-        m_byUrl.insert(c.url, Ref{a.id, o.value("item").toString()});
+        if (keepsMarks(a.type)) m_byUrl.insert(c.url, Ref{a.id, o.value("item").toString()});
         if (watched || pos > 0) marks.append(mark);
     }
     if (Account *acc = find(a.id)) {
@@ -659,6 +697,416 @@ void OwnMedia::publish(const Account &a, const QVector<QJsonObject> &items)
     m_vod->addExtraSource(source, a.name, r, true);
     m_vod->setServerMarks(source, marks);
     emit changed();
+}
+
+// ---- files: WebDAV folders and DLNA servers ----------------------------------------------------
+
+namespace {
+// What's around a title in a file name: release details and [tags].
+QString tidyName(QString s)
+{
+    static const QRegularExpression brackets(QStringLiteral("\\[[^\\]]*\\]"));
+    static const QRegularExpression junk(QStringLiteral(
+        "\\b(2160p|1080p|720p|576p|480p|4k|uhd|bluray|blu-ray|bdrip|brrip|web-?dl|webrip|hdtv|dvdrip|remux|"
+        "x264|x265|h ?264|h ?265|hevc|hdr10|hdr|10bit|aac|ac3|dts)\\b.*$"), QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression edges(QStringLiteral("^[\\s\\-:]+|[\\s\\-:(\\[]+$"));
+    if (s.count(QLatin1Char('.')) > s.count(QLatin1Char(' '))) s.replace(QLatin1Char('.'), QLatin1Char(' '));
+    s.replace(QLatin1Char('_'), QLatin1Char(' '));
+    s.remove(brackets);
+    s.remove(junk);
+    s = s.simplified();
+    s.remove(edges);
+    return s;
+}
+
+// "Title (2020)" -> "Title", 2020 (the last year in it that isn't its start
+// and isn't in the future: "1917 (2019)", "Blade Runner 2049").
+QString splitYear(const QString &name, int *year)
+{
+    static const QRegularExpression re(QStringLiteral("(?:^|[ ._(\\[-])((?:19|20)\\d{2})(?=$|[ ._)\\]-])"));
+    const int latest = QDate::currentDate().year() + 1;
+    qsizetype at = -1;
+    *year = 0;
+    for (auto it = re.globalMatch(name); it.hasNext();) {
+        const QRegularExpressionMatch m = it.next();
+        const int y = m.captured(1).toInt();
+        if (m.capturedStart(1) > 0 && y <= latest) { at = m.capturedStart(1); *year = y; }
+    }
+    return at < 0 ? name : name.left(at);
+}
+
+// "Season 2", "S02", "Staffel 2": the season, or -1.
+int seasonOf(const QString &folder)
+{
+    static const QRegularExpression re(QStringLiteral("^(?:(?:season|series|staffel|saison|temporada)[ ._-]*|s)(\\d{1,3})$"),
+                                       QRegularExpression::CaseInsensitiveOption);
+    const QRegularExpressionMatch m = re.match(folder.trimmed());
+    return m.hasMatch() ? m.captured(1).toInt() : -1;
+}
+
+double hms(const QString &text)   // "1:02:03.500"
+{
+    double total = 0;
+    for (const QString &part : text.split(QLatin1Char(':'))) total = total * 60 + part.toDouble();
+    return total;
+}
+
+QByteArray browseBody(const QString &object, int start)
+{
+    return "<?xml version=\"1.0\" encoding=\"utf-8\"?>"
+           "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\" s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\">"
+           "<s:Body><u:Browse xmlns:u=\"urn:schemas-upnp-org:service:ContentDirectory:1\"><ObjectID>"
+           + object.toHtmlEscaped().toUtf8() + "</ObjectID><BrowseFlag>BrowseDirectChildren</BrowseFlag><Filter>*</Filter>"
+           "<StartingIndex>" + QByteArray::number(start) + "</StartingIndex><RequestedCount>200</RequestedCount>"
+           "<SortCriteria></SortCriteria></u:Browse></s:Body></s:Envelope>";
+}
+}
+
+QJsonObject OwnMedia::fileItem(const QStringList &folders, const QString &fileName, bool needExtension)
+{
+    static const QStringList video{"mkv", "mp4", "m4v", "avi", "mov", "wmv", "ts", "m2ts", "mts", "webm",
+                                   "mpg", "mpeg", "flv", "ogv", "vob", "divx"};
+    static const QRegularExpression sample(QStringLiteral("(^|[ ._-])sample([ ._-]|$)"), QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression sxe(QStringLiteral("(?:^|[^a-z0-9])s(\\d{1,2})[ ._-]?e(\\d{1,3})(?![0-9])"),
+                                        QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression nxn(QStringLiteral("(?:^|[^a-z0-9])(\\d{1,2})x(\\d{2,3})(?![0-9])"),
+                                        QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression leading(QStringLiteral("^(\\d{1,3})(?![0-9])(.*)$"));
+    QString name = fileName;
+    const qsizetype dot = name.lastIndexOf(QLatin1Char('.'));
+    if (dot > 0 && video.contains(name.mid(dot + 1).toLower())) name.truncate(dot);
+    else if (needExtension) return {};
+    if (sample.match(name).hasMatch()) return {};
+
+    // The show: from the name, else the nearest folder that isn't a season's.
+    auto showFrom = [](const QString &text) { int y; return tidyName(splitYear(tidyName(text), &y)); };
+    auto showFromFolders = [&]() {
+        for (qsizetype i = folders.size() - 1; i >= 0; --i)
+            if (seasonOf(folders[i]) < 0) return showFrom(folders[i]);
+        return QString();
+    };
+    auto episode = [](const QString &show, int season, int number, const QString &title) {
+        return QJsonObject{{"kind", "episode"}, {"series", show}, {"season", season}, {"episode", number}, {"title", title}};
+    };
+    QRegularExpressionMatch m = sxe.match(name);
+    if (!m.hasMatch()) m = nxn.match(name);
+    if (m.hasMatch()) {
+        QString show = showFrom(name.left(m.capturedStart()));
+        if (show.isEmpty()) show = showFromFolders();
+        if (show.isEmpty()) return {};
+        return episode(show, m.captured(1).toInt(), m.captured(2).toInt(), tidyName(name.mid(m.capturedEnd())));
+    }
+    // "Show/Season 2/03 - Title.mkv"
+    if (!folders.isEmpty() && seasonOf(folders.last()) >= 0) {
+        const QRegularExpressionMatch n = leading.match(name.trimmed());
+        const QString show = showFromFolders();
+        if (n.hasMatch() && !show.isEmpty())
+            return episode(show, seasonOf(folders.last()), n.captured(1).toInt(), tidyName(n.captured(2)));
+    }
+
+    // A movie: its title and year, from its folder when the name has no year
+    // ("Harbor Lights (2020)/Harbor Lights.mkv", "Harbor Lights (2020)/hl-1080p.mkv").
+    int year = 0;
+    QString title = tidyName(splitYear(tidyName(name), &year));
+    if (year == 0 && !folders.isEmpty()) {
+        int folderYear = 0;
+        const QString folderTitle = tidyName(splitYear(tidyName(folders.last()), &folderYear));
+        if (folderYear > 0 && !folderTitle.isEmpty()) {
+            title = folderTitle;
+            year = folderYear;
+        }
+    }
+    if (title.isEmpty()) return {};
+    QJsonObject out{{"kind", "movie"}, {"title", title}};
+    if (year > 0) out.insert("year", year);
+    return out;
+}
+
+// A WebDAV folder: is it there, and does it want a name and password?
+void OwnMedia::checkFolder(const QString &user, const QString &password)
+{
+    const int attempt = m_signIn;
+    Account probe = m_pending;
+    probe.user = user;
+    probe.token = password;
+    QNetworkRequest req = request(probe, probe.url + QLatin1Char('/'));
+    req.setRawHeader("Depth", "0");
+    call("PROPFIND", req, QByteArray(), [this, attempt, probe](int http, const QByteArray &data) {
+        if (attempt != m_signIn) return;
+        if (http == 401) {
+            m_pendingPassword = true;
+            setStatus(probe.user.isEmpty() ? tr("Found it. The folder asks for a name and password.")
+                                           : tr("That name and password didn't work."), !probe.user.isEmpty());
+            return;
+        }
+        if (http != 207) {
+            const QString e = http == 200 || http == 405 ? tr("That address isn't a WebDAV folder.") : errorText(http, data);
+            cancelSignIn();
+            setStatus(e, true);
+            return;
+        }
+        ++m_signIn;
+        m_pending = Account();
+        m_pendingPassword = false;
+        setStatus(tr("Added %1.").arg(probe.name));
+        addAccount(probe);
+    });
+}
+
+void OwnMedia::loadWebDav(const Account &a)
+{
+    struct Walk { QStringList queue; QSet<QString> seen; QVector<QJsonObject> items; int running = 0, asked = 0; bool failed = false; };
+    auto walk = std::make_shared<Walk>();
+    auto key = [](const QUrl &u) { QString p = u.path(QUrl::FullyDecoded); while (p.endsWith(QLatin1Char('/'))) p.chop(1); return p; };
+    const QUrl root(a.url + QLatin1Char('/'));
+    const QString rootKey = key(root);
+    walk->queue << root.toString(QUrl::FullyEncoded);
+    walk->seen.insert(rootKey);
+    const QString id = a.id;
+    static const QByteArray kPropfind = "<?xml version=\"1.0\" encoding=\"utf-8\"?>"
+        "<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/></d:prop></d:propfind>";
+    auto step = std::make_shared<std::function<void()>>();
+    QPointer<OwnMedia> self(this);
+    *step = [self, id, walk, step, root, rootKey, key] {
+        Account *acc = self ? self->find(id) : nullptr;
+        if (!acc) return;
+        while (walk->running < kAtOnce && !walk->queue.isEmpty() && walk->asked < kMaxFolders) {
+            const QUrl folder(walk->queue.takeFirst());
+            ++walk->running;
+            ++walk->asked;
+            QNetworkRequest req = self->request(*acc, folder.toString(QUrl::FullyEncoded));
+            req.setRawHeader("Depth", "1");
+            req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/xml; charset=utf-8"));
+            self->call("PROPFIND", req, kPropfind, [self, id, walk, step, folder, root, rootKey, key](int http, const QByteArray &data) {
+                --walk->running;
+                Account *acc = self ? self->find(id) : nullptr;
+                if (!acc) return;
+                if (http == 207) {
+                    QXmlStreamReader x(data);
+                    QString href;
+                    bool collection = false;
+                    while (!x.atEnd()) {
+                        x.readNext();
+                        if (x.namespaceUri() != QLatin1String("DAV:")) continue;
+                        if (x.isStartElement()) {
+                            if (x.name() == QLatin1String("response")) { href.clear(); collection = false; }
+                            else if (x.name() == QLatin1String("href")) href = x.readElementText().trimmed();
+                            else if (x.name() == QLatin1String("collection")) collection = true;
+                            continue;
+                        }
+                        if (!x.isEndElement() || x.name() != QLatin1String("response") || href.isEmpty()) continue;
+                        const QUrl u = folder.resolved(QUrl(href));
+                        const QString path = key(u);
+                        if (path == key(folder) || !path.startsWith(rootKey + QLatin1Char('/'))) continue;
+                        const QStringList parts = path.mid(rootKey.size()).split(QLatin1Char('/'), Qt::SkipEmptyParts);
+                        if (parts.isEmpty() || parts.last().startsWith(QLatin1Char('.')) || parts.last().startsWith(QLatin1Char('@'))
+                            || parts.last().startsWith(QLatin1Char('#'))) continue;   // hidden, NAS thumbnails, recycle bins
+                        if (collection) {
+                            if (walk->seen.contains(path)) continue;
+                            walk->seen.insert(path);
+                            QUrl next = u;
+                            if (!next.path().endsWith(QLatin1Char('/'))) next.setPath(next.path() + QLatin1Char('/'));
+                            walk->queue << next.toString(QUrl::FullyEncoded);
+                            continue;
+                        }
+                        QJsonObject item = fileItem(parts.mid(0, parts.size() - 1), parts.last());
+                        if (item.isEmpty()) continue;
+                        QUrl play = u;
+                        play.setScheme(root.scheme());
+                        play.setHost(root.host());
+                        play.setPort(root.port());
+                        if (!acc->user.isEmpty()) { play.setUserName(acc->user); play.setPassword(acc->token); }
+                        item.insert("url", play.toString(QUrl::FullyEncoded));
+                        item.insert("item", path);
+                        walk->items.append(item);
+                    }
+                } else if (key(folder) == rootKey) {
+                    walk->failed = true;
+                    walk->queue.clear();
+                    acc->status = errorText(http, data);
+                    qWarning().noquote() << "Your own media: a WebDAV folder didn't load:" << http;
+                    emit self->changed();
+                }
+                if (!walk->queue.isEmpty() && walk->asked < kMaxFolders) { (*step)(); return; }
+                if (walk->running > 0) return;
+                *step = nullptr;   // done: let the walk go
+                if (!walk->failed) self->publish(*acc, walk->items);
+            });
+        }
+    };
+    (*step)();
+}
+
+void OwnMedia::findDlna()
+{
+    const QString fixed = qEnvironmentVariable("RELAY_DLNA_DESCRIPTION");   // tests: no search on the network
+    if (!fixed.isEmpty()) { addDlna(QUrl(fixed)); return; }
+    auto *sock = new QUdpSocket(this);
+    if (!sock->bind(QHostAddress(QHostAddress::AnyIPv4), 0)) {
+        sock->deleteLater();
+        setStatus(tr("Relay couldn't look on the home network."), true);
+        return;
+    }
+    setStatus(tr("Looking for DLNA servers…"));
+    ++m_busy;
+    auto found = std::make_shared<QSet<QString>>();
+    connect(sock, &QUdpSocket::readyRead, this, [this, sock, found] {
+        while (sock->hasPendingDatagrams()) {
+            const QByteArray answer = sock->receiveDatagram().data();
+            for (const QByteArray &line : answer.split('\n')) {
+                if (!line.toLower().startsWith("location:")) continue;
+                const QString location = QString::fromUtf8(line.mid(9).trimmed());
+                if (found->contains(location)) continue;
+                found->insert(location);
+                addDlna(QUrl(location));
+            }
+        }
+    });
+    const QByteArray search = "M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\n"
+                              "ST: urn:schemas-upnp-org:device:MediaServer:1\r\n\r\n";
+    for (int i = 0; i < 2; ++i) sock->writeDatagram(search, QHostAddress(QStringLiteral("239.255.255.250")), 1900);
+    QTimer::singleShot(4000, this, [this, sock, found] {
+        sock->deleteLater();
+        --m_busy;
+        if (found->isEmpty())
+            setStatus(tr("No DLNA server answered. Check that sharing is on in the server, and that it's on the same network."), true);
+        emit changed();
+    });
+    emit changed();
+}
+
+// A DLNA server's description: its name, its own id and where to browse.
+void OwnMedia::addDlna(const QUrl &description)
+{
+    Log::hideAddress(description.toString());
+    const Account probe{QString(), QStringLiteral("dlna"), QString(), description.toString(), QString(), QString()};
+    call("GET", request(probe, probe.url), QByteArray(), [this, description](int http, const QByteArray &data) {
+        if (http != 200) return;
+        QXmlStreamReader x(data);
+        QString name, udn, base, type, control;
+        while (!x.atEnd()) {
+            x.readNext();
+            if (!x.isStartElement()) continue;
+            const auto n = x.name();
+            if (n == QLatin1String("friendlyName") && name.isEmpty()) name = x.readElementText().trimmed();
+            else if (n == QLatin1String("UDN") && udn.isEmpty()) udn = x.readElementText().trimmed();
+            else if (n == QLatin1String("URLBase")) base = x.readElementText().trimmed();
+            else if (n == QLatin1String("serviceType")) type = x.readElementText();
+            else if (n == QLatin1String("controlURL")) {
+                const QString c = x.readElementText().trimmed();
+                if (type.contains(QLatin1String("ContentDirectory")) && control.isEmpty()) control = c;
+            }
+        }
+        if (control.isEmpty()) return;   // not a media server
+        Account a;
+        a.type = QStringLiteral("dlna");
+        a.name = name.isEmpty() ? QStringLiteral("DLNA") : name;
+        a.url = (base.isEmpty() ? description : QUrl(base)).resolved(QUrl(control)).toString();
+        a.user = udn.isEmpty() ? a.url : udn;
+        setStatus(tr("Added %1.").arg(a.name));
+        addAccount(a);
+    });
+}
+
+void OwnMedia::loadDlna(const Account &a)
+{
+    struct Page { QString object; QStringList path; int start = 0; };
+    struct Walk { QList<Page> queue; QSet<QString> seenUrls, seenObjects; QVector<QJsonObject> items; int running = 0, asked = 0; bool failed = false; };
+    auto walk = std::make_shared<Walk>();
+    walk->queue << Page{QStringLiteral("0"), {}, 0};
+    const QString id = a.id;
+    auto step = std::make_shared<std::function<void()>>();
+    QPointer<OwnMedia> self(this);
+    *step = [self, id, walk, step] {
+        Account *acc = self ? self->find(id) : nullptr;
+        if (!acc) return;
+        while (walk->running < kAtOnce && !walk->queue.isEmpty() && walk->asked < kMaxFolders) {
+            const Page page = walk->queue.takeFirst();
+            ++walk->running;
+            ++walk->asked;
+            QNetworkRequest req = self->request(*acc, acc->url);
+            req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("text/xml; charset=\"utf-8\""));
+            req.setRawHeader("SOAPACTION", "\"urn:schemas-upnp-org:service:ContentDirectory:1#Browse\"");
+            self->call("POST", req, browseBody(page.object, page.start), [self, id, walk, step, page](int http, const QByteArray &data) {
+                --walk->running;
+                Account *acc = self ? self->find(id) : nullptr;
+                if (!acc) return;
+                if (http == 200) {
+                    QString result;
+                    int returned = 0, total = 0;
+                    QXmlStreamReader outer(data);
+                    while (!outer.atEnd()) {
+                        outer.readNext();
+                        if (!outer.isStartElement()) continue;
+                        if (outer.name() == QLatin1String("Result")) result = outer.readElementText();
+                        else if (outer.name() == QLatin1String("NumberReturned")) returned = outer.readElementText().toInt();
+                        else if (outer.name() == QLatin1String("TotalMatches")) total = outer.readElementText().toInt();
+                    }
+                    if (returned > 0 && page.start + returned < total)
+                        walk->queue.prepend(Page{page.object, page.path, page.start + returned});
+                    QXmlStreamReader d(result);
+                    bool inItem = false, inContainer = false;
+                    QString object, title, cls, res, art, series, duration;
+                    int season = 0, number = 0;
+                    while (!d.atEnd()) {
+                        d.readNext();
+                        const auto n = d.name();
+                        if (d.isStartElement()) {
+                            if (n == QLatin1String("container") || n == QLatin1String("item")) {
+                                inContainer = n == QLatin1String("container");
+                                inItem = !inContainer;
+                                object = d.attributes().value(QLatin1String("id")).toString();
+                                title.clear(); cls.clear(); res.clear(); art.clear(); series.clear(); duration.clear();
+                                season = number = 0;
+                            } else if (n == QLatin1String("title")) title = d.readElementText().trimmed();
+                            else if (n == QLatin1String("class")) cls = d.readElementText().trimmed();
+                            else if (n == QLatin1String("albumArtURI") && art.isEmpty()) art = d.readElementText().trimmed();
+                            else if (n == QLatin1String("seriesTitle")) series = d.readElementText().trimmed();
+                            else if (n == QLatin1String("episodeSeason")) season = d.readElementText().toInt();
+                            else if (n == QLatin1String("episodeNumber")) number = d.readElementText().toInt();
+                            else if (n == QLatin1String("res") && res.isEmpty()) {
+                                duration = d.attributes().value(QLatin1String("duration")).toString();
+                                res = d.readElementText().trimmed();
+                            }
+                            continue;
+                        }
+                        if (!d.isEndElement()) continue;
+                        if (n == QLatin1String("container") && inContainer) {
+                            inContainer = false;
+                            static const QStringList skip{"music", "audio", "photos", "photo", "pictures", "images"};
+                            if (object.isEmpty() || walk->seenObjects.contains(object) || skip.contains(title.toLower())) continue;
+                            walk->seenObjects.insert(object);
+                            walk->queue << Page{object, page.path + QStringList{title}, 0};
+                        } else if (n == QLatin1String("item") && inItem) {
+                            inItem = false;
+                            if (!cls.startsWith(QLatin1String("object.item.videoItem")) || res.isEmpty() || walk->seenUrls.contains(res)) continue;
+                            QJsonObject item = number > 0 && !series.isEmpty()
+                                ? QJsonObject{{"kind", "episode"}, {"series", series}, {"season", season}, {"episode", number}, {"title", title}}
+                                : fileItem(page.path, title, false);
+                            if (item.isEmpty()) continue;
+                            walk->seenUrls.insert(res);
+                            item.insert("url", res);
+                            item.insert("item", res);
+                            item.insert("poster", art);
+                            if (!duration.isEmpty()) item.insert("dur", hms(duration));
+                            walk->items.append(item);
+                        }
+                    }
+                } else if (page.object == QLatin1String("0") && page.start == 0) {
+                    walk->failed = true;
+                    walk->queue.clear();
+                    acc->status = errorText(http, data);
+                    qWarning().noquote() << "Your own media: a DLNA server didn't load:" << http;
+                    emit self->changed();
+                }
+                if (!walk->queue.isEmpty() && walk->asked < kMaxFolders) { (*step)(); return; }
+                if (walk->running > 0) return;
+                *step = nullptr;
+                if (!walk->failed) self->publish(*acc, walk->items);
+            });
+        }
+    };
+    (*step)();
 }
 
 // ---- back to the server ------------------------------------------------------------------------

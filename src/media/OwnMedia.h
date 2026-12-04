@@ -13,8 +13,8 @@ class QNetworkReply;
 class QNetworkRequest;
 class VodService;
 
-// Your own media (QML: Media): Plex, Jellyfin and Emby libraries beside the
-// provider's movies and series.
+// Your own media (QML: Media): Plex, Jellyfin and Emby libraries, WebDAV
+// folders and DLNA servers beside the provider's movies and series.
 //
 // Signing in: Plex with a code at plex.tv/link (every server on the account
 // that answers is added); Jellyfin with Quick Connect where the server has it
@@ -27,10 +27,16 @@ class VodService;
 // one of its sources. They play straight from the server (the original file,
 // no transcoding). The server's watched marks and resume points come in when
 // the library loads; what's watched here goes back to the server.
+//
+// WebDAV folders (a name and password if the folder asks; the password is
+// kept like a token) and DLNA servers (found on the home network) are lists
+// of files: movies and episodes are told apart by their names and folders
+// ("Show/Season 1/Show S01E02.mkv", "Film (2020).mkv"), and TMDB gives their
+// pictures. Their watched marks stay in Relay.
 class OwnMedia : public QObject
 {
     Q_OBJECT
-    // [{id, type ("plex", "jellyfin", "emby"), name, movies, episodes, status}]
+    // [{id, type ("plex", "jellyfin", "emby", "webdav", "dlna"), name, movies, episodes, status}]
     Q_PROPERTY(QVariantList accounts READ accounts NOTIFY changed)
     Q_PROPERTY(bool busy READ busy NOTIFY changed)
     Q_PROPERTY(QString status READ status NOTIFY changed)
@@ -39,7 +45,8 @@ class OwnMedia : public QObject
     // server's Quick Connect page).
     Q_PROPERTY(QString code READ code NOTIFY changed)
     Q_PROPERTY(QString codeWhere READ codeWhere NOTIFY changed)
-    // Jellyfin without Quick Connect, or Emby: a name and password are next.
+    // Jellyfin without Quick Connect, Emby, or a WebDAV folder that asks: a
+    // name and password are next.
     Q_PROPERTY(bool needsPassword READ needsPassword NOTIFY changed)
 
 public:
@@ -55,8 +62,10 @@ public:
     bool needsPassword() const { return !m_pending.url.isEmpty() && m_pendingPassword; }
 
     Q_INVOKABLE void signInPlex();
-    // A Jellyfin or Emby server's address.
+    // A Jellyfin or Emby server's address, or a WebDAV folder's ("webdav").
     Q_INVOKABLE void addServer(const QString &type, const QString &address);
+    // DLNA servers on the home network: every one that answers is added.
+    Q_INVOKABLE void findDlna();
     Q_INVOKABLE void signInWithPassword(const QString &user, const QString &password);
     Q_INVOKABLE void cancelSignIn();
     Q_INVOKABLE void remove(const QString &id);
@@ -72,6 +81,12 @@ public:
     QStringList privateWords() const;
 
     static QString plexTvBase();   // RELAY_PLEX_TV_URL overrides (tests)
+
+    // A video file as a movie {kind, title, year} or an episode {kind,
+    // series, season, episode, title}, from its name and the folders it's in
+    // (outermost first). Empty when it isn't a video file (needExtension) or
+    // says nothing (a sample).
+    static QJsonObject fileItem(const QStringList &folders, const QString &name, bool needExtension = true);
 
 signals:
     void changed();
@@ -99,6 +114,10 @@ private:
     void loadLibrary(const QString &id);
     void loadPlex(const Account &a);
     void loadEmby(const Account &a);
+    void loadWebDav(const Account &a);
+    void loadDlna(const Account &a);
+    void checkFolder(const QString &user, const QString &password);
+    void addDlna(const QUrl &description);
     void publish(const Account &a, const QVector<QJsonObject> &items);
     Account *find(const QString &id);
     void tell(const Ref &ref, double position, double duration, bool watched, bool force);
