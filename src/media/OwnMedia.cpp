@@ -1,5 +1,6 @@
 #include "OwnMedia.h"
 
+#include "SmbShare.h"
 #include "app/Log.h"
 #include "app/SecretStore.h"
 #include "sources/Channel.h"
@@ -18,6 +19,7 @@
 #include <QSet>
 #include <QSettings>
 #include <QSysInfo>
+#include <QtConcurrent>
 #include <QUrl>
 #include <QUrlQuery>
 #include <QUdpSocket>
@@ -40,6 +42,7 @@ QString typeName(const QString &type)
     if (type == QLatin1String("jellyfin")) return QStringLiteral("Jellyfin");
     if (type == QLatin1String("webdav")) return QStringLiteral("WebDAV");
     if (type == QLatin1String("dlna")) return QStringLiteral("DLNA");
+    if (type == QLatin1String("smb")) return QStringLiteral("SMB");
     return QStringLiteral("Emby");
 }
 
@@ -73,7 +76,7 @@ QString errorText(int http, const QByteArray &data)
 }
 
 OwnMedia::OwnMedia(VodService *vod, QObject *parent)
-    : QObject(parent), m_vod(vod), m_net(new QNetworkAccessManager(this))
+    : QObject(parent), m_vod(vod), m_net(new QNetworkAccessManager(this)), m_smb(new SmbShare(this))
 {
     loadAccounts();
     m_refreshTimer.setInterval(kRefreshHours * 3600 * 1000);
@@ -185,6 +188,7 @@ void OwnMedia::remove(const QString &id)
         s.setValue(QStringLiteral("media/order"), order);
         s.remove(QStringLiteral("media/") + id);
         SecretStore::remove(QStringLiteral("media-") + id);
+        m_smb->forget(id);
         for (auto it = m_byUrl.begin(); it != m_byUrl.end();)
             it = it.value().account == id ? m_byUrl.erase(it) : std::next(it);
         m_vod->removeExtraSource(QStringLiteral("media-") + id);
@@ -384,6 +388,15 @@ void OwnMedia::addServer(const QString &type, const QString &addressIn)
 {
     cancelSignIn();
     const int attempt = ++m_signIn;
+    if (type == QLatin1String("smb")) {
+        const SmbShare::Login l = SmbShare::parse(addressIn);
+        if (l.server.isEmpty()) { setStatus(tr("Type the share's address, such as smb://nas/video."), true); return; }
+        m_pending = Account{QString(), type, QString(), SmbShare::address(l), QString(), QString()};
+        m_pending.name = l.path.isEmpty() ? l.share : l.path.section(QLatin1Char('/'), -1);
+        setStatus(tr("Looking for the share…"));
+        checkShare(QString(), QString());
+        return;
+    }
     if (type == QLatin1String("webdav")) {
         m_pending = Account{QString(), type, QString(), address(addressIn), QString(), QString()};
         if (m_pending.url.isEmpty()) return;
@@ -472,6 +485,7 @@ void OwnMedia::signInWithPassword(const QString &user, const QString &password)
     const int attempt = m_signIn;
     setStatus(tr("Signing in…"));
     if (m_pending.type == QLatin1String("webdav")) { checkFolder(user.trimmed(), password); return; }
+    if (m_pending.type == QLatin1String("smb")) { checkShare(user.trimmed(), password); return; }
     call("POST", request(m_pending, QStringLiteral("/Users/AuthenticateByName")),
          QJsonDocument(QJsonObject{{"Username", user.trimmed()}, {"Pw", password}}).toJson(QJsonDocument::Compact),
          [this, attempt](int http, const QByteArray &data) {
@@ -525,6 +539,7 @@ void OwnMedia::loadLibrary(const QString &id)
     if (a->type == QLatin1String("plex")) loadPlex(*a);
     else if (a->type == QLatin1String("webdav")) loadWebDav(*a);
     else if (a->type == QLatin1String("dlna")) loadDlna(*a);
+    else if (a->type == QLatin1String("smb")) loadSmb(*a);
     else loadEmby(*a);
 }
 
@@ -935,6 +950,82 @@ void OwnMedia::loadWebDav(const Account &a)
         }
     };
     (*step)();
+}
+
+namespace {
+SmbShare::Login smbLogin(const QString &url, const QString &user, const QString &password)
+{
+    SmbShare::Login l = SmbShare::parse(url);
+    l.user = user;
+    l.password = password;
+    return l;
+}
+}
+
+// An SMB share: is it there, and does it want a name and password?
+void OwnMedia::checkShare(const QString &user, const QString &password)
+{
+    const int attempt = m_signIn;
+    Account probe = m_pending;
+    probe.user = user;
+    probe.token = password;
+    const SmbShare::Login login = smbLogin(probe.url, user, password);
+    ++m_busy;
+    emit changed();
+    QtConcurrent::run([login] { return SmbShare::list(login, 0); }).then(this, [this, attempt, probe](const SmbShare::Listing &l) {
+        --m_busy;
+        emit changed();
+        if (attempt != m_signIn) return;
+        if (l.needsLogin) {
+            m_pendingPassword = true;
+            setStatus(probe.user.isEmpty() ? tr("Found it. The share asks for a name and password.")
+                                           : tr("That name and password didn't work."), !probe.user.isEmpty());
+            return;
+        }
+        if (!l.error.isEmpty()) {
+            qWarning().noquote() << "Your own media: an SMB share didn't open:" << l.error;
+            cancelSignIn();
+            setStatus(tr("The share didn't open. Check the address, and that the computer or NAS is on."), true);
+            return;
+        }
+        ++m_signIn;
+        m_pending = Account();
+        m_pendingPassword = false;
+        setStatus(tr("Added %1.").arg(probe.name));
+        addAccount(probe);
+    });
+}
+
+void OwnMedia::loadSmb(const Account &a)
+{
+    const SmbShare::Login login = smbLogin(a.url, a.user, a.token);
+    m_smb->setLogin(a.id, login);
+    const QString id = a.id;
+    ++m_busy;
+    emit changed();
+    QtConcurrent::run([login] { return SmbShare::list(login, kMaxFolders); }).then(this, [this, id](const SmbShare::Listing &l) {
+        --m_busy;
+        Account *acc = find(id);
+        if (!acc) { emit changed(); return; }
+        if (!l.error.isEmpty()) {
+            acc->status = l.needsLogin ? tr("The share didn't accept the sign-in.")
+                                       : tr("The share didn't open. Check that the computer or NAS is on.");
+            qWarning().noquote() << "Your own media: an SMB share didn't load:" << l.error;
+            emit changed();
+            return;
+        }
+        QVector<QJsonObject> items;
+        for (const QString &file : l.files) {
+            const QStringList parts = file.split(QLatin1Char('/'), Qt::SkipEmptyParts);
+            if (parts.isEmpty() || parts.last().startsWith(QLatin1Char('.'))) continue;
+            QJsonObject item = fileItem(parts.mid(0, parts.size() - 1), parts.last());
+            if (item.isEmpty()) continue;
+            item.insert("url", m_smb->urlFor(id, file));
+            item.insert("item", file);
+            items.append(item);
+        }
+        publish(*acc, items);
+    });
 }
 
 void OwnMedia::findDlna()

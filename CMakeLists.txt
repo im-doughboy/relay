@@ -95,6 +95,7 @@ add_library(relay_core STATIC
     src/app/Ai.h                   src/app/Ai.cpp
     src/vod/ForYou.h               src/vod/ForYou.cpp
     src/media/OwnMedia.h           src/media/OwnMedia.cpp
+    src/media/SmbShare.h           src/media/SmbShare.cpp
     src/app/OtherPlaylists.h       src/app/OtherPlaylists.cpp
     src/app/Backup.h               src/app/Backup.cpp
     src/app/BackupLock.h           src/app/BackupLock.cpp
@@ -117,9 +118,10 @@ add_library(relay_core STATIC
     src/vod/Previews.h           src/vod/Previews.cpp
 )
 target_include_directories(relay_core PUBLIC src)
+include(cmake/Smb2.cmake)
 target_link_libraries(relay_core PUBLIC
     Qt6::Core Qt6::Gui Qt6::GuiPrivate Qt6::Quick Qt6::Network Qt6::Concurrent Qt6::OpenGL Qt6::Sql
-    ZLIB::ZLIB OpenSSL::Crypto mpv_lib)
+    ZLIB::ZLIB OpenSSL::Crypto mpv_lib smb2)
 # System credential store for the playlist login (SecretStore).
 # The phone remote's page.
 set_source_files_properties(src/web/remote.html PROPERTIES QT_RESOURCE_ALIAS remote.html)

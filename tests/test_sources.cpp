@@ -10,6 +10,7 @@
 #include "app/Ai.h"
 #include "vod/ForYou.h"
 #include "media/OwnMedia.h"
+#include "media/SmbShare.h"
 #include "app/OtherPlaylists.h"
 #include "app/Session.h"
 #include "models/ChannelModel.h"
@@ -5389,6 +5390,83 @@ private slots:
         // DLNA titles have no extension.
         QCOMPARE(QString::fromUtf8(QJsonDocument(OwnMedia::fileItem({"Video"}, "Long Road (2017)", false)).toJson(QJsonDocument::Compact)),
                  movie("Long Road", 2017));
+
+        // SMB addresses, however they're typed.
+        for (const char *a : {"smb://nas/video/Films", "\\\\nas\\video\\Films\\", "nas/video/Films"}) {
+            const SmbShare::Login l = SmbShare::parse(a);
+            QCOMPARE(l.server, QStringLiteral("nas"));
+            QCOMPARE(l.share, QStringLiteral("video"));
+            QCOMPARE(l.path, QStringLiteral("Films"));
+            QCOMPARE(SmbShare::address(l), QStringLiteral("smb://nas/video/Films"));
+        }
+        QVERIFY(SmbShare::parse("smb://nas").server.isEmpty());
+        // Its files are served only with the key, and only for a known share.
+        QSettings().remove("media");
+        SmbShare smb;
+        QVERIFY(smb.urlFor("s1", "Films/a.mkv").isEmpty() == false);
+        smb.setLogin("s1", SmbShare::parse("nas/video"));
+        const QUrl served(smb.urlFor("s1", "Films/Harbor Lights (2020).mkv"));
+        QCOMPARE(served.host(), QStringLiteral("127.0.0.1"));
+        QVERIFY(served.toString(QUrl::FullyEncoded).endsWith("/s1/Films/Harbor%20Lights%20%282020%29.mkv"));
+        QNetworkAccessManager net;
+        auto status = [&](const QUrl &u) {
+            QNetworkReply *r = net.get(QNetworkRequest(u));
+            QSignalSpy finished(r, &QNetworkReply::finished);
+            finished.wait(5000);
+            r->deleteLater();
+            return r->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        };
+        QUrl wrongKey = served;
+        wrongKey.setPath(QStringLiteral("/nokey/s1/Films/x.mkv"));
+        QCOMPARE(status(wrongKey), 404);
+        smb.forget("s1");
+        QCOMPARE(status(served), 404);
+        // Kept between runs, so the catalogue's addresses keep working.
+        {
+            SmbShare again;
+            QCOMPARE(QUrl(again.urlFor("s1", "a.mkv")).path().section('/', 1, 1), served.path().section('/', 1, 1));
+        }
+        QSettings().remove("media");
+    }
+
+    // A real SMB share, when one is given (RELAY_TEST_SMB=server[:port]/share,
+    // RELAY_TEST_SMB_LOGIN=name:password): its files listed, and one read
+    // through Relay from its middle, as the player seeks (a Films/*.mkv over
+    // 1000 bytes; RELAY_TEST_SMB_AT1000: its 16 bytes from 1000, in hex).
+    void own_media_smb_live()
+    {
+        const QString where = qEnvironmentVariable("RELAY_TEST_SMB");
+        if (where.isEmpty()) QSKIP("No test share (RELAY_TEST_SMB)");
+        SmbShare::Login login = SmbShare::parse(where);
+        const QString user = qEnvironmentVariable("RELAY_TEST_SMB_LOGIN");
+        login.user = user.section(':', 0, 0);
+        login.password = user.section(':', 1);
+        SmbShare::Login wrong = login;
+        wrong.password = "not-it";
+        QVERIFY(SmbShare::list(wrong, 0).needsLogin);
+        const SmbShare::Listing l = SmbShare::list(login, 100);
+        QVERIFY2(l.error.isEmpty(), qPrintable(l.error));
+        QVERIFY(!l.files.isEmpty());
+        QString file;
+        for (const QString &f : l.files) if (f.startsWith("Films/") && f.endsWith(".mkv")) file = f;
+        QVERIFY2(!file.isEmpty(), qPrintable(l.files.join(", ")));
+
+        QSettings().remove("media");
+        SmbShare smb;
+        smb.setLogin("live", login);
+        QNetworkAccessManager net;
+        QNetworkRequest req{QUrl(smb.urlFor("live", file))};
+        req.setRawHeader("Range", "bytes=1000-");
+        QNetworkReply *r = net.get(req);
+        QSignalSpy finished(r, &QNetworkReply::finished);
+        QVERIFY(finished.wait(30000));
+        QCOMPARE(r->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), 206);
+        const QByteArray got = r->readAll();
+        const qint64 size = r->rawHeader("Content-Range").split(QLatin1Char('/').toLatin1()).value(1).toLongLong();
+        QCOMPARE(qint64(got.size()), size - 1000);
+        QCOMPARE(got.left(16), QByteArray::fromHex(qgetenv("RELAY_TEST_SMB_AT1000")));
+        r->deleteLater();
+        QSettings().remove("media");
     }
 
     void trakt_ratings()

@@ -11,6 +11,7 @@
 class QNetworkAccessManager;
 class QNetworkReply;
 class QNetworkRequest;
+class SmbShare;
 class VodService;
 
 // Your own media (QML: Media): Plex, Jellyfin and Emby libraries, WebDAV
@@ -28,15 +29,16 @@ class VodService;
 // no transcoding). The server's watched marks and resume points come in when
 // the library loads; what's watched here goes back to the server.
 //
-// WebDAV folders (a name and password if the folder asks; the password is
-// kept like a token) and DLNA servers (found on the home network) are lists
+// WebDAV folders and SMB shares (a name and password if they ask; the
+// password is kept like a token) and DLNA servers (found on the home network)
+// are lists
 // of files: movies and episodes are told apart by their names and folders
 // ("Show/Season 1/Show S01E02.mkv", "Film (2020).mkv"), and TMDB gives their
 // pictures. Their watched marks stay in Relay.
 class OwnMedia : public QObject
 {
     Q_OBJECT
-    // [{id, type ("plex", "jellyfin", "emby", "webdav", "dlna"), name, movies, episodes, status}]
+    // [{id, type ("plex", "jellyfin", "emby", "webdav", "smb", "dlna"), name, movies, episodes, status}]
     Q_PROPERTY(QVariantList accounts READ accounts NOTIFY changed)
     Q_PROPERTY(bool busy READ busy NOTIFY changed)
     Q_PROPERTY(QString status READ status NOTIFY changed)
@@ -45,7 +47,7 @@ class OwnMedia : public QObject
     // server's Quick Connect page).
     Q_PROPERTY(QString code READ code NOTIFY changed)
     Q_PROPERTY(QString codeWhere READ codeWhere NOTIFY changed)
-    // Jellyfin without Quick Connect, Emby, or a WebDAV folder that asks: a
+    // Jellyfin without Quick Connect, Emby, or a WebDAV folder or SMB share that asks: a
     // name and password are next.
     Q_PROPERTY(bool needsPassword READ needsPassword NOTIFY changed)
 
@@ -62,7 +64,8 @@ public:
     bool needsPassword() const { return !m_pending.url.isEmpty() && m_pendingPassword; }
 
     Q_INVOKABLE void signInPlex();
-    // A Jellyfin or Emby server's address, or a WebDAV folder's ("webdav").
+    // A Jellyfin or Emby server's address, a WebDAV folder's ("webdav") or an
+    // SMB share's ("smb": smb://server/share/folder or \server\shareolder).
     Q_INVOKABLE void addServer(const QString &type, const QString &address);
     // DLNA servers on the home network: every one that answers is added.
     Q_INVOKABLE void findDlna();
@@ -117,6 +120,8 @@ private:
     void loadWebDav(const Account &a);
     void loadDlna(const Account &a);
     void checkFolder(const QString &user, const QString &password);
+    void checkShare(const QString &user, const QString &password);
+    void loadSmb(const Account &a);
     void addDlna(const QUrl &description);
     void publish(const Account &a, const QVector<QJsonObject> &items);
     Account *find(const QString &id);
@@ -124,6 +129,7 @@ private:
 
     VodService *m_vod;
     QNetworkAccessManager *m_net;
+    SmbShare *m_smb;
     QVector<Account> m_accounts;
     QHash<QString, Ref> m_byUrl;                 // stream address: its server's item
     QHash<QString, qint64> m_lastTold;           // item: when its position was last sent

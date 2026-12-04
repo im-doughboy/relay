@@ -53,7 +53,8 @@ qt_add_resources(relay "relay_fonts" PREFIX "/fonts" BASE ${RELAY}/packaging/fon
 set_source_files_properties(${RELAY}/packaging/icons/relay.png PROPERTIES QT_RESOURCE_ALIAS relay.png)
 qt_add_resources(relay "relay_icons" PREFIX "/icons" FILES ${RELAY}/packaging/icons/relay.png)
 
-target_link_libraries(relay PRIVATE qsdl
+include(${RELAY}/cmake/Smb2.cmake)
+target_link_libraries(relay PRIVATE qsdl smb2
     Qt6::Core Qt6::Gui Qt6::GuiPrivate Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Network Qt6::Concurrent Qt6::OpenGL Qt6::Sql
     SDL2 luna-service2 glib-2.0 ssl crypto GLESv2 z m dl pthread)
 # The TV's own libstdc++ is older than this compiler's; the package ships ours.

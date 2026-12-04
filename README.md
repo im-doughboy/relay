@@ -801,6 +801,10 @@ here), [FFmpeg](https://ffmpeg.org/legal.html) (GPL as built here), and the
 libraries MSYS2 builds them with. Their source is available from those projects and from
 [MSYS2](https://packages.msys2.org).
 
+SMB shares in Your own media are read with [libsmb2](https://github.com/sahlberg/libsmb2)
+(LGPL 2.1 or later), built into Relay on computers and the TV from the commit named in
+`cmake/Smb2.cmake`.
+
 QR codes for the phone remote are made with Project Nayuki's
 [QR Code generator](https://www.nayuki.io/page/qr-code-generator-library) (MIT license, in
 `src/third_party/qrcodegen`). Game controllers are read with [SDL2](https://www.libsdl.org)
