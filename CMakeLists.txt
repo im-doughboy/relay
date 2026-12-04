@@ -80,6 +80,7 @@ add_library(relay_core STATIC
     src/app/RemoteInput.h         src/app/RemoteInput.cpp
     src/app/Gamepads.h            src/app/Gamepads.cpp
     src/app/PhoneRemote.h         src/app/PhoneRemote.cpp
+    src/app/TvPower.h             src/app/TvPower.cpp
     src/third_party/qrcodegen/qrcodegen.hpp src/third_party/qrcodegen/qrcodegen.cpp
     src/cast/TsSegmenter.h        src/cast/TsSegmenter.cpp
     src/cast/CastRelay.h          src/cast/CastRelay.cpp

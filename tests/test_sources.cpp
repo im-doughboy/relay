@@ -34,6 +34,7 @@
 #include "vod/Trailers.h"
 #include "app/Gamepads.h"
 #include "app/PhoneRemote.h"
+#include "app/TvPower.h"
 #include "app/Report.h"
 #include "app/Subscriptions.h"
 #include "app/Servers.h"
@@ -5454,6 +5455,80 @@ private slots:
     }
 
     // WebDAV and DLNA files: movies and episodes told apart by their names and folders.
+    // TV standby through the TV's remote-control service (a stand-in for it here).
+    void tv_power()
+    {
+        QByteArray f = TvPower::frame("hello");
+        QByteArray got;
+        QCOMPARE(TvPower::takeFrame(f, got), 1);
+        QCOMPARE(got, QByteArray("hello"));
+        QVERIFY(f.isEmpty());
+        QByteArray half = TvPower::frame(QByteArray(300, 'x')).left(100);
+        QCOMPARE(TvPower::takeFrame(half, got), -1);   // not all here yet
+
+        QTcpServer tv;
+        QVERIFY(tv.listen(QHostAddress::LocalHost));
+        QStringList seen;
+        bool refuse = false;
+        QObject::connect(&tv, &QTcpServer::newConnection, &tv, [&] {
+            QTcpSocket *s = tv.nextPendingConnection();
+            auto buf = std::make_shared<QByteArray>();
+            auto up = std::make_shared<bool>(false);
+            QObject::connect(s, &QTcpSocket::readyRead, s, [&, s, buf, up] {
+                *buf += s->readAll();
+                if (!*up) {
+                    const int end = buf->indexOf("\r\n\r\n");
+                    if (end < 0) return;
+                    buf->remove(0, end + 4);
+                    *up = true;
+                    s->write("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n\r\n");
+                }
+                auto say = [s](const QByteArray &json) {
+                    QByteArray out(1, char(0x81));
+                    out.append(char(json.size()));   // short test messages
+                    s->write(out + json);
+                };
+                QByteArray payload;
+                while (TvPower::takeFrame(*buf, payload) == 1) {
+                    const QJsonObject m = QJsonDocument::fromJson(payload).object();
+                    const QJsonObject p = m.value("payload").toObject();
+                    if (m.value("type").toString() == "register") {
+                        seen << (p.contains("client-key") ? "register-with-key" : "register");
+                        QVERIFY(p.value("manifest").toObject().value("permissions").toArray().contains("CONTROL_POWER"));
+                        if (refuse) { say(R"({"type":"error","id":"register","error":"403 cancelled"})"); continue; }
+                        if (!p.contains("client-key")) say(R"({"type":"response","id":"register","payload":{"pairingType":"PROMPT"}})");
+                        say(R"({"type":"registered","id":"register","payload":{"client-key":"K1"}})");
+                    } else if (m.value("uri").toString() == "ssap://system/turnOff") {
+                        seen << "turnOff";
+                        say(R"({"type":"response","id":"off","payload":{"returnValue":true}})");
+                    }
+                }
+            });
+        });
+        SecretStore::remove("tv-power-key");
+        TvPower power;
+        power.setAddress("127.0.0.1", tv.serverPort());
+        QVERIFY(!power.paired());
+        QSignalSpy off(&power, &TvPower::turnedOff), paired(&power, &TvPower::pairingDone);
+        power.turnOff();                         // not paired: nothing asked
+        QCOMPARE(off.count(), 1);
+        QCOMPARE(off[0][0].toBool(), false);
+        power.pair();
+        QTRY_COMPARE(paired.count(), 1);
+        QVERIFY(paired[0][0].toBool());
+        QVERIFY(power.paired());
+        power.turnOff();
+        QTRY_COMPARE(off.count(), 2);
+        QVERIFY(off[1][0].toBool());
+        QCOMPARE(seen, QStringList({"register", "register-with-key", "turnOff"}));
+        // The TV forgot Relay: no standby, and it asks again next time.
+        refuse = true;
+        power.turnOff();
+        QTRY_COMPARE(off.count(), 3);
+        QVERIFY(!off[2][0].toBool());
+        QVERIFY(!power.paired());
+    }
+
     // Shared Continue watching: Trakt's paused list, and what another Relay asks for.
     void shared_continue()
     {

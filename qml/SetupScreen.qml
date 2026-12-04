@@ -1314,6 +1314,21 @@ FocusScope {
                         : Settings.tv ? qsTr("Then: turn off the TV") : qsTr("Then: stop, and the computer sleeps by its own settings")
                     onClicked: Settings.whenNobody = choices[(choices.indexOf(Settings.whenNobody) + 1) % choices.length]
                 }
+                Text {
+                    visible: TvPower.available && Settings.whenNobody === "off"
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: TvPower.status || (TvPower.paired ? qsTr("Relay can turn off the TV.")
+                          : qsTr("To turn off the TV, Relay needs the TV's permission once: the TV asks on screen. Without it, Relay closes instead."))
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall
+                }
+                ActionButton {
+                    visible: TvPower.available && Settings.whenNobody === "off"
+                    enabled: !TvPower.busy
+                    text: TvPower.paired ? qsTr("Forget the TV's permission") : TvPower.busy ? qsTr("Waiting for the TV…") : qsTr("Let Relay turn off the TV")
+                    onClicked: TvPower.paired ? TvPower.forget() : TvPower.pair()
+                }
                 ActionButton {
                     text: qsTr("Waits %1 min for an answer").arg(Settings.stillWatchingMinutes)
                     onClicked: Settings.stillWatchingMinutes = Settings.stillWatchingMinutes >= 15 ? 2 : Settings.stillWatchingMinutes >= 10 ? 15 : Settings.stillWatchingMinutes >= 5 ? 10 : 5

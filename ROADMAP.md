@@ -233,7 +233,8 @@ tests passing, and adds tests for what it brings.
 - 0.7 (decided): failover reaches across playlists. A provider that cuts a stream for its
   connection limit cuts its other copies too, so another playlist is often the only copy that works.
 - 0.8: can Relay put the TV in standby from inside the TV, through the TV's own remote-control
-  service? If not, the screen goes off instead.
+  service? It pairs: the TV asks once and gives Relay a key (accepted on the owner's TV). Standby
+  itself is the "Are you still watching?" box's check.
 - 0.8: will webOS let Relay use the TV's Widevine and PlayReady? Its DRM service loads both for
   Relay (it refuses ClearKey, which Relay decrypts itself). Playing them still needs a real
   channel and its licence server to try; until then Relay says it can't play them yet.

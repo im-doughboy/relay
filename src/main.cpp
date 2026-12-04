@@ -10,6 +10,7 @@
 #include "app/RemoteInput.h"
 #include "app/Gamepads.h"
 #include "app/PhoneRemote.h"
+#include "app/TvPower.h"
 #include "app/Report.h"
 #include "app/Servers.h"
 #include "app/Subscriptions.h"
@@ -416,6 +417,7 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Gamepads", new Gamepads(remote, &app));
     auto *phone = new PhoneRemote(remote, &app);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Phone", phone);
+    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "TvPower", new TvPower(&app));
     // Shared Continue watching: with the other Relays at home (same profile
     // name), and Trakt's paused list.
     phone->setContinueProvider([vod, profiles] {

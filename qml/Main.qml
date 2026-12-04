@@ -1262,6 +1262,10 @@ Window {
         function onSubtitleProblem(message) { extSubs.searching = false; toast.show(message) }
     }
     Connections {
+        target: TvPower
+        function onTurnedOff(ok) { if (!ok) Qt.quit() }
+    }
+    Connections {
         target: Ai
         function onLinesTranslated(tag, lines) {
             if (Math.floor(tag / 100000) !== extSubs.generation) return
@@ -1677,9 +1681,11 @@ Window {
         if (Player.vodActive) win.saveVodProgress()
         if (action === "close") { Qt.quit(); return }
         if (action === "off" && Settings.tv) {
-            // Standby through the TV's own remote-control service isn't in yet:
-            // closing Relay lets the TV's own screen saver and timers take over.
-            Qt.quit(); return
+            // Standby through the TV's own remote-control service (allowed once
+            // in Settings); otherwise Relay closes.
+            if (TvPower.paired) { video.stop(); TvPower.turnOff() }
+            else Qt.quit()
+            return
         }
         // A computer (it sleeps by its own settings), or Leave it: stopped, back on the page.
         if (Player.vodActive) { win.leaveVod(); return }
