@@ -583,6 +583,39 @@ void TraktService::syncNow()
                                      .arg(watched.value(QStringLiteral("episodes")).toList().size());
             emit watchedFetched(watched);
             emit changed();
+            api("GET", QStringLiteral("/sync/playback?extended=full"), {}, [=](int http3, const QByteArray &data3) {
+                if (http3 != 200) { qWarning().noquote() << "Trakt: couldn't fetch paused playback, HTTP" << http3; return; }
+                emit playbackFetched(parsePlayback(QJsonDocument::fromJson(data3).array()));
+            });
         });
     });
+}
+
+QVariantList TraktService::parsePlayback(const QJsonArray &items)
+{
+    QVariantList out;
+    for (const QJsonValue &v : items) {
+        const QJsonObject o = v.toObject();
+        const double percent = o.value(QLatin1String("progress")).toDouble();
+        const qint64 t = QDateTime::fromString(o.value(QLatin1String("paused_at")).toString(), Qt::ISODateWithMs).toMSecsSinceEpoch();
+        if (percent <= 0 || t <= 0) continue;
+        const bool movie = o.value(QLatin1String("type")).toString() == QLatin1String("movie");
+        const QJsonObject item = o.value(QLatin1String(movie ? "movie" : "episode")).toObject();
+        const double dur = item.value(QLatin1String("runtime")).toDouble() * 60;   // minutes
+        if (dur <= 0) continue;   // where in it, in seconds, needs its length
+        QVariantMap e{{QStringLiteral("kind"), movie ? QStringLiteral("movie") : QStringLiteral("episode")},
+                      {QStringLiteral("pos"), qRound(dur * percent / 100)}, {QStringLiteral("dur"), qRound(dur)},
+                      {QStringLiteral("t"), t}, {QStringLiteral("watched"), false}};
+        if (movie) {
+            e.insert(QStringLiteral("title"), item.value(QLatin1String("title")).toString());
+            e.insert(QStringLiteral("year"), QString::number(item.value(QLatin1String("year")).toInt()));
+        } else {
+            e.insert(QStringLiteral("seriesTitle"), o.value(QLatin1String("show")).toObject().value(QLatin1String("title")).toString());
+            e.insert(QStringLiteral("title"), item.value(QLatin1String("title")).toString());
+            e.insert(QStringLiteral("season"), item.value(QLatin1String("season")).toInt());
+            e.insert(QStringLiteral("episode"), item.value(QLatin1String("number")).toInt());
+        }
+        out << e;
+    }
+    return out;
 }

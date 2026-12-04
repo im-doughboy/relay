@@ -24,6 +24,8 @@
 #include "vod/ForYou.h"
 #include "media/OwnMedia.h"
 
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QPointer>
 #include "app/OtherPlaylists.h"
 #include "epg/EpgService.h"
@@ -304,6 +306,7 @@ int main(int argc, char *argv[])
     vod->setAllowedCategoryCheck([profiles, settings](int section, const QString &id) {
         return profiles->vodCategoryAllowed(settings->activeId(), section, id);
     });
+    QObject::connect(profiles, &Profiles::currentChanged, vod, [vod] { vod->forgetShared(); });
     QObject::connect(profiles, &Profiles::currentChanged, &app, [=] {
         library->setProfile(Profiles::fileSuffix(profiles->current()));
         trakt->setProfile(profiles->current());
@@ -413,6 +416,18 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Gamepads", new Gamepads(remote, &app));
     auto *phone = new PhoneRemote(remote, &app);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Phone", phone);
+    // Shared Continue watching: with the other Relays at home (same profile
+    // name), and Trakt's paused list.
+    phone->setContinueProvider([vod, profiles] {
+        return QJsonObject{{QStringLiteral("profile"), profiles->currentName()},
+                           {QStringLiteral("entries"), QJsonArray::fromVariantList(vod->sharedProgress())}};
+    });
+    QObject::connect(vod, &VodService::progressSaved, phone, [phone] { phone->continueChanged(); });
+    QObject::connect(phone, &PhoneRemote::sharedContinue, vod, [vod, profiles](const QString &id, const QJsonObject &shared) {
+        if (shared.value(QLatin1String("profile")).toString() == profiles->currentName())
+            vod->applySharedProgress(shared.value(QLatin1String("entries")).toArray().toVariantList(), QStringLiteral("relay:") + id);
+    });
+    QObject::connect(trakt, &TraktService::playbackFetched, vod, [vod](const QVariantList &entries) { vod->applySharedProgress(entries, QStringLiteral("trakt")); });
     // The phone's Test (setup): sign in with the provider, answer in plain words.
     auto *providerTest = new ProviderTest(&app);
     QObject::connect(phone, &PhoneRemote::testRequested, providerTest, [phone, providerTest](const QVariantMap &p) {

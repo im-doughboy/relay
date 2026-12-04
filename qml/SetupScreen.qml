@@ -1259,6 +1259,17 @@ FocusScope {
                         onClicked: { Settings.setOpenSubtitlesKey(osField.text.trim()); osField.text = "" }
                     }
                 }
+                Text {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: qsTr("Continue watching follows you between the Relays at home: stop a movie on the TV and finish it on the computer, in the profile with the same name. Only titles and where you got to go between them, on your home network. With Trakt connected, where you paused in any app that tells Trakt shows here too.")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall
+                }
+                ActionButton {
+                    text: Phone.shareContinue ? qsTr("Share with Relays at home: on") : qsTr("Share with Relays at home: off")
+                    onClicked: Phone.shareContinue = !Phone.shareContinue
+                }
             }
             Column {
                 width: card.width

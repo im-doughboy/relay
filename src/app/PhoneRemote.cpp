@@ -18,6 +18,10 @@
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTimer>
+#include <QUdpSocket>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QUuid>
 #include <QtDebug>
 
 namespace {
@@ -34,7 +38,8 @@ QByteArray hashOf(const QByteArray &token)
 PhoneRemote::PhoneRemote(RemoteInput *remote, QObject *parent) : QObject(parent), m_remote(remote)
 {
     if (code().isEmpty()) newCode();
-    if (enabled()) start();
+    if (wanted()) start();
+    if (shareContinue()) startSharing();
 }
 
 bool PhoneRemote::enabled() const { return QSettings().value(QStringLiteral("phone/enabled"), false).toBool(); }
@@ -329,6 +334,95 @@ void PhoneRemote::start()
     retry->start();
 }
 
+// ---- shared Continue watching ------------------------------------------------------------------
+
+namespace { constexpr quint16 kSharePort = 8799; }
+
+bool PhoneRemote::shareContinue() const { return QSettings().value(QStringLiteral("phone/shareContinue"), true).toBool(); }
+
+void PhoneRemote::setShareContinue(bool on)
+{
+    if (on == shareContinue()) return;
+    QSettings().setValue(QStringLiteral("phone/shareContinue"), on);
+    if (on) { if (!running()) start(); startSharing(); }
+    else {
+        if (m_udp) { m_udp->close(); m_udp->deleteLater(); m_udp = nullptr; }
+        if (!wanted()) stop();
+    }
+    emit changed();
+}
+
+void PhoneRemote::continueChanged()
+{
+    ++m_shareStamp;
+    if (m_shareSoon && !m_shareSoon->isActive()) m_shareSoon->start();
+}
+
+void PhoneRemote::startSharing()
+{
+    if (m_udp || !shareContinue()) return;
+    if (m_relayId.isEmpty()) {
+        QSettings s;
+        m_relayId = s.value(QStringLiteral("phone/relayId")).toString();
+        if (m_relayId.isEmpty()) {
+            m_relayId = QUuid::createUuid().toString(QUuid::Id128).left(16);
+            s.setValue(QStringLiteral("phone/relayId"), m_relayId);
+        }
+    }
+    if (!m_shareNet) m_shareNet = new QNetworkAccessManager(this);
+    m_udp = new QUdpSocket(this);
+    if (!m_udp->bind(QHostAddress::AnyIPv4, kSharePort, QUdpSocket::ShareAddress | QUdpSocket::ReuseAddressHint))
+        qWarning().noquote() << "Continue watching: can't hear other Relays at home:" << m_udp->errorString();
+    connect(m_udp, &QUdpSocket::readyRead, this, [this] {
+        while (m_udp && m_udp->hasPendingDatagrams()) {
+            QHostAddress from;
+            QByteArray data(int(qMax<qint64>(0, m_udp->pendingDatagramSize())), 0);
+            m_udp->readDatagram(data.data(), data.size(), &from);
+            const QJsonObject o = QJsonDocument::fromJson(data).object();
+            const QString id = o.value(QLatin1String("relay")).toString();
+            const int port = o.value(QLatin1String("port")).toInt(), stamp = o.value(QLatin1String("stamp")).toInt(-1);
+            if (id.isEmpty() || id == m_relayId || port <= 0 || !isLocal(from)) continue;
+            const bool fresh = !m_peerStamps.contains(id);
+            if (!fresh && m_peerStamps.value(id) == stamp) continue;
+            m_peerStamps.insert(id, stamp);
+            if (fresh) m_shareSoon->start();   // a Relay just started: it hears this one too
+            QUrl url;
+            url.setScheme(QStringLiteral("http"));
+            url.setHost(QHostAddress(from.toIPv4Address()).toString());
+            url.setPort(port);
+            url.setPath(QStringLiteral("/continue"));
+            QNetworkRequest req(url);
+            req.setTransferTimeout(8000);
+            QNetworkReply *reply = m_shareNet->get(req);
+            connect(reply, &QNetworkReply::finished, this, [this, reply, id] {
+                reply->deleteLater();
+                const QJsonObject shared = QJsonDocument::fromJson(reply->readAll()).object();
+                if (reply->error() != QNetworkReply::NoError || shared.isEmpty()) { m_peerStamps.remove(id); return; }
+                emit sharedContinue(id, shared);
+            });
+        }
+    });
+    if (!m_shareSoon) {
+        m_shareSoon = new QTimer(this);
+        m_shareSoon->setSingleShot(true);
+        m_shareSoon->setInterval(2000);
+        connect(m_shareSoon, &QTimer::timeout, this, &PhoneRemote::announceShare);
+        auto *every = new QTimer(this);
+        every->setInterval(30000);
+        connect(every, &QTimer::timeout, this, &PhoneRemote::announceShare);
+        every->start();
+    }
+    m_shareSoon->start();
+}
+
+void PhoneRemote::announceShare()
+{
+    if (!m_udp || !running() || !m_continue) return;
+    const QByteArray msg = QJsonDocument(QJsonObject{{QStringLiteral("relay"), m_relayId}, {QStringLiteral("port"), int(port())},
+                                                     {QStringLiteral("stamp"), m_shareStamp}}).toJson(QJsonDocument::Compact);
+    m_udp->writeDatagram(msg, QHostAddress::Broadcast, kSharePort);
+}
+
 void PhoneRemote::announce()
 {
     if (running()) qInfo().noquote() << "Phone remote: on, at" << (url().isEmpty() ? QStringLiteral("port %1").arg(port()) : url());
@@ -535,6 +629,12 @@ void PhoneRemote::onRequest(QTcpSocket *socket, const QByteArray &method, const 
         if (!text.isString()) { reply(socket, 400, "text/plain", "No text."); return; }
         if (!m_remote->setFieldText(text.toString())) { reply(socket, 409, "text/plain", "Nothing to type into."); return; }
         reply(socket, 204, QByteArray(), QByteArray());
+        return;
+    }
+    // Another Relay at home asking where this one's watcher got to.
+    if (method == "GET" && path == QLatin1String("/continue")) {
+        if (!shareContinue() || !m_continue) { reply(socket, 404, "text/plain", "Not shared."); return; }
+        reply(socket, 200, "application/json", QJsonDocument(m_continue()).toJson(QJsonDocument::Compact));
         return;
     }
     if (method == "POST" && path == QLatin1String("/subtitle")) {

@@ -85,6 +85,9 @@ public:
     // Trakt's watched lists -> {"movies": [{title, year}], "episodes": [{title,
     // year, season, episode}]}.
     static QVariantMap parseWatched(const QJsonArray &movies, const QJsonArray &shows);
+    // Trakt's paused playback (/sync/playback?extended=full) as shared
+    // Continue watching entries (VodService::applySharedProgress).
+    static QVariantList parsePlayback(const QJsonArray &items);
 
     static QString apiBase();   // RELAY_TRAKT_URL overrides (tests)
     static QString builtInClientId();
@@ -99,6 +102,8 @@ signals:
     void message(const QString &text);
     // What's watched on Trakt (see parseWatched()).
     void watchedFetched(const QVariantMap &watched);
+    // Where you paused, from any app that tells Trakt (see parsePlayback()).
+    void playbackFetched(const QVariantList &entries);
 
 private:
     void loadAccount();

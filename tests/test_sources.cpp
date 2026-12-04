@@ -4297,6 +4297,7 @@ private slots:
         QCOMPARE(q.value("modules").toString().size(), q.value("size").toInt() * q.value("size").toInt());
 
         QSettings().remove("phone");
+        QSettings().setValue("phone/shareContinue", false);   // shared Continue watching runs the server too
         RemoteInput remote;
         PhoneRemote phone(&remote);
         QVERIFY(!phone.running());   // off until it's turned on
@@ -4352,6 +4353,7 @@ private slots:
     void phone_setup()
     {
         QSettings().remove("phone");
+        QSettings().setValue("phone/shareContinue", false);
         RemoteInput remote;
         PhoneRemote phone(&remote);
         QVERIFY(!phone.running());
@@ -5435,6 +5437,42 @@ private slots:
     }
 
     // WebDAV and DLNA files: movies and episodes told apart by their names and folders.
+    // Shared Continue watching: Trakt's paused list, and what another Relay asks for.
+    void shared_continue()
+    {
+        const QJsonArray paused = QJsonDocument::fromJson(R"([
+            {"progress":25.0,"paused_at":"2026-12-01T20:00:00.000Z","type":"movie","movie":{"title":"Heat","year":1995,"runtime":170}},
+            {"progress":50.0,"paused_at":"2026-12-02T20:00:00.000Z","type":"episode",
+             "episode":{"season":2,"number":3,"title":"Ep","runtime":60},"show":{"title":"Show"}},
+            {"progress":10.0,"paused_at":"2026-12-02T20:00:00.000Z","type":"movie","movie":{"title":"No length","year":2000}}])").array();
+        const QVariantList e = TraktService::parsePlayback(paused);
+        QCOMPARE(e.size(), 2);
+        QCOMPARE(e[0].toMap().value("pos").toInt(), 2550);
+        QCOMPARE(e[0].toMap().value("dur").toInt(), 10200);
+        QCOMPARE(e[0].toMap().value("year").toString(), QString("1995"));
+        QCOMPARE(e[1].toMap().value("seriesTitle").toString(), QString("Show"));
+        QCOMPARE(e[1].toMap().value("season").toInt(), 2);
+        QCOMPARE(e[1].toMap().value("episode").toInt(), 3);
+        QCOMPARE(e[1].toMap().value("pos").toInt(), 1800);
+        QCOMPARE(e[1].toMap().value("t").toLongLong(), QDateTime::fromString("2026-12-02T20:00:00.000Z", Qt::ISODateWithMs).toMSecsSinceEpoch());
+
+        QSettings().remove("phone");
+        RemoteInput remote;
+        PhoneRemote phone(&remote);
+        QVERIFY(phone.shareContinue());
+        QTRY_VERIFY_WITH_TIMEOUT(phone.running(), 12000);   // for the other Relays, even with the phone remote off
+        phone.setContinueProvider([] { return QJsonObject{{"profile", "Main"}, {"entries", QJsonArray{QJsonObject{{"kind", "movie"}, {"title", "Heat"}}}}}; });
+        QNetworkAccessManager net;
+        QNetworkReply *r = net.get(QNetworkRequest(QUrl(QStringLiteral("http://127.0.0.1:%1/continue").arg(phone.port()))));
+        QTRY_VERIFY(r->isFinished());
+        const QJsonObject got = QJsonDocument::fromJson(r->readAll()).object();
+        QCOMPARE(got.value("profile").toString(), QString("Main"));
+        QCOMPARE(got.value("entries").toArray().size(), 1);
+        r->deleteLater();
+        phone.setShareContinue(false);
+        QVERIFY(!phone.running());
+    }
+
     // Subtitle search (OpenSubtitles, with the user's key), and SRT / WebVTT.
     void subtitles()
     {

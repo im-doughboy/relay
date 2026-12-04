@@ -31,6 +31,10 @@ class PhoneRemote : public QObject
     Q_PROPERTY(QStringList urls READ urls NOTIFY changed)        // every address this computer has
     Q_PROPERTY(QString code READ code NOTIFY changed)            // the pairing code
     Q_PROPERTY(int paired READ paired NOTIFY changed)
+    // Shared Continue watching with the other Relays at home (on unless
+    // turned off): GET /continue answers with what the provider gives, and a
+    // broadcast (UDP 8799) tells the others when it changed.
+    Q_PROPERTY(bool shareContinue READ shareContinue WRITE setShareContinue NOTIFY changed)
     Q_PROPERTY(QString nowShowing READ nowShowing WRITE setNowShowing NOTIFY nowShowingChanged)
     // Setup from the phone (before the first playlist): the page runs even with
     // the phone remote off, and setupUrl carries a one-time key that pairs the
@@ -104,8 +108,16 @@ public:
     // Home networks only (private, link-local, loopback).
     static bool isLocal(const QHostAddress &peer);
 
+    bool shareContinue() const;
+    void setShareContinue(bool on);
+    void setContinueProvider(std::function<QJsonObject()> provider) { m_continue = std::move(provider); }
+    // Where something got to changed here: the others hear it within seconds.
+    void continueChanged();
+
 signals:
     void changed();
+    // Another Relay's {profile, entries} (VodService::sharedProgress).
+    void sharedContinue(const QString &relayId, const QJsonObject &shared);
     void nowShowingChanged();
     void phonePaired();
     void providerSubmitted(const QVariantMap &provider);
@@ -129,7 +141,16 @@ private:
     void newCode();
     void newSetupKey();
     bool keyed() const { return m_setup || m_offerBackup || m_offerReport; }   // a QR code can pair a phone
-    bool wanted() const { return enabled() || keyed(); }      // the server runs for any of them
+    bool wanted() const { return enabled() || keyed() || shareContinue(); }      // the server runs for any of them
+    void startSharing();
+    void announceShare();
+    std::function<QJsonObject()> m_continue;
+    class QUdpSocket *m_udp = nullptr;
+    QTimer *m_shareSoon = nullptr;
+    QString m_relayId;
+    int m_shareStamp = 0;
+    QHash<QString, int> m_peerStamps;   // another Relay's id -> the stamp last fetched
+    class QNetworkAccessManager *m_shareNet = nullptr;
     void keyedChanged(bool was);
     bool m_setup = false;
     bool m_offerBackup = false;

@@ -263,6 +263,16 @@ public:
     // A subtitle file on this computer: its cues ([] if it has none).
     Q_INVOKABLE QVariantList readSubtitleFile(const QUrl &file) const;
     void setSubtitleService(const QString &base) { m_openSubtitles = base; }
+
+    // Shared Continue watching. What this Relay's one watching got to lately
+    // (its own, not what came from elsewhere): [{kind, title, year,
+    // seriesTitle, season, episode, pos, dur, t, watched}], newest 200 of 60 days.
+    QVariantList sharedProgress() const;
+    // The same from another Relay at home or Trakt's paused list: each newer
+    // than what's here is matched to this catalogue by title (and year) and
+    // shows in Continue watching. Kept and tried again when the catalogue loads.
+    void applySharedProgress(const QVariantList &entries, const QString &from);
+    void forgetShared() { m_shared.clear(); }   // another profile now
     // Where the skip services are (tests point them at a local server).
     void setSkipServices(const QString &theIntroDb, const QString &introDb) { m_theIntroDb = theIntroDb; m_introDb = introDb; }
     Q_INVOKABLE void forgetProgress(const QString &key);   // remove from Continue watching
@@ -383,6 +393,8 @@ private:
     }
     bool extraShown(const Extra &e) const { return m_combine || e.always; }
     void applyServerMarks();
+    void applyShared();
+    QHash<QString, QVariantList> m_shared;   // by where it came from
     QHash<QString, QVariantList> m_serverMarks;
     QVector<Extra> m_extras;
     QHash<QString, QVector<SourceRef>> m_sourcesOf;   // "movie:<id>" / "series:<id>": where it plays (first: its own details)

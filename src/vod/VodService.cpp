@@ -1894,7 +1894,10 @@ QVariantMap VodService::decorate(QVariantMap d, const QString &kind, const VodIt
     for (int i = 0; i < episodes.size(); ++i) {
         QVariantMap e = episodes[i].toMap();
         const QString ekey = QStringLiteral("episode:") + e.value(QStringLiteral("id")).toString();
-        const QVariantMap p = m_library->vodProgress(ekey);
+        QVariantMap p = m_library->vodProgress(ekey);
+        const QVariantMap shared = m_library->vodProgress(QStringLiteral("episode:~%1:%2:%3").arg(item.id)
+                                                              .arg(e.value(QStringLiteral("season")).toInt()).arg(e.value(QStringLiteral("episode")).toInt()));
+        if (!shared.isEmpty() && shared.value(QStringLiteral("t")).toLongLong() > p.value(QStringLiteral("t")).toLongLong()) p = shared;
         e.insert(QStringLiteral("key"), ekey);
         e.insert(QStringLiteral("pos"), p.value(QStringLiteral("pos")).toDouble());
         e.insert(QStringLiteral("dur"), p.value(QStringLiteral("dur")).toDouble());
@@ -2420,6 +2423,109 @@ void VodService::applyServerMarks()
     }
 }
 
+QVariantList VodService::sharedProgress() const
+{
+    QList<QVariantMap> list;
+    const qint64 since = QDateTime::currentMSecsSinceEpoch() - 60LL * 24 * 3600 * 1000;
+    const auto &all = m_library->allVodProgress();
+    for (auto it = all.cbegin(); it != all.cend(); ++it) {
+        const QVariantMap &p = it.value();
+        if (p.value(QStringLiteral("shared")).toBool() || p.value(QStringLiteral("server")).toBool()
+            || p.value(QStringLiteral("upNext")).toBool() || p.value(QStringLiteral("t")).toLongLong() < since)
+            continue;
+        const QString kind = p.value(QStringLiteral("kind")).toString();
+        if (kind != QLatin1String("movie") && kind != QLatin1String("episode")) continue;
+        QVariantMap e;
+        for (const char *k : {"kind", "title", "year", "seriesTitle", "season", "episode", "pos", "dur", "t", "watched"})
+            if (p.contains(QLatin1String(k))) e.insert(QLatin1String(k), p.value(QLatin1String(k)));
+        list << e;
+    }
+    std::sort(list.begin(), list.end(), [](const QVariantMap &a, const QVariantMap &b) {
+        return a.value(QStringLiteral("t")).toLongLong() > b.value(QStringLiteral("t")).toLongLong();
+    });
+    QVariantList out;
+    for (int i = 0; i < list.size() && i < 200; ++i) out << list[i];
+    return out;
+}
+
+void VodService::applySharedProgress(const QVariantList &entries, const QString &from)
+{
+    m_shared.insert(from, entries);
+    applyShared();
+}
+
+void VodService::applyShared()
+{
+    if (m_shared.isEmpty() || m_isExtra || (m_movies.isEmpty() && m_series.isEmpty())) return;
+    int changed = 0;
+    const auto &all = m_library->allVodProgress();
+    for (const QVariantList &entries : std::as_const(m_shared)) {
+        for (const QVariant &v : entries) {
+            const QVariantMap m = v.toMap();
+            const qint64 t = m.value(QStringLiteral("t")).toLongLong();
+            const double pos = m.value(QStringLiteral("pos")).toDouble(), dur = m.value(QStringLiteral("dur")).toDouble();
+            const bool watched = m.value(QStringLiteral("watched")).toBool();
+            if (t <= 0 || (!watched && pos < 15)) continue;
+            QString key;
+            QVariantMap entry;
+            if (m.value(QStringLiteral("kind")).toString() == QLatin1String("movie")) {
+                const QString want = matchKey(m.value(QStringLiteral("title")).toString());
+                const int year = TmdbClient::clean(m.value(QStringLiteral("title")).toString(), m.value(QStringLiteral("year")).toString()).year.toInt();
+                const VodItem *found = nullptr;
+                for (const VodItem &it : std::as_const(m_movies)) {
+                    if (matchKey(it.title) != want) continue;
+                    const int y = TmdbClient::clean(it.title, it.year).year.toInt();
+                    if (year <= 0 || y <= 0 || qAbs(y - year) <= 1) { found = &it; break; }
+                }
+                if (!found) continue;
+                key = QStringLiteral("movie:") + found->id;
+                if (all.value(key).value(QStringLiteral("t")).toLongLong() >= t) continue;
+                entry = itemMap(*found, QStringLiteral("movie"));
+                entry.remove(QStringLiteral("url"));
+            } else {
+                const QString want = matchKey(m.value(QStringLiteral("seriesTitle")).toString());
+                const int season = m.value(QStringLiteral("season")).toInt(), number = m.value(QStringLiteral("episode")).toInt();
+                if (want.isEmpty() || season <= 0 || number <= 0) continue;
+                const VodItem *found = nullptr;
+                for (const VodItem &it : std::as_const(m_series))
+                    if (matchKey(it.title) == want) { found = &it; break; }
+                if (!found) continue;
+                // Newer here already (this episode, played on this Relay)?
+                bool newer = false;
+                for (auto it = all.cbegin(); it != all.cend() && !newer; ++it) {
+                    const QVariantMap &p = it.value();
+                    newer = p.value(QStringLiteral("seriesId")).toString() == found->id
+                            && p.value(QStringLiteral("season")).toInt() == season && p.value(QStringLiteral("episode")).toInt() == number
+                            && p.value(QStringLiteral("t")).toLongLong() >= t;
+                }
+                if (newer) continue;
+                // Its episodes aren't loaded: kept by season and number, which
+                // the series' page matches to its own episode (decorate).
+                const QString id = QStringLiteral("~%1:%2:%3").arg(found->id).arg(season).arg(number);
+                key = QStringLiteral("episode:") + id;
+                entry = QVariantMap{{QStringLiteral("kind"), QStringLiteral("episode")}, {QStringLiteral("id"), id},
+                                    {QStringLiteral("seriesId"), found->id}, {QStringLiteral("seriesTitle"), found->title},
+                                    {QStringLiteral("seriesPoster"), found->poster}, {QStringLiteral("season"), season},
+                                    {QStringLiteral("episode"), number}, {QStringLiteral("title"), m.value(QStringLiteral("title"))}};
+            }
+            entry.insert(QStringLiteral("pos"), qRound(pos));
+            entry.insert(QStringLiteral("dur"), qRound(dur));
+            entry.insert(QStringLiteral("t"), t);
+            entry.insert(QStringLiteral("watched"), watched);
+            entry.insert(QStringLiteral("shared"), true);
+            m_library->setVodProgress(key, entry);
+            ++changed;
+        }
+    }
+    if (changed > 0) {
+        qInfo().noquote() << QStringLiteral("Continue watching: %1 from other Relays or Trakt").arg(changed);
+        m_items->refreshMarks();
+        rebuildCategories();
+        if (m_category == QLatin1String("continue")) rebuild();
+        emit continueChanged();
+    }
+}
+
 void VodService::clearExtraSources()
 {
     if (m_extras.isEmpty()) return;
@@ -2501,6 +2607,7 @@ bool VodService::merge()
         rebuildCategories();
         rebuild();
         applyServerMarks();
+        applyShared();
         if (std::exchange(m_fillAfterMerge, false)) {
             fillPosters();
             markTraktMovies();

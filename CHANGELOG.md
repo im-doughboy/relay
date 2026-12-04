@@ -57,6 +57,11 @@ under **What's new** when it offers the update. Write it for the people using Re
   subtitle language for the movie or episode playing; press it again for the next one. On a
   computer you can also open an .srt file, and from the phone page send one to Relay (on the TV
   too).
+- **Shared Continue watching:** stop a movie or episode on the TV and it's in Continue watching on
+  the computer (and the other way round) within a minute, at the same point, for the profile with
+  the same name; a finished episode's next one shows on both. Only titles and where you got to go
+  between the Relays, on your home network, with no account. With Trakt connected, where you paused
+  in any app that tells Trakt shows up too. Turn it off in Settings → Movies & series.
 - **AI with your own key** (Settings → AI, optional): connect Claude, ChatGPT or Gemini with an API
   key from the company's developer site, or a model on a computer at home with Ollama. Pick the
   model, try it, and see exactly what was sent last. Your logins, server addresses and stream links
