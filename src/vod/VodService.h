@@ -385,6 +385,7 @@ private:
 
     bool m_loading = false;
     bool m_loaded = false;
+    bool m_wanted = false;   // Movies & series asked for the catalogue (until let go)
     QString m_status, m_error;
 
     QVector<VodItem> m_movies, m_series;

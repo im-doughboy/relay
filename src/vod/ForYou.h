@@ -94,6 +94,7 @@ private:
     void save();
     QString signature() const;
     void start();
+    void startSeeds(const std::shared_ptr<Run> &run);
     void seedsDone(const std::shared_ptr<Run> &run);
     void finish(const std::shared_ptr<Run> &run);
     void askAi(const std::shared_ptr<Run> &run, const QVector<Cand> &shortlist);

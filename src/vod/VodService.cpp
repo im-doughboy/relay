@@ -572,6 +572,7 @@ void VodService::clear()
 
 void VodService::ensureLoaded()
 {
+    m_wanted = true;
     // Other playlists' catalogues only show when combined.
     for (const Extra &e : std::as_const(m_extras)) if (extraShown(e)) e.svc->ensureLoaded();
     if (m_mode == Mode::None || m_loaded || m_loading) return;
@@ -581,6 +582,7 @@ void VodService::ensureLoaded()
 void VodService::release()
 {
     for (const Extra &e : std::as_const(m_extras)) e.svc->release();
+    m_wanted = false;
     if (!m_loaded && !m_loading) return;
     qInfo().noquote() << "VOD: letting go of the catalogue until Movies & series opens again";
     ++m_generation;   // a load still on its way is dropped
@@ -1964,7 +1966,9 @@ void VodService::addExtraSource(const QString &playlistId, const QString &name, 
             emit detailsFailed(kind, QLatin1Char('@') + m_extras.value(index).playlistId + QLatin1Char(':') + id, message);
     });
     qInfo().noquote() << "VOD: adding the movies and series of" << name;
-    if ((m_combine || always) && (m_loaded || m_loading || m_mode == Mode::None)) svc->ensureLoaded();
+    // Only once Movies & series wants it: not at start, before this
+    // playlist's own source is even set.
+    if ((m_combine || always) && (m_loaded || m_loading || m_wanted)) svc->ensureLoaded();
 }
 
 void VodService::removeExtraSource(const QString &playlistId)

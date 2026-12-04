@@ -14,6 +14,7 @@
 #include <QPointer>
 #include <QSaveFile>
 #include <QUrlQuery>
+#include <QtConcurrent>
 #include <QtDebug>
 
 #include <algorithm>
@@ -226,19 +227,36 @@ void ForYou::start()
     run->generation = ++m_generation;
     setBusy(true);
 
-    // The catalogue, without what's locked or outside a kids profile.
+    // The catalogue, without what's locked or outside a kids profile,
+    // indexed by title away from the screen: tens of thousands of titles
+    // take seconds on a TV.
+    QVector<VodItem> shown[2];
     for (int section = 0; section < 2; ++section) {
-        const QString kind = section == 0 ? QStringLiteral("movie") : QStringLiteral("series");
-        for (const VodItem &it : m_vod->catalogue(section)) {
-            if (m_vod->hiddenItem(section, it)) continue;
-            const TmdbClient::Query q = TmdbClient::clean(it.title, it.year);
-            const QString f = fold(q.title);
-            if (f.isEmpty()) continue;
-            if (section == 0) run->movieIndex[f].append({q.year, it.id});
-            else if (!run->seriesIndex.contains(f)) run->seriesIndex.insert(f, it.id);
-            run->categoryOf.insert(kind + QLatin1Char(':') + it.id, it.categoryId);
-        }
+        const QVector<VodItem> all = m_vod->catalogue(section);
+        shown[section].reserve(all.size());
+        for (const VodItem &it : all)
+            if (!m_vod->hiddenItem(section, it)) shown[section].append(it);
     }
+    QPointer<ForYou> self(this);
+    QtConcurrent::run([run, movies = shown[0], series = shown[1]] {
+        for (int section = 0; section < 2; ++section) {
+            const QString kind = section == 0 ? QStringLiteral("movie") : QStringLiteral("series");
+            for (const VodItem &it : section == 0 ? movies : series) {
+                const TmdbClient::Query q = TmdbClient::clean(it.title, it.year);
+                const QString f = fold(q.title);
+                if (f.isEmpty()) continue;
+                if (section == 0) run->movieIndex[f].append({q.year, it.id});
+                else if (!run->seriesIndex.contains(f)) run->seriesIndex.insert(f, it.id);
+                run->categoryOf.insert(kind + QLatin1Char(':') + it.id, it.categoryId);
+            }
+        }
+    }).then(this, [self, run] {
+        if (self && run->generation == self->m_generation) self->startSeeds(run);
+    });
+}
+
+void ForYou::startSeeds(const std::shared_ptr<Run> &run)
+{
 
     // The seeds: loved, liked and finished titles, recent ones counting most.
     const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
