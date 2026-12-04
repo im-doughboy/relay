@@ -34,14 +34,18 @@ else()
     if(PkgConfig_FOUND)
         pkg_check_modules(MPV QUIET IMPORTED_TARGET mpv)
     endif()
-    if(TARGET PkgConfig::MPV)
+    # pkg-config can also half-succeed: mpv is found, but its library is left
+    # out over a dependency it can't see (Homebrew hides its own libarchive,
+    # since macOS has one), and the link fails much later. So its answer only
+    # counts with the library in it.
+    if(TARGET PkgConfig::MPV AND MPV_LINK_LIBRARIES)
         target_link_libraries(mpv_lib INTERFACE PkgConfig::MPV)
     else()
         # pkg-config can turn mpv down over a dependency only static builds
         # need (MSYS2's LuaJIT standing in for Lua 5.1, say); Relay links the
         # shared libmpv, so its header and library are enough.
-        find_path(MPV_INCLUDE_DIR mpv/client.h)
-        find_library(MPV_LIBRARY NAMES mpv libmpv mpv-2 libmpv-2)
+        find_path(MPV_INCLUDE_DIR mpv/client.h HINTS ${MPV_INCLUDEDIR})
+        find_library(MPV_LIBRARY NAMES mpv libmpv mpv-2 libmpv-2 HINTS ${MPV_LIBDIR})
         if(NOT MPV_INCLUDE_DIR OR NOT MPV_LIBRARY)
             message(FATAL_ERROR "libmpv wasn't found. Install it (MSYS2: mingw-w64-ucrt-x86_64-mpv, "
                                 "Homebrew: mpv, Debian/Ubuntu: libmpv-dev) or set MPV_DIR.")
