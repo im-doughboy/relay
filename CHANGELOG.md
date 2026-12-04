@@ -41,7 +41,8 @@ under **What's new** when it offers the update. Write it for the people using Re
   it next.
 - **Fixed:** on the TV, Relay could freeze for up to 20 seconds after Movies & series loaded,
   while posters filled in and Trakt's watched marks were matched, more so with a large catalogue or
-  a kids profile.
+  a kids profile. Starting Relay is quicker too, and the short pauses while browsing as posters
+  arrived are gone: TMDB's saved answers are read and saved in the background.
 
 ## 0.7.0
 

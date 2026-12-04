@@ -14,6 +14,7 @@
 #include <QPointer>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QtConcurrent>
 #include <QtDebug>
 
 #include <limits>
@@ -106,17 +107,21 @@ TmdbClient::TmdbClient(const QString &cacheDir, QObject *parent)
     if (m_language == QLatin1String("C")) m_language = QStringLiteral("en-US");
     QDir().mkpath(cacheDir);
     m_cacheFile = cacheDir + QStringLiteral("/tmdb-") + m_language + QStringLiteral(".json");
-    QFile f(m_cacheFile);
-    if (f.open(QIODevice::ReadOnly)) {
+    m_load = QtConcurrent::run([file = m_cacheFile] {
+        QHash<QString, QJsonObject> cache;
+        QFile f(file);
+        if (!f.open(QIODevice::ReadOnly)) return cache;
         const QJsonObject all = QJsonDocument::fromJson(f.readAll()).object();
         const qint64 now = QDateTime::currentSecsSinceEpoch();
         for (auto it = all.begin(); it != all.end(); ++it) {
             const QJsonObject o = it.value().toObject();
             const qint64 age = now - qint64(o.value(QLatin1String("t")).toDouble());
             const bool missing = o.value(QLatin1String("none")).toBool();
-            if (age < (missing ? kMissingDays : kFoundDays) * 86400) m_cache.insert(it.key(), o);
+            if (age < (missing ? kMissingDays : kFoundDays) * 86400) cache.insert(it.key(), o);
         }
-    }
+        return cache;
+    });
+    m_load.then(this, [this](const QHash<QString, QJsonObject> &) { ensureCache(); });
     m_saveTimer.setSingleShot(true);
     m_saveTimer.setInterval(4000);
     connect(&m_saveTimer, &QTimer::timeout, this, &TmdbClient::save);
@@ -124,7 +129,18 @@ TmdbClient::TmdbClient(const QString &cacheDir, QObject *parent)
 
 TmdbClient::~TmdbClient()
 {
+    m_saving.waitForFinished();
     if (m_saveTimer.isActive()) save();
+    m_saving.waitForFinished();
+}
+
+void TmdbClient::ensureCache()
+{
+    if (m_cacheReady) return;
+    m_cacheReady = true;
+    QHash<QString, QJsonObject> saved = m_load.result();   // waits only if it isn't read yet
+    for (auto it = m_cache.constBegin(); it != m_cache.constEnd(); ++it) saved.insert(it.key(), it.value());   // newer
+    m_cache = std::move(saved);
 }
 
 QString TmdbClient::apiBase()
@@ -293,8 +309,9 @@ void TmdbClient::pump()
     }
 }
 
-QJsonObject TmdbClient::cached(const QString &key, bool *found) const
+QJsonObject TmdbClient::cached(const QString &key, bool *found)
 {
+    ensureCache();
     const auto it = m_cache.constFind(key);
     *found = it != m_cache.constEnd();
     return *found ? it.value() : QJsonObject();
@@ -316,13 +333,17 @@ void TmdbClient::scheduleSave()
 void TmdbClient::save()
 {
     m_saveTimer.stop();
-    QJsonObject all;
-    for (auto it = m_cache.constBegin(); it != m_cache.constEnd(); ++it) all.insert(it.key(), it.value());
-    QSaveFile f(m_cacheFile);
-    if (f.open(QIODevice::WriteOnly)) {
-        f.write(QJsonDocument(all).toJson(QJsonDocument::Compact));
-        f.commit();
-    }
+    ensureCache();
+    if (m_saving.isRunning()) { scheduleSave(); return; }   // one write at a time
+    m_saving = QtConcurrent::run([file = m_cacheFile, cache = m_cache] {
+        QJsonObject all;
+        for (auto it = cache.constBegin(); it != cache.constEnd(); ++it) all.insert(it.key(), it.value());
+        QSaveFile f(file);
+        if (f.open(QIODevice::WriteOnly)) {
+            f.write(QJsonDocument(all).toJson(QJsonDocument::Compact));
+            f.commit();
+        }
+    });
 }
 
 QVariantMap TmdbClient::infoFromSearch(const QJsonObject &r, bool tv) const

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QFuture>
 #include <QHash>
 #include <QJsonObject>
 #include <QJsonArray>
@@ -92,7 +93,8 @@ private:
     void get(const QString &path, QUrlQuery query, QObject *context,
              std::function<void(int http, const QJsonObject &)> done);
     void pump();
-    QJsonObject cached(const QString &key, bool *found) const;
+    QJsonObject cached(const QString &key, bool *found);
+    void ensureCache();
     void store(const QString &key, const QJsonObject &value);
     void scheduleSave();
     void save();
@@ -104,6 +106,11 @@ private:
     QString m_language;
     bool m_rejected = false;
     QHash<QString, QJsonObject> m_cache;
+    // The saved answers can be tens of megabytes on a TV: read and written
+    // away from the screen. Until read, a lookup waits for it.
+    QFuture<QHash<QString, QJsonObject>> m_load;
+    bool m_cacheReady = false;
+    QFuture<void> m_saving;
     QHash<QString, QList<std::function<void(const QVariantMap &)>>> m_waiting;   // lookups in flight
     QList<Pending> m_queue;
     int m_running = 0;
