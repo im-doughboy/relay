@@ -38,6 +38,9 @@ class AppSettings : public QObject
     Q_PROPERTY(QString subtitleLanguage READ subtitleLanguage WRITE setSubtitleLanguage NOTIFY optionsChanged)
     Q_PROPERTY(bool hardwareDecoding READ hardwareDecoding WRITE setHardwareDecoding NOTIFY optionsChanged)
     Q_PROPERTY(int audioDelayMs READ audioDelayMs WRITE setAudioDelayMs NOTIFY optionsChanged)
+    // Voices over music: 0 off, 1 low, 2 high; night mode evens out loud scenes.
+    Q_PROPERTY(int dialogueBoost READ dialogueBoost WRITE setDialogueBoost NOTIFY optionsChanged)
+    Q_PROPERTY(bool nightMode READ nightMode WRITE setNightMode NOTIFY optionsChanged)
     // Guide and playlist upkeep (global): hours between updates (playlist: 0 =
     // only when Relay starts) and how many days of listings to keep ahead.
     Q_PROPERTY(int guideRefreshHours READ guideRefreshHours WRITE setGuideRefreshHours NOTIFY optionsChanged)
@@ -160,6 +163,10 @@ public:
     void setHardwareDecoding(bool v);
     int audioDelayMs() const;
     void setAudioDelayMs(int v);
+    int dialogueBoost() const;
+    void setDialogueBoost(int v);
+    bool nightMode() const;
+    void setNightMode(bool v);
     int guideRefreshHours() const;
     void setGuideRefreshHours(int v);
     int guideDaysAhead() const;

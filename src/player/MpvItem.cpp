@@ -696,6 +696,46 @@ void MpvItem::setAudioDelayMs(int ms)
     emit pictureChanged();
 }
 
+QString MpvItem::audioFilterChain(int dialogueBoost, bool nightMode)
+{
+    QStringList parts;
+    // Voices sit in the centre: dialoguenhance lifts what both sides share
+    // (from a stereo mix, so surround is mixed down first).
+    if (dialogueBoost > 0)
+        parts << QStringLiteral("aformat=channel_layouts=stereo,dialoguenhance=enhance=%1:voice=2")
+                     .arg(dialogueBoost >= 2 ? QStringLiteral("2.5") : QStringLiteral("1.2"));
+    // Loud scenes pressed down, quiet ones lifted.
+    if (nightMode)
+        parts << QStringLiteral("acompressor=threshold=0.0625:ratio=4:attack=10:release=250:makeup=2.5");
+    if (parts.isEmpty()) return QString();
+    parts << QStringLiteral("alimiter=limit=0.95:level=0");   // no clipping
+    return QStringLiteral("lavfi=[%1]").arg(parts.join(QLatin1Char(',')));
+}
+
+void MpvItem::applyAudioFilters()
+{
+    if (!m_core->mpv) return;
+    const QByteArray af = audioFilterChain(m_dialogueBoost, m_nightMode).toUtf8();
+    mpv_set_property_string(m_core->mpv, "af", af.constData());
+}
+
+void MpvItem::setDialogueBoost(int level)
+{
+    level = qBound(0, level, 2);
+    if (level == m_dialogueBoost) return;
+    m_dialogueBoost = level;
+    applyAudioFilters();
+    emit pictureChanged();
+}
+
+void MpvItem::setNightMode(bool on)
+{
+    if (on == m_nightMode) return;
+    m_nightMode = on;
+    applyAudioFilters();
+    emit pictureChanged();
+}
+
 void MpvItem::setSpeed(double speed)
 {
     speed = qBound(0.25, speed, 3.0);

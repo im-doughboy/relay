@@ -81,6 +81,7 @@ FocusScope {
         refreshLater.restart()
         return next < 0 ? qsTr("Subtitles off") : qsTr("Subtitles: %1").arg(list[next].label)
     }
+    readonly property var boostLevels: [qsTr("Off"), qsTr("Low"), qsTr("High")]
     function delayText(ms) {
         return ms === 0 ? qsTr("None") : ms > 0 ? qsTr("Sound %1 ms later").arg(ms) : qsTr("Sound %1 ms earlier").arg(-ms)
     }
@@ -101,6 +102,11 @@ FocusScope {
             { id: "deint", label: qsTr("Deinterlacing"),
               value: (deinterlaceModes.find(x => x.value === Settings.deinterlace) || deinterlaceModes[0]).label },
         ]
+        if (video.audioFilters) {
+            list.splice(3, 0,
+                { id: "voice", label: qsTr("Dialogue boost"), value: boostLevels[Settings.dialogueBoost] },
+                { id: "night", label: qsTr("Night mode"), value: Settings.nightMode ? qsTr("On") : qsTr("Off") })
+        }
         if (movie)
             list.push({ id: "speed", label: qsTr("Speed"), value: video.speed === 1 ? qsTr("Normal") : video.speed + "×" })
         list.push({ id: "sleep", label: qsTr("Sleep timer"),
@@ -113,6 +119,8 @@ FocusScope {
         case "shape": nextShape(dir); break
         case "audio": nextAudio(dir); break
         case "delay": Settings.audioDelayMs = Settings.audioDelayMs + dir * 50; break
+        case "voice": Settings.dialogueBoost = (Settings.dialogueBoost + dir + 3) % 3; break
+        case "night": Settings.nightMode = !Settings.nightMode; break
         case "sub": nextSub(dir); break
         case "deint": Settings.deinterlace = step(deinterlaceModes, Settings.deinterlace, dir, "value").value; break
         case "speed": video.speed = step(speeds, video.speed, dir); break

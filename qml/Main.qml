@@ -319,6 +319,8 @@ Window {
         preferredAudio: Settings.audioLanguage
         preferredSubtitles: Settings.subtitleLanguage
         audioDelayMs: Settings.audioDelayMs
+        dialogueBoost: Settings.dialogueBoost
+        nightMode: Settings.nightMode
         defaultUserAgent: Settings.userAgent
         onPlaybackError: (message) => {
             // No answer at all: perhaps the provider's address is down (its backups: Servers).

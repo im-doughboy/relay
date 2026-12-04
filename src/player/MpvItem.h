@@ -60,6 +60,10 @@ class MpvItem : public QQuickFramebufferObject
     // The TV's player has it (multi-view's other tiles, decoded by Relay); on a computer mpv does everything.
     Q_PROPERTY(bool software MEMBER m_software NOTIFY softwareChanged)
     Q_PROPERTY(int audioDelayMs READ audioDelayMs WRITE setAudioDelayMs NOTIFY pictureChanged)
+    // Dialogue boost (0 off, 1 low, 2 high) and night mode, through mpv's audio filters.
+    Q_PROPERTY(bool audioFilters READ audioFilters CONSTANT)
+    Q_PROPERTY(int dialogueBoost READ dialogueBoost WRITE setDialogueBoost NOTIFY pictureChanged)
+    Q_PROPERTY(bool nightMode READ nightMode WRITE setNightMode NOTIFY pictureChanged)
     Q_PROPERTY(double speed READ speed WRITE setSpeed NOTIFY speedChanged)
     // Settings: the languages to start in ("" = what the video says; a code
     // like "en"; subtitles also "off"). A choice made while watching wins.
@@ -133,6 +137,13 @@ public:
     void setHardwareDecoding(bool on);
     int audioDelayMs() const { return m_audioDelayMs; }
     void setAudioDelayMs(int ms);
+    bool audioFilters() const { return true; }
+    int dialogueBoost() const { return m_dialogueBoost; }
+    void setDialogueBoost(int level);
+    bool nightMode() const { return m_nightMode; }
+    void setNightMode(bool on);
+    // The "af" chain for these (empty for neither); never louder than just below full scale.
+    static QString audioFilterChain(int dialogueBoost, bool nightMode);
     double speed() const { return m_speed; }
     void setSpeed(double speed);
     QString preferredAudio() const { return m_prefAudio; }
@@ -213,6 +224,9 @@ private:
     QString hwdecMode() const;
     void hardwareDecoderFailed();
     int m_audioDelayMs = 0;
+    int m_dialogueBoost = 0;
+    bool m_nightMode = false;
+    void applyAudioFilters();
     double m_speed = 1;
     QString m_defaultUserAgent;
     QString m_lastError;   // last mpv error log line, shown with failures

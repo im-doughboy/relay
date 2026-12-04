@@ -44,6 +44,10 @@ under **What's new** when it offers the update. Write it for the people using Re
   and ClearKey keys now play on the computer and the TV. Relay uses only the keys the playlist
   gives; it never fetches any. Channels protected with Widevine or PlayReady say so instead of
   failing silently.
+- **Dialogue boost and night mode** (on a computer, in the player's options): **Dialogue boost**
+  lifts voices over music and effects (Low or High), and **Night mode** evens out loud scenes so you
+  can keep the volume down. Neither ever pushes the sound into clipping. On the TV, its own sound
+  settings have voice options of their own.
 - **AI with your own key** (Settings → AI, optional): connect Claude, ChatGPT or Gemini with an API
   key from the company's developer site, or a model on a computer at home with Ollama. Pick the
   model, try it, and see exactly what was sent last. Your logins, server addresses and stream links

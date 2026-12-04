@@ -46,6 +46,10 @@ class TvVideo : public QQuickItem
     Q_PROPERTY(QString deinterlace READ deinterlace WRITE setDeinterlace NOTIFY pictureChanged)
     Q_PROPERTY(bool hardwareDecoding READ hardwareDecoding WRITE setHardwareDecoding NOTIFY pictureChanged)
     Q_PROPERTY(int audioDelayMs READ audioDelayMs WRITE setAudioDelayMs NOTIFY pictureChanged)
+    // The TV's own player has no audio filters (its sound settings have their own voice options).
+    Q_PROPERTY(bool audioFilters READ audioFilters CONSTANT)
+    Q_PROPERTY(int dialogueBoost MEMBER m_dialogueBoost NOTIFY pictureChanged)
+    Q_PROPERTY(bool nightMode MEMBER m_nightMode NOTIFY pictureChanged)
     Q_PROPERTY(double speed READ speed WRITE setSpeed NOTIFY speedChanged)
     Q_PROPERTY(QString preferredAudio READ preferredAudio WRITE setPreferredAudio NOTIFY pictureChanged)
     Q_PROPERTY(QString preferredSubtitles READ preferredSubtitles WRITE setPreferredSubtitles NOTIFY pictureChanged)
@@ -108,6 +112,7 @@ public:
     void setHardwareDecoding(bool) {}
     int audioDelayMs() const { return m_audioDelayMs; }
     void setAudioDelayMs(int ms);
+    bool audioFilters() const { return false; }
     double speed() const { return m_speed; }
     void setSpeed(double speed);
     QString preferredAudio() const { return m_prefAudio; }
@@ -199,6 +204,8 @@ private:
     QString m_shape = QStringLiteral("auto");
     QString m_deinterlace = QStringLiteral("auto");
     int m_audioDelayMs = 0;
+    int m_dialogueBoost = 0;
+    bool m_nightMode = false;
     double m_speed = 1;
     QString m_prefAudio, m_prefSubs;
     QString m_defaultUserAgent;

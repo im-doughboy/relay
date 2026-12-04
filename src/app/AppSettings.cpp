@@ -409,6 +409,8 @@ RELAY_OPTION(OptString, audioLanguage, setAudioLanguage, "player/audioLanguage",
 RELAY_OPTION(OptString, subtitleLanguage, setSubtitleLanguage, "player/subtitleLanguage", QString(), toString, v.trimmed().toLower())
 RELAY_OPTION(bool, hardwareDecoding, setHardwareDecoding, "player/hardwareDecoding", true, toBool, v)
 RELAY_OPTION(int, audioDelayMs, setAudioDelayMs, "player/audioDelayMs", 0, toInt, qBound(-2000, v, 2000))
+RELAY_OPTION(int, dialogueBoost, setDialogueBoost, "player/dialogueBoost", 0, toInt, qBound(0, v, 2))
+RELAY_OPTION(bool, nightMode, setNightMode, "player/nightMode", false, toBool, v)
 RELAY_OPTION(int, guideRefreshHours, setGuideRefreshHours, "guide/refreshHours", 12, toInt, qBound(1, v, 168))
 RELAY_OPTION(int, guideDaysAhead, setGuideDaysAhead, "guide/daysAhead", 8, toInt, qBound(1, v, 14))
 RELAY_OPTION(int, playlistRefreshHours, setPlaylistRefreshHours, "playlists/refreshHours", 24, toInt, qBound(0, v, 168))
