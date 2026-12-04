@@ -124,7 +124,7 @@ Done when (0.9 starts when every box is ticked):
 - [ ] Nobody answering "Are you still watching?" for 5 minutes turns the TV off (or its screen, or closes Relay), and the sleep timer does the same.
 - [ ] A thumbs up shows on Trakt as a rating.
 - [ ] For you on a new profile with Trakt connected shows named rows with reasons and **Off your usual path**, only with titles the playlists have, and works with no AI connected.
-- [ ] With AI connected, nothing sent holds a login, server address or stream link, and every title it suggests is in the catalogue.
+- [x] With AI connected, nothing sent holds a login, server address or stream link, and every title it suggests is in the catalogue.
 - [ ] A Plex, a Jellyfin and an Emby library play beside the provider's, and watched marks match the server's both ways.
 - [ ] A ClearKey channel plays on the PC and the TV.
 
