@@ -2,6 +2,7 @@
 
 #include "TvLuna.h"
 #include "cast/CastRelay.h"
+#include "sources/ProtectedStream.h"
 
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_webOS.h>
@@ -118,7 +119,21 @@ void TvPlayer::load(QObject *owner, const QString &url, const QString &userAgent
     if (!ls) { emit failed(tr("Relay couldn't reach the TV's player.")); return; }
     if (!ensureWindow()) { emit failed(tr("The TV gave Relay no video window.")); return; }
 
-    const bool hls = QUrl(url).path().endsWith(QLatin1String(".m3u8"), Qt::CaseInsensitive);
+    // A protected channel: ClearKey ones are decrypted by Relay (FFmpeg) and
+    // reach the TV's player as MPEG-TS; others it can't play yet.
+    const ProtectedStream::Parts protectedParts = ProtectedStream::split(url);
+    if (!protectedParts.drm.isEmpty()) {
+        emit failed(protectedParts.drm == QLatin1String("clearkey")
+                        ? tr("This channel is protected, and the playlist doesn't give its keys.")
+                        : tr("This channel is protected with %1, which Relay can't play yet.")
+                              .arg(protectedParts.drm == QLatin1String("widevine") ? QStringLiteral("Widevine") : QStringLiteral("PlayReady")));
+        return;
+    }
+    const bool clearKey = !protectedParts.clearKeys.isEmpty();
+    if (clearKey && !CastRelay::canRemux()) { emit failed(tr("This channel is protected, and this Relay can't decrypt it.")); return; }
+    if (clearKey) direct = false;
+
+    const bool hls = !clearKey && QUrl(url).path().endsWith(QLatin1String(".m3u8"), Qt::CaseInsensitive);
     QJsonObject option{{QStringLiteral("appId"), appId()}, {QStringLiteral("windowId"), m_windowId}};
     QString uri;
     if (direct) {
@@ -153,7 +168,10 @@ void TvPlayer::load(QObject *owner, const QString &url, const QString &userAgent
         source.url = url;
         source.userAgent = userAgent;
         source.paceLength = paceLength;
-        if (hls) source.contentType = QStringLiteral("application/vnd.apple.mpegurl");
+        if (clearKey) {
+            source.remux = true;   // decrypted and repackaged as one MPEG-TS stream
+            source.contentType = QStringLiteral("video/mp2t");
+        } else if (hls) source.contentType = QStringLiteral("application/vnd.apple.mpegurl");
         else if (!vod) { source.contentType = QStringLiteral("video/mp2t"); source.shareLive = true; }
         m_relayPath = m_relay->add(source);
         if (m_relayPath.isEmpty()) { emit failed(tr("Relay's stream relay didn't start.")); return; }
@@ -169,7 +187,7 @@ void TvPlayer::load(QObject *owner, const QString &url, const QString &userAgent
     const int generation = ++m_generation;
     m_playSent = false;
     m_loadClock.start();
-    qInfo().noquote() << "TV player: loading" << safeAddress(url) << (vod ? "(movie or episode)" : hls ? "(live, HLS)" : "(live)")
+    qInfo().noquote() << "TV player: loading" << safeAddress(protectedParts.url) << (clearKey ? "(protected, decrypted by Relay)" : vod ? "(movie or episode)" : hls ? "(live, HLS)" : "(live)")
                       << (direct ? "directly" : "through the relay");
     LSError err;
     LSErrorInit(&err);

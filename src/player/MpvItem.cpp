@@ -1,5 +1,7 @@
 #include "MpvItem.h"
 
+#include "sources/ProtectedStream.h"
+
 #include "app/Languages.h"
 
 #include "sources/PortalClient.h"
@@ -975,7 +977,23 @@ void MpvItem::startFile(const QString &address)
 {
     mpv_handle *mpv = m_core->mpv;
     if (!mpv) return;
-    const QByteArray u = address.toUtf8();
+    // A protected channel: ClearKey keys from the playlist go to FFmpeg
+    // (DASH, and CENC MP4); keys Relay doesn't have can't play here.
+    const ProtectedStream::Parts parts = ProtectedStream::split(address);
+    if (!parts.drm.isEmpty()) {
+        m_lastError = parts.drm == QLatin1String("clearkey")
+            ? tr("This channel is protected, and the playlist doesn't give its keys.")
+            : tr("This channel is protected with %1, which Relay can't play on a computer.")
+                  .arg(parts.drm == QLatin1String("widevine") ? QStringLiteral("Widevine") : QStringLiteral("PlayReady"));
+        qWarning().noquote() << "Playback: a protected channel (" + parts.drm + ")";
+        m_attempt = kMaxReconnects;   // no point trying again
+        QMetaObject::invokeMethod(this, [this] { handleStreamEnd(true); }, Qt::QueuedConnection);
+        return;
+    }
+    const QByteArray lavf = parts.clearKeys.isEmpty() ? QByteArray()
+        : "cenc_decryption_keys=" + parts.clearKeys.toLatin1() + ",decryption_keys=" + parts.clearKeys.toLatin1();
+    mpv_set_property_string(mpv, "demuxer-lavf-o", lavf.constData());
+    const QByteArray u = parts.url.toUtf8();
     const char *cmd[] = {"loadfile", u.constData(), "replace", nullptr};
     mpv_command_async(mpv, 0, cmd);
 

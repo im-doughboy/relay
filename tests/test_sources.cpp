@@ -11,6 +11,7 @@
 #include "vod/ForYou.h"
 #include "media/OwnMedia.h"
 #include "media/SmbShare.h"
+#include "sources/ProtectedStream.h"
 #include "app/OtherPlaylists.h"
 #include "app/Session.h"
 #include "models/ChannelModel.h"
@@ -5375,6 +5376,51 @@ private slots:
         QTRY_COMPARE(vod.movieCount(), 2);
         QSettings().remove("media");
         qunsetenv("RELAY_PLEX_TV_URL");
+    }
+
+    // Protected channels: the playlist's Kodi lines, as a marker the player takes off.
+    void protected_channels()
+    {
+        const QString kid = "9eb4050de44b4802932e27d75083e266", key = "166634c675823c235a4a9446fad52e4d";
+        const QByteArray m3u =
+            "#EXTM3U\n"
+            "#EXTINF:-1 group-title=\"News\",Hex\n"
+            "#KODIPROP:inputstream.adaptive.license_type=clearkey\n"
+            "#KODIPROP:inputstream.adaptive.license_key=9EB4050DE44B4802932E27D75083E266:166634c675823c235a4a9446fad52e4d\n"
+            "http://cdn.example/a/manifest.mpd\n"
+            "#KODIPROP:inputstream.adaptive.license_type=org.w3.clearkey\n"
+            "#KODIPROP:inputstream.adaptive.license_key={\"keys\":[{\"kty\":\"oct\",\"k\":\"FmY0xnWCPCNaSpRG-tUuTQ\",\"kid\":\"nrQFDeRLSAKTLifXUIPiZg\"}],\"type\":\"temporary\"}\n"
+            "#EXTINF:-1,Json before EXTINF\n"
+            "http://cdn.example/b/manifest.mpd\n"
+            "#EXTINF:-1,Legacy\n"
+            "#KODIPROP:inputstream.adaptive.drm_legacy=org.w3.clearkey|9eb4050d-e44b-4802-932e-27d75083e266:166634c675823c235a4a9446fad52e4d\n"
+            "http://cdn.example/c/manifest.mpd\n"
+            "#EXTINF:-1,Widevine\n"
+            "#KODIPROP:inputstream.adaptive.license_type=com.widevine.alpha\n"
+            "#KODIPROP:inputstream.adaptive.license_key=https://license.example/wv\n"
+            "http://cdn.example/d/manifest.mpd\n"
+            "#EXTINF:-1,Plain\n"
+            "http://cdn.example/e/stream.m3u8\n";
+        const PlaylistResult r = M3uParser::parse(m3u);
+        QCOMPARE(r.channels.size(), 5);
+        for (int i = 0; i < 3; ++i) {
+            const ProtectedStream::Parts p = ProtectedStream::split(r.channels[i].url);
+            QCOMPARE(p.clearKeys, kid + "=" + key);
+            QVERIFY(p.url.endsWith("/manifest.mpd"));
+            QVERIFY(p.drm.isEmpty());
+        }
+        QCOMPARE(ProtectedStream::split(r.channels[3].url).drm, QStringLiteral("widevine"));
+        QCOMPARE(r.channels[3].url.startsWith("http://cdn.example/d/manifest.mpd#"), true);
+        QCOMPARE(r.channels[4].url, QStringLiteral("http://cdn.example/e/stream.m3u8"));
+        QCOMPARE(ProtectedStream::split(r.channels[4].url).url, r.channels[4].url);
+        // A licence server for ClearKey: not fetched, so not playable here.
+        QCOMPARE(ProtectedStream::split(ProtectedStream::mark("http://x/m.mpd", {{"inputstream.adaptive.license_type", "clearkey"},
+                                                                                 {"inputstream.adaptive.license_key", "https://keys.example/"}})).drm,
+                 QStringLiteral("clearkey"));
+        // Several keys; Kodi 21's drm JSON.
+        QCOMPARE(ProtectedStream::keysFrom(kid + ":" + key + "," + key + ":" + kid), kid + "=" + key + ":" + key + "=" + kid);
+        QCOMPARE(ProtectedStream::keysFrom(QString(R"({"org.w3.clearkey":{"license":{"keyids":{"%1":"%2"}}}})").arg(kid, key)), kid + "=" + key);
+        QVERIFY(ProtectedStream::keysFrom("not-a-key:also-not").isEmpty());
     }
 
     // WebDAV and DLNA files: movies and episodes told apart by their names and folders.

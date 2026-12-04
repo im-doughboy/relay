@@ -1,6 +1,7 @@
 #include "Remuxer.h"
 
 #include "app/Languages.h"
+#include "sources/ProtectedStream.h"
 
 #include <QMetaObject>
 #include <QtDebug>
@@ -50,7 +51,19 @@ int openInput(AVFormatContext **ic, const QString &url, const QString &userAgent
     av_dict_set(&opts, "reconnect_on_network_error", "1", 0);
     av_dict_set(&opts, "reconnect_delay_max", "10", 0);
     av_dict_set(&opts, "rw_timeout", "20000000", 0);   // 20 s without data: give up
-    const int r = avformat_open_input(ic, url.toUtf8().constData(), nullptr, &opts);
+    // A protected (ClearKey) channel: its keys, for DASH and CENC MP4. Older
+    // FFmpeg (7.1 on the TV) takes one key for DASH: the first.
+    const ProtectedStream::Parts parts = ProtectedStream::split(url);
+    if (!parts.drm.isEmpty()) return AVERROR(EACCES);
+    if (!parts.clearKeys.isEmpty()) {
+        const QByteArray all = parts.clearKeys.toLatin1();
+        const QByteArray first = all.split(':').value(0).split('=').value(1);
+        av_dict_set(&opts, "cenc_decryption_keys", all.constData(), 0);
+        av_dict_set(&opts, "cenc_decryption_key", first.constData(), 0);
+        av_dict_set(&opts, "decryption_keys", all.constData(), 0);
+        av_dict_set(&opts, "decryption_key", first.constData(), 0);
+    }
+    const int r = avformat_open_input(ic, parts.url.toUtf8().constData(), nullptr, &opts);
     av_dict_free(&opts);
     if (r < 0) return r;
     return avformat_find_stream_info(*ic, nullptr);

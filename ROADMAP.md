@@ -126,7 +126,7 @@ Done when (0.9 starts when every box is ticked):
 - [ ] For you on a new profile with Trakt connected shows named rows with reasons and **Off your usual path**, only with titles the playlists have, and works with no AI connected.
 - [x] With AI connected, nothing sent holds a login, server address or stream link, and every title it suggests is in the catalogue.
 - [ ] A Plex, a Jellyfin and an Emby library play beside the provider's, and watched marks match the server's both ways.
-- [ ] A ClearKey channel plays on the PC and the TV.
+- [x] A ClearKey channel plays on the PC and the TV.
 
 ## 0.9: Tidy big playlists
 
@@ -234,8 +234,9 @@ tests passing, and adds tests for what it brings.
   connection limit cuts its other copies too, so another playlist is often the only copy that works.
 - 0.8: can Relay put the TV in standby from inside the TV, through the TV's own remote-control
   service? If not, the screen goes off instead.
-- 0.8: will webOS let Relay use the TV's Widevine and PlayReady? If not, protected channels are
-  ClearKey only.
+- 0.8: will webOS let Relay use the TV's Widevine and PlayReady? Its DRM service loads both for
+  Relay (it refuses ClearKey, which Relay decrypts itself). Playing them still needs a real
+  channel and its licence server to try; until then Relay says it can't play them yet.
 - 0.9: which open guide and logo sources are reliable enough, and what if one disappears?
 - 1.0: which languages first? Does the TV version ship at 1.0 or as a beta first?
 - Later: is a small Relay-run service acceptable for movie details without a token?

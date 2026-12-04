@@ -40,6 +40,10 @@ under **What's new** when it offers the update. Write it for the people using Re
   work too, on the TV as well: Relay tells movies from episodes by their file and folder names, such as
   *Show/Season 1/Show S01E02.mkv* or *Film (2020).mkv*, and gets their pictures from TMDB. Their
   watched marks stay in Relay.
+- **Protected channels:** channels your playlist marks with Kodi lines (`#KODIPROP:inputstream.adaptive...`)
+  and ClearKey keys now play on the computer and the TV. Relay uses only the keys the playlist
+  gives; it never fetches any. Channels protected with Widevine or PlayReady say so instead of
+  failing silently.
 - **AI with your own key** (Settings → AI, optional): connect Claude, ChatGPT or Gemini with an API
   key from the company's developer site, or a model on a computer at home with Ollama. Pick the
   model, try it, and see exactly what was sent last. Your logins, server addresses and stream links

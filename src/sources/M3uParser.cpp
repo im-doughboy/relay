@@ -1,9 +1,12 @@
 #include "M3uParser.h"
 
+#include "ProtectedStream.h"
+
 #include <QStringView>
 #include <QUrl>
 
 #include <algorithm>
+#include <utility>
 #include <array>
 
 namespace {
@@ -99,6 +102,7 @@ PlaylistResult M3uParser::parse(const QByteArray &data, bool keepVod)
     QString pendingGroup;     // from #EXTGRP
     QString pendingUa;        // from #EXTVLCOPT
     QString pendingRef;
+    QMap<QString, QString> pendingKodi;   // #KODIPROP (before or after #EXTINF): until its address
     bool sawHeader = false;
 
     auto resetPending = [&] {
@@ -151,6 +155,13 @@ PlaylistResult M3uParser::parse(const QByteArray &data, bool keepVod)
             continue;
         }
 
+        if (line.startsWith(QLatin1String("#KODIPROP:"), Qt::CaseInsensitive)) {
+            const QString opt = line.mid(10).trimmed();
+            const qsizetype eq = opt.indexOf(QLatin1Char('='));
+            if (eq > 0) pendingKodi.insert(opt.left(eq).trimmed().toLower(), opt.mid(eq + 1).trimmed());
+            continue;
+        }
+
         if (line.startsWith(QLatin1String("#EXTVLCOPT:"), Qt::CaseInsensitive)) {
             const QString opt = line.mid(11).trimmed();
             const int eq = opt.indexOf(QLatin1Char('='));
@@ -169,6 +180,7 @@ PlaylistResult M3uParser::parse(const QByteArray &data, bool keepVod)
         // A URL line. Without a preceding #EXTINF, only accept things that look
         // like URLs, so an HTML error page isn't mistaken for a playlist.
         if (!hasPending && !line.contains(QLatin1String("://"))) continue;
+        const QMap<QString, QString> kodi = std::exchange(pendingKodi, {});
 
         if (!keepVod) {   // movies and episodes only counted
             const Kind kind = classify(line);
@@ -180,7 +192,7 @@ PlaylistResult M3uParser::parse(const QByteArray &data, bool keepVod)
         }
 
         Channel ch = hasPending ? pending : Channel();
-        ch.url = line;
+        ch.url = kodi.isEmpty() ? line : ProtectedStream::mark(line, kodi);
         if (ch.name.isEmpty()) ch.name = fallbackNameFromUrl(line);
         if (ch.group.isEmpty()) ch.group = pendingGroup;
         if (ch.userAgent.isEmpty()) ch.userAgent = pendingUa;
