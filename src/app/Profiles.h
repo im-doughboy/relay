@@ -66,5 +66,6 @@ signals:
 
 private:
     QString m_current;
+    mutable QHash<QString, bool> m_kidsCache;
     mutable QHash<QString, QSet<QString>> m_allowCache;   // "profile|playlist"
 };

@@ -39,6 +39,9 @@ under **What's new** when it offers the update. Write it for the people using Re
   model, try it, and see exactly what was sent last. Your logins, server addresses and stream links
   are taken out of everything before it goes. On the TV, paste the key on your phone. For you uses
   it next.
+- **Fixed:** on the TV, Relay could freeze for up to 20 seconds after Movies & series loaded,
+  while posters filled in and Trakt's watched marks were matched, more so with a large catalogue or
+  a kids profile.
 
 ## 0.7.0
 

@@ -55,6 +55,7 @@ signals:
 
 private:
     QVector<Row> m_rows;
+    QHash<QString, QList<int>> m_where;   // "kind:id" -> its rows (a title can be in several)
     UserLibrary *m_library = nullptr;
 };
 
@@ -305,7 +306,8 @@ private:
     // Posters for the grid from TMDB, shown rows first.
     void fillPosters();
     void markTraktMovies();
-    bool traktMovieWatched(const VodItem &item) const;
+    void markTraktMovies(const QStringList &ids);
+    static bool traktMovieWatched(const QHash<QString, QList<int>> &trakt, const VodItem &item);
     QHash<QString, QList<int>> m_traktMovies;            // title key -> years
     QHash<QString, QSet<QString>> m_traktEpisodes;       // title key -> "season:episode"
     QNetworkReply *get(const QString &action, const QString &extra = QString());

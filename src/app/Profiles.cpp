@@ -40,7 +40,15 @@ QString Profiles::name(const QString &id) const
     return n.isEmpty() && id == QLatin1String(kMain) ? tr("Me") : n;
 }
 
-bool Profiles::isKids(const QString &id) const { return QSettings().value(key(id, "kids")).toBool(); }
+// Kept: asked once per title when a kids profile's lists are built.
+bool Profiles::isKids(const QString &id) const
+{
+    const auto it = m_kidsCache.constFind(id);
+    if (it != m_kidsCache.constEnd()) return it.value();
+    const bool kids = QSettings().value(key(id, "kids")).toBool();
+    m_kidsCache.insert(id, kids);
+    return kids;
+}
 bool Profiles::hasPin(const QString &id) const { return QSettings().contains(key(id, "pin")); }
 
 QString Profiles::add(const QString &nameIn, bool kids)
@@ -58,6 +66,7 @@ QString Profiles::add(const QString &nameIn, bool kids)
     s.setValue(QStringLiteral("profiles/order"), order);
     s.setValue(key(id, "name"), n);
     if (kids) s.setValue(key(id, "kids"), true);
+    m_kidsCache.remove(id);
     qInfo().noquote() << "Profiles: added one" << (kids ? "(kids)" : "");
     emit listChanged();
     return id;
@@ -78,6 +87,7 @@ bool Profiles::rename(const QString &id, const QString &nameIn)
 bool Profiles::remove(const QString &id)
 {
     if (id == QLatin1String(kMain) || id == m_current || !ids().contains(id)) return false;
+    m_kidsCache.remove(id);
     QSettings s;
     QStringList order = s.value(QStringLiteral("profiles/order")).toStringList();
     order.removeAll(id);

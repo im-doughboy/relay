@@ -112,14 +112,16 @@ void VodModel::setRows(QVector<Row> rows)
 {
     beginResetModel();
     m_rows = std::move(rows);
+    m_where.clear();
+    for (int i = 0; i < m_rows.size(); ++i) m_where[m_rows[i].kind + QLatin1Char(':') + m_rows[i].item.id].append(i);
     endResetModel();
     emit countChanged();
 }
 
 void VodModel::updateItem(const QString &kind, const VodItem &item)
 {
-    for (int i = 0; i < m_rows.size(); ++i) {
-        if (m_rows[i].kind != kind || m_rows[i].item.id != item.id) continue;
+    // Looked up, not searched: thousands of posters can arrive at once.
+    for (int i : m_where.value(kind + QLatin1Char(':') + item.id)) {
         m_rows[i].item.poster = item.poster;
         m_rows[i].item.year = item.year;
         m_rows[i].item.rating = item.rating;
@@ -231,10 +233,10 @@ QString VodService::matchKey(const QString &title)
     return out;
 }
 
-bool VodService::traktMovieWatched(const VodItem &item) const
+bool VodService::traktMovieWatched(const QHash<QString, QList<int>> &trakt, const VodItem &item)
 {
-    const auto it = m_traktMovies.constFind(matchKey(item.title));
-    if (it == m_traktMovies.constEnd()) return false;
+    const auto it = trakt.constFind(matchKey(item.title));
+    if (it == trakt.constEnd()) return false;
     const int year = TmdbClient::clean(item.title, item.year).year.toInt();
     if (year <= 0) return true;
     for (int y : it.value())
@@ -261,11 +263,29 @@ void VodService::applyTraktWatched(const QVariantMap &watched)
 void VodService::markTraktMovies()
 {
     if (m_traktMovies.isEmpty() || m_movies.isEmpty()) return;
+    // Matching every title's name is slow on a TV (tens of thousands of
+    // movies): done away from the screen, then marked here.
+    const quint64 gen = m_generation;
+    QtConcurrent::run([movies = m_movies, trakt = m_traktMovies] {
+        QStringList ids;
+        for (const VodItem &it : movies)
+            if (traktMovieWatched(trakt, it)) ids << it.id;
+        return ids;
+    }).then(this, [this, gen](const QStringList &ids) {
+        if (gen == m_generation) markTraktMovies(ids);
+    });
+}
+
+void VodService::markTraktMovies(const QStringList &ids)
+{
     int marked = 0;
-    for (const VodItem &it : std::as_const(m_movies)) {
+    for (const QString &id : ids) {
+        const auto at = m_movieIndex.constFind(id);
+        if (at == m_movieIndex.constEnd()) continue;
+        const VodItem &it = m_movies.at(at.value());
         const QString key = QStringLiteral("movie:") + it.id;
         const QVariantMap p = m_library->vodProgress(key);
-        if (p.value(QStringLiteral("watched")).toBool() || !traktMovieWatched(it)) continue;
+        if (p.value(QStringLiteral("watched")).toBool()) continue;
         QVariantMap entry = itemMap(it, QStringLiteral("movie"));
         entry.remove(QStringLiteral("url"));
         entry.insert(QStringLiteral("pos"), 1);
