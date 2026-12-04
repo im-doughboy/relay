@@ -62,6 +62,11 @@ under **What's new** when it offers the update. Write it for the people using Re
   the same name; a finished episode's next one shows on both. Only titles and where you got to go
   between the Relays, on your home network, with no account. With Trakt connected, where you paused
   in any app that tells Trakt shows up too. Turn it off in Settings → Movies & series.
+- **When nobody's watching:** "Are you still watching?" now also comes after four hours of
+  anything with nobody pressing a key, and counts down (5 minutes; 2 to 15 in Settings). If nobody
+  answers, or the sleep timer runs out, Relay does what Settings says: turn off (on the TV, for now
+  Relay closes and the TV's own screen saver and timers take over; on a computer it stops and goes
+  back to the page, and any cast stops), close Relay, or stop and leave it.
 - **AI with your own key** (Settings → AI, optional): connect Claude, ChatGPT or Gemini with an API
   key from the company's developer site, or a model on a computer at home with Ollama. Pick the
   model, try it, and see exactly what was sent last. Your logins, server addresses and stream links

@@ -41,6 +41,11 @@ class AppSettings : public QObject
     // Voices over music: 0 off, 1 low, 2 high; night mode evens out loud scenes.
     Q_PROPERTY(int dialogueBoost READ dialogueBoost WRITE setDialogueBoost NOTIFY optionsChanged)
     Q_PROPERTY(bool nightMode READ nightMode WRITE setNightMode NOTIFY optionsChanged)
+    // Nobody answering "Are you still watching?" within stillWatchingMinutes,
+    // or the sleep timer running out: "off" (turn off the TV; on a computer,
+    // stop and go back to the page), "close" (close Relay) or "leave" (stop).
+    Q_PROPERTY(QString whenNobody READ whenNobody WRITE setWhenNobody NOTIFY optionsChanged)
+    Q_PROPERTY(int stillWatchingMinutes READ stillWatchingMinutes WRITE setStillWatchingMinutes NOTIFY optionsChanged)
     // Guide and playlist upkeep (global): hours between updates (playlist: 0 =
     // only when Relay starts) and how many days of listings to keep ahead.
     Q_PROPERTY(int guideRefreshHours READ guideRefreshHours WRITE setGuideRefreshHours NOTIFY optionsChanged)
@@ -169,6 +174,10 @@ public:
     void setDialogueBoost(int v);
     bool nightMode() const;
     void setNightMode(bool v);
+    QString whenNobody() const;
+    void setWhenNobody(QString v);
+    int stillWatchingMinutes() const;
+    void setStillWatchingMinutes(int v);
     int guideRefreshHours() const;
     void setGuideRefreshHours(int v);
     int guideDaysAhead() const;

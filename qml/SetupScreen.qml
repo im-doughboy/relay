@@ -1300,6 +1300,24 @@ FocusScope {
                     text: Settings.askStillWatching ? qsTr("Ask “Are you still watching?”: on") : qsTr("Ask “Are you still watching?”: off")
                     onClicked: Settings.askStillWatching = !Settings.askStillWatching
                 }
+                Text {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: qsTr("It also asks after four hours of anything with nobody pressing a key. If nobody answers in time, or the sleep timer runs out:")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall
+                }
+                ActionButton {
+                    readonly property var choices: ["off", "close", "leave"]
+                    text: Settings.whenNobody === "close" ? qsTr("Then: close Relay")
+                        : Settings.whenNobody === "leave" ? qsTr("Then: stop, and leave it")
+                        : Settings.tv ? qsTr("Then: turn off the TV") : qsTr("Then: stop, and the computer sleeps by its own settings")
+                    onClicked: Settings.whenNobody = choices[(choices.indexOf(Settings.whenNobody) + 1) % choices.length]
+                }
+                ActionButton {
+                    text: qsTr("Waits %1 min for an answer").arg(Settings.stillWatchingMinutes)
+                    onClicked: Settings.stillWatchingMinutes = Settings.stillWatchingMinutes >= 15 ? 2 : Settings.stillWatchingMinutes >= 10 ? 15 : Settings.stillWatchingMinutes >= 5 ? 10 : 5
+                }
             }
             Column {
                 width: card.width

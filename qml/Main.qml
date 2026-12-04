@@ -1613,19 +1613,40 @@ Window {
     function sleepNowDue() {
         sleepAt = 0
         sleepChoice = 0
+        win.nobodyWatching(qsTr("Stopped by the sleep timer."))
+    }
+    // Nobody answered "Are you still watching?", or the sleep timer ran out:
+    // what Settings says (Turn off the TV, Close Relay, or Leave it).
+    function nobodyWatching(why) {
         playerOptions.close(); shortcuts.opened = false
         pip.close()
         if (multiView.opened) multiView.close()
-        if (Player.vodActive) {
-            win.saveVodProgress()
-            if (!video.paused) video.togglePause()
-            vodOsd.show()
-            toast.show(qsTr("Paused by the sleep timer"))
-            return
+        if (Cast.active) Cast.stop()
+        const action = Settings.whenNobody
+        console.info("Nobody's watching: " + action)
+        if (Player.vodActive) win.saveVodProgress()
+        if (action === "close") { Qt.quit(); return }
+        if (action === "off" && Settings.tv) {
+            // Standby through the TV's own remote-control service isn't in yet:
+            // closing Relay lets the TV's own screen saver and timers take over.
+            Qt.quit(); return
         }
+        // A computer (it sleeps by its own settings), or Leave it: stopped, back on the page.
+        if (Player.vodActive) { win.leaveVod(); return }
         Failover.cancel()
         video.stop()
-        win.playbackError = qsTr("Stopped by the sleep timer.")
+        win.playbackError = why || qsTr("Stopped: nobody was watching.")
+    }
+    // Hours of playing with nobody pressing anything: ask (and count down).
+    property double lastInputSeen: Date.now()
+    Timer {
+        interval: 60000
+        repeat: true
+        running: Settings.askStillWatching && (Player.vodActive || Player.hasChannel)
+        onTriggered: {
+            const last = Math.max(Activity.lastInput(), win.lastInputSeen)
+            if (!stillWatching.opened && !video.paused && Date.now() - last > 4 * 3600 * 1000) stillWatching.open(null)
+        }
     }
     Timer {
         interval: 1000
@@ -1823,7 +1844,9 @@ Window {
         onAnswered: (choice) => {
             const next = stillWatching.next
             win.restoreFocusAfterPin()
+            if (choice === "timeout") { win.autoEpisodes = 0; win.nobodyWatching(); return }
             if (choice === "done") { win.autoEpisodes = 0; win.leaveVod(); return }
+            if (!next) { win.lastInputSeen = Date.now(); return }   // asked during a movie or live TV
             if (choice === "always") Settings.askStillWatching = false
             win.autoEpisodes = 1
             win.lastAutoStart = Date.now()

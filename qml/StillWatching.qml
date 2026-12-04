@@ -6,11 +6,17 @@ import Relay.Core
 FocusScope {
     id: root
     property bool opened: false
-    property var next: null           // the episode waiting to play
-    signal answered(string choice)    // "later", "always" or "done"
+    property var next: null           // the episode waiting to play (none: a movie or live TV)
+    signal answered(string choice)    // "later", "always", "done", or "timeout" (nobody answered)
+    // Counting down to what Settings says happens when nobody answers.
+    property int secondsLeft: 0
+    readonly property string whatHappens: Settings.whenNobody === "close" ? qsTr("Relay closes")
+                                        : Settings.whenNobody === "leave" ? qsTr("It stops")
+                                        : Settings.tv ? qsTr("The TV turns off") : qsTr("It stops")
 
     function open(episode) {
-        next = episode
+        next = episode || null
+        secondsLeft = Settings.stillWatchingMinutes * 60
         opened = true
         Qt.callLater(() => laterButton.forceActiveFocus())
     }
@@ -22,6 +28,12 @@ FocusScope {
 
     visible: opened
     anchors.fill: parent
+    Timer {
+        interval: 1000
+        repeat: true
+        running: root.opened
+        onTriggered: if (--root.secondsLeft <= 0) root.answer("timeout")
+    }
 
     Keys.onPressed: (e) => {
         if (e.key === Qt.Key_Escape || e.key === Qt.Key_Back) root.answer("done")
@@ -52,7 +64,7 @@ FocusScope {
             Text {
                 width: parent.width
                 wrapMode: Text.Wrap
-                text: qsTr("Are you still watching %1?").arg(root.next ? root.next.title : "")
+                text: root.next ? qsTr("Are you still watching %1?").arg(root.next.title) : qsTr("Are you still watching?")
                 color: Theme.text
                 font.pixelSize: Theme.fontLarge
                 font.weight: Font.DemiBold
@@ -63,6 +75,14 @@ FocusScope {
                 visible: !!root.next
                 text: root.next ? qsTr("Next: %1").arg(root.next.subtitle) : ""
                 color: Theme.textSecondary
+                font.pixelSize: Theme.fontSmall
+            }
+            Text {
+                width: parent.width
+                wrapMode: Text.Wrap
+                text: qsTr("%1 in %2:%3 if nobody answers.").arg(root.whatHappens)
+                          .arg(Math.floor(root.secondsLeft / 60)).arg(String(root.secondsLeft % 60).padStart(2, "0"))
+                color: Theme.accent
                 font.pixelSize: Theme.fontSmall
             }
             ActionButton {
@@ -76,6 +96,7 @@ FocusScope {
             ActionButton {
                 id: alwaysButton
                 width: parent.width
+                visible: !!root.next
                 text: qsTr("Play without asking again")
                 KeyNavigation.up: laterButton
                 KeyNavigation.down: doneButton
