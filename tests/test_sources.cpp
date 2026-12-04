@@ -5424,6 +5424,47 @@ private slots:
     }
 
     // WebDAV and DLNA files: movies and episodes told apart by their names and folders.
+    // Skip intro, recap and credits: chapters, TheIntroDB and IntroDB.
+    void skip_times()
+    {
+        const QVariantList chapters = {
+            QVariantMap{{"title", "Previously on"}, {"time", 0.0}},
+            QVariantMap{{"title", "Opening"}, {"time", 45.0}},
+            QVariantMap{{"title", "Chapter 3"}, {"time", 120.0}},
+            QVariantMap{{"title", "Ed's story"}, {"time", 900.0}},
+            QVariantMap{{"title", "End Credits"}, {"time", 2500.0}},
+        };
+        const QVariantList c = VodService::skipsFromChapters(chapters, 2600);
+        QCOMPARE(c.size(), 3);
+        QCOMPARE(c[0].toMap().value("kind").toString(), QString("recap"));
+        QCOMPARE(c[0].toMap().value("end").toDouble(), 45.0);
+        QCOMPARE(c[1].toMap().value("kind").toString(), QString("intro"));
+        QCOMPARE(c[1].toMap().value("start").toDouble(), 45.0);
+        QCOMPARE(c[1].toMap().value("end").toDouble(), 120.0);
+        QCOMPARE(c[2].toMap().value("kind").toString(), QString("credits"));
+        QCOMPARE(c[2].toMap().value("end").toDouble(), 0.0);   // to the end
+        // A long "Intro" chapter isn't one to skip.
+        QVERIFY(VodService::skipsFromChapters({QVariantMap{{"title", "Intro"}, {"time", 0.0}},
+                                               QVariantMap{{"title", "Part 2"}, {"time", 900.0}}}, 2000).isEmpty());
+
+        const QJsonObject tidb = QJsonDocument::fromJson(R"({"tmdb_id":1,"type":"tv","season":1,"episode":2,
+            "intro":[{"start_ms":314499,"end_ms":331115}],"credits":[{"start_ms":2848491,"end_ms":null}]})").object();
+        const QVariantList a = VodService::skipsFromTheIntroDb(tidb);
+        QCOMPARE(a.size(), 2);
+        QCOMPARE(a[0].toMap().value("kind").toString(), QString("intro"));
+        QCOMPARE(a[0].toMap().value("start").toDouble(), 314.499);
+        QCOMPARE(a[1].toMap().value("end").toDouble(), 0.0);
+        const QJsonObject idb = QJsonDocument::fromJson(R"({"imdb_id":"tt1","intro":{"start_ms":314500,"end_ms":331000},
+            "recap":{"start_ms":0,"end_ms":30000},"outro":{"start_ms":2843000,"end_ms":2901000},"post_credits":null})").object();
+        const QVariantList b = VodService::skipsFromIntroDb(idb);
+        QCOMPARE(b.size(), 3);
+        QCOMPARE(b[2].toMap().value("kind").toString(), QString("credits"));
+        const QVariantList m = VodService::mergeSkips(a, b);
+        QCOMPARE(m.size(), 3);   // TheIntroDB's intro and credits, IntroDB's recap
+        QCOMPARE(m[0].toMap().value("start").toDouble(), 314.499);
+        QCOMPARE(m[2].toMap().value("kind").toString(), QString("recap"));
+    }
+
     void own_media_names()
     {
         auto item = [](const QStringList &folders, const QString &name) {

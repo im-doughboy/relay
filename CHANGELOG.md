@@ -48,6 +48,10 @@ under **What's new** when it offers the update. Write it for the people using Re
   lifts voices over music and effects (Low or High), and **Night mode** evens out loud scenes so you
   can keep the volume down. Neither ever pushes the sound into clipping. On the TV, its own sound
   settings have voice options of their own.
+- **Skip intro, recap and credits:** while an intro or a "previously on" plays, **Skip intro** or
+  **Skip recap** shows in the corner (OK skips it); in an episode's credits, **Next episode**. Or
+  have Relay skip them by itself, or turn it off, in Settings → Movies & series. The times come from
+  the file's own chapters, then TheIntroDB and IntroDB (this needs a TMDB key).
 - **AI with your own key** (Settings → AI, optional): connect Claude, ChatGPT or Gemini with an API
   key from the company's developer site, or a model on a computer at home with Ollama. Pick the
   model, try it, and see exactly what was sent last. Your logins, server addresses and stream links

@@ -1222,6 +1222,17 @@ FocusScope {
                     text: qsTr("Watched at %1%").arg(Vod.watchedAt)
                     onClicked: Vod.watchedAt = Vod.watchedAt >= 98 ? 85 : Vod.watchedAt >= 95 ? 98 : Vod.watchedAt + 5
                 }
+                Text {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: qsTr("Skip intro, recap and credits: a button to press while they play, or skipped by themselves. The times come from the file's chapters, then TheIntroDB and IntroDB (with a TMDB key).")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall
+                }
+                ActionButton {
+                    text: [qsTr("Skip intro: a button"), qsTr("Skip intro: by itself"), qsTr("Skip intro: off")][Vod.skipMode]
+                    onClicked: Vod.skipMode = (Vod.skipMode + 1) % 3
+                }
             }
             Column {
                 width: card.width

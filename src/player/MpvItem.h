@@ -98,6 +98,8 @@ public:
     // [{id, label, selected}] for "audio" or "sub"; setTrack(type, -1) turns
     // subtitles off.
     Q_INVOKABLE QVariantList tracks(const QString &type) const;
+    // The file's chapters: [{title, time (s)}].
+    Q_INVOKABLE QVariantList chapters() const;
     Q_INVOKABLE void setTrack(const QString &type, int id);
     // Live TV: move within what's been kept, or catch up with live.
     Q_INVOKABLE void seekLive(double seconds);

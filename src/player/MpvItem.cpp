@@ -542,6 +542,24 @@ void MpvItem::logSubtitleTracks()
     if (!parts.isEmpty()) qInfo().noquote() << "Subtitles:" << parts.join(QStringLiteral(", "));
 }
 
+QVariantList MpvItem::chapters() const
+{
+    QVariantList out;
+    mpv_handle *mpv = m_core->mpv;
+    if (!mpv) return out;
+    int64_t count = 0;
+    if (mpv_get_property(mpv, "chapter-list/count", MPV_FORMAT_INT64, &count) < 0) return out;
+    for (int64_t i = 0; i < count; ++i) {
+        const QByteArray p = "chapter-list/" + QByteArray::number(i) + '/';
+        double time = 0;
+        mpv_get_property(mpv, (p + "time").constData(), MPV_FORMAT_DOUBLE, &time);
+        char *title = mpv_get_property_string(mpv, (p + "title").constData());
+        out << QVariantMap{{QStringLiteral("title"), title ? QString::fromUtf8(title) : QString()}, {QStringLiteral("time"), time}};
+        mpv_free(title);
+    }
+    return out;
+}
+
 QVariantList MpvItem::tracks(const QString &type) const
 {
     QVariantList out;

@@ -813,6 +813,8 @@ Window {
                 video.togglePause(); vodOsd.show(); break
             case Qt.Key_Return:
             case Qt.Key_Enter:
+                if (skipButton.visible && !vodOsd.shown) { skips.skip(skips.current); break }
+                vodOsd.toggle(); break
             case Qt.Key_I:
                 vodOsd.toggle(); break
             case Qt.Key_A: toast.show(vodOsd.cycleTrack("audio")); break
@@ -1064,6 +1066,96 @@ Window {
         onSourceRequested: win.chooseSource(qsTr("Play from"), -1)
         fullscreen: win.visibility === Window.FullScreen
         onFullscreenRequested: win.toggleFullscreen()
+    }
+
+    // Skip intro, recap and credits: from the file's chapters, then
+    // TheIntroDB and IntroDB (Vod.requestSkipTimes). A button while one
+    // plays (OK skips it), or skipped by itself (Settings → Movies & series).
+    QtObject {
+        id: skips
+        property var online: []
+        property var fromChapters: []
+        property bool chaptersRead: false
+        property var done: ({})          // parts already skipped or passed by, this play
+        property var current: null      // the part playing now, while the button shows
+        readonly property var all: Vod.mergeSkips(fromChapters, online)
+        function reset() {
+            online = []; fromChapters = []; chaptersRead = false; done = ({}); current = null
+            if (Player.vodActive && Vod.skipMode !== 2 && !win.vodOnTv
+                    && (Player.vod.kind === "movie" || Player.vod.kind === "episode"))
+                Vod.requestSkipTimes(Player.vod)
+        }
+        function label(part) {
+            return part.kind === "intro" ? qsTr("Skip intro")
+                 : part.kind === "recap" ? qsTr("Skip recap")
+                 : Player.vod.kind === "episode" ? qsTr("Next episode") : qsTr("Skip credits")
+        }
+        function skip(part) {
+            done[part.kind + part.start] = true
+            current = null
+            if (part.kind === "credits") {
+                if (Player.vod.kind === "episode") win.playWhatsNext("end")
+                else win.leaveVod()
+                return
+            }
+            vodOsd.seekTo(part.end)
+        }
+        function check() {
+            if (!Player.vodActive || Vod.skipMode === 2 || win.vodOnTv || !video.vod) { current = null; return }
+            if (!chaptersRead && video.duration > 0) {
+                chaptersRead = true
+                if (typeof video.chapters === "function") fromChapters = Vod.skipsFromChapters(video.chapters(), video.duration)
+            }
+            const pos = video.position
+            const len = win.vodLength
+            let now = null
+            for (const p of all) {
+                const end = p.end > 0 ? p.end : len
+                if (end <= 0 || done[p.kind + p.start]) continue
+                if (pos >= p.start && pos < end - 2) { now = p; break }
+            }
+            // Joined in the middle of one (resumed there): a button, never a jump.
+            if (now && Vod.skipMode === 1 && pos - now.start < 3) { toast.show(label(now)); skip(now); return }
+            current = now
+        }
+    }
+    Timer { interval: 500; repeat: true; running: Player.vodActive && Vod.skipMode !== 2; onTriggered: skips.check() }
+    Connections {
+        target: Player
+        function onVodChanged() { skips.reset() }
+    }
+    Connections {
+        target: Vod
+        function onSkipTimesFound(key, found) { if (Player.vodActive && key === Player.vod.key) skips.online = found }
+    }
+    Rectangle {
+        id: skipButton
+        visible: skips.current !== null && !playerOptions.opened && !win.showSetup
+        z: 7
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.rightMargin: 48
+        anchors.bottomMargin: vodOsd.shown ? 230 : 64
+        width: skipText.implicitWidth + 48
+        height: skipText.implicitHeight + 24
+        radius: Theme.radius
+        color: skipArea.containsMouse ? Theme.accent : Theme.panel
+        border.color: Theme.accent
+        border.width: 2
+        Text {
+            id: skipText
+            anchors.centerIn: parent
+            text: skips.current ? skips.label(skips.current) + "  ›" : ""
+            color: skipArea.containsMouse ? Theme.accentText : Theme.text
+            font.pixelSize: Theme.fontLarge
+            font.bold: true
+        }
+        MouseArea {
+            id: skipArea
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: if (skips.current) skips.skip(skips.current)
+        }
     }
 
     // Live TV's player controls (bottom; appear with the mouse or after a skip).

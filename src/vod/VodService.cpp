@@ -188,6 +188,7 @@ VodService::VodService(UserLibrary *library, const QString &cacheDir, QObject *p
       m_tmdb(new TmdbClient(cacheDir, this))
 {
     setWatchedAt(QSettings().value(QStringLiteral("vod/watchedAt"), 90).toInt());
+    m_skipMode = qBound(0, QSettings().value(QStringLiteral("vod/skipMode"), 0).toInt(), 2);
     m_items->setLibrary(library);
     connect(m_tmdb, &TmdbClient::keyRejected, this, &VodService::tmdbKeyRejected);
 #ifdef RELAY_WEBOS
@@ -1337,6 +1338,153 @@ void VodService::setWatchedAt(int percent)
     m_watchedAt = percent;
     QSettings().setValue(QStringLiteral("vod/watchedAt"), percent);
     emit watchedAtChanged();
+}
+
+void VodService::setSkipMode(int mode)
+{
+    mode = qBound(0, mode, 2);
+    if (mode == m_skipMode) return;
+    m_skipMode = mode;
+    QSettings().setValue(QStringLiteral("vod/skipMode"), mode);
+    emit skipModeChanged();
+}
+
+namespace {
+QVariantMap skipPart(const QString &kind, double start, double end)
+{
+    return {{QStringLiteral("kind"), kind}, {QStringLiteral("start"), start}, {QStringLiteral("end"), end}};
+}
+bool hasSkip(const QVariantList &list, const QString &kind)
+{
+    return std::any_of(list.begin(), list.end(), [&](const QVariant &v) { return v.toMap().value(QStringLiteral("kind")).toString() == kind; });
+}
+}
+
+QVariantList VodService::skipsFromChapters(const QVariantList &chapters, double duration)
+{
+    static const QRegularExpression intro(QStringLiteral("^(intro|opening|title sequence|opening credits|main titles?)\\b"), QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression recap(QStringLiteral("^(recap|previously)\\b"), QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression credits(QStringLiteral("^(credits|end credits|closing credits|ending|outro)\\b"), QRegularExpression::CaseInsensitiveOption);
+    QVariantList out;
+    for (int i = 0; i < chapters.size(); ++i) {
+        const QVariantMap c = chapters[i].toMap();
+        const QString title = c.value(QStringLiteral("title")).toString().trimmed();
+        const double start = c.value(QStringLiteral("time")).toDouble();
+        const double end = i + 1 < chapters.size() ? chapters[i + 1].toMap().value(QStringLiteral("time")).toDouble() : duration;
+        if (end <= start) continue;
+        QString kind;
+        if (intro.match(title).hasMatch()) kind = QStringLiteral("intro");
+        else if (recap.match(title).hasMatch()) kind = QStringLiteral("recap");
+        else if (credits.match(title).hasMatch()) kind = QStringLiteral("credits");
+        if (kind.isEmpty() || hasSkip(out, kind)) continue;
+        if (kind != QLatin1String("credits") && end - start > 300) continue;   // not an intro that long
+        out << skipPart(kind, start, kind == QLatin1String("credits") && i + 1 >= chapters.size() ? 0 : end);
+    }
+    return out;
+}
+
+QVariantList VodService::skipsFromTheIntroDb(const QJsonObject &answer)
+{
+    QVariantList out;
+    const std::pair<const char *, const char *> kinds[] = {{"intro", "intro"}, {"recap", "recap"}, {"credits", "credits"}};
+    for (const auto &[key, kind] : kinds) {
+        const QJsonObject o = answer.value(QLatin1String(key)).toArray().first().toObject();
+        if (!o.contains(QLatin1String("start_ms"))) continue;
+        const double start = o.value(QLatin1String("start_ms")).toDouble() / 1000;
+        const double end = o.value(QLatin1String("end_ms")).toDouble() / 1000;   // null: to the end
+        if (end > 0 && end <= start) continue;
+        out << skipPart(QString::fromLatin1(kind), start, end);
+    }
+    return out;
+}
+
+QVariantList VodService::skipsFromIntroDb(const QJsonObject &answer)
+{
+    QVariantList out;
+    const std::pair<const char *, const char *> kinds[] = {{"intro", "intro"}, {"recap", "recap"}, {"outro", "credits"}};
+    for (const auto &[key, kind] : kinds) {
+        const QJsonObject o = answer.value(QLatin1String(key)).toObject();
+        if (!o.contains(QLatin1String("start_ms"))) continue;
+        const double start = o.value(QLatin1String("start_ms")).toDouble() / 1000;
+        const double end = o.value(QLatin1String("end_ms")).toDouble() / 1000;
+        if (end > 0 && end <= start) continue;
+        out << skipPart(QString::fromLatin1(kind), start, end);
+    }
+    return out;
+}
+
+QVariantList VodService::mergeSkips(const QVariantList &first, const QVariantList &more)
+{
+    QVariantList out = first;
+    for (const QVariant &v : more)
+        if (!hasSkip(out, v.toMap().value(QStringLiteral("kind")).toString())) out << v;
+    return out;
+}
+
+void VodService::requestSkipTimes(const QVariantMap &descriptor)
+{
+    const QString key = descriptor.value(QStringLiteral("key")).toString();
+    const QString kind = descriptor.value(QStringLiteral("kind")).toString();
+    const bool episode = kind == QLatin1String("episode");
+    if (key.isEmpty() || (!episode && kind != QLatin1String("movie"))) return;
+    if (m_skipTimes.contains(key)) { emit skipTimesFound(key, m_skipTimes.value(key)); return; }
+    if (!m_tmdb || !m_tmdb->active()) return;   // the services go by TMDB's and IMDb's ids
+    const int season = descriptor.value(QStringLiteral("season")).toInt();
+    const int number = descriptor.value(QStringLiteral("episode")).toInt();
+    if (episode && (season <= 0 || number <= 0)) return;
+    const QString title = descriptor.value(episode ? QStringLiteral("seriesTitle") : QStringLiteral("title")).toString();
+    const QString year = episode ? QString() : descriptor.value(QStringLiteral("year")).toString();
+    QPointer<VodService> self(this);
+    auto finish = [self, key](const QVariantList &skips) {
+        if (!self) return;
+        self->m_skipTimes.insert(key, skips);
+        emit self->skipTimesFound(key, skips);
+    };
+    auto get = [self](const QString &base, QUrlQuery q, std::function<void(const QJsonObject &)> done) {
+        QUrl url(base);
+        url.setQuery(q);
+        QNetworkRequest req(url);
+        req.setTransferTimeout(10000);
+        QNetworkReply *reply = self->m_net->get(req);
+        QObject::connect(reply, &QNetworkReply::finished, self, [reply, done] {
+            reply->deleteLater();
+            const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+            done(status == 200 ? QJsonDocument::fromJson(reply->readAll()).object() : QJsonObject());
+        });
+    };
+    m_tmdb->lookup(episode ? QStringLiteral("series") : QStringLiteral("movie"), title, year, this,
+                   [self, episode, season, number, get, finish](const QVariantMap &found) {
+        if (!self) return;
+        const int tmdbId = found.value(QStringLiteral("id")).toInt();
+        if (tmdbId <= 0) { finish({}); return; }
+        QUrlQuery q;
+        q.addQueryItem(QStringLiteral("tmdb_id"), QString::number(tmdbId));
+        if (episode) {
+            q.addQueryItem(QStringLiteral("season"), QString::number(season));
+            q.addQueryItem(QStringLiteral("episode"), QString::number(number));
+        }
+        get(self->m_theIntroDb, q, [self, episode, season, number, tmdbId, get, finish](const QJsonObject &answer) {
+            if (!self) return;
+            const QVariantList first = skipsFromTheIntroDb(answer);
+            if (hasSkip(first, QStringLiteral("intro")) && hasSkip(first, QStringLiteral("credits"))) { finish(first); return; }
+            // IntroDB for the rest, by the IMDb id TMDB knows.
+            self->m_tmdb->fetch(QStringLiteral("/%1/%2/external_ids").arg(episode ? QStringLiteral("tv") : QStringLiteral("movie")).arg(tmdbId),
+                                QUrlQuery(), self, [self, episode, season, number, first, get, finish](const QJsonObject &ids) {
+                if (!self) return;
+                const QString imdb = ids.value(QLatin1String("imdb_id")).toString();
+                if (!imdb.startsWith(QLatin1String("tt"))) { finish(first); return; }
+                QUrlQuery q;
+                q.addQueryItem(QStringLiteral("imdb_id"), imdb);
+                if (episode) {
+                    q.addQueryItem(QStringLiteral("season"), QString::number(season));
+                    q.addQueryItem(QStringLiteral("episode"), QString::number(number));
+                }
+                get(self->m_introDb, q, [first, finish](const QJsonObject &answer) {
+                    finish(mergeSkips(first, skipsFromIntroDb(answer)));
+                });
+            });
+        });
+    });
 }
 
 QVariantList VodService::allCategories(int section) const

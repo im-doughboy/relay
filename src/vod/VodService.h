@@ -69,6 +69,8 @@ class VodService : public QObject
     Q_PROPERTY(bool available READ available NOTIFY availableChanged)
     // Watched at: how far in (85, 90, 95 or 98 %) a movie or episode counts as watched.
     Q_PROPERTY(int watchedAt READ watchedAt WRITE setWatchedAt NOTIFY watchedAtChanged)
+    // Skip intro, recap and credits: 0 a button, 1 by itself, 2 off.
+    Q_PROPERTY(int skipMode READ skipMode WRITE setSkipMode NOTIFY skipModeChanged)
     Q_PROPERTY(bool loading READ loading NOTIFY stateChanged)
     Q_PROPERTY(bool loaded READ loaded NOTIFY stateChanged)
     Q_PROPERTY(QString status READ status NOTIFY stateChanged)
@@ -230,6 +232,24 @@ public:
     Q_INVOKABLE void saveProgress(const QVariantMap &descriptor, double position, double duration);
     int watchedAt() const { return m_watchedAt; }
     void setWatchedAt(int percent);
+    int skipMode() const { return m_skipMode; }
+    void setSkipMode(int mode);
+
+    // Skip intro, recap and credits. A part to skip is {kind: "intro",
+    // "recap" or "credits", start, end} in seconds (end 0: to the end).
+    // The parts a movie or episode's own chapters name (from its chapter
+    // list: [{title, time}]).
+    Q_INVOKABLE static QVariantList skipsFromChapters(const QVariantList &chapters, double duration);
+    // TheIntroDB's answer (by TMDB id) and IntroDB's (by IMDb id).
+    static QVariantList skipsFromTheIntroDb(const QJsonObject &answer);
+    static QVariantList skipsFromIntroDb(const QJsonObject &answer);
+    // `first`, with the kinds it lacks taken from `more`.
+    Q_INVOKABLE static QVariantList mergeSkips(const QVariantList &first, const QVariantList &more);
+    // Looks the movie or episode up (TMDB for its ids; then TheIntroDB, then
+    // IntroDB for what that lacks): answers with skipTimesFound.
+    Q_INVOKABLE void requestSkipTimes(const QVariantMap &descriptor);
+    // Where the skip services are (tests point them at a local server).
+    void setSkipServices(const QString &theIntroDb, const QString &introDb) { m_theIntroDb = theIntroDb; m_introDb = introDb; }
     Q_INVOKABLE void forgetProgress(const QString &key);   // remove from Continue watching
     Q_INVOKABLE void setWatched(const QVariantMap &descriptor, bool watched);
     Q_INVOKABLE bool toggleFavorite(const QString &kind, const QString &id);
@@ -274,6 +294,8 @@ signals:
     // Every time where a movie or episode got to is kept (the watch history follows).
     void progressSaved(const QVariantMap &descriptor, double position, double duration, bool watched);
     void watchedAtChanged();
+    void skipModeChanged();
+    void skipTimesFound(const QString &key, const QVariantList &skips);
     void combineChanged();
     void queueChanged();
     void playbackReady(const QVariantMap &descriptor);
@@ -410,6 +432,10 @@ private:
 
     int m_section = 0;
     int m_watchedAt = 90;
+    int m_skipMode = 0;
+    QString m_theIntroDb = QStringLiteral("https://api.theintrodb.org/v2/media");
+    QString m_introDb = QStringLiteral("https://api.introdb.app/segments");
+    QHash<QString, QVariantList> m_skipTimes;   // by descriptor key, this run
     QString m_category = QStringLiteral("all");
     QString m_filter;
     int m_sort = 0;
