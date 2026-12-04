@@ -66,6 +66,14 @@ public:
     // translateFailed(tag, message).
     Q_INVOKABLE void translateLines(const QStringList &lines, const QString &language, int tag);
     static QString languageName(const QString &code);
+    // Search in your own words ("football tonight", "a 90-minute thriller"):
+    // only the words typed and the date and time go out. Answers with
+    // searchUnderstood(tag, {words, kinds, from, to (ms, 0: any),
+    // minMinutes, maxMinutes, summary}), which Relay then looks for in the
+    // guide and the catalogue itself, or searchFailed(tag, message).
+    Q_INVOKABLE void understandSearch(const QString &text, int tag);
+    // The AI's answer as that map (tests).
+    static QVariantMap searchFilter(const QJsonObject &answer);
 
     // Asks for a JSON object. instructions: what to do; input: the data (it
     // is cleaned before it goes); schema: the answer's JSON schema (may be
@@ -86,6 +94,8 @@ public:
 signals:
     void linesTranslated(int tag, const QStringList &lines);
     void translateFailed(int tag, const QString &message);
+    void searchUnderstood(int tag, const QVariantMap &filter);
+    void searchFailed(int tag, const QString &message);
     void changed();
     void busyChanged();
     void statusChanged();

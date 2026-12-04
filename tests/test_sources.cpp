@@ -1506,6 +1506,28 @@ private slots:
         QCOMPARE(cat.seriesCategories, QStringList{QStringLiteral("Shows")});
     }
 
+    // Search in your own words: any word, in the title or the category; titles first.
+    void vod_search_any()
+    {
+        QTemporaryDir dir;
+        UserLibrary lib(dir.filePath("library.json"));
+        VodService vod(&lib, dir.filePath("vod"));
+        vod.setSource(M3uParser::parse(
+            "#EXTM3U\n#EXTINF:-1,Live\nhttp://h/live/u/p/1.ts\n"
+            "#EXTINF:-1 group-title=\"Thrillers\",Night Chase\nhttp://one/a.mp4\n"
+            "#EXTINF:-1 group-title=\"Comedy\",Sunny Days\nhttp://one/b.mp4\n"
+            "#EXTINF:-1 group-title=\"Drama\",The Thriller Next Door\nhttp://one/c.mp4\n"));
+        vod.ensureLoaded();
+        QTRY_VERIFY(vod.loaded());
+        QTRY_COMPARE(vod.movieCount(), 3);
+        const QVariantList hits = vod.searchAny({{"words", QStringList{"Thriller", "suspense"}}, {"kinds", QStringList{"movie", "live"}}}, 10);
+        QCOMPARE(hits.size(), 2);
+        QCOMPARE(hits[0].toMap().value("title").toString(), QString("The Thriller Next Door"));
+        QCOMPARE(hits[1].toMap().value("title").toString(), QString("Night Chase"));
+        QVERIFY(vod.searchAny({{"words", QStringList{"thriller"}}, {"kinds", QStringList{"series"}}}, 10).isEmpty());
+        QVERIFY(vod.searchAny({{"words", QStringList{}}}, 10).isEmpty());
+    }
+
     void vod_combined_sources()
     {
         QCOMPARE(VodService::qualityOf("Alpha (2020) [4K]"), 4);
@@ -5075,6 +5097,26 @@ private slots:
         ai.translateLines({"One", "Two", "Three"}, "es", 8);
         QTRY_COMPARE(notTranslated.count(), 1);
         QCOMPARE(notTranslated[0][0].toInt(), 8);
+
+        // Search in your own words: only the words and the time go; the answer becomes a search.
+        server.answer = R"({"words":["football","soccer","x"],"kinds":["live","bogus"],"from":"2026-12-04T18:00","to":"2026-12-04T23:59",)"
+                        R"("minMinutes":0,"maxMinutes":5000,"summary":"Football tonight"})";
+        QSignalSpy understood(&ai, &AiService::searchUnderstood), notUnderstood(&ai, &AiService::searchFailed);
+        ai.understandSearch("football tonight", 9);
+        QTRY_COMPARE(understood.count(), 1);
+        QCOMPARE(understood[0][0].toInt(), 9);
+        const QVariantMap f = understood[0][1].toMap();
+        QCOMPARE(f.value("words").toStringList(), QStringList({"football", "soccer"}));
+        QCOMPARE(f.value("kinds").toStringList(), QStringList({"live"}));
+        QCOMPARE(f.value("from").toDouble(), double(QDateTime(QDate(2026, 12, 4), QTime(18, 0)).toMSecsSinceEpoch()));
+        QCOMPARE(f.value("maxMinutes").toInt(), 1440);
+        QCOMPARE(f.value("summary").toString(), QString("Football tonight"));
+        QVERIFY(server.requests.last().body.contains("football tonight"));
+        server.answer = R"({"words":[],"kinds":[],"from":"","to":"","minMinutes":0,"maxMinutes":0,"summary":""})";
+        ai.understandSearch("hmm", 10);
+        QTRY_COMPARE(notUnderstood.count(), 1);
+        QCOMPARE(notUnderstood[0][0].toInt(), 10);
+        QCOMPARE(AiService::searchFilter(QJsonObject{}).value("kinds").toStringList(), QStringList({"live", "movie", "series"}));
         server.answer = answerBefore;
 
         // Off: nothing is asked.

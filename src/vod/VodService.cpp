@@ -1865,6 +1865,42 @@ QVariantList VodService::search(const QString &text, int limit) const
     return out;
 }
 
+QVariantList VodService::searchAny(const QVariantMap &filter, int limit) const
+{
+    QVariantList out;
+    QStringList words;
+    for (const QString &w : filter.value(QStringLiteral("words")).toStringList()) {
+        const QString f = fold(w).trimmed();
+        if (f.size() >= 2 && !words.contains(f)) words << f;
+    }
+    const QStringList kinds = filter.value(QStringLiteral("kinds")).toStringList();
+    if (words.isEmpty() || !m_loaded) return out;
+    for (int pass = 0; pass < 2; ++pass) {
+        const QString kind = pass == 0 ? QStringLiteral("movie") : QStringLiteral("series");
+        if (!kinds.isEmpty() && !kinds.contains(kind)) continue;
+        const QVector<VodItem> &items = pass == 0 ? m_movies : m_series;
+        const QStringList &folded = pass == 0 ? m_movieFolded : m_seriesFolded;
+        QHash<QString, QString> cats;
+        for (const VodParser::Category &c : pass == 0 ? m_movieCats : m_seriesCats) cats.insert(c.id, fold(c.name));
+        struct Hit { int i; int score; double rating; };
+        QVector<Hit> hits;
+        for (int i = 0; i < items.size() && i < folded.size(); ++i) {
+            const QString cat = cats.value(items[i].categoryId);
+            int score = 0;
+            for (const QString &w : words) {
+                if (folded[i].contains(w)) score += 3;
+                else if (cat.contains(w)) score += 1;
+            }
+            if (score > 0 && !blockedItem(pass, items[i])) hits.append({i, score, items[i].rating});
+        }
+        std::stable_sort(hits.begin(), hits.end(), [](const Hit &a, const Hit &b) {
+            return a.score != b.score ? a.score > b.score : a.rating > b.rating;
+        });
+        for (int n = 0; n < hits.size() && n < limit; ++n) out.append(itemMap(items[hits[n].i], kind));
+    }
+    return out;
+}
+
 // ---- details ------------------------------------------------------------------------
 
 QVariantMap VodService::decorate(QVariantMap d, const QString &kind, const VodItem &item) const

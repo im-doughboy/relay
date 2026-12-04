@@ -758,16 +758,30 @@ QVariantList ChannelModel::searchChannels(const QString &query, int limit) const
 
 QVariantList ChannelModel::searchProgrammes(const QString &query, int limit) const
 {
-    QVariantList out;
-    if (!m_epg || query.trimmed().size() < 2 || m_members.size() <= AllGroup) return out;
+    if (!m_epg || query.trimmed().size() < 2 || m_members.size() <= AllGroup) return {};
+    return programmeMaps(m_epg->search(query.trimmed(), limit * 3), limit);
+}
 
+QVariantList ChannelModel::findProgrammes(const QVariantMap &filter, int limit) const
+{
+    if (!m_epg || m_members.size() <= AllGroup) return {};
+    const qint64 minLen = qint64(filter.value(QStringLiteral("minMinutes")).toDouble() * 60);
+    const qint64 maxLen = qint64(filter.value(QStringLiteral("maxMinutes")).toDouble() * 60);
+    return programmeMaps(m_epg->searchAny(filter.value(QStringLiteral("words")).toStringList(),
+                                          qint64(filter.value(QStringLiteral("from")).toDouble() / 1000),
+                                          qint64(filter.value(QStringLiteral("to")).toDouble() / 1000), minLen, maxLen, limit * 3),
+                         limit);
+}
+
+QVariantList ChannelModel::programmeMaps(const QVector<Programme> &found, int limit) const
+{
+    QVariantList out;
     // Guide channel -> first visible playlist channel using it.
     QHash<QString, int> byEpg;
     for (int i : m_members[AllGroup])
         if (!m_all[i].epgId.isEmpty() && !byEpg.contains(EpgService::baseId(m_all[i].epgId)) && !(m_blocked && m_blocked(i)))
             byEpg.insert(EpgService::baseId(m_all[i].epgId), i);
 
-    const QVector<Programme> found = m_epg->search(query.trimmed(), limit * 3);
     for (Programme p : found) {
         const auto it = byEpg.constFind(p.channel);
         if (it == byEpg.constEnd()) continue;

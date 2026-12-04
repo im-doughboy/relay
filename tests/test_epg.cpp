@@ -235,6 +235,20 @@ private slots:
         QCOMPARE(epg.search(QStringLiteral("Morning"), 10).size(), 0);   // already over
         QCOMPARE(epg.search(QStringLiteral("100%"), 10).size(), 0);      // wildcards are literal
 
+        // Search in your own words: any word, in the title, category or description;
+        // title and category matches first. A time window, a length.
+        const QVector<Programme> any = epg.searchAny({QStringLiteral("stories"), QStringLiteral("weather")}, 0, 0, 0, 0, 10);
+        QCOMPARE(any.size(), 2);
+        QCOMPARE(any[0].title, QStringLiteral("Weather Hour"));
+        QCOMPARE(any[1].title, QStringLiteral("The Bulletin"));   // "Top stories."
+        QCOMPARE(epg.searchAny({QStringLiteral("news")}, 0, 0, 0, 0, 10).size(), 1);   // the category
+        const QVector<Programme> later = epg.searchAny({}, base + 3600, base + 7200, 0, 0, 10);
+        QCOMPARE(later.size(), 2);
+        QCOMPARE(later[0].title, QStringLiteral("Story Time"));
+        QCOMPARE(later[1].title, QStringLiteral("Weather Hour"));
+        QCOMPARE(epg.searchAny({}, 0, 0, 7200, 0, 10).size(), 0);   // nothing two hours long
+        QCOMPARE(epg.searchAny({QStringLiteral("weather")}, 0, 0, 0, 3600, 10).size(), 1);
+
         // Same source and channels: no re-import.
         epg.refresh(playlist, {guidePath}, false);
         QVERIFY(!epg.busy());

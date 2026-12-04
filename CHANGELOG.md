@@ -59,6 +59,10 @@ under **What's new** when it offers the update. Write it for the people using Re
   too).
   With AI connected and none in your language, Relay loads English ones and has the AI translate
   them as you watch, from where you are.
+- **Search in your own words:** with AI connected, type something like "football tonight" or "a
+  90-minute thriller" in Search and choose **Ask the AI**. The AI only works out what to look for
+  (only your words and the time go to it), then Relay finds it in your guide, channels, movies
+  and series, and says what it looked for.
 - **Shared Continue watching:** stop a movie or episode on the TV and it's in Continue watching on
   the computer (and the other way round) within a minute, at the same point, for the profile with
   the same name; a finished episode's next one shows on both. Only titles and where you got to go

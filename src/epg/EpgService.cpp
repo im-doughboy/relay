@@ -505,6 +505,17 @@ QVector<Programme> EpgService::search(const QString &text, int limit) const
     return list;
 }
 
+QVector<Programme> EpgService::searchAny(const QStringList &words, qint64 from, qint64 to, qint64 minLen, qint64 maxLen,
+                                         int limit) const
+{
+    if (!m_store || m_programmeCount == 0) return {};
+    from = qMax(from, nowSecs());
+    if (to > 0 && to <= from) return {};
+    QVector<Programme> list = m_store->searchAny(words, from - m_offsetSecs, to > 0 ? to - m_offsetSecs : 0, minLen, maxLen, limit);
+    for (Programme &p : list) { p.start += m_offsetSecs; p.stop += m_offsetSecs; }
+    return list;
+}
+
 QVariantList EpgService::programmes(const QString &epgId, double fromMs, double toMs) const
 {
     QVariantList out;

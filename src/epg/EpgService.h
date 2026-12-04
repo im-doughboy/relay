@@ -92,6 +92,9 @@ public:
     NowNext nowNext(const QString &epgId) const;
     QVector<Programme> range(const QString &epgId, qint64 from, qint64 to) const;
     QVector<Programme> search(const QString &text, int limit) const;
+    // EpgStore::searchAny from now on (`from`, `to`: Unix seconds, 0: from
+    // now / any time), in the guide's corrected times.
+    QVector<Programme> searchAny(const QStringList &words, qint64 from, qint64 to, qint64 minLen, qint64 maxLen, int limit) const;
     // For the guide grid: programmes overlapping [fromMs, toMs) as a list of
     // {title, subTitle, desc, category, episode, start, stop} (ms since epoch).
     Q_INVOKABLE QVariantList programmes(const QString &epgId, double fromMs, double toMs) const;

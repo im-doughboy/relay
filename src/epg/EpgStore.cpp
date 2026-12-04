@@ -320,6 +320,48 @@ QVector<Programme> EpgStore::search(const QString &text, qint64 now, int limit) 
     return out;
 }
 
+QVector<Programme> EpgStore::searchAny(const QStringList &words, qint64 from, qint64 to, qint64 minLen, qint64 maxLen,
+                                       int limit) const
+{
+    QVector<Programme> out;
+    QStringList patterns;
+    for (QString w : words) {
+        w = w.trimmed();
+        if (w.size() < 2) continue;
+        w.replace(QStringLiteral("!"), QStringLiteral("!!")).replace(QStringLiteral("%"), QStringLiteral("!%"))
+         .replace(QStringLiteral("_"), QStringLiteral("!_"));
+        patterns << QStringLiteral("%") + w + QStringLiteral("%");
+        if (patterns.size() >= 16) break;
+    }
+    QStringList any, strong;
+    for (int i = 0; i < patterns.size(); ++i) {
+        any << QStringLiteral("title LIKE ? ESCAPE '!' OR subtitle LIKE ? ESCAPE '!' OR category LIKE ? ESCAPE '!' OR descr LIKE ? ESCAPE '!'");
+        strong << QStringLiteral("title LIKE ? ESCAPE '!' OR category LIKE ? ESCAPE '!'");
+    }
+    QString sql = QStringLiteral("SELECT start, stop, title, subtitle, descr, category, episode, channel FROM programmes WHERE stop > ?");
+    if (to > 0) sql += QStringLiteral(" AND start < ?");
+    if (minLen > 0) sql += QStringLiteral(" AND stop - start >= ?");
+    if (maxLen > 0) sql += QStringLiteral(" AND stop - start <= ?");
+    if (!any.isEmpty()) sql += QStringLiteral(" AND (") + any.join(QStringLiteral(" OR ")) + QLatin1Char(')');
+    sql += QStringLiteral(" ORDER BY ");
+    if (!strong.isEmpty()) sql += QStringLiteral("(CASE WHEN ") + strong.join(QStringLiteral(" OR ")) + QStringLiteral(" THEN 0 ELSE 1 END), ");
+    sql += QStringLiteral("(start > ?), start LIMIT ?");
+
+    QSqlQuery q(QSqlDatabase::database(m_connection, false));
+    q.prepare(sql);
+    q.addBindValue(from);
+    if (to > 0) q.addBindValue(to);
+    if (minLen > 0) q.addBindValue(minLen);
+    if (maxLen > 0) q.addBindValue(maxLen);
+    for (const QString &p : patterns) for (int k = 0; k < 4; ++k) q.addBindValue(p);
+    for (const QString &p : patterns) for (int k = 0; k < 2; ++k) q.addBindValue(p);
+    q.addBindValue(from);
+    q.addBindValue(limit);
+    if (q.exec())
+        while (q.next()) out.append(fromRow(q, q.value(7).toString()));
+    return out;
+}
+
 int EpgStore::programmeCount() const
 {
     QSqlQuery q(QSqlDatabase::database(m_connection, false));

@@ -2,6 +2,7 @@
 
 #include "SecretStore.h"
 
+#include <QDateTime>
 #include <QJsonArray>
 #include <QLocale>
 #include <QJsonDocument>
@@ -363,6 +364,73 @@ void AiService::translateLines(const QStringList &lines, const QString &language
             }
             emit self->linesTranslated(tag, out);
         });
+}
+
+void AiService::understandSearch(const QString &text, int tag)
+{
+    const auto str = [] { return QJsonObject{{QStringLiteral("type"), QStringLiteral("string")}}; };
+    const auto num = [] { return QJsonObject{{QStringLiteral("type"), QStringLiteral("integer")}}; };
+    const auto list = [](const QJsonObject &item) { return QJsonObject{{QStringLiteral("type"), QStringLiteral("array")}, {QStringLiteral("items"), item}}; };
+    const QJsonObject schema{
+        {QStringLiteral("type"), QStringLiteral("object")},
+        {QStringLiteral("properties"), QJsonObject{
+             {QStringLiteral("words"), list(str())},
+             {QStringLiteral("kinds"), list(QJsonObject{{QStringLiteral("type"), QStringLiteral("string")},
+                                                        {QStringLiteral("enum"), QJsonArray{QStringLiteral("live"), QStringLiteral("movie"), QStringLiteral("series")}}})},
+             {QStringLiteral("from"), str()}, {QStringLiteral("to"), str()},
+             {QStringLiteral("minMinutes"), num()}, {QStringLiteral("maxMinutes"), num()},
+             {QStringLiteral("summary"), str()}}},
+        {QStringLiteral("required"), QJsonArray{QStringLiteral("words"), QStringLiteral("kinds"), QStringLiteral("from"), QStringLiteral("to"),
+                                                QStringLiteral("minMinutes"), QStringLiteral("maxMinutes"), QStringLiteral("summary")}}};
+    const QDateTime now = QDateTime::currentDateTime();
+    QPointer<AiService> self(this);
+    ask(QStringLiteral(
+            "Someone typed this into the search box of a TV app that has live channels with a programme guide, and a catalogue "
+            "of movies and series. Turn it into a search the app runs itself.\n"
+            "words: up to 12 single words or short phrases to look for in programme and film titles, guide categories, "
+            "descriptions and catalogue genres. Include the subject, synonyms and genre names, in the request's language and in "
+            "English (football: football, soccer, premier league, match). Leave out times, lengths and filler words.\n"
+            "kinds: which of live (TV channels and the guide), movie and series it is about; all three if it doesn't say.\n"
+            "from, to: for live TV, the time window as local date-times YYYY-MM-DDTHH:MM (tonight: 18:00 to 23:59 today), "
+            "or empty strings for any time from now.\n"
+            "minMinutes, maxMinutes: the length it asks for, give or take ten minutes, or 0.\n"
+            "summary: a few words in the request's language saying what you're looking for."),
+        QJsonObject{{QStringLiteral("request"), text.left(300)},
+                    {QStringLiteral("now"), QLocale(QLocale::English).toString(now, QStringLiteral("dddd yyyy-MM-ddTHH:mm"))}},
+        schema,
+        [self, tag](const QJsonObject &answer, const QString &error) {
+            if (!self) return;
+            const QVariantMap filter = searchFilter(answer);
+            if (!error.isEmpty() || (filter.value(QStringLiteral("words")).toStringList().isEmpty()
+                                     && filter.value(QStringLiteral("from")).toDouble() <= 0
+                                     && filter.value(QStringLiteral("to")).toDouble() <= 0)) {
+                emit self->searchFailed(tag, error.isEmpty() ? tr("The AI didn't say what to look for.") : error);
+                return;
+            }
+            emit self->searchUnderstood(tag, filter);
+        });
+}
+
+QVariantMap AiService::searchFilter(const QJsonObject &answer)
+{
+    QStringList words;
+    for (const QJsonValue &v : answer.value(QLatin1String("words")).toArray()) {
+        const QString w = v.toString().simplified();
+        if (w.size() >= 2 && !words.contains(w, Qt::CaseInsensitive) && words.size() < 16) words << w;
+    }
+    QStringList kinds;
+    for (const QJsonValue &v : answer.value(QLatin1String("kinds")).toArray())
+        if (QStringList{QStringLiteral("live"), QStringLiteral("movie"), QStringLiteral("series")}.contains(v.toString())) kinds << v.toString();
+    if (kinds.isEmpty()) kinds = QStringList{QStringLiteral("live"), QStringLiteral("movie"), QStringLiteral("series")};
+    const auto when = [&](const char *key) {
+        const QDateTime t = QDateTime::fromString(answer.value(QLatin1String(key)).toString().left(16), QStringLiteral("yyyy-MM-ddTHH:mm"));
+        return t.isValid() ? double(t.toMSecsSinceEpoch()) : 0.0;
+    };
+    const auto minutes = [&](const char *key) { return qBound(0, answer.value(QLatin1String(key)).toInt(), 1440); };
+    return QVariantMap{{QStringLiteral("words"), words}, {QStringLiteral("kinds"), kinds},
+                       {QStringLiteral("from"), when("from")}, {QStringLiteral("to"), when("to")},
+                       {QStringLiteral("minMinutes"), minutes("minMinutes")}, {QStringLiteral("maxMinutes"), minutes("maxMinutes")},
+                       {QStringLiteral("summary"), answer.value(QLatin1String("summary")).toString().left(120)}};
 }
 
 void AiService::ask(const QString &instructions, const QJsonObject &inputIn, const QJsonObject &schema, Done done)

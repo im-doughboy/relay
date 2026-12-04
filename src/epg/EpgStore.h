@@ -53,6 +53,11 @@ public:
     // Titles containing `text` (case-insensitive for ASCII), still airing
     // or upcoming at `now`; airing ones first, then by start time.
     QVector<Programme> search(const QString &text, qint64 now, int limit) const;
+    // Programmes ending after `from` and starting before `to` (0: any time),
+    // `minLen`..`maxLen` seconds long (0: any), with any of `words` in the
+    // title, episode title, category or description; title and category
+    // matches first, then on now, then by start. No words: all of them.
+    QVector<Programme> searchAny(const QStringList &words, qint64 from, qint64 to, qint64 minLen, qint64 maxLen, int limit) const;
 
 private:
     bool exec(const QString &sql) const;

@@ -15,11 +15,16 @@ FocusScope {
     property int showCount: 0
     property int movieCount: 0
     property int seriesCount: 0
+    // Search in your own words: the AI says what to look for, Relay looks.
+    property int askTag: 0
+    property bool asking: false
+    readonly property bool canAsk: Ai.connected && field.text.trim().indexOf(" ") > 0
 
     function open() {
         opened = true
         field.text = ""
         results = []
+        asking = false
         field.forceActiveFocus()
     }
     function close() {
@@ -29,27 +34,34 @@ FocusScope {
     }
     function runSearch() {
         const q = field.text.trim()
+        asking = false
         if (!q.length) { results = []; channelCount = showCount = movieCount = seriesCount = 0; return }
         const channels = Channels.searchChannels(q, 40)
         const shows = q.length >= 2 ? Channels.searchProgrammes(q, 40) : []
         const out = []
         if (channels.length) {
-            out.push({ kind: "header", label: qsTr("Channels") })
+            out.push({ kind: "header", label: qsTr("Channels"), count: channels.length })
             for (const c of channels) out.push(Object.assign({ kind: "channel" }, c))
         }
         if (shows.length) {
-            out.push({ kind: "header", label: qsTr("Shows") })
+            out.push({ kind: "header", label: qsTr("Shows"), count: shows.length })
             for (const s of shows) out.push(Object.assign({ kind: "show" }, s))
         }
         const vod = q.length >= 2 ? Vod.search(q, 20) : []
         const movies = vod.filter(v => v.kind === "movie"), series = vod.filter(v => v.kind === "series")
         if (movies.length) {
-            out.push({ kind: "header", label: qsTr("Movies") })
+            out.push({ kind: "header", label: qsTr("Movies"), count: movies.length })
             for (const m of movies) out.push(m)
         }
         if (series.length) {
-            out.push({ kind: "header", label: qsTr("Series") })
+            out.push({ kind: "header", label: qsTr("Series"), count: series.length })
             for (const m of series) out.push(m)
+        }
+        // Ask the AI: first when nothing matched the words as typed, else last.
+        if (canAsk) {
+            const ask = { kind: "ask", text: q }
+            if (out.length) out.push({ kind: "header", label: qsTr("In your own words") }, ask)
+            else out.push(ask)
         }
         channelCount = channels.length
         showCount = shows.length
@@ -60,12 +72,64 @@ FocusScope {
     }
     function firstSelectable(from, dir) {
         for (let i = from; i >= 0 && i < results.length; i += dir)
-            if (results[i].kind !== "header") return i
+            if (results[i].kind !== "header" && results[i].kind !== "note") return i
         return -1
+    }
+    function ask(text) {
+        asking = true
+        askTag++
+        results = [{ kind: "header", label: qsTr("Asking the AI…") }]
+        list.currentIndex = -1
+        field.forceActiveFocus()
+        Ai.understandSearch(text, askTag)
+    }
+    function showFound(f) {
+        asking = false
+        const out = [{ kind: "note", label: f.summary ? "“" + field.text.trim() + "”  →  " + f.summary : "" }]
+        const kinds = f.kinds || []
+        if (kinds.indexOf("live") >= 0) {
+            const seen = {}, channels = []
+            for (const w of f.words || [])
+                for (const c of Channels.searchChannels(w, 10))
+                    if (!seen[c.globalIndex] && channels.length < 20) { seen[c.globalIndex] = true; channels.push(c) }
+            if (channels.length) {
+                out.push({ kind: "header", label: qsTr("Channels"), count: channels.length })
+                for (const c of channels) out.push(Object.assign({ kind: "channel" }, c))
+            }
+            const shows = Channels.findProgrammes(f, 40)
+            if (shows.length) {
+                out.push({ kind: "header", label: qsTr("Shows"), count: shows.length })
+                for (const s of shows) out.push(Object.assign({ kind: "show" }, s))
+            }
+        }
+        const vod = Vod.searchAny(f, 20)
+        const movies = vod.filter(v => v.kind === "movie"), series = vod.filter(v => v.kind === "series")
+        if (movies.length) {
+            out.push({ kind: "header", label: qsTr("Movies"), count: movies.length })
+            for (const m of movies) out.push(m)
+        }
+        if (series.length) {
+            out.push({ kind: "header", label: qsTr("Series"), count: series.length })
+            for (const m of series) out.push(m)
+        }
+        if (out.length === 1) out.push({ kind: "note", label: qsTr("Nothing in your playlists matches that.") })
+        results = out
+        list.currentIndex = firstSelectable(0, 1)
+        if (list.currentIndex >= 0) list.forceActiveFocus()
+    }
+    Connections {
+        target: Ai
+        function onSearchUnderstood(tag, filter) { if (tag === root.askTag && root.asking) root.showFound(filter) }
+        function onSearchFailed(tag, message) {
+            if (tag !== root.askTag || !root.asking) return
+            root.asking = false
+            root.results = [{ kind: "note", label: message }]
+        }
     }
     function activate(i) {
         const r = results[i]
-        if (!r || r.kind === "header") return
+        if (!r || r.kind === "header" || r.kind === "note") return
+        if (r.kind === "ask") { ask(r.text); return }
         if (r.kind === "movie" || r.kind === "series") {
             close()
             vodRequested(r.kind, r.id, r)
@@ -73,6 +137,11 @@ FocusScope {
         }
         Player.tune(r.globalIndex, Channels.allGroup)
         close()
+    }
+    function enterInField() {
+        if (asking) return
+        if (debounce.running || !results.length) { debounce.stop(); runSearch() }
+        activate(list.currentIndex)
     }
     function timeText(ms) {
         return Qt.formatTime(new Date(ms), Qt.locale().timeFormat(Locale.ShortFormat).replace(":ss", ""))
@@ -151,8 +220,8 @@ FocusScope {
                 }
                 onTextChanged: debounce.restart()
                 Keys.onDownPressed: if (root.results.length) { list.forceActiveFocus(); list.currentIndex = root.firstSelectable(0, 1) }
-                Keys.onReturnPressed: { debounce.stop(); root.runSearch(); root.activate(list.currentIndex) }
-                Keys.onEnterPressed: { debounce.stop(); root.runSearch(); root.activate(list.currentIndex) }
+                Keys.onReturnPressed: root.enterInField()
+                Keys.onEnterPressed: root.enterInField()
                 Keys.onEscapePressed: root.close()
             }
         }
@@ -160,7 +229,7 @@ FocusScope {
         Text {
             anchors.top: header.bottom
             x: 24
-            visible: field.text.trim().length > 0 && root.results.length === 0 && !debounce.running
+            visible: field.text.trim().length > 0 && root.results.length === 0 && !debounce.running && !root.asking
             text: qsTr("Nothing found for \"%1\"").arg(field.text.trim())
             color: Theme.textMuted
             font.pixelSize: Theme.fontBody
@@ -204,19 +273,28 @@ FocusScope {
 
             delegate: Item {
                 width: list.width
-                height: modelData.kind === "header" ? 34 : 60
-                readonly property bool sel: ListView.isCurrentItem && modelData.kind !== "header"
+                readonly property bool row: modelData.kind !== "header" && modelData.kind !== "note"
+                height: modelData.kind === "header" ? 34 : modelData.kind === "note" ? note.implicitHeight + 16 : 60
+                readonly property bool sel: ListView.isCurrentItem && row
+
+                Text {   // what the AI understood, or why it couldn't
+                    id: note
+                    visible: modelData.kind === "note"
+                    x: 24
+                    width: parent.width - 48
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: modelData.kind === "note" ? modelData.label : ""
+                    color: Theme.textMuted
+                    font.pixelSize: Theme.fontBody
+                    wrapMode: Text.Wrap
+                }
 
                 Text {   // section header
                     visible: modelData.kind === "header"
                     x: 24
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 6
-                    text: modelData.kind === "header"
-                          ? modelData.label + "  " + (modelData.label === qsTr("Channels") ? root.channelCount
-                                                      : modelData.label === qsTr("Shows") ? root.showCount
-                                                      : modelData.label === qsTr("Movies") ? root.movieCount : root.seriesCount)
-                          : ""
+                    text: modelData.kind === "header" ? modelData.label + (modelData.count !== undefined ? "  " + modelData.count : "") : ""
                     color: Theme.textMuted
                     font.pixelSize: Theme.fontSmall
                     font.weight: Font.Medium
@@ -225,7 +303,7 @@ FocusScope {
                 }
 
                 Rectangle {
-                    visible: modelData.kind !== "header"
+                    visible: parent.row
                     anchors.fill: parent
                     anchors.leftMargin: 12
                     anchors.rightMargin: 12
@@ -238,7 +316,7 @@ FocusScope {
                 }
 
                 Row {
-                    visible: modelData.kind !== "header"
+                    visible: parent.row && modelData.kind !== "ask"
                     x: 26
                     width: parent.width - 52
                     anchors.verticalCenter: parent.verticalCenter
@@ -289,8 +367,30 @@ FocusScope {
                     }
                 }
 
+                Column {   // Ask the AI
+                    visible: modelData.kind === "ask"
+                    x: 40
+                    width: parent.width - 80
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 3
+                    Text {
+                        width: parent.width
+                        text: modelData.kind === "ask" ? qsTr("✦  Ask the AI: “%1”").arg(modelData.text) : ""
+                        color: Theme.text
+                        font.pixelSize: Theme.fontBody + 1
+                        elide: Text.ElideRight
+                    }
+                    Text {
+                        width: parent.width
+                        text: qsTr("Only these words and the time go to the AI; Relay looks in your playlists itself.")
+                        color: Theme.textMuted
+                        font.pixelSize: Theme.fontSmall
+                        elide: Text.ElideRight
+                    }
+                }
+
                 MouseArea {
-                    enabled: modelData.kind !== "header"
+                    enabled: parent.row
                     anchors.fill: parent
                     onClicked: {
                         if (list.currentIndex === index) root.activate(index)

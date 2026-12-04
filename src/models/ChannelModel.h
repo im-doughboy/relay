@@ -1,5 +1,6 @@
 #pragma once
 
+#include "epg/Programme.h"
 #include "sources/Catchup.h"
 #include "sources/Channel.h"
 
@@ -176,6 +177,9 @@ public:
     // The channels of a shown group, in its order, as maps like info().
     Q_INVOKABLE QVariantList listGroup(int group, int limit = 500) const;
     Q_INVOKABLE QVariantList searchProgrammes(const QString &query, int limit = 50) const;
+    // Search in your own words: what the AI made of it ({words, from, to (ms,
+    // 0: any), minMinutes, maxMinutes}), as searchProgrammes' maps.
+    Q_INVOKABLE QVariantList findProgrammes(const QVariantMap &filter, int limit = 50) const;
     static QString fold(const QString &text);
 
     // Next/previous channel within `group`, wrapping around. Used for zapping.
@@ -193,6 +197,7 @@ signals:
     void channelRenamed(int globalIndex);
 
 private:
+    QVariantList programmeMaps(const QVector<Programme> &found, int limit) const;
     const QVector<int> &visible() const
     {
         static const QVector<int> none;

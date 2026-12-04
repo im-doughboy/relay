@@ -280,6 +280,10 @@ public:
     Q_INVOKABLE bool toggleFavorite(const QString &kind, const QString &id);
     // [{kind, id, title, poster, year}] matching `text`, movies then series.
     Q_INVOKABLE QVariantList search(const QString &text, int limit) const;
+    // Search in your own words: titles or categories with any of
+    // filter.words, of filter.kinds ("movie", "series"; none: both). Title
+    // matches first, then more words, then rating. Like search().
+    Q_INVOKABLE QVariantList searchAny(const QVariantMap &filter, int limit) const;
 
     // TMDB (posters and details for titles that come without them).
     void setTmdbKey(const QString &key);
