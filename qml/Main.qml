@@ -1533,10 +1533,12 @@ Window {
 
     // On a TV, the catalogue is let go a while after Movies & series closes
     // (it can take 200 MB that live TV needs); opening it again reads it back
-    // from the saved copy in a few seconds.
+    // from the saved copy in a few seconds. Restarts when a kids profile's
+    // categories close, so it never empties that list while it's open.
     Timer {
         interval: 90000
         running: Settings.tv && Vod.loaded && !vodBrowser.opened && !recordings.opened && !Player.vodActive
+                 && !profileContent.opened   // a kids profile's categories are being chosen
         onTriggered: Vod.release()
     }
 

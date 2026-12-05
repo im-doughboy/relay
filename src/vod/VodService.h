@@ -398,6 +398,13 @@ private:
     bool extraShown(const Extra &e) const { return m_combine || e.always; }
     void applyServerMarks();
     void applyShared();
+    // Titles by matchKey, built once per catalogue (cleaning every title is slow
+    // on a TV): movies' indexes, and each series' first index.
+    void buildMatchIndex();
+    QHash<QString, QVector<int>> m_movieMatch;
+    QHash<QString, int> m_seriesMatch;
+    const VodItem *m_matchMoviesData = nullptr, *m_matchSeriesData = nullptr;
+    qsizetype m_matchMoviesSize = -1, m_matchSeriesSize = -1;
     QHash<QString, QVariantList> m_shared;   // by where it came from
     QHash<QString, QVariantList> m_serverMarks;
     QVector<Extra> m_extras;
