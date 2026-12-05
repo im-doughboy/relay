@@ -84,10 +84,9 @@ jobs:
           # Qt's own messages in this log, not only in the Mac's system log.
           QT_FORCE_STDERR_LOGGING: 1
         run: |
-          # As it's shipped, with the Mac's own platform plugin: macdeployqt leaves out the
-          # offscreen one, and asked for it, Relay never got as far as its first log line
-          # (it sat there until the run timed out). --version takes a moment; if it's still
-          # going after a minute, show where it is and stop.
+          # As it's shipped, with the Mac's own platform plugin (macdeployqt leaves out the
+          # offscreen one). --version takes a moment; if Relay is still going after a minute
+          # (a message box nobody here can answer waits for ever), show where it is and stop.
           dist/Relay.app/Contents/MacOS/relay --version &
           pid=$!
           for _ in $(seq 60); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done

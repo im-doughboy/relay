@@ -34,6 +34,18 @@ cmake --install "$BUILD" --prefix "$DIST"
 # Qt, QML modules and the Homebrew libraries (mpv and what it uses).
 "$QT_PREFIX/bin/macdeployqt" "$DIST/Relay.app" -qmldir="$ROOT/qml" -always-overwrite
 
+# Homebrew's SDL2 is sdl2-compat, which loads SDL3 as Relay starts; without it, a
+# message box stops Relay before it opens. Nothing links SDL3, so macdeployqt leaves
+# it out: it goes beside SDL2, under both names sdl2-compat may look for.
+FRAMEWORKS=$DIST/Relay.app/Contents/Frameworks
+SDL3=$(brew --prefix sdl3)/lib/libSDL3.dylib
+if [ -e "$FRAMEWORKS/libSDL2-2.0.0.dylib" ] && [ -f "$SDL3" ]; then
+    cp -L "$SDL3" "$FRAMEWORKS/libSDL3.0.dylib"
+    chmod u+w "$FRAMEWORKS/libSDL3.0.dylib"
+    install_name_tool -id @rpath/libSDL3.0.dylib "$FRAMEWORKS/libSDL3.0.dylib"
+    ln -sf libSDL3.0.dylib "$FRAMEWORKS/libSDL3.dylib"
+fi
+
 IDENTITY=-
 if [ -n "${MACOS_CERTIFICATE:-}" ]; then
     # A keychain of its own for the signing certificate, gone afterwards.
