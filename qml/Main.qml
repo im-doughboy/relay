@@ -1938,6 +1938,17 @@ Window {
         onFinished: win.restoreFocusAfterPin()
     }
 
+    // Another Relay at home has profiles and this one has only its first: say where to add them, once.
+    property bool toldElsewhere: false
+    Connections {
+        target: Profiles
+        function onElsewhereChanged() {
+            if (win.toldElsewhere || Profiles.list.length > 1 || !Profiles.elsewhere.length) return
+            win.toldElsewhere = true
+            toast.show(qsTr("Another Relay at home has profiles: add them in Settings → Profiles."))
+        }
+    }
+
     // Profiles: who's watching, what a kids profile shows, a profile's name.
     ProfilePicker {
         id: profilePicker

@@ -1281,6 +1281,37 @@ private slots:
         QSettings().remove(QStringLiteral("profiles"));
     }
 
+    void profiles_from_another_relay()
+    {
+        QSettings().remove(QStringLiteral("profiles"));
+        Profiles here;
+        QVERIFY(here.elsewhere().isEmpty());
+        QJsonArray there{QJsonObject{{"name", "Remsky"}, {"kids", false}, {"main", true}},
+                         QJsonObject{{"name", "Queen T"}, {"kids", false}, {"main", false}},
+                         QJsonObject{{"name", "Kids test"}, {"kids", true}, {"main", false}}};
+        here.heard(QStringLiteral("tv"), there);
+        QCOMPARE(here.elsewhere().size(), 3);
+        QCOMPARE(here.addElsewhere(), 3);
+        QCOMPARE(here.name(QStringLiteral("main")), QStringLiteral("Remsky"));   // "Me" took the TV's name
+        QCOMPARE(here.ids().size(), 3);
+        QVERIFY(here.isKids(here.ids().at(2)));
+        QVERIFY(here.elsewhere().isEmpty());
+        // Only names and kids go out: never a PIN.
+        QVERIFY(here.setPin(QStringLiteral("main"), QStringLiteral("1234")));
+        const QJsonObject mine = here.shareable().at(0).toObject();
+        QCOMPARE(mine.keys(), (QStringList{"kids", "main", "name"}));
+        // A main profile with its own name keeps it; the other's main is added beside it.
+        QSettings().remove(QStringLiteral("profiles"));
+        Profiles named;
+        QVERIFY(named.rename(QStringLiteral("main"), QStringLiteral("Dad")));
+        named.heard(QStringLiteral("tv"), there);
+        QCOMPARE(named.elsewhere().size(), 3);
+        QCOMPARE(named.addElsewhere(), 3);
+        QCOMPARE(named.name(QStringLiteral("main")), QStringLiteral("Dad"));
+        QCOMPARE(named.ids().size(), 4);
+        QSettings().remove(QStringLiteral("profiles"));
+    }
+
     void rename_reorder_and_search()
     {
         QTemporaryDir dir;

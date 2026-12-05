@@ -1986,6 +1986,28 @@ FocusScope {
                     }
                 }
             }
+            // Profiles on another Relay at home that this one hasn't got.
+            Column {
+                visible: Profiles.elsewhere.length > 0
+                width: parent.width
+                spacing: 8
+                Text {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: qsTr("On another Relay at home: %1. Add them here, and Continue watching follows each one between the two. PINs, and what a kids profile shows, are set on each Relay.")
+                          .arg(Profiles.elsewhere.map(p => p.name + (p.kids ? " (" + qsTr("kids") + ")" : "")).join(", "))
+                    color: Theme.text
+                    font.pixelSize: Theme.fontSmall
+                }
+                ActionButton {
+                    primary: true
+                    text: qsTr("Add them")
+                    onClicked: {
+                        const n = Profiles.addElsewhere()
+                        root.profileNote = n ? "" : qsTr("Those names are taken here.")
+                    }
+                }
+            }
             Text {
                 visible: root.profileNote.length > 0
                 width: parent.width

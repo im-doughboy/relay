@@ -2,6 +2,7 @@
 
 #include "Parental.h"
 
+#include <QJsonObject>
 #include <QRandomGenerator>
 #include <QSettings>
 #include <QtDebug>
@@ -15,6 +16,7 @@ Profiles::Profiles(QObject *parent) : QObject(parent)
 {
     const QString last = QSettings().value(QStringLiteral("profiles/last")).toString();
     m_current = ids().contains(last) ? last : QString::fromLatin1(kMain);
+    connect(this, &Profiles::listChanged, this, &Profiles::elsewhereChanged);
 }
 
 QStringList Profiles::ids() const
@@ -32,6 +34,72 @@ QVariantList Profiles::list() const
         out.append(QVariantMap{{QStringLiteral("id"), id}, {QStringLiteral("name"), name(id)},
                                {QStringLiteral("kids"), isKids(id)}, {QStringLiteral("hasPin"), hasPin(id)}});
     return out;
+}
+
+QJsonArray Profiles::shareable() const
+{
+    QJsonArray out;
+    for (const QString &id : ids())
+        out.append(QJsonObject{{QStringLiteral("name"), name(id)}, {QStringLiteral("kids"), isKids(id)},
+                               {QStringLiteral("main"), id == QLatin1String(kMain)}});
+    return out;
+}
+
+void Profiles::heard(const QString &relayId, const QJsonArray &profiles)
+{
+    QVector<Heard> list;
+    for (const QJsonValue &v : profiles) {
+        const QJsonObject o = v.toObject();
+        const QString n = o.value(QLatin1String("name")).toString().trimmed().left(40);
+        if (!n.isEmpty()) list.append({n, o.value(QLatin1String("kids")).toBool(), o.value(QLatin1String("main")).toBool()});
+    }
+    const bool was = !elsewhere().isEmpty();
+    if (list.isEmpty()) m_heard.remove(relayId); else m_heard.insert(relayId, list);
+    const bool now = !elsewhere().isEmpty();
+    if (now && !was) qInfo().noquote() << "Profiles: another Relay at home has" << elsewhere().size() << "this one hasn't";
+    emit elsewhereChanged();
+}
+
+QVariantList Profiles::elsewhere() const
+{
+    // A main profile nobody has named yet takes the other's main profile's name.
+    const bool unnamedMain = !QSettings().contains(key(QString::fromLatin1(kMain), "name"));
+    QVariantList out;
+    QStringList seen;
+    for (const QString &id : ids()) if (!(unnamedMain && id == QLatin1String(kMain))) seen << name(id).toLower();
+    bool mainTaken = !unnamedMain;
+    for (auto it = m_heard.cbegin(); it != m_heard.cend(); ++it)
+        for (const Heard &h : it.value()) {
+            if (seen.contains(h.name.toLower())) continue;
+            seen << h.name.toLower();
+            const bool asMain = h.main && !mainTaken;
+            if (asMain) mainTaken = true;
+            out.append(QVariantMap{{QStringLiteral("name"), h.name}, {QStringLiteral("kids"), h.kids},
+                                   {QStringLiteral("main"), asMain}});
+        }
+    // An unnamed main that heard no main stays "Me": drop it from the names.
+    if (unnamedMain && !mainTaken) {
+        for (int i = out.size() - 1; i >= 0; --i)
+            if (out[i].toMap().value(QStringLiteral("name")).toString().compare(name(QString::fromLatin1(kMain)), Qt::CaseInsensitive) == 0)
+                out.removeAt(i);
+    }
+    return out;
+}
+
+int Profiles::addElsewhere()
+{
+    int added = 0;
+    for (const QVariant &v : elsewhere()) {
+        const QVariantMap m = v.toMap();
+        const QString n = m.value(QStringLiteral("name")).toString();
+        if (m.value(QStringLiteral("main")).toBool()) {
+            if (rename(QString::fromLatin1(kMain), n)) ++added;
+        } else if (!add(n, m.value(QStringLiteral("kids")).toBool()).isEmpty()) {
+            ++added;
+        }
+    }
+    qInfo().noquote() << "Profiles: added" << added << "from another Relay at home";
+    return added;
 }
 
 QString Profiles::name(const QString &id) const

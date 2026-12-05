@@ -103,6 +103,7 @@ in at any point.
 | Feature | What it does |
 | --- | --- |
 | Profiles | **Who's watching?** when Relay starts (skipped with one profile) and from Settings. Each profile has its own favourites, Continue watching, watch history, thumbs, For you and Trakt account, and can have a PIN. A **kids profile** shows only the categories you allow, and leaving it asks for the parental PIN. Profiles are in backups, and other Relays at home match them by name. |
+| Profiles from another Relay | A Relay at home that hasn't got another's profiles offers them in Settings → Profiles (a main profile still called Me takes the other's main name), so Shared Continue watching matches without retyping names. Only names and whether it's a kids profile go between Relays; PINs and what a kids profile shows are set on each one. (Added 5 December.) |
 | Dialogue boost and night mode | Voices over music (Off, Low, High) and evened-out loud scenes, with mpv's audio filters. |
 | Skip intro, recap and credits | A button or automatic; times from chapters, then TheIntroDB and IntroDB. Skip credits brings up Up next. |
 | Subtitle search | OpenSubtitles by title, season and episode in the Settings language; also .srt files and from the phone. |
@@ -117,6 +118,7 @@ in at any point.
 
 Done when (0.9 starts when every box is ticked):
 - [x] Two profiles on one TV keep separate favourites, Continue watching, history and For you, and a kids profile shows nothing outside its categories.
+- [ ] A Relay on the computer offers the TV's profiles, and after adding them its Continue watching matches the TV's for each one.
 - [ ] A movie stopped on the TV shows in the same profile's Continue watching on the computer within a minute and resumes from the same point; a finished episode's next one shows on both.
 - [ ] Dialogue boost is clearer on a film with loud music, with no clipping.
 - [x] An episode with an IntroDB entry offers **Skip intro** at the right moment.

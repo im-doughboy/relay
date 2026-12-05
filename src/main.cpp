@@ -432,10 +432,12 @@ int main(int argc, char *argv[])
     // name), and Trakt's paused list.
     phone->setContinueProvider([vod, profiles] {
         return QJsonObject{{QStringLiteral("profile"), profiles->currentName()},
+                           {QStringLiteral("profiles"), profiles->shareable()},
                            {QStringLiteral("entries"), QJsonArray::fromVariantList(vod->sharedProgress())}};
     });
     QObject::connect(vod, &VodService::progressSaved, phone, [phone] { phone->continueChanged(); });
     QObject::connect(phone, &PhoneRemote::sharedContinue, vod, [vod, profiles](const QString &id, const QJsonObject &shared) {
+        profiles->heard(id, shared.value(QLatin1String("profiles")).toArray());
         if (shared.value(QLatin1String("profile")).toString() == profiles->currentName())
             vod->applySharedProgress(shared.value(QLatin1String("entries")).toArray().toVariantList(), QStringLiteral("relay:") + id);
     });

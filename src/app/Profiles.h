@@ -3,6 +3,7 @@
 #include <QObject>
 #include <QSet>
 #include <QStringList>
+#include <QJsonArray>
 #include <QVariantList>
 
 // Profiles (QML: Profiles): who's watching. Each has its own favourites,
@@ -22,6 +23,10 @@ class Profiles : public QObject
     Q_PROPERTY(bool kids READ kids NOTIFY currentChanged)
     // Ask "Who's watching?" when Relay starts: more than one profile.
     Q_PROPERTY(bool ask READ ask NOTIFY listChanged)
+    // Profiles on the other Relays at home that this one hasn't got:
+    // [{name, kids}], heard with their Continue watching. Only names and
+    // whether it's a kids profile go between Relays, never PINs.
+    Q_PROPERTY(QVariantList elsewhere READ elsewhere NOTIFY elsewhereChanged)
 
 public:
     explicit Profiles(QObject *parent = nullptr);
@@ -32,6 +37,14 @@ public:
     QString currentName() const { return name(m_current); }
     bool kids() const { return isKids(m_current); }
     bool ask() const { return ids().size() > 1; }
+    QVariantList elsewhere() const;
+    // What this Relay tells the others: [{name, kids, main}].
+    QJsonArray shareable() const;
+    // Another Relay's shareable().
+    void heard(const QString &relayId, const QJsonArray &profiles);
+    // Adds the ones in elsewhere; a main profile still called "Me" takes the
+    // other Relay's main profile's name. How many were added.
+    Q_INVOKABLE int addElsewhere();
 
     Q_INVOKABLE QString name(const QString &id) const;
     Q_INVOKABLE bool isKids(const QString &id) const;
@@ -63,9 +76,12 @@ signals:
     void listChanged();
     void currentChanged();
     void allowedChanged();
+    void elsewhereChanged();
 
 private:
     QString m_current;
+    struct Heard { QString name; bool kids = false; bool main = false; };
+    QHash<QString, QVector<Heard>> m_heard;   // another Relay's id -> its profiles
     mutable QHash<QString, bool> m_kidsCache;
     mutable QHash<QString, QSet<QString>> m_allowCache;   // "profile|playlist"
 };
