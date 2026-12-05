@@ -121,7 +121,7 @@ Done when (0.9 starts when every box is ticked):
 - [ ] Dialogue boost is clearer on a film with loud music, with no clipping.
 - [ ] An episode with an IntroDB entry offers **Skip intro** at the right moment.
 - [ ] Subtitles in the Settings language load in two presses.
-- [ ] Nobody answering "Are you still watching?" for 5 minutes turns the TV off (or its screen, or closes Relay), and the sleep timer does the same.
+- [x] Nobody answering "Are you still watching?" for 5 minutes turns the TV off (or its screen, or closes Relay), and the sleep timer does the same.
 - [ ] A thumbs up shows on Trakt as a rating.
 - [ ] For you on a new profile with Trakt connected shows named rows with reasons and **Off your usual path**, only with titles the playlists have, and works with no AI connected.
 - [x] With AI connected, nothing sent holds a login, server address or stream link, and every title it suggests is in the catalogue.
