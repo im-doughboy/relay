@@ -95,6 +95,9 @@ under **What's new** when it offers the update. Write it for the people using Re
   model, try it, and see exactly what was sent last. Your logins, server addresses and stream links
   are taken out of everything before it goes. On the TV, paste the key on your phone. For you uses
   it next.
+- **Download for Mac:** each release now has a Mac disk image (Apple silicon) beside the Windows
+  installer and the Linux AppImage. Open it and drag Relay to Applications. The Mac asks the first
+  time you open Relay (right-click → Open) until it's signed with an Apple Developer ID.
 - **Fixed:** on the TV, Relay could freeze for up to 20 seconds after Movies & series loaded,
   while posters filled in and Trakt's watched marks were matched, more so with a large catalogue or
   a kids profile. Starting Relay is quicker too, and the short pauses while browsing as posters
@@ -139,9 +142,8 @@ under **What's new** when it offers the update. Write it for the people using Re
   menu on a TV, choose **Check channels**: Relay tries each one and marks it working, slow or not
   working, then offers to hide the ones that don't work. Live TV pauses while it checks. Switching to a
   working copy goes to working ones first and leaves dead ones for last.
-- **Downloads for Mac and Linux:** each release now has a Mac disk image (Apple silicon) and a Linux
-  AppImage beside the Windows installer. The Mac asks the first time you open Relay (right-click →
-  Open) until it's signed with an Apple Developer ID.
+- **Download for Linux:** each release now has a Linux AppImage beside the Windows installer. (A Mac
+  version wasn't ready for 0.7.0; it's planned for 0.8.0.)
 - **Report a problem:** Settings → Updates, backup & help saves a report (version, system, a few settings
   and the masked log) and opens a filled-in GitHub issue to attach it to. On the TV, scan the code and
   do both on your phone. Relay sends nothing by itself.
