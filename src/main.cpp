@@ -255,6 +255,7 @@ int main(int argc, char *argv[])
     vod->setTmdbKey(settings->tmdbKey());
     auto *profiles = new Profiles(&app);
     library->setProfile(Profiles::fileSuffix(profiles->current()));
+    settings->setProfileSuffix(Profiles::fileSuffix(profiles->current()));
     TraktService::setStartProfile(profiles->current());
     auto *trakt = new TraktService(&app);
     auto *history = new WatchHistory(dataDir, &app);
@@ -322,7 +323,10 @@ int main(int argc, char *argv[])
         parental->lock();
         channels->reloadLibrary();
         vod->refresh();
-        if (channels->isBarred(player->currentIndex())) player->restoreAfterLoad();   // not theirs to watch
+        // Its own last channel; one it hasn't got keeps what's on, unless it's not theirs to watch.
+        settings->setProfileSuffix(Profiles::fileSuffix(profiles->current()));
+        const QString mine = settings->lastChannelUrl();
+        if ((!mine.isEmpty() && mine != channels->keyAt(player->currentIndex())) || channels->isBarred(player->currentIndex())) player->restoreAfterLoad();
     });
     QObject::connect(profiles, &Profiles::allowedChanged, &app, [=] {
         channels->reloadLibrary();

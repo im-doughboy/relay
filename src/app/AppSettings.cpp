@@ -238,10 +238,10 @@ void AppSettings::setMultiviewKeys(const QStringList &keys)
     emit multiviewKeysChanged();
 }
 
-QString AppSettings::lastChannelUrl() const { return m_s.value(key("lastChannel")).toString(); }
+QString AppSettings::lastChannelUrl() const { return m_s.value(key("lastChannel") + m_profileSuffix).toString(); }
 void AppSettings::setLastChannelUrl(const QString &k)
 {
-    if (!m_active.isEmpty()) m_s.setValue(key("lastChannel"), k);
+    if (!m_active.isEmpty()) m_s.setValue(key("lastChannel") + m_profileSuffix, k);
 }
 
 QString AppSettings::ensureActive()

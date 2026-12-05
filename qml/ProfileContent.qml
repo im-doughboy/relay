@@ -2,12 +2,16 @@ import QtQuick
 import Relay.Core
 
 // What a kids profile shows: ticked channel groups and movie and series
-// categories of this playlist; nothing else is there for it.
+// categories of this playlist; nothing else is there for it. Three tabs
+// (Channels, Movies, Series): ← → switch, ↑ ↓ move, OK ticks.
 FocusScope {
     id: root
     property bool opened: false
     property string profileId
-    property var entries: []          // [{kind: "head"|"item", label, what}]
+    property var entries: []          // this tab's [{kind: "head"|"item", label, what}]
+    property int tab: 0               // 0 channels, 1 movies, 2 series
+    readonly property var tabNames: [qsTr("Channels"), qsTr("Movies"), qsTr("Series")]
+    readonly property var tabPrefix: ["g:", "v0:", "v1:"]
     property var ticked: ({})
     signal finished()
 
@@ -18,23 +22,31 @@ FocusScope {
         const t = {}
         for (const w of Profiles.allowed(id, Settings.activeId)) t[w] = true
         ticked = t
-        list.currentIndex = entries.findIndex(e => e.kind === "item")
+        showTab(0)
         opened = true
         Qt.callLater(() => list.forceActiveFocus())
     }
+    function showTab(t) {
+        tab = (t + 3) % 3
+        fill()
+        list.currentIndex = entries.findIndex(e => e.kind === "item")
+        list.positionViewAtBeginning()
+    }
     function fill() {
         const out = []
-        const groups = Channels.playlistGroups()
-        if (groups.length) out.push({ kind: "head", label: qsTr("Live TV groups") })
-        for (const g of groups) out.push({ kind: "item", label: g, what: "g:" + g })
-        const sections = [[0, qsTr("Movies")], [1, qsTr("Series")]]
-        for (const [s, title] of sections) {
-            const cats = Vod.allCategories(s)
-            if (cats.length) out.push({ kind: "head", label: title })
-            for (const c of cats) out.push({ kind: "item", label: c.label, what: "v" + s + ":" + c.id })
+        if (tab === 0) {
+            for (const g of Channels.playlistGroups()) out.push({ kind: "item", label: g, what: "g:" + g })
+        } else {
+            const s = tab - 1
+            for (const c of Vod.allCategories(s)) out.push({ kind: "item", label: c.label, what: "v" + s + ":" + c.id })
+            if (!out.length && Vod.loading) out.push({ kind: "head", label: qsTr("Loading…") })
         }
-        if (Vod.loading && !Vod.loaded) out.push({ kind: "head", label: qsTr("Movies and series: loading…") })
         entries = out
+    }
+    function tickedIn(t) {
+        let n = 0
+        for (const w in ticked) if (ticked[w] && w.startsWith(tabPrefix[t])) n++
+        return n
     }
     // The catalogue arrived while this was open: its categories join the list.
     Connections {
@@ -67,6 +79,8 @@ FocusScope {
 
     Keys.onPressed: (e) => {
         if (e.key === Qt.Key_Escape || e.key === Qt.Key_Back) root.close()
+        else if (e.key === Qt.Key_Left) root.showTab(root.tab - 1)
+        else if (e.key === Qt.Key_Right) root.showTab(root.tab + 1)
         e.accepted = true
     }
 
@@ -101,12 +115,42 @@ FocusScope {
             Text {
                 width: parent.width
                 wrapMode: Text.Wrap
-                text: root.entries.length
-                      ? qsTr("Only what's ticked shows in this kids profile, for this playlist. OK ticks, Back is done.")
-                      : qsTr("Nothing to choose from yet: wait for the playlist to load.")
+                text: qsTr("Only what's ticked shows in this kids profile, for this playlist. ← → Channels, Movies, Series · OK ticks · Back is done.")
                 color: Theme.textSecondary
                 font.pixelSize: Theme.fontSmall
             }
+            Row {   // the tabs
+                spacing: 8
+                topPadding: 6
+                Repeater {
+                    model: 3
+                    delegate: Rectangle {
+                        required property int index
+                        readonly property bool on: index === root.tab
+                        width: tabText.implicitWidth + 28
+                        height: 34
+                        radius: 17
+                        color: on ? Theme.accent : Theme.raised
+                        Text {
+                            id: tabText
+                            anchors.centerIn: parent
+                            text: root.tabNames[index] + (root.tickedIn(index) ? "  " + root.tickedIn(index) : "")
+                            color: parent.on ? Theme.accentText : Theme.text
+                            font.pixelSize: Theme.fontBody
+                            font.weight: parent.on ? Font.DemiBold : Font.Normal
+                        }
+                        MouseArea { anchors.fill: parent; onClicked: { root.showTab(index); list.forceActiveFocus() } }
+                    }
+                }
+            }
+        }
+        Text {
+            anchors.centerIn: parent
+            visible: !root.entries.length
+            text: root.tab === 0 ? qsTr("No channel groups: wait for the playlist to load.")
+                                 : qsTr("No categories in this playlist's %1.").arg(root.tabNames[root.tab].toLowerCase())
+            color: Theme.textMuted
+            font.pixelSize: Theme.fontBody
         }
 
         ListView {

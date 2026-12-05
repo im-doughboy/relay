@@ -2120,6 +2120,15 @@ private slots:
             s.setActive(QStringLiteral("p1"));
             QCOMPARE(s.sourceType(), QStringLiteral("m3u"));
             QCOMPARE(s.lastChannelUrl(), QStringLiteral("s:42"));
+            // Each profile has its own last channel.
+            s.setProfileSuffix(QStringLiteral(".k1"));
+            QVERIFY(s.lastChannelUrl().isEmpty());
+            s.setLastChannelUrl(QStringLiteral("s:9"));
+            s.setProfileSuffix(QString());
+            QCOMPARE(s.lastChannelUrl(), QStringLiteral("s:42"));
+            s.setProfileSuffix(QStringLiteral(".k1"));
+            QCOMPARE(s.lastChannelUrl(), QStringLiteral("s:9"));
+            s.setProfileSuffix(QString());
             const QVariantList list = s.playlists();
             QCOMPARE(list.size(), 2);
             QVERIFY(list[0].toMap().value("active").toBool());

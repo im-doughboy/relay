@@ -6,7 +6,8 @@ under **What's new** when it offers the update. Write it for the people using Re
 ## 0.8.0
 
 - **Profiles:** Settings → Profiles adds a profile for each person watching. Each has their own
-  favorites, Continue watching, lists, recently watched channels and Trakt account, and can have a
+  favorites, Continue watching, lists, recently watched channels, last channel and Trakt account,
+  and can have a
   PIN. With more than one, Relay asks **Who's watching?** when it starts; switch any time from
   Settings → Profiles. Hidden channels, names, order and locks stay the same for everyone.
 - **Kids profiles:** show only the channel groups and movie and series categories you tick under
@@ -66,7 +67,8 @@ under **What's new** when it offers the update. Write it for the people using Re
   episode list, → starts the chosen episode from the beginning (OK resumes).
 - **Profiles with the TV remote:** the PIN keypad works with the arrows and OK (for remotes without
   number buttons), and ↓ reaches **Save** and **Cancel** after typing a profile's name.
-- **Kids profiles:** **What it shows…** lists the movie and series categories even before Movies &
+- **Kids profiles:** **What it shows…** has three tabs, Channels, Movies and Series (← → to switch),
+  and lists the movie and series categories even before Movies &
   series has been opened. The channel list and the guide open on the playing channel's group
   instead of an empty Favorites.
 - **Search in your own words:** with AI connected, type something like "football tonight" or "a

@@ -130,6 +130,8 @@ public:
     void setMultiviewKeys(const QStringList &keys);
     QString lastChannelUrl() const;              // a channel key (older versions: an address)
     void setLastChannelUrl(const QString &key);
+    // Each profile remembers its own channel: "" for the main one, ".<id>" otherwise.
+    void setProfileSuffix(const QString &suffix) { m_profileSuffix = suffix; }
 
     // Saves into the active playlist (creating one if there's none).
     Q_INVOKABLE void saveM3u(const QString &location);
@@ -241,6 +243,7 @@ signals:
 private:
     QString key(const QString &id, const char *name) const;
     QString key(const char *name) const { return key(m_active, name); }
+    QString m_profileSuffix;
     QString secret(const char *plainKey, const char *flag, const char *name) const;
     QString secretFor(const QString &id, const char *plainKey, const char *flag, const char *name) const;
     void setSecret(const char *plainKey, const char *flag, const char *name, const QString &value);
