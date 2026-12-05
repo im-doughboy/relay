@@ -597,6 +597,21 @@ FocusScope {
                     width: parent.width
                     height: Math.min(actions.count, actions.shown) * actions.rowHeight
                     clip: true
+                    // The mouse wheel moves through the actions, as ↑ ↓ do.
+                    WheelHandler {
+                        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                        property real rest: 0
+                        onWheel: (w) => {
+                            root.wake()
+                            rest += w.angleDelta.y
+                            while (Math.abs(rest) >= 120) {
+                                const step = rest > 0 ? -1 : 1
+                                rest -= -step * 120
+                                actions.at = Math.max(0, Math.min(actions.count - 1, actions.at + step))
+                            }
+                            actions.forceActiveFocus()
+                        }
+                    }
                 Column {
                     id: actionColumn
                     width: parent.width
