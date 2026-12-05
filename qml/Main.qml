@@ -12,6 +12,7 @@ Window {
     property string playbackError: ""
     // A dialog over everything has the keyboard (the PIN, the backup offer).
     readonly property bool dialogOpen: pinDialog.opened || backupOffer.opened || reportOffer.opened || stillWatching.opened
+                                       || profileName.opened || profileContent.opened   // opened from Settings: its guard waits
                                        || profilePicker.opened || profileContent.opened || profileName.opened
     // The first playlist is in: once its channels have loaded, offer a backup.
     property bool backupAfterSetup: false
@@ -1887,7 +1888,7 @@ Window {
         onProfilesRequested: profilePicker.open(true)
         onProfilePinRequested: (mode, id, ok) => { pinDialog.profileId = id; pinDialog.open(mode, "", ok) }
         onProfileContentRequested: (id) => profileContent.open(id)
-        onProfileNameRequested: (heading, current, ok) => { profileName.onSave = ok; profileName.open(heading, current, "", "") }
+        onProfileNameRequested: (heading, current, ok) => { profileName.onSave = ok; profileName.open(heading, current, "", " ") }   // no "Original:" line
         focusGuard: !win.dialogOpen
     }
 

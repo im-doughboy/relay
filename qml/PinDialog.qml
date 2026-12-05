@@ -7,6 +7,7 @@ import Relay.Core
 //  change  – current PIN, then the new one twice
 //  remove  – current PIN, then the PIN is removed
 // Digits type, Backspace deletes, Esc cancels. The fourth digit submits.
+// A remote without number buttons: the arrows move on the keypad, OK presses.
 FocusScope {
     id: root
     property bool opened: false
@@ -20,6 +21,8 @@ FocusScope {
     property var onOk: null
     property string profileId       // "profile" and "profileset": whose PIN
     property var onCancel: null
+    property int keyIndex: 4        // the keypad key the arrows are on ("5")
+    readonly property var keys: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "✕"]
     signal finished()
 
     function open(m, why, ok, cancel) {
@@ -29,6 +32,7 @@ FocusScope {
         onCancel = cancel || null
         step = 0
         current = oldPin = firstNew = error = ""
+        keyIndex = 4
         opened = true
         forceActiveFocus()
     }
@@ -91,6 +95,11 @@ FocusScope {
         if (Parental.setPin(oldPin, pin)) close(true)
         else fail(qsTr("Couldn't save the PIN"))
     }
+    function press(k) {
+        if (k === "⌫") current = current.slice(0, -1)
+        else if (k === "✕") close(false)
+        else digit(k)
+    }
     function digit(d) {
         if (current.length >= 4) return
         error = ""
@@ -105,7 +114,11 @@ FocusScope {
         if (e.key >= Qt.Key_0 && e.key <= Qt.Key_9) root.digit(String(e.key - Qt.Key_0))
         else if (e.key === Qt.Key_Backspace) root.current = root.current.slice(0, -1)
         else if (e.key === Qt.Key_Escape || e.key === Qt.Key_Back) root.close(false)
-        else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { if (root.current.length === 4) root.submit() }
+        else if (e.key === Qt.Key_Left) root.keyIndex = root.keyIndex % 3 === 0 ? root.keyIndex + 2 : root.keyIndex - 1
+        else if (e.key === Qt.Key_Right) root.keyIndex = root.keyIndex % 3 === 2 ? root.keyIndex - 2 : root.keyIndex + 1
+        else if (e.key === Qt.Key_Up) root.keyIndex = (root.keyIndex + 9) % 12
+        else if (e.key === Qt.Key_Down) root.keyIndex = (root.keyIndex + 3) % 12
+        else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) root.press(root.keys[root.keyIndex])
         e.accepted = true   // keep keys from reaching the screen underneath
     }
 
@@ -183,16 +196,18 @@ FocusScope {
                 color: Theme.danger
                 font.pixelSize: Theme.fontSmall + 1
             }
-            // On-screen keypad for mouse users
+            // On-screen keypad: the mouse, or the remote's arrows and OK
             Grid {
                 anchors.horizontalCenter: parent.horizontalCenter
                 columns: 3
                 spacing: 8
                 Repeater {
-                    model: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "✕"]
+                    model: root.keys
                     delegate: Rectangle {
                         width: 72; height: 44; radius: 8
-                        color: keyMouse.pressed ? Theme.focus : Theme.raised
+                        color: keyMouse.pressed || index === root.keyIndex ? Theme.focus : Theme.raised
+                        border.width: index === root.keyIndex ? 2 : 0
+                        border.color: Theme.accent
                         Text {
                             anchors.centerIn: parent
                             text: modelData
@@ -203,9 +218,8 @@ FocusScope {
                             id: keyMouse
                             anchors.fill: parent
                             onClicked: {
-                                if (modelData === "⌫") root.current = root.current.slice(0, -1)
-                                else if (modelData === "✕") root.close(false)
-                                else root.digit(modelData)
+                                root.keyIndex = index
+                                root.press(modelData)
                                 root.forceActiveFocus()
                             }
                         }

@@ -169,6 +169,12 @@ int main(int argc, char *argv[])
                              .arg(QGuiApplication::applicationVersion(), QString::fromLatin1(qVersion()),
                                   QSysInfo::prettyProductName());
     qInfo().noquote() << "Data folder:" << QDir::toNativeSeparators(dataDir);
+    {
+        // Settings that can't be saved are lost without a word otherwise (a file
+        // another user owns, a full disk): say so where it can be found.
+        QSettings probe;
+        if (!probe.isWritable()) qWarning().noquote() << "Settings: can't be saved to" << QDir::toNativeSeparators(probe.fileName());
+    }
 
     QCommandLineParser cli;
     cli.addHelpOption();

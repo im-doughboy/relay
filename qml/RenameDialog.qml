@@ -2,7 +2,7 @@ import QtQuick
 import Relay.Core
 
 // Small "rename" box. Enter saves, Esc cancels; saving an empty name
-// restores the original one.
+// restores the original one. With the TV remote: ↓ to Save and Cancel, ↑ back.
 FocusScope {
     id: root
     property bool opened: false
@@ -78,6 +78,7 @@ FocusScope {
                 label: qsTr("Name")
                 placeholder: root.original
                 onAccepted: root.save()
+                onKeyPressed: (e) => { if (e.key === Qt.Key_Down) { saveButton.forceActiveFocus(); e.accepted = true } }
             }
             Text {
                 width: parent.width
@@ -89,8 +90,18 @@ FocusScope {
             }
             Row {
                 spacing: 10
-                ActionButton { text: qsTr("Save"); primary: true; onClicked: root.save() }
-                ActionButton { text: qsTr("Cancel"); onClicked: root.close() }
+                ActionButton {
+                    id: saveButton
+                    text: qsTr("Save"); primary: true; onClicked: root.save()
+                    KeyNavigation.right: cancelButton
+                    KeyNavigation.up: input.field
+                }
+                ActionButton {
+                    id: cancelButton
+                    text: qsTr("Cancel"); onClicked: root.close()
+                    KeyNavigation.left: saveButton
+                    KeyNavigation.up: input.field
+                }
             }
         }
     }

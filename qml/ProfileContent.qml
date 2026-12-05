@@ -13,6 +13,16 @@ FocusScope {
 
     function open(id) {
         profileId = id
+        Vod.ensureLoaded()     // its categories: loaded only once Movies & series was opened
+        fill()
+        const t = {}
+        for (const w of Profiles.allowed(id, Settings.activeId)) t[w] = true
+        ticked = t
+        list.currentIndex = entries.findIndex(e => e.kind === "item")
+        opened = true
+        Qt.callLater(() => list.forceActiveFocus())
+    }
+    function fill() {
         const out = []
         const groups = Channels.playlistGroups()
         if (groups.length) out.push({ kind: "head", label: qsTr("Live TV groups") })
@@ -23,13 +33,19 @@ FocusScope {
             if (cats.length) out.push({ kind: "head", label: title })
             for (const c of cats) out.push({ kind: "item", label: c.label, what: "v" + s + ":" + c.id })
         }
-        const t = {}
-        for (const w of Profiles.allowed(id, Settings.activeId)) t[w] = true
-        ticked = t
+        if (Vod.loading && !Vod.loaded) out.push({ kind: "head", label: qsTr("Movies and series: loading…") })
         entries = out
-        list.currentIndex = out.findIndex(e => e.kind === "item")
-        opened = true
-        Qt.callLater(() => list.forceActiveFocus())
+    }
+    // The catalogue arrived while this was open: its categories join the list.
+    Connections {
+        target: Vod
+        enabled: root.opened
+        function onStateChanged() {
+            const keep = root.entries[list.currentIndex]
+            root.fill()
+            const i = keep ? root.entries.findIndex(e => e.what === keep.what) : -1
+            if (i >= 0) list.currentIndex = i
+        }
     }
     function close() {
         if (!opened) return

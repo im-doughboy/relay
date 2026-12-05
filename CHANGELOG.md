@@ -64,6 +64,11 @@ under **What's new** when it offers the update. Write it for the people using Re
 - **Play an episode from the beginning:** a series' page now has the same two buttons as a movie's,
   **Resume from 12:34** and **Play from the beginning**, with the episode beside them. In the
   episode list, → starts the chosen episode from the beginning (OK resumes).
+- **Profiles with the TV remote:** the PIN keypad works with the arrows and OK (for remotes without
+  number buttons), and ↓ reaches **Save** and **Cancel** after typing a profile's name.
+- **Kids profiles:** **What it shows…** lists the movie and series categories even before Movies &
+  series has been opened. The channel list and the guide open on the playing channel's group
+  instead of an empty Favorites.
 - **Search in your own words:** with AI connected, type something like "football tonight" or "a
   90-minute thriller" in Search and choose **Ask the AI**. The AI only works out what to look for
   (only your words and the time go to it), then Relay finds it in your guide, channels, movies
