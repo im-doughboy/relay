@@ -116,7 +116,7 @@ in at any point.
 | Protected channels | Channels a playlist marks with Kodi-style lines (`#KODIPROP:inputstream.adaptive...`). ClearKey, with the keys written in the playlist, on the PC and the TV. Widevine and PlayReady only on the TV, through its own player and the licence server the playlist names, if webOS lets Relay use it; not on a computer, where mpv can't play them. Relay uses only what the playlist gives: it never fetches keys or decryption modules from anywhere else. A test first, with a ClearKey channel and the TV's player. |
 
 Done when (0.9 starts when every box is ticked):
-- [ ] Two profiles on one TV keep separate favourites, Continue watching, history and For you, and a kids profile shows nothing outside its categories.
+- [x] Two profiles on one TV keep separate favourites, Continue watching, history and For you, and a kids profile shows nothing outside its categories.
 - [ ] A movie stopped on the TV shows in the same profile's Continue watching on the computer within a minute and resumes from the same point; a finished episode's next one shows on both.
 - [ ] Dialogue boost is clearer on a film with loud music, with no clipping.
 - [x] An episode with an IntroDB entry offers **Skip intro** at the right moment.
