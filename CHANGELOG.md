@@ -59,6 +59,8 @@ under **What's new** when it offers the update. Write it for the people using Re
   too).
   With AI connected and none in your language, Relay loads English ones and has the AI translate
   them as you watch, from where you are.
+- **Picture, sound and sleep timer** is now in Relay's menu (Back on the TV remote), so the sleep
+  timer can be set from the TV too.
 - **Search in your own words:** with AI connected, type something like "football tonight" or "a
   90-minute thriller" in Search and choose **Ask the AI**. The AI only works out what to look for
   (only your words and the time go to it), then Relay finds it in your guide, channels, movies

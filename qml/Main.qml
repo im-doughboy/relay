@@ -1479,7 +1479,8 @@ Window {
         // Back to the picture's keys, unless the choice opened something that has them now.
         onClosed: Qt.callLater(() => {
             if (!multiView.opened && !guide.opened && !channelPanel.opened && !castPicker.opened && !pip.active
-                    && !copyPicker.opened && !vodBrowser.opened && !recordings.opened && !win.showSetup)
+                    && !copyPicker.opened && !vodBrowser.opened && !recordings.opened && !win.showSetup
+                    && !playerOptions.opened && !search.opened)
                 win.returnFocus()
         })
         RelayMenuItem { text: qsTr("Movies & series"); onTriggered: win.openVod(0) }
@@ -1502,6 +1503,13 @@ Window {
             onTriggered: toast.show(qsTr("%1 channels hidden · unhide them in Playlist settings").arg(Health.hideDead(Channels.groupOfChannel(Player.currentIndex))))
         }
         RelayMenuItem { text: qsTr("Search"); visible: Settings.tv; enabled: visible; onTriggered: win.openSearch() }
+        // The keyboard's O: the TV's remote has no key for it.
+        RelayMenuItem {
+            text: win.sleepMinutesLeft > 0 ? qsTr("Picture, sound and sleep timer (%1 min left)").arg(win.sleepMinutesLeft)
+                                           : qsTr("Picture, sound and sleep timer")
+            enabled: Player.hasChannel
+            onTriggered: win.openPlayerOptions()
+        }
         // The TV's remote reaches them here (and with blue and yellow); a TV has nothing to cast to.
         RelayMenuItem { text: Settings.tv ? qsTr("Multi-view (blue)") : qsTr("Multi-view"); visible: Settings.twoPictures; enabled: visible && Player.hasChannel; onTriggered: win.openMultiView() }
         RelayMenuItem { text: (pip.active ? qsTr("Close picture-in-picture") : qsTr("Picture-in-picture")) + (Settings.tv ? qsTr(" (yellow)") : ""); visible: Settings.twoPictures; enabled: visible && Player.hasChannel; onTriggered: win.togglePip() }
