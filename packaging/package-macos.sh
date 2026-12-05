@@ -23,7 +23,9 @@ DIST=$ROOT/dist
 # Homebrew's own folder too, where CMake finds libmpv when pkg-config can't give it.
 cmake -S . -B "$BUILD" -DCMAKE_BUILD_TYPE=Release -DRELAY_BUILD_TESTS=OFF \
       -DCMAKE_PREFIX_PATH="$QT_PREFIX;$(brew --prefix)" -DOPENSSL_ROOT_DIR="$(brew --prefix openssl@3)"
-cmake --build "$BUILD" -j
+# As many files at once as the Mac has cores. A bare -j sets make no limit, and
+# compiling all of Relay at once is more than a small Mac's memory can hold.
+cmake --build "$BUILD" -j "$(sysctl -n hw.ncpu)"
 
 rm -rf "$DIST/Relay.app"
 mkdir -p "$DIST"
@@ -63,7 +65,14 @@ rm -f "$DMG"
 STAGE=$(mktemp -d)
 cp -R "$DIST/Relay.app" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
-hdiutil create -volname "Relay $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
+# A few tries: macOS's malware check can hold the folder for a moment, and hdiutil
+# then gives up with "Resource busy" (it happens on GitHub's Macs).
+for try in 1 2 3 4 5; do
+    hdiutil create -volname "Relay $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null && break
+    [ "$try" -lt 5 ] || exit 1
+    echo "Making the disk image failed; trying again"
+    sleep 10
+done
 rm -rf "$STAGE"
 
 if [ "$IDENTITY" != "-" ] && [ -n "${APPLE_ID:-}" ]; then
