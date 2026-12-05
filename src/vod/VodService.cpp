@@ -1429,15 +1429,18 @@ void VodService::requestSkipTimes(const QVariantMap &descriptor)
     const bool episode = kind == QLatin1String("episode");
     if (key.isEmpty() || (!episode && kind != QLatin1String("movie"))) return;
     if (m_skipTimes.contains(key)) { emit skipTimesFound(key, m_skipTimes.value(key)); return; }
-    if (!m_tmdb || !m_tmdb->active()) return;   // the services go by TMDB's and IMDb's ids
+    if (!m_tmdb || !m_tmdb->active()) { qInfo("Skip times: not looked up (no TMDB key)"); return; }   // the services go by TMDB's and IMDb's ids
     const int season = descriptor.value(QStringLiteral("season")).toInt();
     const int number = descriptor.value(QStringLiteral("episode")).toInt();
-    if (episode && (season <= 0 || number <= 0)) return;
+    if (episode && (season <= 0 || number <= 0)) { qInfo("Skip times: not looked up (no season or episode number)"); return; }
     const QString title = descriptor.value(episode ? QStringLiteral("seriesTitle") : QStringLiteral("title")).toString();
     const QString year = episode ? QString() : descriptor.value(QStringLiteral("year")).toString();
     QPointer<VodService> self(this);
     auto finish = [self, key](const QVariantList &skips) {
         if (!self) return;
+        QStringList kinds;
+        for (const QVariant &v : skips) kinds << v.toMap().value(QStringLiteral("kind")).toString();
+        qInfo().noquote() << "Skip times:" << (kinds.isEmpty() ? QStringLiteral("none found") : kinds.join(QLatin1Char(' ')));
         self->m_skipTimes.insert(key, skips);
         emit self->skipTimesFound(key, skips);
     };
@@ -1457,7 +1460,7 @@ void VodService::requestSkipTimes(const QVariantMap &descriptor)
                    [self, episode, season, number, get, finish](const QVariantMap &found) {
         if (!self) return;
         const int tmdbId = found.value(QStringLiteral("id")).toInt();
-        if (tmdbId <= 0) { finish({}); return; }
+        if (tmdbId <= 0) { qInfo("Skip times: no TMDB match"); finish({}); return; }
         QUrlQuery q;
         q.addQueryItem(QStringLiteral("tmdb_id"), QString::number(tmdbId));
         if (episode) {

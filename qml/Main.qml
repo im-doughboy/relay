@@ -1083,9 +1083,10 @@ Window {
         readonly property var all: Vod.mergeSkips(fromChapters, online)
         function reset() {
             online = []; fromChapters = []; chaptersRead = false; done = ({}); current = null
-            if (Player.vodActive && Vod.skipMode !== 2 && !win.vodOnTv
-                    && (Player.vod.kind === "movie" || Player.vod.kind === "episode"))
+            if (!Player.vodActive) return
+            if (Vod.skipMode !== 2 && !win.vodOnTv && (Player.vod.kind === "movie" || Player.vod.kind === "episode"))
                 Vod.requestSkipTimes(Player.vod)
+            else console.info("Skip times: not asked for (" + Player.vod.kind + ", mode " + Vod.skipMode + ")")
         }
         function label(part) {
             return part.kind === "intro" ? qsTr("Skip intro")
@@ -1113,6 +1114,9 @@ Window {
             let now = null
             for (const p of all) {
                 const end = p.end > 0 ? p.end : len
+                // Gone back to before a part already skipped: the button again
+                // (never skipped by itself twice: going back was on purpose).
+                if (Vod.skipMode === 0 && done[p.kind + p.start] && pos < p.start - 1) delete done[p.kind + p.start]
                 if (end <= 0 || done[p.kind + p.start]) continue
                 if (pos >= p.start && pos < end - 2) { now = p; break }
             }
