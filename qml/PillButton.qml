@@ -38,6 +38,7 @@ Rectangle {
             color: root.bright ? Theme.background : Theme.text
         }
         Text {
+            id: label
             visible: root.text.length > 0
             anchors.verticalCenter: parent.verticalCenter
             text: root.text
@@ -46,12 +47,17 @@ Rectangle {
             font.weight: root.bright ? Font.DemiBold : Font.Medium
         }
     }
-    // Watched so far (Resume).
+    // Watched so far (Resume): at the right end, at least a gap after the
+    // words; when a long label leaves no room, under the words instead.
     Rectangle {
+        id: bar
+        readonly property int gap: Math.round(root.fontSize * 1.2)
+        readonly property int atRight: root.width - width - gap
+        readonly property int afterText: content.x + content.implicitWidth + gap
+        readonly property bool below: afterText > atRight
         visible: root.progress > 0
-        anchors.right: parent.right
-        anchors.rightMargin: Math.round(root.fontSize * 1.2)
-        anchors.verticalCenter: parent.verticalCenter
+        x: below ? content.x + label.x : atRight
+        y: below ? Math.round(root.height / 2 + root.fontSize * 0.75) : Math.round((root.height - height) / 2)
         width: Math.round(root.fontSize * 3.5)
         height: 4
         radius: 2

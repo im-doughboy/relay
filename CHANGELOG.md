@@ -78,6 +78,7 @@ under **What's new** when it offers the update. Write it for the people using Re
 - **Profiles from another Relay:** a Relay at home that hasn't got another Relay's profiles offers
   them in Settings → Profiles, ready for Shared Continue watching. Only their names (and which are
   kids profiles) go between Relays; PINs and what a kids profile shows are set on each one.
+- On a series' page, the progress bar no longer runs into **Resume from … (S2 E1)**.
 - **Shared Continue watching:** stop a movie or episode on the TV and it's in Continue watching on
   the computer (and the other way round) within a minute, at the same point, for the profile with
   the same name; a finished episode's next one shows on both. Only titles and where you got to go

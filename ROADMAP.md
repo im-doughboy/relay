@@ -118,7 +118,7 @@ in at any point.
 
 Done when (0.9 starts when every box is ticked):
 - [x] Two profiles on one TV keep separate favourites, Continue watching, history and For you, and a kids profile shows nothing outside its categories.
-- [ ] A Relay on the computer offers the TV's profiles, and after adding them its Continue watching matches the TV's for each one.
+- [x] A Relay on the computer offers the TV's profiles, and after adding them its Continue watching matches the TV's for each one.
 - [ ] A movie stopped on the TV shows in the same profile's Continue watching on the computer within a minute and resumes from the same point; a finished episode's next one shows on both.
 - [ ] Dialogue boost is clearer on a film with loud music, with no clipping.
 - [x] An episode with an IntroDB entry offers **Skip intro** at the right moment.
