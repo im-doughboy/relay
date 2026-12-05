@@ -141,9 +141,11 @@ Done when (0.9 starts when every box is ticked):
 | Very large playlists | A target to test against: 200,000 channels, movies and episodes load, and search answers as you type (under 100 ms) on a PC; on the TV within its memory limits. |
 | Catch-up for every M3U format | Beside `default` and `append`: `shift`, `archive`, `timeshift`, `flussonic` and `xc`, as other players read them. |
 | Tidy Settings and menus | Settings grows with every release and things get hard to find (the TV's standby permission took searching). Regroup it into fewer, clearly named sections in the order people look (Playlists, Watching, Movies & series, Your own media, TV and remote, Privacy and AI, Backups), with a search box that finds any setting by its words. A setting that belongs to something you're doing is also offered there: the player's options open the sound, subtitle and skip settings; "Are you still watching?" links to what happens next and the TV's permission. Menus and their order the same on the computer and the TV. |
+| Previews on the TV's own player | In the card and behind a title's page, previews and trailers play on the TV's own player when it's free (live TV lets go of it while Movies & series is open), placed and cropped to the card, instead of Relay decoding them itself: a better picture from a larger copy, smoother rows, and Play carrying on full screen. Relay's own decoding stays for when the TV's player is busy. |
 
 Done when:
 - [ ] Any setting named in CHANGELOG.md is found by typing a word of it in Settings' search, and reached from the TV remote in four presses or fewer.
+- [ ] On the TV, a preview in the card and behind a title's page plays on the TV's own player, keeps up with the card as the rows scroll, and Play continues it full screen; with live TV still playing, previews fall back to Relay's own decoding.
 
 ## 1.0: Reach
 
