@@ -61,6 +61,9 @@ under **What's new** when it offers the update. Write it for the people using Re
   them as you watch, from where you are.
 - **Picture, sound and sleep timer** is now in Relay's menu (Back on the TV remote), so the sleep
   timer can be set from the TV too.
+- **Play an episode from the beginning:** a series' page now has the same two buttons as a movie's,
+  **Resume from 12:34** and **Play from the beginning**, with the episode beside them. In the
+  episode list, → starts the chosen episode from the beginning (OK resumes).
 - **Search in your own words:** with AI connected, type something like "football tonight" or "a
   90-minute thriller" in Search and choose **Ask the AI**. The AI only works out what to look for
   (only your words and the time go to it), then Relay finds it in your guide, channels, movies

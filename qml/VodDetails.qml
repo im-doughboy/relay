@@ -84,7 +84,7 @@ FocusScope {
         const d = Vod.playback(info, -1, false)
         if (d.url) multiView(d)
     }
-    function playEpisode(e) { Vod.startPlayback(info, e.index, false) }
+    function playEpisode(e, fromStart) { Vod.startPlayback(info, e.index, !!fromStart) }
     // Up next: after what's playing (here or on the TV).
     function addToQueue(episodeIndex) {
         const d = Vod.playback(info, episodeIndex, false)
@@ -132,8 +132,10 @@ FocusScope {
             const e = resumeEpisode
             const resume = e && e.pos > 0 && !e.watched
             out.push({ id: "play", icon: Icons.play, filled: true,
-                       label: !e ? qsTr("Play") : resume ? qsTr("Resume %1").arg(code(e)) : qsTr("Play %1").arg(code(e)),
+                       label: !e ? qsTr("Play") : resume ? qsTr("Resume from %1").arg(clock(e.pos)) + " (" + code(e) + ")" : qsTr("Play %1").arg(code(e)),
                        progress: resume && e.dur > 0 ? e.pos / e.dur : -1 })
+            if (e && (e.pos > 0 || e.watched))
+                out.push({ id: "fromStart", icon: Icons.fromStart, label: qsTr("Play from the beginning") + " (" + code(e) + ")" })
             if (seasons.length || (info.episodes || []).length) out.push({ id: "episodes", icon: Icons.channels, label: qsTr("Episodes") })
         } else {
             const resume = info.pos > 0 && !info.watched
@@ -772,6 +774,7 @@ FocusScope {
                 case Qt.Key_Left: (seasonList.count > 1 ? seasonList.forceActiveFocus() : episodesPage.hide()); break
                 case Qt.Key_Return:
                 case Qt.Key_Enter: if (root.episodes[currentIndex]) root.playEpisode(root.episodes[currentIndex]); break
+                case Qt.Key_Right: if (root.episodes[currentIndex]) root.playEpisode(root.episodes[currentIndex], true); break
                 case Qt.Key_W: if (root.episodes[currentIndex]) root.toggleWatched(root.episodes[currentIndex]); break
                 case Qt.Key_Q: if (root.episodes[currentIndex]) root.addToQueue(root.episodes[currentIndex].index); break
                 case Qt.Key_F: root.toggleFavorite(); break
@@ -852,6 +855,7 @@ FocusScope {
                             anchors.verticalCenter: epTitle.verticalCenter
                             text: ep.modelData.watched ? qsTr("✓ Watched")
                                   : ep.modelData.pos > 0 ? qsTr("%1 left").arg(root.clock(Math.max(0, ep.modelData.dur - ep.modelData.pos)))
+                                                           + (ep.sel ? qsTr("  ·  → from the beginning") : "")
                                   : ep.upNext && root.info.started ? qsTr("Up next")
                                   : (ep.modelData.duration || "")
                             color: ep.modelData.watched || ep.modelData.pos > 0 || (ep.upNext && root.info.started) ? Theme.accent : Theme.textMuted
