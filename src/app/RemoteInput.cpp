@@ -82,7 +82,15 @@ void RemoteInput::sendKey(int key, int modifiers)
     // whatever has the keys); not straight to the window, which skips them.
     const auto mods = Qt::KeyboardModifiers(modifiers);
     using Wsi = QWindowSystemInterface;
-    Wsi::handleKeyEvent<Wsi::SynchronousDelivery>(w, QEvent::KeyPress, key, mods);
+#if defined(Q_OS_MACOS)
+    // Qt offers a key press to shortcuts on its way in everywhere but on Macs,
+    // where the Mac's own key handling does that for real keys only.
+    const bool shortcut = Wsi::handleShortcutEvent(w, 0, key, mods, 0, 0, 0);
+#else
+    const bool shortcut = false;
+#endif
+    if (!shortcut)
+        Wsi::handleKeyEvent<Wsi::SynchronousDelivery>(w, QEvent::KeyPress, key, mods);
     Wsi::handleKeyEvent<Wsi::SynchronousDelivery>(w, QEvent::KeyRelease, key, mods);
 }
 
