@@ -79,10 +79,30 @@ jobs:
         run: ./packaging/package-macos.sh
 
       - name: Try the app (it starts, and nothing it loads is outside it)
+        timeout-minutes: 10
         env:
-          QT_QPA_PLATFORM: offscreen
+          # Qt's own messages in this log, not only in the Mac's system log.
+          QT_FORCE_STDERR_LOGGING: 1
         run: |
-          dist/Relay.app/Contents/MacOS/relay --version
+          # As it's shipped, with the Mac's own platform plugin: macdeployqt leaves out the
+          # offscreen one, and asked for it, Relay never got as far as its first log line
+          # (it sat there until the run timed out). --version takes a moment; if it's still
+          # going after a minute, show where it is and stop.
+          dist/Relay.app/Contents/MacOS/relay --version &
+          pid=$!
+          for _ in $(seq 60); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
+          if kill -0 "$pid" 2>/dev/null; then
+            echo "::error::Relay was still starting after a minute. Where it was:"
+            sample "$pid" 3 -file "$RUNNER_TEMP/relay-sample.txt" >/dev/null 2>&1 && sed -n '1,250p' "$RUNNER_TEMP/relay-sample.txt" || true
+            kill -9 "$pid"
+            exit 1
+          fi
+          if ! wait "$pid"; then
+            echo "::error::Relay --version failed."
+            # A crash leaves its report here.
+            for r in "$HOME"/Library/Logs/DiagnosticReports/relay*; do [ -f "$r" ] && sed -n '1,300p' "$r"; done
+            exit 1
+          fi
           outside=$(find dist/Relay.app -type f \( -name '*.dylib' -o -perm +111 \) -exec otool -L {} \; 2>/dev/null \
                     | grep -E '^\s+/(opt/homebrew|usr/local)/' | sort -u || true)
           if [ -n "$outside" ]; then echo "Still loads from Homebrew:"; echo "$outside"; exit 1; fi
