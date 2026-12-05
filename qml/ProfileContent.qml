@@ -134,7 +134,7 @@ FocusScope {
                         Text {
                             id: tabText
                             anchors.centerIn: parent
-                            text: root.tabNames[index] + (root.tickedIn(index) ? "  " + root.tickedIn(index) : "")
+                            text: root.tabNames[index] + (root.tickedIn(index) ? " (" + qsTr("%n ticked", "", root.tickedIn(index)) + ")" : "")
                             color: parent.on ? Theme.accentText : Theme.text
                             font.pixelSize: Theme.fontBody
                             font.weight: parent.on ? Font.DemiBold : Font.Normal
