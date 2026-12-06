@@ -1186,12 +1186,10 @@ private slots:
     // A big playlist is tidied on another thread; its names change when that's done.
     void clean_names_big_playlist_in_the_model()
     {
-        QByteArray m3u = "#EXTM3U
-";
+        QByteArray m3u = "#EXTM3U\n";
         for (int i = 0; i < 6000; ++i)
-            m3u += "#EXTINF:-1 group-title=\"G\",US | Channel " + QByteArray::number(i) + " HD
-http://h/live/u/p/" + QByteArray::number(1000 + i) + ".ts
-";
+            m3u += "#EXTINF:-1 group-title=\"G\",US | Channel " + QByteArray::number(i) + " HD\nhttp://h/live/u/p/"
+                   + QByteArray::number(1000 + i) + ".ts\n";
         ChannelModel model;
         model.setNameCleaning(true, {});
         model.setPlaylist(M3uParser::parse(m3u));
