@@ -8,8 +8,8 @@ import Relay.Video
 //  - a spotlight card on top (a featured title, its trailer playing in it,
 //    Play and More info), the page tinted by its picture;
 //  - the provider's categories as a row of chips;
-//  - rows of posters: Continue watching (movies and episodes together, the
-//    same on both pages, each with how far it got), Favorites, Recently added, Top
+//  - rows of posters: Continue watching (this page's movies or episodes; For
+//    you has both, each with how far it got), Favorites, Recently added, Top
 //    rated, then the categories. The selected row rises to the top, its
 //    selected card widens into a 16:9 picture that plays the trailer after
 //    a moment, and what the title is shows under the row.

@@ -1207,7 +1207,8 @@ void VodService::rebuildCategories()
         list.append(QVariantMap{{QStringLiteral("id"), id}, {QStringLiteral("label"), label},
                                 {QStringLiteral("count"), count}});
     };
-    const int cont = int(continueRows().size());
+    int cont = 0;
+    for (const VodModel::Row &r : continueRows()) cont += r.kind == (movies ? QLatin1String("movie") : QLatin1String("series"));
     const int favs = int(favoriteRows().size());
     if (cont > 0 || m_category == QLatin1String("continue")) add(QStringLiteral("continue"), tr("Continue watching"), cont);
     if (favs > 0 || m_category == QLatin1String("favorites")) add(QStringLiteral("favorites"), tr("Favorites"), favs);
@@ -1689,7 +1690,8 @@ void VodService::rebuild()
     if (m_category == QLatin1String("continue") || m_category == QLatin1String("favorites")) {
         const QVector<VodModel::Row> all = m_category == QLatin1String("continue") ? continueRows() : favoriteRows();
         for (const VodModel::Row &r : all)
-            if ((tokens.isEmpty() || matches(fold(r.item.title), tokens)) && !blockedItem(m_section, r.item))
+            if ((tokens.isEmpty() || matches(fold(r.item.title), tokens)) && !blockedItem(m_section, r.item)
+                && r.kind == (movies ? QLatin1String("movie") : QLatin1String("series")))   // this page's kind
                 rows.append(r);
         m_items->setRows(std::move(rows));
         return;
@@ -1768,7 +1770,10 @@ QVariantList VodService::shelves(int perRow) const
         }
         return list;
     };
-    const QVector<VodModel::Row> cont = continueRows(), favs = favoriteRows();
+    // Continue watching: this page's kind only (For you has both).
+    QVector<VodModel::Row> cont;
+    for (const VodModel::Row &r : continueRows()) if (r.kind == kind) cont.append(r);
+    const QVector<VodModel::Row> favs = favoriteRows();
     shelf(QStringLiteral("continue"), tr("Continue watching"), int(cont.size()), fromRows(cont));
     // For you: rows named after what was liked, each title with its reason.
     if (m_picks) {
