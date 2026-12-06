@@ -128,7 +128,7 @@ Done when (0.9 starts when every box is ticked):
 - [x] A thumbs up shows on Trakt as a rating.
 - [x] For you on a new profile with Trakt connected shows named rows with reasons and **Off your usual path**, only with titles the playlists have, and works with no AI connected.
 - [x] With AI connected, nothing sent holds a login, server address or stream link, and every title it suggests is in the catalogue.
-- [ ] Movies & series opens on **For you**, with movies and series in the same rows, live TV on now that matches them, and documentaries or specials where the playlist has them.
+- [x] Movies & series opens on **For you**, with movies and series in the same rows, live TV on now that matches them, and documentaries or specials where the playlist has them.
 - [ ] A Plex, a Jellyfin and an Emby library play beside the provider's, and watched marks match the server's both ways.
 - [x] A ClearKey channel plays on the PC and the TV.
 
