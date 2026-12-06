@@ -1824,6 +1824,112 @@ QVariantList VodService::shelves(int perRow) const
     return out;
 }
 
+QVariantList VodService::forYouShelves(int perRow) const
+{
+    perRow = qBound(4, perRow, 60);
+    QVariantList out;
+    // Continue watching has both kinds already.
+    QVariantList cont;
+    for (const VodModel::Row &r : continueRows()) {
+        if (blockedItem(r.kind == QLatin1String("movie") ? 0 : 1, r.item)) continue;
+        cont.append(shelfItem(r));
+        if (cont.size() >= perRow) break;
+    }
+    if (!cont.isEmpty())
+        out.append(QVariantMap{{QStringLiteral("id"), QStringLiteral("continue")}, {QStringLiteral("label"), tr("Continue watching")},
+                               {QStringLiteral("count"), int(cont.size())}, {QStringLiteral("items"), cont}});
+
+    // For you's rows: a movie row and a series row of the same name become one,
+    // the two taking turns; series-only rows go before the last (Off your usual path).
+    auto picksOf = [&](int section, const PickRow &row) {
+        const bool movies = section == 0;
+        const QHash<QString, int> &index = movies ? m_movieIndex : m_seriesIndex;
+        const QVector<VodItem> &items = movies ? m_movies : m_series;
+        const QString kind = movies ? QStringLiteral("movie") : QStringLiteral("series");
+        QVariantList list;
+        for (const auto &pick : row.picks) {
+            const int i = index.value(pick.first, -1);
+            if (i < 0 || i >= items.size() || blockedItem(section, items[i])) continue;
+            QVariantMap m = shelfItem(VodModel::Row{items[i], kind, QString(), QString()});
+            if (m.value(QStringLiteral("watched")).toBool()) continue;
+            m.insert(QStringLiteral("subtitle"), pick.second);
+            list.append(m);
+            if (list.size() >= perRow) break;
+        }
+        return list;
+    };
+    QStringList order;
+    QHash<QString, QVariantList> parts[2];
+    if (m_picks) {
+        for (int section = 0; section < 2; ++section) {
+            const QVector<PickRow> rows = m_picks(section);
+            const bool lastIsShared = !order.isEmpty() && !rows.isEmpty() && rows.last().label == order.last();
+            for (const PickRow &row : rows) {
+                parts[section].insert(row.label, picksOf(section, row));
+                if (order.contains(row.label)) continue;
+                if (section == 1 && lastIsShared) order.insert(order.size() - 1, row.label);
+                else order.append(row.label);
+            }
+        }
+    }
+    int n = 0;
+    for (const QString &label : order) {
+        const QVariantList a = parts[0].value(label), b = parts[1].value(label);
+        QVariantList list;
+        for (int i = 0; list.size() < perRow && (i < a.size() || i < b.size()); ++i) {
+            if (i < a.size()) list.append(a[i]);
+            if (i < b.size() && list.size() < perRow) list.append(b[i]);
+        }
+        if (list.size() >= 3)
+            out.append(QVariantMap{{QStringLiteral("id"), QStringLiteral("fy:%1").arg(n++)}, {QStringLiteral("label"), label},
+                                   {QStringLiteral("count"), int(list.size())}, {QStringLiteral("items"), list},
+                                   {QStringLiteral("forYou"), true}});
+    }
+
+    // Kinds of things the provider files apart: the best rated not yet watched.
+    struct Kind { const char *id; QString label; QRegularExpression names; };
+    const Kind kinds[] = {
+        {"docs", tr("Documentaries"), QRegularExpression(QStringLiteral("documentar|docu|\\bdoc\\b"), QRegularExpression::CaseInsensitiveOption)},
+        {"specials", tr("Stand-up and specials"),
+         QRegularExpression(QStringLiteral("stand.?up|special|comedy show|concert"), QRegularExpression::CaseInsensitiveOption)},
+    };
+    for (const Kind &k : kinds) {
+        QVector<VodModel::Row> rows;
+        for (int section = 0; section < 2; ++section) {
+            QSet<QString> catIds;
+            for (const VodParser::Category &c : section == 0 ? m_movieCats : m_seriesCats)
+                if (k.names.match(c.name).hasMatch()) catIds.insert(c.id);
+            if (catIds.isEmpty()) continue;
+            const QString kind = section == 0 ? QStringLiteral("movie") : QStringLiteral("series");
+            for (const VodItem &it : section == 0 ? m_movies : m_series)
+                if (catIds.contains(it.categoryId) && !blockedItem(section, it)) rows.append(VodModel::Row{it, kind, QString(), QString()});
+        }
+        std::stable_sort(rows.begin(), rows.end(), [](const VodModel::Row &a, const VodModel::Row &b) { return a.item.rating > b.item.rating; });
+        QVariantList list;
+        for (const VodModel::Row &r : rows) {
+            QVariantMap m = shelfItem(r);
+            if (m.value(QStringLiteral("watched")).toBool()) continue;
+            list.append(m);
+            if (list.size() >= perRow) break;
+        }
+        if (list.size() >= 3)
+            out.append(QVariantMap{{QStringLiteral("id"), QStringLiteral("fy:") + QLatin1String(k.id)}, {QStringLiteral("label"), k.label},
+                                   {QStringLiteral("count"), int(list.size())}, {QStringLiteral("items"), list},
+                                   {QStringLiteral("forYou"), true}});
+    }
+    return out;
+}
+
+QStringList VodService::forYouThreads() const
+{
+    QStringList out;
+    if (!m_picks) return out;
+    for (int section = 0; section < 2; ++section)
+        for (const PickRow &row : m_picks(section))
+            if (row.isThread && !out.contains(row.label, Qt::CaseInsensitive)) out << row.label;
+    return out;
+}
+
 QString VodService::picture(const QString &url, int width)
 {
     return TmdbClient::imageAtWidth(url, width);

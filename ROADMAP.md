@@ -104,6 +104,7 @@ in at any point.
 | --- | --- |
 | Profiles | **Who's watching?** when Relay starts (skipped with one profile) and from Settings. Each profile has its own favourites, Continue watching, watch history, thumbs, For you and Trakt account, and can have a PIN. A **kids profile** shows only the categories you allow, and leaving it asks for the parental PIN. Profiles are in backups, and other Relays at home match them by name. |
 | Profiles from another Relay | A Relay at home that hasn't got another's profiles offers them in Settings → Profiles (a main profile still called Me takes the other's main name), so Shared Continue watching matches without retyping names. Only names and whether it's a kids profile go between Relays; PINs and what a kids profile shows are set on each one. (Added 5 December.) |
+| For you page | Where Movies & series opens: Continue watching, For you's rows with movies and series mixed, **On now for you** (live TV on now that matches the threads you like), and documentaries and stand-up and specials from the provider's categories of that name. Movies, Series and Recordings are the tabs beside it. (Added 5 December.) |
 | Dialogue boost and night mode | Voices over music (Off, Low, High) and evened-out loud scenes, with mpv's audio filters. |
 | Skip intro, recap and credits | A button or automatic; times from chapters, then TheIntroDB and IntroDB. Skip credits brings up Up next. |
 | Subtitle search | OpenSubtitles by title, season and episode in the Settings language; also .srt files and from the phone. |
@@ -127,6 +128,7 @@ Done when (0.9 starts when every box is ticked):
 - [x] A thumbs up shows on Trakt as a rating.
 - [x] For you on a new profile with Trakt connected shows named rows with reasons and **Off your usual path**, only with titles the playlists have, and works with no AI connected.
 - [x] With AI connected, nothing sent holds a login, server address or stream link, and every title it suggests is in the catalogue.
+- [ ] Movies & series opens on **For you**, with movies and series in the same rows, live TV on now that matches them, and documentaries or specials where the playlist has them.
 - [ ] A Plex, a Jellyfin and an Emby library play beside the provider's, and watched marks match the server's both ways.
 - [x] A ClearKey channel plays on the PC and the TV.
 

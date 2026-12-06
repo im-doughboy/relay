@@ -209,6 +209,12 @@ public:
     // Continue watching, Favorites, Recently added, Top rated, then the
     // provider's categories. id is a category for "See all" (recent/top: all, sorted).
     Q_INVOKABLE QVariantList shelves(int perRow = 24) const;
+    // The For you page: Continue watching, For you's rows with movies and
+    // series mixed (rows of the same name joined), then documentaries and
+    // stand-up and specials from the provider's categories of that name.
+    Q_INVOKABLE QVariantList forYouShelves(int perRow = 24) const;
+    // The words of For you's threads (Martial arts, Anime…), for live TV on now.
+    Q_INVOKABLE QStringList forYouThreads() const;
     // A poster's or backdrop's address for showing `width` pixels across:
     // TMDB pictures at the smallest size that covers it (see
     // TmdbClient::imageAtWidth), other addresses as they are.
@@ -301,7 +307,7 @@ public:
     const QVector<VodItem> &catalogue(int section) const { return section == 0 ? m_movies : m_series; }
     bool hiddenItem(int section, const VodItem &item) const { return blockedItem(section, item); }
     TmdbClient *tmdb() const { return m_tmdb; }
-    struct PickRow { QString label; QVector<QPair<QString, QString>> picks; };
+    struct PickRow { QString label; QVector<QPair<QString, QString>> picks; bool isThread = false; };   // isThread: named after a thread (Martial arts)
     void setPicks(std::function<QVector<PickRow>(int section)> picks) { m_picks = std::move(picks); }
 
 signals:

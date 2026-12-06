@@ -214,8 +214,15 @@ QVector<VodService::PickRow> ForYou::rows(int section) const
 {
     const QString kind = section == 0 ? QStringLiteral("movie") : QStringLiteral("series");
     QVector<VodService::PickRow> out;
-    for (const Row &r : m_rows)
-        if (r.kind == kind) out.append({r.label, r.picks});
+    const QString top = tr("Top picks for you"), off = tr("Off your usual path");
+    const QStringList because{tr("Because you loved %1"), tr("Because you liked %1"), tr("Because you finished %1"),
+                              tr("Because you watched %1")};
+    for (const Row &r : m_rows) {
+        if (r.kind != kind) continue;
+        bool thread = r.label != top && r.label != off;
+        for (const QString &b : because) if (r.label.startsWith(b.section(QLatin1String("%1"), 0, 0))) thread = false;
+        out.append({r.label, r.picks, thread});
+    }
     return out;
 }
 

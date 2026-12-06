@@ -75,6 +75,10 @@ under **What's new** when it offers the update. Write it for the people using Re
   90-minute thriller" in Search and choose **Ask the AI**. The AI only works out what to look for
   (only your words and the time go to it), then Relay finds it in your guide, channels, movies
   and series, and says what it looked for.
+- **For you page:** Movies & series now opens on **For you**: Continue watching, rows of what you'd
+  like with movies and series together, **On now for you** (live channels showing something that
+  matches what you like, OK tunes it), and documentaries and stand-up and specials when the playlist
+  has categories for them. Movies, Series and Recordings are the tabs beside it.
 - **Profiles from another Relay:** a Relay at home that hasn't got another Relay's profiles offers
   them in Settings → Profiles, ready for Shared Continue watching. Only their names (and which are
   kids profiles) go between Relays; PINs and what a kids profile shows are set on each one.

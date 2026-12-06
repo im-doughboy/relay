@@ -1559,6 +1559,53 @@ private slots:
         QVERIFY(vod.searchAny({{"words", QStringList{}}}, 10).isEmpty());
     }
 
+    void vod_for_you_page()
+    {
+        QTemporaryDir dir;
+        UserLibrary lib(dir.filePath("library.json"));
+        VodService vod(&lib, dir.filePath("vod"));
+        vod.setSource(M3uParser::parse(
+            "#EXTM3U\n#EXTINF:-1,Live\nhttp://h/live/u/p/1.ts\n"
+            "#EXTINF:-1 group-title=\"Action\",Fist One\nhttp://one/a.mp4\n"
+            "#EXTINF:-1 group-title=\"Action\",Fist Two\nhttp://one/b.mp4\n"
+            "#EXTINF:-1 group-title=\"Documentaries\",Deep Sea\nhttp://one/c.mp4\n"
+            "#EXTINF:-1 group-title=\"Documentaries\",High Peaks\nhttp://one/d.mp4\n"
+            "#EXTINF:-1 group-title=\"Documentaries\",Old Roads\nhttp://one/e.mp4\n"
+            "#EXTINF:-1 group-title=\"Anime\",Kick Show S01 E01\nhttp://h/series/u/p/11.mp4\n"
+            "#EXTINF:-1 group-title=\"Anime\",Punch Show S01 E01\nhttp://h/series/u/p/12.mp4\n"));
+        vod.ensureLoaded();
+        QTRY_VERIFY(vod.loaded());
+        auto idOf = [&](const QString &title) {
+            const QVariantList hits = vod.search(title, 5);
+            return hits.isEmpty() ? QString() : hits[0].toMap().value("id").toString();
+        };
+        const QString m1 = idOf("Fist One"), m2 = idOf("Fist Two"), d1 = idOf("Deep Sea");
+        const QString s1 = idOf("Kick Show"), s2 = idOf("Punch Show");
+        QVERIFY(!m1.isEmpty() && !s1.isEmpty() && !s2.isEmpty());
+        vod.setPicks([=](int section) {
+            QVector<VodService::PickRow> rows;
+            if (section == 0) {
+                rows.append({"Martial arts", {{m1, "why"}, {m2, "why"}}, true});
+                rows.append({"Off your usual path", {{d1, "different"}}, false});
+            } else {
+                rows.append({"Martial arts", {{s1, "why"}, {s2, "why"}}, true});
+                rows.append({"Shounen", {{s1, "why"}}, true});
+                rows.append({"Off your usual path", {{s2, "different"}}, false});
+            }
+            return rows;
+        });
+        const QVariantList page = vod.forYouShelves(10);
+        QStringList labels;
+        for (const QVariant &v : page) labels << v.toMap().value("label").toString();
+        // Movies and series in one row, taking turns; rows with fewer than three left out.
+        QCOMPARE(labels, (QStringList{"Martial arts", "Documentaries"}));
+        const QVariantList mixed = page[0].toMap().value("items").toList();
+        QCOMPARE(mixed.size(), 4);
+        QCOMPARE(mixed[0].toMap().value("kind").toString(), QString("movie"));
+        QCOMPARE(mixed[1].toMap().value("kind").toString(), QString("series"));
+        QCOMPARE(vod.forYouThreads(), (QStringList{"Martial arts", "Shounen"}));
+    }
+
     void vod_combined_sources()
     {
         QCOMPARE(VodService::qualityOf("Alpha (2020) [4K]"), 4);

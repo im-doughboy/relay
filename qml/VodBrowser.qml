@@ -19,6 +19,8 @@ FocusScope {
     readonly property int columns: Math.max(3, Math.floor(grid.width / 190))
     // The browse home (rows and a spotlight) or a category's full grid.
     property bool browsing: true
+    // The For you page (movies and series together, live TV on now): where Movies & series opens.
+    property bool forYou: false
 
     function showHome() {
         browsing = true
@@ -29,6 +31,7 @@ FocusScope {
     }
     function showGrid() {
         browsing = false
+        forYou = false
         grid.forceActiveFocus()
     }
     // "See all" on a row of the browse home.
@@ -53,6 +56,7 @@ FocusScope {
 
     function open(section) {
         if (section !== undefined) Vod.section = section
+        forYou = !Vod.filter.length
         opened = true
         Vod.ensureLoaded()
         syncCategory()
@@ -63,6 +67,7 @@ FocusScope {
     function openDetails(kind, id, preview) {
         if (!opened) {
             Vod.section = kind === "movie" ? 0 : 1
+            forYou = false
             opened = true
             Vod.ensureLoaded()
             syncCategory()
@@ -103,9 +108,10 @@ FocusScope {
         if (Parental.unlocked) doIt()
         else pinRequested(qsTr("Enter the PIN to change locks"), doIt)
     }
-    // Tab: Movies → Series → Recordings
+    // Tab: For you → Movies → Series → Recordings
     function switchSection() {
-        if (Vod.section === 0) { Vod.section = 1; syncCategory(); if (browsing) { home.reset(); home.focusRows() } }
+        if (forYou) { forYou = false; Vod.section = 0; syncCategory(); showHome(); home.reset(); home.focusRows() }
+        else if (Vod.section === 0) { Vod.section = 1; syncCategory(); if (browsing) { home.reset(); home.focusRows() } }
         else recordingsRequested()
     }
     // A remote's or the phone's Search: the box at the top.
@@ -119,9 +125,12 @@ FocusScope {
     // round from Recordings to Movies.
     function stepSection(delta) {
         details.close()
-        const next = (Vod.section + delta + 3) % 3
-        if (next === 2) { recordingsRequested(); return }
-        Vod.section = next
+        // For you → Movies → Series → Recordings
+        const at = forYou ? 0 : Vod.section + 1
+        const next = (at + delta + 4) % 4
+        if (next === 3) { recordingsRequested(); return }
+        forYou = next === 0
+        if (!forYou) Vod.section = next - 1
         syncCategory()
         showHome()
         home.reset()
@@ -193,11 +202,12 @@ FocusScope {
             height: tabRow.height
             readonly property var tabs: [
                 { id: "search", icon: Icons.search, label: "" },
+                { id: "foryou", icon: "", label: qsTr("For you") },
                 { id: "movies", icon: "", label: qsTr("Movies") },
                 { id: "series", icon: "", label: qsTr("Series") },
                 { id: "recordings", icon: "", label: qsTr("Recordings") },
             ]
-            readonly property int sectionTab: Vod.section === 1 ? 2 : 1
+            readonly property int sectionTab: root.forYou ? 1 : Vod.section === 1 ? 3 : 2
             property int at: sectionTab
             onActiveFocusChanged: if (activeFocus) at = root.searchOpen ? 0 : sectionTab
             function openTab(i) {
@@ -205,6 +215,8 @@ FocusScope {
                 if (t === "search") { root.focusSearch(); return }
                 if (t === "recordings") { root.recordingsRequested(); return }
                 root.searchOpen = false
+                if (t === "foryou") { root.forYou = true; root.showHome(); home.reset(); return }
+                root.forYou = false
                 const section = t === "series" ? 1 : 0
                 if (Vod.section !== section) { Vod.section = section; root.syncCategory() }
                 root.showHome()
@@ -667,6 +679,8 @@ FocusScope {
         topInset: header.height
         onUpFromTop: tabBar.forceActiveFocus()
         onOpenDetails: (kind, id, preview) => details.open(kind, id, preview)
+        forYou: root.forYou
+        onTuneChannel: (i) => { root.close(); Player.tune(i, Channels.allGroup) }
         onSeeAll: (id) => root.seeAll(id)
         onPlay: (d) => root.playRequested(d)
         onMessage: (text) => root.message(text)

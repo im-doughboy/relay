@@ -20,6 +20,12 @@ import Relay.Video
 // spotlight reaches the tabs.
 FocusScope {
     id: root
+    // The For you page: Continue watching, For you's rows with movies and
+    // series mixed, live TV on now that matches them, documentaries and
+    // specials. No categories (they belong to Movies or Series).
+    property bool forYou: false
+    onForYouChanged: { featured = null; selected = null; reloadTimer.restart() }
+    signal tuneChannel(int globalIndex)
     signal openDetails(string kind, string id, var preview)
     signal seeAll(string shelfId)
     signal play(var descriptor)
@@ -49,7 +55,7 @@ FocusScope {
     // The spotlight, the category chips, then the rows (Continue watching first).
     readonly property var entries: {
         const out = [{ type: "hero" }]
-        if (chips.length) out.push({ type: "chips" })
+        if (chips.length && !forYou) out.push({ type: "chips" })
         for (const s of shelves) out.push({ type: "shelf", shelf: s })
         return out
     }
@@ -66,8 +72,32 @@ FocusScope {
     function keyOf(item) { return item ? item.kind + ":" + item.id : "" }
     function infoOf(item) { return item ? root.infos[keyOf(item)] || null : null }
 
+    // Live TV on now that matches For you's threads (Martial arts, Anime…).
+    function liveRow() {
+        const words = Vod.forYouThreads()
+        if (!words.length) return null
+        const now = Date.now()
+        const found = Channels.findProgrammes({ words: words, from: now, to: now + 60000 }, 20)
+        const items = []
+        const seen = {}
+        for (const p of found) {
+            if (seen[p.globalIndex]) continue
+            seen[p.globalIndex] = true
+            items.push({ kind: "live", id: "live:" + p.globalIndex, globalIndex: p.globalIndex, title: p.title,
+                         poster: p.logo || "", subtitle: p.channelName, stop: p.stop })
+        }
+        return items.length >= 2 ? { id: "fy:live", label: qsTr("On now for you"), count: items.length, items: items, forYou: true } : null
+    }
     function reload() {
-        shelves = Vod.shelves(30)
+        if (forYou) {
+            const list = Vod.forYouShelves(30)
+            const live = liveRow()
+            // After Continue watching and the first two of For you's rows.
+            if (live) list.splice(Math.min(list.length, list.length && list[0].id === "continue" ? 3 : 2), 0, live)
+            shelves = list
+        } else {
+            shelves = Vod.shelves(30)
+        }
         // The spotlight: one of the newest (or best rated) titles with a picture, kept while browsing.
         const pool = []
         for (const id of ["recent", "top"]) {
@@ -75,7 +105,7 @@ FocusScope {
             if (s) for (const it of s.items.slice(0, 10)) if (it.poster) pool.push(it)
             if (pool.length) break
         }
-        if (!pool.length && shelves.length) pool.push(...shelves[0].items.slice(0, 6))
+        if (!pool.length && shelves.length) pool.push(...shelves[0].items.slice(0, 6).filter(i => i.kind !== "live"))
         if (!featured || !pool.some(i => i.id === featured.id && i.kind === featured.kind))
             featured = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null
         if (featured) Vod.requestDetails(featured.kind, featured.id)
@@ -100,6 +130,7 @@ FocusScope {
     }
     function select(item) {
         if (item && selected && item.id === selected.id && item.kind === selected.kind) return
+        if (item && item.kind === "live") { selected = item; selectedAt = Date.now(); stopTrailer(); return }
         selected = item
         selectedAt = Date.now()
         stopTrailer()
@@ -112,15 +143,22 @@ FocusScope {
     }
     property bool settled: true
     Timer { id: settleTimer; interval: 350; onTriggered: root.settled = true }
+    // A title's page, or a live channel tuned.
+    function openItem(item) {
+        if (!item) return
+        if (item.kind === "live") tuneChannel(item.globalIndex)
+        else openDetails(item.kind, item.id, item)
+    }
     function playItem(item) {
         if (!item) return
+        if (item.kind === "live") { tuneChannel(item.globalIndex); return }
         const info = infoOf(item)
         stopTrailer()   // its connection is free again before the player asks for one
         if (item.kind === "series" || !info) { openDetails(item.kind, item.id, item); return }
         Vod.startPlayback(info, -1, false)   // the player starts on Vod.playbackReady()
     }
     function toggleFavorite(item) {
-        if (!item) return
+        if (!item || item.kind === "live") return
         const fav = Vod.toggleFavorite(item.kind, item.id)
         message(fav ? qsTr("Added to favorites") : qsTr("Removed from favorites"))
         reloadTimer.restart()
@@ -128,6 +166,8 @@ FocusScope {
     function metaLine(item, info) {
         if (!item) return ""
         const i = info || ({})
+        if (item.kind === "live")
+            return [qsTr("Live TV"), item.subtitle, qsTr("until %1").arg(Qt.formatTime(new Date(item.stop), Locale.ShortFormat))].join("  •  ")
         const parts = [item.kind === "series" ? qsTr("Series") : qsTr("Movie")]
         if (i.genre) parts.push(i.genre.split(",")[0].trim())
         if (i.year || item.year) parts.push(i.year || item.year)
@@ -166,7 +206,7 @@ FocusScope {
     }
     onActiveChanged: if (!active) stopTrailer()
 
-    Timer { id: detailsTimer; interval: 250; onTriggered: if (root.selected && root.visible) Vod.requestDetails(root.selected.kind, root.selected.id) }
+    Timer { id: detailsTimer; interval: 250; onTriggered: if (root.selected && root.visible && root.selected.kind !== "live") Vod.requestDetails(root.selected.kind, root.selected.id) }
     Timer { id: trailerTimer; interval: 800; onTriggered: root.startTrailer() }
     Timer { id: reloadTimer; interval: 150; onTriggered: if (root.visible) root.reload() }
 
@@ -320,7 +360,7 @@ FocusScope {
             if (e.type === "chips") { const c = root.chips[col(currentIndex)]; if (c) root.seeAll(c.id); return }
             const c = col(currentIndex)
             if (c >= e.shelf.items.length) { if (!e.shelf.forYou) root.seeAll(e.shelf.id) }
-            else { const it = e.shelf.items[c]; root.openDetails(it.kind, it.id, it) }
+            else { const it = e.shelf.items[c]; root.openItem(it) }
         }
         onActiveFocusChanged: {
             if (activeFocus) { root.syncSelection(); if (!clip.active) trailerTimer.restart() }
@@ -924,7 +964,7 @@ FocusScope {
                             rows.setCol(shelf.row, card.index)
                             root.syncSelection()
                             if (card.isMore) root.seeAll(shelf.data_.id)
-                            else root.openDetails(card.item.kind, card.item.id, card.item)
+                            else root.openItem(card.item)
                         }
                     }
                 }
