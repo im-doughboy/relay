@@ -1277,6 +1277,31 @@ FocusScope {
                 Text {
                     width: parent.width
                     wrapMode: Text.Wrap
+                    text: qsTr("Clean channel names: take country tags (US |, [DE]), quality tags (HD, FHD, 4K), symbols and emoji off the names you see. Only what's shown changes: the guide, favorites, locks and copies keep working from the playlist's own names, and a name you typed yourself stays. Two channels that differ only by a tag keep it.")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall
+                }
+                ActionButton {
+                    text: Settings.cleanNames ? qsTr("Clean channel names: on") : qsTr("Clean channel names: off")
+                    onClicked: Settings.cleanNames = !Settings.cleanNames
+                }
+                FieldInput {
+                    id: nameRulesField
+                    visible: Settings.cleanNames
+                    width: card.width
+                    label: qsTr("Text to remove from channel names — separate with commas")
+                    placeholder: qsTr("For example: VIP, PPV, ★ — press Enter to save")
+                    text: Settings.nameRules.join(", ")
+                    onAccepted: Settings.nameRules = text.split(",")
+                    field.onEditingFinished: Settings.nameRules = text.split(",")
+                }
+            }
+            Column {
+                width: card.width
+                spacing: 8
+                Text {
+                    width: parent.width
+                    wrapMode: Text.Wrap
                     text: qsTr("When a channel, movie or episode stops working, Relay carries on from another copy: another quality, or another playlist that has it. Right-click a channel's picture (Back on a TV remote) and choose Other versions to switch or link copies yourself.")
                     color: Theme.textSecondary
                     font.pixelSize: Theme.fontSmall

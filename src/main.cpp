@@ -241,6 +241,10 @@ int main(int argc, char *argv[])
     auto *library = new UserLibrary(playlistDir + QStringLiteral("/library.json"), &app);
     auto *channels = new ChannelModel(&app);
     channels->setLibrary(library);
+    channels->setNameCleaning(settings->cleanNames(), settings->nameRules());
+    QObject::connect(settings, &AppSettings::nameCleaningChanged, channels, [settings, channels] {
+        channels->setNameCleaning(settings->cleanNames(), settings->nameRules());
+    });
     QObject::connect(&app, &QCoreApplication::aboutToQuit, library, &UserLibrary::saveNow);
     auto *player = new PlayerController(channels, settings, &app);
 

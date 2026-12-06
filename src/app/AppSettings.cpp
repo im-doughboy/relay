@@ -402,6 +402,28 @@ void AppSettings::setTimeshiftMb(int mb)
         emit optionsChanged(); \
     }
 
+bool AppSettings::cleanNames() const { return m_s.value(QStringLiteral("names/clean"), true).toBool(); }
+void AppSettings::setCleanNames(bool v)
+{
+    if (v == cleanNames()) return;
+    m_s.setValue(QStringLiteral("names/clean"), v);
+    emit nameCleaningChanged();
+}
+
+QStringList AppSettings::nameRules() const { return m_s.value(QStringLiteral("names/rules")).toStringList(); }
+void AppSettings::setNameRules(const QStringList &v)
+{
+    QStringList clean;
+    for (const QString &r : v) {
+        const QString t = r.trimmed();
+        if (!t.isEmpty() && !clean.contains(t, Qt::CaseInsensitive)) clean << t;
+    }
+    if (clean == nameRules()) return;
+    if (clean.isEmpty()) m_s.remove(QStringLiteral("names/rules"));
+    else m_s.setValue(QStringLiteral("names/rules"), clean);
+    emit nameCleaningChanged();
+}
+
 using OptString = QString;
 RELAY_OPTION(OptString, pictureShape, setPictureShape, "player/pictureShape", QStringLiteral("auto"), toString, v)
 RELAY_OPTION(OptString, deinterlace, setDeinterlace, "player/deinterlace", QStringLiteral("auto"), toString, v)

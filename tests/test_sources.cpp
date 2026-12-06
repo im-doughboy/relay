@@ -21,6 +21,7 @@
 #include "vod/SceneFinder.h"
 #include "player/PlayerController.h"
 #include "sources/ChannelMatch.h"
+#include "sources/ChannelNames.h"
 #include "sources/M3uParser.h"
 #include "sources/SavedPlaylist.h"
 #include "sources/XtreamParser.h"
@@ -80,6 +81,7 @@ extern "C" {
 #include <QJsonObject>
 #include <QSignalSpy>
 #include <QTemporaryDir>
+#include <QElapsedTimer>
 #include <QtTest>
 #include <QProcess>
 #include <QRandomGenerator>
@@ -1061,6 +1063,151 @@ private slots:
         QCOMPARE(r.channels[1].group, QStringLiteral("Sports"));
         QVERIFY(r.epgUrl.startsWith(QStringLiteral("http://srv:80/xmltv.php")));
         QCOMPARE(r.groupOrder, order);
+    }
+
+    // ---- Clean channel names ----
+
+    void clean_names_cases()
+    {
+        using ChannelNames::clean;
+        QCOMPARE(clean(QStringLiteral("US | CNN HD")), QStringLiteral("CNN"));
+        QCOMPARE(clean(QStringLiteral("[DE] Das Erste FHD")), QStringLiteral("Das Erste"));
+        QCOMPARE(clean(QStringLiteral("EX-YU: RTS 1")), QStringLiteral("RTS 1"));
+        QCOMPARE(clean(QStringLiteral("CNN (US)")), QStringLiteral("CNN"));
+        // Only country tags come off a prefix: these are names.
+        QCOMPARE(clean(QStringLiteral("ESPN: College Extra")), QStringLiteral("ESPN: College Extra"));
+        QCOMPARE(clean(QStringLiteral("TV Land")), QStringLiteral("TV Land"));
+        QCOMPARE(clean(QStringLiteral("HD Movies")), QStringLiteral("HD Movies"));
+        // Small-capital and superscript tags, emoji and bars.
+        QCOMPARE(clean(QString::fromUtf8("BBC One \xE1\xB4\xB4\xE1\xB4\xB0")), QStringLiteral("BBC One"));
+        QCOMPARE(clean(QString::fromUtf8("\xE2\x98\x85 Sky Sports \xF0\x9F\x8F\x86 4K")), QStringLiteral("Sky Sports"));
+        QCOMPARE(clean(QString::fromUtf8("UK\xE2\x94\x83" "Sky News")), QStringLiteral("Sky News"));
+        // Timeshift tags, ! and & stay; so do East and West.
+        QCOMPARE(clean(QStringLiteral("US: HBO +1 HD")), QStringLiteral("HBO +1"));
+        QCOMPARE(clean(QStringLiteral("E! East")), QStringLiteral("E! East"));
+        QCOMPARE(clean(QStringLiteral("Discovery & Science")), QStringLiteral("Discovery & Science"));
+        // Nothing left: the playlist's name.
+        QCOMPARE(clean(QStringLiteral("[HD]")), QStringLiteral("[HD]"));
+        // The household's own text, any case.
+        QCOMPARE(clean(QStringLiteral("VIP Sport One"), {QStringLiteral("vip")}), QStringLiteral("Sport One"));
+    }
+
+    void clean_names_keep_tags_that_tell_copies_apart()
+    {
+        QVector<Channel> list;
+        auto add = [&](const QString &name, const QString &group) {
+            Channel c;
+            c.name = name;
+            c.group = group;
+            c.url = QStringLiteral("http://h/%1").arg(list.size());
+            list.append(c);
+        };
+        add(QStringLiteral("US | BBC One HD"), QStringLiteral("UK"));
+        add(QStringLiteral("US | BBC One"), QStringLiteral("UK"));
+        add(QStringLiteral("US | CNN HD"), QStringLiteral("News"));
+        add(QStringLiteral("US | CNN HD"), QStringLiteral("Other"));   // another group: no clash
+        const QVector<QString> out = ChannelNames::cleanAll(list);
+        QCOMPARE(out[0], QStringLiteral("BBC One HD"));
+        QCOMPARE(out[1], QStringLiteral("BBC One"));
+        QCOMPARE(out[2], QStringLiteral("CNN"));
+        QCOMPARE(out[3], QStringLiteral("CNN"));
+    }
+
+    void clean_names_in_the_model()
+    {
+        const QByteArray m3u =
+            "#EXTM3U\n"
+            "#EXTINF:-1 tvg-id=\"cnn.us\" group-title=\"News\",US | CNN HD\nhttp://h/live/u/p/101.ts\n"
+            "#EXTINF:-1 group-title=\"News\",[DE] Tagesschau FHD\nhttp://h/live/u/p/102.ts\n";
+        ChannelModel on;
+        on.setNameCleaning(true, {});
+        on.setPlaylist(M3uParser::parse(m3u));
+        ChannelModel off;
+        off.setNameCleaning(false, {});
+        off.setPlaylist(M3uParser::parse(m3u));
+
+        QCOMPARE(on.data(on.index(0), ChannelModel::NameRole).toString(), QStringLiteral("CNN"));
+        QCOMPARE(off.data(off.index(0), ChannelModel::NameRole).toString(), QStringLiteral("US | CNN HD"));
+        // Keys (favorites, hides, locks) and the guide's names don't move with cleaning.
+        for (int i = 0; i < 2; ++i) {
+            QCOMPARE(on.keyAt(i), off.keyAt(i));
+            QCOMPARE(on.originalChannels()[i].name, off.originalChannels()[i].name);
+            QCOMPARE(on.originalChannelName(i), off.originalChannelName(i));
+        }
+        // A word of either name finds it.
+        QCOMPARE(on.searchChannels(QStringLiteral("cnn"), 5).size(), 1);
+        QCOMPARE(on.searchChannels(QStringLiteral("us"), 5).size(), 1);
+        // Switching it off brings the playlist's names back.
+        on.setNameCleaning(false, {});
+        QCOMPARE(on.data(on.index(0), ChannelModel::NameRole).toString(), QStringLiteral("US | CNN HD"));
+        // A rule applies.
+        on.setNameCleaning(true, {QStringLiteral("schau")});
+        QCOMPARE(on.data(on.index(1), ChannelModel::NameRole).toString(), QStringLiteral("Tages"));
+    }
+
+    void clean_names_a_rename_wins()
+    {
+        QTemporaryDir dir;
+        UserLibrary library(dir.path() + QStringLiteral("/library.json"));
+        ChannelModel model;
+        model.setLibrary(&library);
+        model.setNameCleaning(true, {});
+        model.setPlaylist(M3uParser::parse(QByteArray("#EXTM3U\n#EXTINF:-1 group-title=\"News\",US | CNN HD\nhttp://h/live/u/p/101.ts\n")));
+        QCOMPARE(model.data(model.index(0), ChannelModel::NameRole).toString(), QStringLiteral("CNN"));
+        model.renameChannel(0, QStringLiteral("My news"));
+        QCOMPARE(model.data(model.index(0), ChannelModel::NameRole).toString(), QStringLiteral("My news"));
+        model.setNameCleaning(false, {});
+        QCOMPARE(model.data(model.index(0), ChannelModel::NameRole).toString(), QStringLiteral("My news"));
+        // Typing the tidied name back is the same as no rename.
+        model.setNameCleaning(true, {});
+        model.renameChannel(0, QStringLiteral("CNN"));
+        QCOMPARE(library.channelName(model.keyAt(0)), QString());
+    }
+
+    // 0.9's target is 200,000 channels: tidying them all has to stay quick.
+    void clean_names_large_playlist()
+    {
+        QVector<Channel> list;
+        list.reserve(200000);
+        for (int i = 0; i < 200000; ++i) {
+            Channel c;
+            c.name = QStringLiteral("US | Sports Channel %1 %2").arg(i).arg(i % 3 ? "HD" : "FHD");
+            c.group = QStringLiteral("Group %1").arg(i % 50);
+            list.append(c);
+        }
+        QElapsedTimer timer;
+        timer.start();
+        const QVector<QString> out = ChannelNames::cleanAll(list);
+        qInfo() << "cleaned 200000 names in" << timer.elapsed() << "ms";
+        QCOMPARE(out[1], QStringLiteral("Sports Channel 1"));
+        QVERIFY(timer.elapsed() < 5000);
+    }
+
+    // A big playlist is tidied on another thread; its names change when that's done.
+    void clean_names_big_playlist_in_the_model()
+    {
+        QByteArray m3u = "#EXTM3U
+";
+        for (int i = 0; i < 6000; ++i)
+            m3u += "#EXTINF:-1 group-title=\"G\",US | Channel " + QByteArray::number(i) + " HD
+http://h/live/u/p/" + QByteArray::number(1000 + i) + ".ts
+";
+        ChannelModel model;
+        model.setNameCleaning(true, {});
+        model.setPlaylist(M3uParser::parse(m3u));
+        QTRY_VERIFY_WITH_TIMEOUT(!model.cleaningBusy(), 20000);
+        QTRY_COMPARE_WITH_TIMEOUT(model.data(model.index(5), ChannelModel::NameRole).toString(), QStringLiteral("Channel 5"), 5000);
+    }
+
+    void clean_names_settings()
+    {
+        QSettings().remove("names");
+        AppSettings s;
+        QVERIFY(s.cleanNames());                 // on until turned off
+        s.setNameRules({QStringLiteral(" VIP "), QString(), QStringLiteral("vip"), QStringLiteral("PPV")});
+        QCOMPARE(s.nameRules(), QStringList({QStringLiteral("VIP"), QStringLiteral("PPV")}));
+        s.setCleanNames(false);
+        QVERIFY(!s.cleanNames());
     }
 
     // ---- Model + controller ----

@@ -222,6 +222,15 @@ public:
     Q_INVOKABLE void setTransientUserAgent(const QString &ua);
     // Also use the playlist's own guide when guide addresses are typed in.
     Q_PROPERTY(bool guideKeepOwn READ guideKeepOwn WRITE setGuideKeepOwn NOTIFY sourceChanged)
+    // Channel names shown tidied (country prefixes, quality tags, symbols), and the
+    // household's own text to remove from names. Display only; global.
+    Q_PROPERTY(bool cleanNames READ cleanNames WRITE setCleanNames NOTIFY nameCleaningChanged)
+    Q_PROPERTY(QStringList nameRules READ nameRules WRITE setNameRules NOTIFY nameCleaningChanged)
+
+    bool cleanNames() const;
+    void setCleanNames(bool v);
+    QStringList nameRules() const;
+    void setNameRules(const QStringList &v);
     bool guideKeepOwn() const;
     void setGuideKeepOwn(bool v);
     QSettings &store() { return m_s; }   // backup / restore
@@ -231,6 +240,7 @@ signals:
     void switchCopiesChanged();
     void timeshiftMbChanged();
     void optionsChanged();
+    void nameCleaningChanged();
     void keysChanged();
     void tmdbKeyChanged();
     void openSubtitlesKeyChanged();

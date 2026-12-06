@@ -5,6 +5,7 @@
 #include "sources/Channel.h"
 
 #include <QAbstractListModel>
+#include <QFutureWatcher>
 #include <functional>
 #include <QHash>
 #include <QTimer>
@@ -157,6 +158,9 @@ public:
     Q_INVOKABLE void renameChannel(int globalIndex, const QString &name);
     Q_INVOKABLE void renameGroup(int group, const QString &name);
     Q_INVOKABLE QString originalChannelName(int globalIndex) const;
+    // Tidied names (ChannelNames) or the playlist's own, and the household's text to remove.
+    void setNameCleaning(bool on, const QStringList &rules);
+    bool cleaningBusy() const;   // a big playlist's names are still being tidied
     Q_INVOKABLE bool canEditGroup(int group) const { return group > AllGroup && group < m_members.size(); }
 
     // Reordering. Returns the item's new position. Channels can be moved
@@ -211,10 +215,17 @@ private:
     QStringList orderedGroupIds() const;              // all playlist groups, user order first
     QVector<int> orderedMembers(const QString &group) const;
     void applyNames();
+    void recomputeCleaned();
+    QString defaultName(int i) const;   // what shows without a rename of the owner's
 
     QVector<Channel> m_all;                  // display copy (custom names applied)
     QVector<Channel> m_original;             // as loaded
-    QVector<QString> m_folded;               // fold(name) per channel, for search
+    QVector<QString> m_folded;               // fold(name) per channel, for sorting
+    QVector<QString> m_foldedSearch;         // fold(name + playlist name): search finds either
+    QVector<QString> m_cleaned;              // tidied name per channel (display unless renamed)
+    bool m_cleanNames = true;
+    QFutureWatcher<QVector<QString>> *m_cleaning = nullptr;
+    QStringList m_nameRules;
     QVector<QString> m_keys;                 // channelKey per global index
     QHash<QString, int> m_firstByKey;        // key -> first global index
     QStringList m_playlistGroups;            // every playlist group, in order

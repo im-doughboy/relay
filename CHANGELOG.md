@@ -3,6 +3,15 @@
 Each version's section here becomes the text of its release on GitHub, and Relay shows it
 under **What's new** when it offers the update. Write it for the people using Relay.
 
+## 0.9.0
+
+- **Clean channel names:** country tags (US |, [DE]), quality tags (HD, FHD, 4K), symbols and
+  emoji are taken off the channel names you see, so big playlists read tidily. Only what's shown
+  changes: the guide, favorites, locks and other copies still work from the playlist's own names,
+  and typing a word of either name finds the channel. A name you typed yourself stays, and two
+  channels that differ only by a tag keep it. Turn it off, or add your own text to remove, in
+  Settings → Clean channel names.
+
 ## 0.8.0
 
 - **Profiles:** Settings → Profiles adds a profile for each person watching. Each has their own

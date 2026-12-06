@@ -1,9 +1,12 @@
 #include "ChannelModel.h"
 
+#include "sources/ChannelNames.h"
+
 #include "app/UserLibrary.h"
 #include "epg/EpgService.h"
 
 #include <QDateTime>
+#include <QtConcurrent>
 #include <QUrl>
 #include <QVariantMap>
 
@@ -43,13 +46,71 @@ QString ChannelModel::fold(const QString &text)
     return out.toCaseFolded().simplified();
 }
 
+QString ChannelModel::defaultName(int i) const
+{
+    return m_cleanNames && i < m_cleaned.size() ? m_cleaned[i] : m_original[i].name;
+}
+
+void ChannelModel::recomputeCleaned()
+{
+    m_cleaned.clear();
+    if (!m_cleanNames) {
+        if (m_cleaning) m_cleaning->setFuture({});
+        return;
+    }
+    // A small playlist is done at once. A big one (0.9 aims at 200,000
+    // channels) is tidied on another thread: its names show as the playlist
+    // has them until it's done, so the page doesn't wait.
+    if (m_original.size() < 5000) {
+        if (m_cleaning) m_cleaning->setFuture({});
+        m_cleaned = ChannelNames::cleanAll(m_original, m_nameRules);
+        return;
+    }
+    if (!m_cleaning) {
+        m_cleaning = new QFutureWatcher<QVector<QString>>(this);
+        connect(m_cleaning, &QFutureWatcherBase::finished, this, [this] {
+            const QVector<QString> done = m_cleaning->result();
+            if (done.size() != m_original.size()) return;
+            m_cleaned = done;
+            applyNames();
+            const int n = rowCount();
+            if (n > 0) emit dataChanged(index(0), index(n - 1), {NameRole});
+        });
+    }
+    m_cleaning->setFuture(QtConcurrent::run([channels = m_original, rules = m_nameRules] {
+        return ChannelNames::cleanAll(channels, rules);
+    }));
+}
+
+bool ChannelModel::cleaningBusy() const
+{
+    return m_cleaning && m_cleaning->isRunning();
+}
+
+void ChannelModel::setNameCleaning(bool on, const QStringList &rules)
+{
+    if (on == m_cleanNames && rules == m_nameRules) return;
+    m_cleanNames = on;
+    m_nameRules = rules;
+    if (m_original.isEmpty()) return;
+    recomputeCleaned();
+    applyNames();
+    const int n = rowCount();
+    if (n > 0) emit dataChanged(index(0), index(n - 1), {NameRole});
+}
+
 void ChannelModel::applyNames()
 {
     m_folded.resize(m_all.size());
+    m_foldedSearch.resize(m_all.size());
     for (int i = 0; i < m_all.size(); ++i) {
         const QString custom = m_library ? m_library->channelName(m_keys[i]) : QString();
-        m_all[i].name = custom.isEmpty() ? m_original[i].name : custom;
+        m_all[i].name = custom.isEmpty() ? defaultName(i) : custom;
         m_folded[i] = fold(m_all[i].name);
+        // Typing a word of the playlist's own name still finds the channel.
+        m_foldedSearch[i] = m_all[i].name == m_original[i].name
+                                ? m_folded[i]
+                                : m_folded[i] + QLatin1Char(' ') + fold(m_original[i].name);
     }
 }
 
@@ -132,6 +193,7 @@ void ChannelModel::setPlaylist(const PlaylistResult &result)
         }
         it->append(i);
     }
+    recomputeCleaned();
     applyNames();
     m_recentKeys = m_library ? m_library->recent() : QStringList();
 
@@ -607,7 +669,7 @@ void ChannelModel::renameChannel(int globalIndex, const QString &name)
     if (!m_library || globalIndex < 0 || globalIndex >= m_keys.size()) return;
     const QString key = m_keys[globalIndex];
     const QString n = name.trimmed();
-    m_library->setChannelName(key, n == m_original[globalIndex].name ? QString() : n);
+    m_library->setChannelName(key, (n == m_original[globalIndex].name || n == defaultName(globalIndex)) ? QString() : n);
     applyNames();
     for (int r = 0; r < visible().size(); ++r)
         if (m_keys[visible()[r]] == key) emit dataChanged(index(r), index(r), {NameRole});
@@ -727,12 +789,12 @@ QVariantList ChannelModel::searchChannels(const QString &query, int limit) const
         const int i = all[pos];
         if (m_blocked && m_blocked(i)) continue;   // locked: not found while locked
         if (isNumber && m_all[i].number == number) { hits.append({0, pos, i}); continue; }
-        const QString &name = m_folded[i];
+        const QString &name = m_foldedSearch[i];
         bool match = true;
         for (const QString &w : words)
             if (!name.contains(w)) { match = false; break; }
         if (!match) continue;
-        hits.append({name.startsWith(q) ? 1 : 2, pos, i});
+        hits.append({m_folded[i].startsWith(q) ? 1 : 2, pos, i});
     }
     std::stable_sort(hits.begin(), hits.end(), [](const Hit &a, const Hit &b) {
         return a.score != b.score ? a.score < b.score : a.order < b.order;

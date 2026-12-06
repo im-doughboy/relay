@@ -72,6 +72,7 @@ add_library(relay_core STATIC
     src/player/Failover.h          src/player/Failover.cpp
     src/player/ChannelHealth.h     src/player/ChannelHealth.cpp
     src/sources/ChannelMatch.h     src/sources/ChannelMatch.cpp
+    src/sources/ChannelNames.h     src/sources/ChannelNames.cpp
     src/player/MpvItem.h           src/player/MpvItem.cpp
     src/app/AppSettings.h          src/app/AppSettings.cpp
     src/app/Session.h              src/app/Session.cpp
