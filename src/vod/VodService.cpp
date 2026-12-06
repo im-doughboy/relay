@@ -1697,6 +1697,29 @@ void VodService::rebuild()
         return;
     }
 
+    // Searching: movies and series together, every category, this page's kind first.
+    if (!tokens.isEmpty()) {
+        for (int pass = 0; pass < 2; ++pass) {
+            const int section = pass == 0 ? m_section : 1 - m_section;
+            const QVector<VodItem> &all = section == 0 ? m_movies : m_series;
+            const QStringList &fold = section == 0 ? m_movieFolded : m_seriesFolded;
+            const QString k = section == 0 ? QStringLiteral("movie") : QStringLiteral("series");
+            QVector<int> hit;
+            for (int i = 0; i < all.size() && i < fold.size(); ++i)
+                if (!blockedItem(section, all[i]) && matches(fold[i], tokens)) hit.append(i);
+            switch (m_sort) {
+            case 1: std::stable_sort(hit.begin(), hit.end(), [&](int a, int b) { return all[a].added > all[b].added; }); break;
+            case 2: std::stable_sort(hit.begin(), hit.end(), [&](int a, int b) { return fold[a] < fold[b]; }); break;
+            case 3: std::stable_sort(hit.begin(), hit.end(), [&](int a, int b) { return all[a].rating > all[b].rating; }); break;
+            case 4: std::stable_sort(hit.begin(), hit.end(), [&](int a, int b) { return all[a].year > all[b].year; }); break;
+            default: break;
+            }
+            for (int i : hit) rows.append(VodModel::Row{all[i], k, QString(), QString()});
+        }
+        m_items->setRows(std::move(rows));
+        return;
+    }
+
     const QVector<VodItem> &items = movies ? m_movies : m_series;
     const QStringList &folded = movies ? m_movieFolded : m_seriesFolded;
     QSet<QString> listed;

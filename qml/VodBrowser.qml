@@ -346,7 +346,7 @@ FocusScope {
                                              headerRight.room - (root.browsing || headerRight.noSort ? 0
                                                                  : (headerRight.compactSort ? 44 : sortFull.width + 32) + headerRight.spacing)))
                 height: 44
-                placeholderText: Vod.section === 0 ? qsTr("Search movies") : qsTr("Search series")
+                placeholderText: qsTr("Search movies and series")
                 placeholderTextColor: Theme.textMuted
                 color: Theme.text
                 font.pixelSize: Theme.fontBody

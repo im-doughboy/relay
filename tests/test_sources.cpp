@@ -1604,6 +1604,12 @@ private slots:
         QCOMPARE(mixed[0].toMap().value("kind").toString(), QString("movie"));
         QCOMPARE(mixed[1].toMap().value("kind").toString(), QString("series"));
         QCOMPARE(vod.forYouThreads(), (QStringList{"Martial arts", "Shounen"}));
+        // Search on the Movies page finds series too.
+        vod.setSection(0);
+        vod.setFilter("show");
+        QTRY_COMPARE(vod.rowAt(0).value("kind").toString(), QString("series"));
+        QCOMPARE(vod.rowAt(1).value("kind").toString(), QString("series"));
+        QVERIFY(vod.rowAt(2).isEmpty());
     }
 
     void vod_combined_sources()

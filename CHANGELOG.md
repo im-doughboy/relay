@@ -80,6 +80,7 @@ under **What's new** when it offers the update. Write it for the people using Re
   matches what you like, OK tunes it), and documentaries and stand-up and specials when the playlist
   has categories for them. Movies, Series and Recordings are the tabs beside it.
   Continue watching on Movies has only movies and on Series only episodes; For you has both.
+  Search in Movies & series finds movies and series together, in every category.
 - **Profiles from another Relay:** a Relay at home that hasn't got another Relay's profiles offers
   them in Settings → Profiles, ready for Shared Continue watching. Only their names (and which are
   kids profiles) go between Relays; PINs and what a kids profile shows are set on each one.
