@@ -159,6 +159,14 @@ Done when:
 | Themes | A few full themes, true black for OLED, high contrast, an outline focus for viewing across the room. |
 | Relay on LG TVs | The webOS port: same screens and settings, the TV's own player, a Homebrew Channel repository, updates from inside Relay. What it still needs, compared with other LG IPTV apps (TiviBro, webOS IPTV Player, Qoder IPTV), is listed below. |
 | Launch links | Open Relay on a channel, the guide or a search from other apps (`relay://` on Windows, launch parameters on the TV). |
+| Profiles for each person | The profile decides what Relay shows and how it behaves. First start asks for a profile before anything else; it becomes the main profile, which can't be deleted or made a kids profile. **Who's watching?** opens Relay, and the profile picture in the corner of Movies & series, the guide and the home screen switches it. Each profile has a name, a picture (Relay's own original set) and an optional PIN, off by default. **Certifications:** each profile has a limit (All, 7+, 13+, 16+, 18+, read from each country's G…NC-17 and TV-Y…TV-MA through TMDB and the provider) and its own blocked titles; titles without one are hidden under a limit unless their category is ticked, and live TV keeps the ticked channel groups. **Kids experience** (simpler screens, no Settings) is its own switch, so a kids profile grows into a teen or a normal one by raising the limit. Per profile: audio, subtitle and display languages, how subtitles look, autoplay of the next episode and of previews, dialogue boost, theme, reminders and favourite teams; playlists, logins, keys, channel edits and the parental PIN stay the household's. A bell beside the profile picture keeps that profile's notices: reminders, a dismissed update, new episodes of what they watch, their team playing. A profile's settings travel with it to another Relay at home. |
+
+Done when:
+- [ ] A new Relay asks for a profile before anything else; the main profile can't be deleted or made a kids profile, and a profile's PIN is off until set.
+- [ ] A 7+ profile shows no title certified above it and no title without a certification outside its ticked categories; raising the limit shows them without other changes.
+- [ ] Profiles switch from **Who's watching?** and from the profile picture on Movies & series, the guide and the home screen, with the TV remote too.
+- [ ] Two profiles with different subtitle, language and autoplay settings each get their own, and a profile added from another Relay brings its settings with it.
+- [ ] The bell shows a profile's reminders and notices, and only that profile's.
 
 **Relay on LG TVs, still to do:**
 
