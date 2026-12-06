@@ -21,6 +21,14 @@ Read this before starting any work in this repository.
 - The webOS port lives in `platform/webos/` and shares the code in `src/` and `qml/`. A change to
   shared code must build and pass the tests on Windows and webOS.
 
+## Design
+
+- Relay's look is `qml/Theme.qml` (colours, type, sizes) and the screens already built: new screens
+  match them.
+- `design/awesome-design-md/` holds other companies' DESIGN.md style guides, to look up how others
+  lay out a screen. Use them for ideas, never to copy a company's colours, logo or look; see
+  `design/README.md`.
+
 ## Rules
 
 - Commit as `git -c user.name=im-doughboy -c user.email=im-doughboy@users.noreply.github.com commit`.
