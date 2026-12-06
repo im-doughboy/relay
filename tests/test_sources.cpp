@@ -253,6 +253,7 @@ public:
     QList<Request> requests;
     QByteArray resources;
     int pinPolls = 0;
+    bool quietBayWatched = true;   // Plex: Quiet Bay watched there
     explicit MediaServer(const char *kind) : m_kind(kind) { listen(QHostAddress::LocalHost); }
     QString base() const { return QStringLiteral("http://127.0.0.1:%1").arg(serverPort()); }
     const Request *last(const QByteArray &prefix) const
@@ -342,7 +343,7 @@ protected:
             if (path == "/library/sections")
                 return js("{'MediaContainer':{'Directory':[{'key':'1','type':'movie'},{'key':'2','type':'show'}]}}");
             if (path == "/library/sections/1/all?type=1")
-                return js("{'MediaContainer':{'Metadata':[ {'ratingKey':'101','type':'movie','title':'Harbor Lights','year':2020,'thumb':'/t/101','duration':6000000, 'viewOffset':1200000,'lastViewedAt':1764000000,") + media("101") + js("}, {'ratingKey':'102','type':'movie','title':'Quiet Bay','year':2021,'viewCount':1,'duration':5000000, 'lastViewedAt':1764000000,") + media("102") + js("}]}}");
+                return js("{'MediaContainer':{'Metadata':[ {'ratingKey':'101','type':'movie','title':'Harbor Lights','year':2020,'thumb':'/t/101','duration':6000000, 'viewOffset':1200000,'lastViewedAt':1764000000,") + media("101") + js("}, {'ratingKey':'102','type':'movie','title':'Quiet Bay','year':2021,") + (quietBayWatched ? QByteArray("\"viewCount\":1,") : QByteArray()) + js("'duration':5000000, 'lastViewedAt':1764000000,") + media("102") + js("}]}}");
             if (path == "/library/sections/2/all?type=4")
                 return js("{'MediaContainer':{'Metadata':[ {'ratingKey':'201','type':'episode','title':'Pilot','grandparentTitle':'Night Shift','parentIndex':1,'index':1, 'duration':3000000,'viewCount':1,'lastViewedAt':1764000000,") + media("201") + js("}]}}");
             return "{}";
@@ -364,7 +365,8 @@ protected:
             *status = "401 Unauthorized";
             return "{}";
         }
-        if (path.startsWith("/Users/u2/Items?")) return js("{'Items':[]}");
+        if (path.startsWith("/Users/u2/Items?"))
+            return js("{'Items':[{'Type':'Movie','Id':'e1','Name':'Far Shore','ProductionYear':2019,'RunTimeTicks':60000000000,'UserData':{'Played':false}}]}");
         return "";
     }
     void incomingConnection(qintptr fd) override
@@ -5420,6 +5422,13 @@ private slots:
         QTRY_COMPARE(media.accounts().first().toMap().value("movies").toInt(), 2);
         // The server's marks: Quiet Bay watched, Harbor Lights stopped at 20 minutes.
         QTRY_VERIFY(lib.vodProgress("movie:" + idOf("Quiet Bay")).value("watched").toBool());
+        // Not watched on the server any more: not watched here either; then watched again.
+        plex.quietBayWatched = false;
+        media.refresh();
+        QTRY_VERIFY(!lib.vodProgress("movie:" + idOf("Quiet Bay")).value("watched").toBool());
+        plex.quietBayWatched = true;
+        media.refresh();
+        QTRY_VERIFY(lib.vodProgress("movie:" + idOf("Quiet Bay")).value("watched").toBool());
         QCOMPARE(lib.vodProgress("movie:" + idOf("Harbor Lights")).value("pos").toDouble(), 1200.0);
         QVERIFY(!lib.vodProgress("movie:" + idOf("Harbor Lights")).value("watched").toBool());
         const QVariantMap pilot = lib.vodProgress("episode:@media-" + media.accounts().first().toMap().value("id").toString()
@@ -5452,10 +5461,12 @@ private slots:
         QTRY_COMPARE(lib.vodProgress("movie:" + idOf("Long Road")).value("pos").toDouble(), 600.0);
         const QVariantMap road{{"kind", "movie"}, {"url", jellyfin.base() + "/Videos/m1/stream?static=true&api_key=jf-tok"}};
         media.played(road, 900, 5400, false);
-        QTRY_VERIFY(jellyfin.asked("/Sessions/Playing/Stopped"));
-        const QJsonObject stopped = QJsonDocument::fromJson(jellyfin.bodyOf("/Sessions/Playing/Stopped")).object();
-        QCOMPARE(stopped.value("ItemId").toString(), QStringLiteral("m1"));
-        QCOMPARE(stopped.value("PositionTicks").toInteger(), 9000000000LL);
+        // The resume point itself, not a "stopped" report (Jellyfin logs each one).
+        QTRY_VERIFY(jellyfin.asked("/UserItems/m1/UserData?userId=u1"));
+        const QJsonObject stopped = QJsonDocument::fromJson(jellyfin.bodyOf("/UserItems/m1/UserData?userId=u1")).object();
+        QCOMPARE(stopped.value("PlaybackPositionTicks").toInteger(), 9000000000LL);
+        QVERIFY(!stopped.value("Played").toBool(true));
+        QVERIFY(!jellyfin.asked("/Sessions/Playing"));
         media.markedByHand(road, true);
         QTRY_VERIFY(jellyfin.asked("/UserPlayedItems/m1?userId=u1"));
 
@@ -5481,6 +5492,14 @@ private slots:
         QTRY_COMPARE(media.accounts().size(), 3);
         QVERIFY(emby.head("/Users/AuthenticateByName").contains("x-emby-authorization: mediabrowser client=\"relay\""));
         QTRY_VERIFY(emby.head("/Users/u2/Items?").contains("x-emby-token: em-tok"));
+        // Played here: Emby gets the resume point itself (it ignores a "stopped"
+        // report with no "started" one before it).
+        QTRY_VERIFY(!idOf("Far Shore").isEmpty());
+        media.played({{"kind", "movie"}, {"url", emby.base() + "/Videos/e1/stream?static=true&api_key=em-tok"}}, 900, 6000, false);
+        QTRY_VERIFY(emby.asked("/Users/u2/Items/e1/UserData"));
+        const QJsonObject resume = QJsonDocument::fromJson(emby.bodyOf("/Users/u2/Items/e1/UserData")).object();
+        QCOMPARE(resume.value("PlaybackPositionTicks").toInteger(), 9000000000LL);
+        QVERIFY(!emby.asked("/Sessions/Playing"));
         {
             QSettings s;
             for (const QString &k : s.allKeys()) {

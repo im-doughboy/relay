@@ -699,8 +699,10 @@ void OwnMedia::publish(const Account &a, const QVector<QJsonObject> &items)
             mark.insert("episode", number);
             mark.insert("title", o.value("title").toString());
         }
+        // A server's not-watched titles too: one marked not watched there
+        // since is then not watched here either.
         if (keepsMarks(a.type)) m_byUrl.insert(c.url, Ref{a.id, o.value("item").toString()});
-        if (watched || pos > 0) marks.append(mark);
+        if (keepsMarks(a.type) || watched || pos > 0) marks.append(mark);
     }
     if (Account *acc = find(a.id)) {
         acc->movies = movies;
@@ -1273,10 +1275,15 @@ void OwnMedia::tell(const Ref &ref, double position, double duration, bool watch
             q.addQueryItem(QStringLiteral("duration"), QString::number(qint64(duration * 1000)));
             call("GET", request(*a, QStringLiteral("/:/timeline?") + q.toString(QUrl::FullyEncoded)), QByteArray(), [](int, const QByteArray &) {});
         } else {
-            // Stopped at this point: the server keeps it as where to resume.
-            call("POST", request(*a, QStringLiteral("/Sessions/Playing/Stopped")),
-                 QJsonDocument(QJsonObject{{"ItemId", ref.item}, {"PositionTicks", qint64(position * kTicks)}}).toJson(QJsonDocument::Compact),
-                 [](int, const QByteArray &) {});
+            // The resume point itself, not a "stopped" report: Emby takes one
+            // only after a "started" report, and Jellyfin logs each as a
+            // finished playback. Not watched (yet), as here; played now.
+            const QJsonObject data{{"PlaybackPositionTicks", qint64(position * kTicks)}, {"Played", false},
+                                   {"LastPlayedDate", QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs)}};
+            const QString path = a->type == QLatin1String("jellyfin")
+                ? QStringLiteral("/UserItems/%1/UserData?userId=%2").arg(ref.item, a->user)   // Jellyfin 10.9 and later
+                : QStringLiteral("/Users/%1/Items/%2/UserData").arg(a->user, ref.item);
+            call("POST", request(*a, path), QJsonDocument(data).toJson(QJsonDocument::Compact), [](int, const QByteArray &) {});
         }
     }
     if (!watchedChanged) return;
