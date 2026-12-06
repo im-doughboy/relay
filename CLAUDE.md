@@ -6,8 +6,8 @@ Read this before starting any work in this repository.
 
 - **ROADMAP.md is the plan.** Check it before starting anything.
 - **Bug fixes** (something broken now) can go ahead.
-- **Features** go in the release the roadmap puts them in, in order: 0.8 is next, built in the
-  order its section gives, and 0.9 doesn't start until every 0.8 box is ticked.
+- **Features** go in the release the roadmap puts them in, in order: 0.9 is next, built in the
+  order its section gives, and 1.0 doesn't start until every 0.9 box is ticked.
 - **Anything not on the roadmap** is proposed to the owner first (what it is and why it matters),
   and added to ROADMAP.md once agreed. Don't start it before that.
 - When a roadmap item is done, tick its "Done when" boxes in ROADMAP.md in the same commit.
