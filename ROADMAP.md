@@ -1,12 +1,12 @@
 # Relay roadmap
 
 Five releases close the gaps found by comparing Relay with TiviBro (November 2026), starting with
-setting Relay up from your phone and ending with translations and Relay on LG TVs. The LG TV
-(webOS) port runs alongside every release and ships with 1.0.
+setting Relay up from your phone and ending with translations and Relay on LG TVs; 1.1 then adds
+Sports and My area. The LG TV (webOS) port runs alongside every release and ships with 1.0.
 
 This file is the plan both people and Claude sessions work from. Bug fixes can go ahead at any
-time. New features go in the release they belong to; anything that isn't here is agreed first and
-added here before work starts.
+time. New features go in the release they belong to, after what they build on, so nothing is built
+twice; anything that isn't here is agreed first and added here before work starts.
 
 ## 0.6: Set up from your phone
 
@@ -134,32 +134,50 @@ Done when (0.9 starts when every box is ticked):
 
 ## 0.9: Tidy big playlists
 
+Built in this order (6 December). **Very large playlists** comes second, so logos, guides, events
+and the set-up tour are built for 200,000 items from the start, not sped up afterwards. **Tidy
+Settings and menus** comes last, once every 0.9 setting exists. The set-up tour asks for your area
+in the form My area needs (1.1), and later releases add their steps to it instead of rebuilding it.
+
 | Feature | What it does |
 | --- | --- |
 | Clean names | Strip country prefixes, quality tags, symbols and emoji, plus your own rules; keep the original for matching. |
+| Very large playlists | A target to test against: 200,000 channels, movies and episodes load, and search answers as you type (under 100 ms) on a PC; on the TV within its memory limits. |
 | Logos for every channel | Fill in missing or broken logos from open logo projects (tv-logos, iptv-org), loaded from them. |
 | Guide fixes | Fill channels without a guide from free public guides; detect and correct a guide in the wrong time zone. |
 | Event channels | Read pay-per-view and sports-pass events from channel names into a short name, a guide entry at the right time, and **Events by time**. |
-| Set-up tour | Questions built from the playlist (countries, East or West, local stations, duplicates); nothing changes until **Apply**; also on the phone page. |
-| Bulk editing | The phone page grows a channel editor: hide, sort, rename and move many channels, then send to Relay. Built as one browser panel that a phone or a computer can open. |
-| Very large playlists | A target to test against: 200,000 channels, movies and episodes load, and search answers as you type (under 100 ms) on a PC; on the TV within its memory limits. |
+| Set-up tour | Questions built from the playlist: the countries to keep, your area (city or ZIP code, kept on the device) to find your local stations and suggest East or West, and duplicates. Nothing changes until **Apply**; also on the phone page. Offered when a playlist's channels have loaded, before the backup offer, so the backup has the tidied list. Built as a list of steps that later releases add to (1.1 adds your teams); My area uses the same area. |
+| Bulk editing | The phone page grows a channel editor: hide, sort, rename and move many channels, then send to Relay. Built as one browser panel that a phone or a computer can open. It works on the same channel changes as the set-up tour, so what the tour did shows in it. |
 | Catch-up for every M3U format | Beside `default` and `append`: `shift`, `archive`, `timeshift`, `flussonic` and `xc`, as other players read them. |
-| Tidy Settings and menus | Settings grows with every release and things get hard to find (the TV's standby permission took searching). Regroup it into fewer, clearly named sections in the order people look (Playlists, Watching, Movies & series, Your own media, TV and remote, Privacy and AI, Backups), with a search box that finds any setting by its words. A setting that belongs to something you're doing is also offered there: the player's options open the sound, subtitle and skip settings; "Are you still watching?" links to what happens next and the TV's permission. Menus and their order the same on the computer and the TV. |
 | Previews on the TV's own player | In the card and behind a title's page, previews and trailers play on the TV's own player when it's free (live TV lets go of it while Movies & series is open), placed and cropped to the card, instead of Relay decoding them itself: a better picture from a larger copy, smoother rows, and Play carrying on full screen. Relay's own decoding stays for when the TV's player is busy. |
+| Tidy Settings and menus | Settings grows with every release and things get hard to find (the TV's standby permission took searching). Regroup it into fewer, clearly named sections in the order people look (Playlists, Profiles, Watching, Movies & series, Your own media, TV and remote, Privacy and AI, Backups), with a search box that finds any setting by its words. A setting that belongs to something you're doing is also offered there: the player's options open the sound, subtitle and skip settings; "Are you still watching?" links to what happens next and the TV's permission. Menus and their order the same on the computer and the TV. The settings 1.0 makes a profile's stay in these sections, marked as the profile's, so Settings is regrouped only once. |
 
-Done when:
-- [ ] Any setting named in CHANGELOG.md is found by typing a word of it in Settings' search, and reached from the TV remote in four presses or fewer.
+Done when (1.0 starts when every box is ticked):
+- [x] Channel names show without country or quality tags, symbols, emoji or your own text to remove, while the guide, favourites and other copies still work from the playlist's own names.
+- [ ] A playlist of 200,000 channels, movies and episodes loads and search answers as you type in under 100 ms on a PC; on the TV it loads within the TV's memory.
+- [ ] Channels with a missing or broken logo get one from tv-logos or iptv-org.
+- [ ] A channel without a guide gets one from a free public guide, and a guide in the wrong time zone is found and corrected.
+- [ ] A pay-per-view or sports-pass channel shows its event's short name and a guide entry at the event's time, and the event is in **Events by time**.
+- [ ] The set-up tour asks which countries to keep, your area (finding the local stations and suggesting East or West) and about duplicates; nothing changes until **Apply**, it comes before the backup offer, and it works on the phone page.
+- [ ] From a phone or a computer, many channels are hidden, renamed and moved in one go and Relay shows the result; what the set-up tour hid shows in the editor.
+- [ ] A catch-up channel in each of `shift`, `archive`, `timeshift`, `flussonic` and `xc` plays a past programme.
 - [ ] On the TV, a preview in the card and behind a title's page plays on the TV's own player, keeps up with the card as the rows scroll, and Play continues it full screen; with live TV still playing, previews fall back to Relay's own decoding.
+- [ ] Any setting named in CHANGELOG.md is found by typing a word of it in Settings' search, and reached from the TV remote in four presses or fewer.
 
 ## 1.0: Reach
 
+Build order (6 December): **profiles for each person first**, so the theme, the languages and
+the other settings that become a profile's are built once, in the profile. Then themes and launch
+links. **Translations last**, once every 1.0 screen and word is in place, so nothing is translated
+twice. The LG TV list runs alongside.
+
 | Feature | What it does |
 | --- | --- |
-| Translations | Start with Spanish, Portuguese, French, German, Turkish and Arabic (right to left), following the system language. |
+| Profiles for each person | The profile decides what Relay shows and how it behaves. First start asks for a profile before anything else; it becomes the main profile, which can't be deleted or made a kids profile. **Who's watching?** opens Relay, and the profile picture in the corner of Movies & series, the guide and the home screen switches it. Each profile has a name, a picture (Relay's own original set) and an optional PIN, off by default. **Certifications:** each profile has a limit (All, 7+, 13+, 16+, 18+, read from each country's G…NC-17 and TV-Y…TV-MA through TMDB and the provider) and its own blocked titles; titles without one are hidden under a limit unless their category is ticked, and live TV keeps the ticked channel groups. **Kids experience** (simpler screens, no Settings) is its own switch, so a kids profile grows into a teen or a normal one by raising the limit. Per profile: audio, subtitle and display languages, how subtitles look, autoplay of the next episode and of previews, dialogue boost, theme and reminders; playlists, logins, keys, channel edits, the area and the parental PIN stay the household's. A bell beside the profile picture keeps that profile's notices: reminders, a dismissed update and new episodes of what they watch (1.1 adds their teams' games). A profile's settings travel with it to another Relay at home, over the same link as Shared Continue watching. |
 | Themes | A few full themes, true black for OLED, high contrast, an outline focus for viewing across the room. |
-| Relay on LG TVs | The webOS port: same screens and settings, the TV's own player, a Homebrew Channel repository, updates from inside Relay. What it still needs, compared with other LG IPTV apps (TiviBro, webOS IPTV Player, Qoder IPTV), is listed below. |
 | Launch links | Open Relay on a channel, the guide or a search from other apps (`relay://` on Windows, launch parameters on the TV). |
-| Profiles for each person | The profile decides what Relay shows and how it behaves. First start asks for a profile before anything else; it becomes the main profile, which can't be deleted or made a kids profile. **Who's watching?** opens Relay, and the profile picture in the corner of Movies & series, the guide and the home screen switches it. Each profile has a name, a picture (Relay's own original set) and an optional PIN, off by default. **Certifications:** each profile has a limit (All, 7+, 13+, 16+, 18+, read from each country's G…NC-17 and TV-Y…TV-MA through TMDB and the provider) and its own blocked titles; titles without one are hidden under a limit unless their category is ticked, and live TV keeps the ticked channel groups. **Kids experience** (simpler screens, no Settings) is its own switch, so a kids profile grows into a teen or a normal one by raising the limit. Per profile: audio, subtitle and display languages, how subtitles look, autoplay of the next episode and of previews, dialogue boost, theme, reminders and favourite teams; playlists, logins, keys, channel edits and the parental PIN stay the household's. A bell beside the profile picture keeps that profile's notices: reminders, a dismissed update, new episodes of what they watch, their team playing. A profile's settings travel with it to another Relay at home. |
+| Translations | Start with Spanish, Portuguese, French, German, Turkish and Arabic (right to left), in each profile's display language (the system's until changed). |
+| Relay on LG TVs | The webOS port: same screens and settings, the TV's own player, a Homebrew Channel repository, updates from inside Relay. What it still needs, compared with other LG IPTV apps (TiviBro, webOS IPTV Player, Qoder IPTV), is listed below. |
 
 Done when:
 - [ ] A new Relay asks for a profile before anything else; the main profile can't be deleted or made a kids profile, and a profile's PIN is off until set.
@@ -180,6 +198,23 @@ Done when:
 - [ ] Works in Developer Mode without root (the mode lapses unless renewed), as well as on rooted TVs.
 - [ ] Recording on rooted TVs to a USB drive; otherwise through the home server (after 1.0).
 - [ ] Two pictures at once (multi-view and picture-in-picture) kept working: web-app players can't do this on webOS.
+
+## 1.1: Sports and My area
+
+Moved up from Later (6 December). It stands on 0.9's event channels, local stations and area, and
+on 1.0's profiles and bell, so it comes straight after 1.0. Sports, My teams and My area ship
+together and share one corner notice over whatever is playing.
+
+| Feature | What it does |
+| --- | --- |
+| Sports and My teams | Today's games with live scores, each tied to the channel that has it (from 0.9's event channels and the guide), a page per game, and your teams' scores in a corner while you watch something else. Follow teams, players and competitions; they belong to the profile, its bell says before a followed team plays, and the set-up tour gains a step for them. Record one match or every match of a team, and a spoiler mode that hides scores. |
+| My area | A page for your city next to Sports, for the area given in the set-up tour. Your local stations with what's on; local newscasts on now and next, from the guide; today's weather and a 5-day forecast, with shortcuts to weather channels in the playlist; and severe weather alerts for your county as a corner notice over whatever is playing, with one press to the station covering it (warnings only, never a channel change by itself). Weather services only get that rough location. US first (National Weather Service alerts), forecasts everywhere (Open-Meteo). Later on: breaking-news alerts from the guide, the temperature in the info bar, a morning view and an idle screen. |
+
+Done when:
+- [ ] Today's games show with live scores, and each one opens the channel showing it.
+- [ ] A followed team's score shows in a corner over another channel, the profile's bell says before the team plays, and spoiler mode hides every score.
+- [ ] My area shows the local stations the set-up tour found, the newscasts on now and the forecast for the area.
+- [ ] A severe weather warning for the county shows over what's playing, and one press goes to the station covering it; the channel never changes by itself.
 
 ## After 1.0: Relay everywhere
 
@@ -208,22 +243,6 @@ limits apply).
 
 ## Later
 
-**Sports, My teams and My area (agreed, ship together):**
-
-- *Sports and My teams:* today's games with live scores, each tied to the channel that has it, a
-  page per game, and your teams' scores in a corner while you watch something else. Builds on
-  0.9's event channels. Also: follow players and competitions, alerts before a followed team
-  plays, record one match or every match of a team, and a spoiler mode that hides scores.
-- *My area:* a page for your city next to Sports. Your local stations with what's on; local
-  newscasts on now and next, from the guide; today's weather and a 5-day forecast, with shortcuts
-  to weather channels in the playlist; and severe weather alerts for your county as a corner notice
-  over whatever is playing, with one press to the station covering it (warnings only, never a
-  channel change by itself). Set by city or ZIP code, kept on the device; weather services only
-  get that rough location. US first (National Weather Service alerts), forecasts everywhere
-  (Open-Meteo). Shares 0.9's local-station matching and My teams' corner alerts. Later on:
-  breaking-news alerts from the guide, the temperature in the info bar, a morning view and an idle
-  screen.
-
 **Samsung TVs (research first):** Samsung only opens web apps to developers on its TVs, Qt no
 longer supports Tizen, and there is no dependable root like LG's, so Relay can't be built for it
 the way it is for webOS. Options: a separate web app with Samsung's own player (AVPlay), or Relay's
@@ -236,7 +255,7 @@ version on a streaming stick.
 Other ideas: SIMKL beside Trakt, radio channels, waking the PC for recordings, matching the
 screen's frame rate, subtitles when casting, and movie details without a TMDB token (needs a
 decision about running a service). Your own media, profiles, protected channels and the AI extras
-moved to 0.8 (2 December).
+moved to 0.8 (2 December); Sports, My teams and My area moved to 1.1 (6 December).
 
 ## Keep our lead
 
@@ -258,4 +277,6 @@ tests passing, and adds tests for what it brings.
   channel and its licence server to try; until then Relay says it can't play them yet.
 - 0.9: which open guide and logo sources are reliable enough, and what if one disappears?
 - 1.0: which languages first? Does the TV version ship at 1.0 or as a beta first?
+- 1.1: which source for game schedules and live scores is free, allowed in an app like Relay and
+  reliable, and what if it disappears?
 - Later: is a small Relay-run service acceptable for movie details without a token?

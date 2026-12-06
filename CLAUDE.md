@@ -25,6 +25,8 @@ Read this before starting any work in this repository.
 
 - Relay's look is `qml/Theme.qml` (colours, type, sizes) and the screens already built: new screens
   match them.
+- New screens take every colour and size from `qml/Theme.qml` and wrap their words in `qsTr()`,
+  so 1.0's themes and translations reach them without another pass.
 - `design/awesome-design-md/` holds other companies' DESIGN.md style guides, to look up how others
   lay out a screen. Use them for ideas, never to copy a company's colours, logo or look; see
   `design/README.md`.
