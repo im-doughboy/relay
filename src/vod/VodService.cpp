@@ -1920,13 +1920,41 @@ QVariantList VodService::forYouShelves(int perRow) const
     return out;
 }
 
+// Words in For you's row names that say little about what's on.
+static const QSet<QString> kVague{
+    QStringLiteral("with"), QStringLiteral("from"), QStringLiteral("that"), QStringLiteral("their"), QStringLiteral("about"),
+    QStringLiteral("like"), QStringLiteral("edge"), QStringLiteral("edges"), QStringLiteral("sharp"), QStringLiteral("found"),
+    QStringLiteral("family"), QStringLiteral("close-knit"), QStringLiteral("crew"), QStringLiteral("hearts"), QStringLiteral("worlds"),
+    QStringLiteral("world"), QStringLiteral("journeys"), QStringLiteral("bonds"), QStringLiteral("team"), QStringLiteral("super-team"),
+    QStringLiteral("small"), QStringLiteral("towns"), QStringLiteral("slow-burn"), QStringLiteral("stories"), QStringLiteral("tales"),
+    QStringLiteral("cozy"), QStringLiteral("feel-good"), QStringLiteral("powers"), QStringLiteral("quests"), QStringLiteral("sagas"),
+    QStringLiteral("ancient"), QStringLiteral("epic"), QStringLiteral("dark"), QStringLiteral("light"), QStringLiteral("good"),
+    QStringLiteral("more"), QStringLiteral("most"), QStringLiteral("people"), QStringLiteral("lives"), QStringLiteral("life"),
+};
+
 QStringList VodService::forYouThreads() const
 {
     QStringList out;
     if (!m_picks) return out;
     for (int section = 0; section < 2; ++section)
         for (const PickRow &row : m_picks(section))
-            if (row.isThread && !out.contains(row.label, Qt::CaseInsensitive)) out << row.label;
+            if (row.isThread) {
+                // Short names (Martial arts, Anime) as they are; long ones (the AI's
+                // "Sagas of gods and warriors") by their words, as guides rarely say more.
+                const QString name = row.label.section(QLatin1String(", "), 0, 0);
+                const QStringList parts = name.split(QRegularExpression(QStringLiteral("[^\\w'-]+")), Qt::SkipEmptyParts);
+                QStringList words;
+                if (parts.size() <= 2) words << name;
+                else for (QString w : parts) {
+                    w = w.toLower();
+                    if (w.size() < 4 || kVague.contains(w)) continue;
+                    if (w.endsWith(QLatin1String("ies"))) w = w.chopped(3) + QLatin1Char('y');   // comedies: comedy
+                    else if (w.endsWith(QLatin1String("oes"))) w.chop(2);                          // heroes: hero
+                    else if (w.endsWith(QLatin1Char('s')) && !w.endsWith(QLatin1String("ss"))) w.chop(1);
+                    words << w;
+                }
+                for (const QString &w : std::as_const(words)) if (!out.contains(w, Qt::CaseInsensitive)) out << w;
+            }
     return out;
 }
 
