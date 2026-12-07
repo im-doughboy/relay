@@ -179,6 +179,11 @@ QString canonicalCountry(const QString &code)
     return u;
 }
 
+bool isRegionCode(const QString &code)
+{
+    return regions().contains(code.trimmed().toUpper());
+}
+
 QString region(const QString &raw)
 {
     static const QRegularExpression prefix(

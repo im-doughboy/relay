@@ -35,7 +35,11 @@ public:
     // The logo for a channel, or "" when there isn't one that is certain: a
     // guide id that is iptv-org's own, else the name, narrowed by the country
     // it is tagged with. A name used in several countries and no hint is "".
-    QString find(const QString &tvgId, const QString &epgId, const QString &name, const QString &group) const;
+    // `why`, when given, says what became of a channel with none: "short" (a name too short to
+    // match), "unknown" (no such name in either project), "ambiguous" (in several countries, none
+    // named) or "other-country" (named a country that doesn't have it).
+    QString find(const QString &tvgId, const QString &epgId, const QString &name, const QString &group,
+                 QString *why = nullptr) const;
 
     bool isEmpty() const { return m_byId.isEmpty() && m_byName.isEmpty(); }
     qsizetype size() const { return m_byId.size() + m_byName.size(); }

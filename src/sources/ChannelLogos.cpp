@@ -140,7 +140,8 @@ void LogoIndex::addTvLogos(const QStringList &paths)
     }
 }
 
-QString LogoIndex::find(const QString &tvgId, const QString &epgId, const QString &name, const QString &group) const
+QString LogoIndex::find(const QString &tvgId, const QString &epgId, const QString &name, const QString &group,
+                        QString *why) const
 {
     for (const QString &raw : {tvgId, epgId}) {
         QString id = raw.trimmed().toLower();
@@ -150,41 +151,74 @@ QString LogoIndex::find(const QString &tvgId, const QString &epgId, const QStrin
         if (!id.isEmpty() && it != m_byId.constEnd()) return it.value();
     }
 
-    const QString key = EpgMatcher::normalize(name);
-    if (!usableKey(key)) return {};
-    const auto found = m_byName.constFind(key);
-    if (found == m_byName.constEnd() || found->isEmpty()) return {};
-    const QVector<Candidate> &cands = *found;
-
-    // Which country does the channel say it's from?
-    QString hint = ChannelNames::region(name);
-    if (hint.isEmpty()) {
-        const QString suffix = tvgId.section(QLatin1Char('.'), -1).section(QLatin1Char('@'), 0, 0);
-        if (tvgId.contains(QLatin1Char('.')) && suffix.size() >= 2 && suffix.size() <= 3)
-            hint = ChannelNames::canonicalCountry(suffix);
+    // The name as written, then (when a short tag in front ends in | or :, such as
+    // "Carib-AMP | CNN") the name after it, with the tag's country if it has one.
+    struct Variant { QString name; QString hint; };
+    QVector<Variant> variants{{name, ChannelNames::region(name)}};
+    const int sep = name.indexOf(QRegularExpression(QStringLiteral("[|:]")));
+    if (sep > 0 && sep <= 14) {
+        const QString tag = name.left(sep).trimmed();
+        QString tagHint;
+        for (const QString &part : tag.split(QLatin1Char('-'), Qt::SkipEmptyParts))
+            if (ChannelNames::isRegionCode(part)) tagHint = ChannelNames::canonicalCountry(part);
+        variants.append({name.mid(sep + 1).trimmed(), tagHint});
     }
-    if (hint.isEmpty()) {
-        // A group named "US", "UK Entertainment": only when it points at exactly one of the candidates.
-        QString only;
-        int hits = 0;
-        for (const QString &tok : group.split(QRegularExpression(QStringLiteral("[^A-Za-z]+")), Qt::SkipEmptyParts)) {
-            if (tok.size() < 2 || tok.size() > 3 || tok != tok.toUpper()) continue;
-            const QString cc = ChannelNames::canonicalCountry(tok);
-            for (const Candidate &c : cands)
-                if (c.country == cc && only != cc) { only = cc; ++hits; break; }
+
+    QString reason = QStringLiteral("short");
+    for (const Variant &v : std::as_const(variants)) {
+        const QString key = EpgMatcher::normalize(v.name);
+        if (!usableKey(key)) continue;
+        const auto found = m_byName.constFind(key);
+        if (found == m_byName.constEnd() || found->isEmpty()) { reason = QStringLiteral("unknown"); continue; }
+        const QVector<Candidate> &cands = *found;
+
+        // Which country does the channel say it's from?
+        QString hint = v.hint;
+        if (hint.isEmpty()) {
+            const QString suffix = tvgId.section(QLatin1Char('.'), -1).section(QLatin1Char('@'), 0, 0);
+            if (tvgId.contains(QLatin1Char('.')) && suffix.size() >= 2 && suffix.size() <= 3)
+                hint = ChannelNames::canonicalCountry(suffix);
         }
-        if (hits == 1) hint = only;
-    }
+        if (hint.isEmpty()) {
+            // A group named "US", "UK Entertainment": only when it points at exactly one of the candidates.
+            QString only;
+            int hits = 0;
+            for (const QString &tok : group.split(QRegularExpression(QStringLiteral("[^A-Za-z]+")), Qt::SkipEmptyParts)) {
+                if (tok.size() < 2 || tok.size() > 3 || tok != tok.toUpper()) continue;
+                const QString cc = ChannelNames::canonicalCountry(tok);
+                for (const Candidate &c : cands)
+                    if (c.country == cc && only != cc) { only = cc; ++hits; break; }
+            }
+            if (hits == 1) hint = only;
+        }
 
-    if (!hint.isEmpty()) {
+        // The international picture (tv-logos' "international" folder) suits any country.
+        auto international = [&]() -> QString {
+            for (const Candidate &c : cands)
+                if (c.country == QLatin1String("INT")) return c.url;
+            return {};
+        };
+        if (!hint.isEmpty()) {
+            for (const Candidate &c : cands)
+                if (c.country == hint) return c.url;
+            // Known only in other countries: fine when it's the one channel of that name anywhere.
+            const QString intl = international();
+            if (!intl.isEmpty()) return intl;
+            if (cands.size() == 1) return cands.first().url;
+            reason = QStringLiteral("other-country");
+            continue;
+        }
+        // No hint: when every candidate is from one place, or there's the international one.
+        bool oneCountry = true;
         for (const Candidate &c : cands)
-            if (c.country == hint) return c.url;
-        return {};   // the name is known, in other countries only
+            if (c.country != cands.first().country) { oneCountry = false; break; }
+        if (oneCountry) return cands.first().url;
+        const QString intl = international();
+        if (!intl.isEmpty()) return intl;
+        reason = QStringLiteral("ambiguous");
     }
-    // No hint: only when every candidate is from one place.
-    for (const Candidate &c : cands)
-        if (c.country != cands.first().country) return {};
-    return cands.first().url;
+    if (why) *why = reason;
+    return {};
 }
 
 QByteArray LogoIndex::serialize() const

@@ -488,6 +488,8 @@ LogoIndex logoFixture()
         QStringLiteral("countries/united-kingdom/sky-news-uk.png"),
         QStringLiteral("countries/united-kingdom/sky-news-hd-uk.png"),
         QStringLiteral("countries/united-states/readme.txt"),
+        QStringLiteral("countries/international/euronews-int.png"),
+        QStringLiteral("countries/france/euronews-fr.png"),
     });
     idx.addIptvOrg(channels, logos);
     return idx;
@@ -1271,6 +1273,25 @@ private slots:
         QCOMPARE(idx.find({}, {}, QStringLiteral("Unknown Channel"), {}), QString());
     }
 
+    void logos_match_names_after_a_tag_and_international_ones()
+    {
+        const LogoIndex idx = logoFixture();
+        const QString sky = QStringLiteral("https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-news-uk.png");
+        // A tag the index doesn't know ("Carib-AMP |"): the name after it.
+        QCOMPARE(idx.find({}, {}, QStringLiteral("Carib-AMP | Sky News"), {}), sky);
+        // The one channel of that name anywhere, tagged with another country.
+        QCOMPARE(idx.find({}, {}, QStringLiteral("PT | Sky News"), {}), sky);
+        // The tag names the country ("SP-PT").
+        QCOMPARE(idx.find({}, {}, QStringLiteral("SP-PT | Sky News HD"), {}), sky);
+        // The international picture suits a country that has none of its own, and no country.
+        const QString intl = QStringLiteral("https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/international/euronews-int.png");
+        QCOMPARE(idx.find({}, {}, QStringLiteral("DE | Euronews"), {}), intl);
+        QCOMPARE(idx.find({}, {}, QStringLiteral("Euronews"), {}), intl);
+        QCOMPARE(idx.find({}, {}, QStringLiteral("FR | Euronews"), {}), QStringLiteral("https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/france/euronews-fr.png"));
+        // Still none for two countries' CNN with an unknown tag.
+        QCOMPARE(idx.find({}, {}, QStringLiteral("Carib-AMP | CNN"), {}), QString());
+    }
+
     void logos_index_keeps_through_a_file()
     {
         LogoIndex idx = logoFixture();
@@ -1368,6 +1389,61 @@ private slots:
                 << "| a different iptv-org picture" << (byName - same - other);
         for (const QString &w : std::as_const(wrong)) qInfo().noquote() << "  differs:" << w;
         QVERIFY(byId > 10000);
+    }
+
+    // With RELAY_LOGO_DATA (as above) and RELAY_SAVED_PLAYLIST, a playlist's channels.saved
+    // file: how many of its channels get a logo and why the others don't. Names only, no
+    // addresses. Skipped otherwise.
+    void logos_on_a_saved_playlist_if_given()
+    {
+        const QString dir = QString::fromLocal8Bit(qgetenv("RELAY_LOGO_DATA"));
+        const QString saved = QString::fromLocal8Bit(qgetenv("RELAY_SAVED_PLAYLIST"));
+        if (dir.isEmpty() || saved.isEmpty()) QSKIP("RELAY_LOGO_DATA or RELAY_SAVED_PLAYLIST not set");
+        auto read = [&](const char *name) { QFile f(dir + QLatin1Char('/') + QLatin1String(name)); return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray(); };
+        QStringList paths;
+        for (const QJsonValue &v : QJsonDocument::fromJson(read("tree.json")).object().value("tree").toArray()) paths << v.toObject().value("path").toString();
+        LogoIndex idx;
+        idx.addTvLogos(paths);
+        idx.addIptvOrg(read("channels.json"), read("logos.json"));
+
+        // The file starts (after its header) with the source it was saved for.
+        QFile f(saved);
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const QByteArray data = f.readAll();
+        QDataStream in(data.mid(28));
+        in.setVersion(QDataStream::Qt_6_0);
+        QByteArray source;
+        in >> source;
+        PlaylistResult r;
+        QVERIFY(SavedPlaylist::read(saved, source, {}, &r));
+
+        int withOwn = 0, filled = 0, byId = 0, noId = 0, ownWithFallback = 0;
+        QFile dump(QString::fromLocal8Bit(qgetenv("RELAY_DUMP_LOGOS")));   // a sample of the playlist's own logo addresses, to see how many load
+        if (!dump.fileName().isEmpty()) dump.open(QIODevice::WriteOnly);
+        QHash<QString, int> why;
+        QHash<QString, QStringList> examples;
+        for (const Channel &c : std::as_const(r.channels)) {
+            if (!c.logo.isEmpty()) {
+                ++withOwn;
+                if (!idx.find(c.tvgId, c.epgId, c.name, c.group).isEmpty()) ++ownWithFallback;
+                if (dump.isOpen() && (withOwn % 40) == 0) dump.write(c.logo.toUtf8() + '\n');
+                continue;
+            }
+            QString reason;
+            const QString url = idx.find(c.tvgId, c.epgId, c.name, c.group, &reason);
+            if (!url.isEmpty()) { ++filled; continue; }
+            if (c.tvgId.isEmpty()) ++noId;
+            if (reason.isEmpty()) reason = QStringLiteral("other");
+            ++why[reason];
+            if (examples[reason].size() < qEnvironmentVariableIntValue("RELAY_EXAMPLES", nullptr) + 14) examples[reason] << c.name;
+        }
+        qInfo() << "of the own logos, a found one to fall back to for" << ownWithFallback;
+        qInfo() << "channels" << r.channels.size() << "| with the playlist's own logo" << withOwn << "| filled" << filled
+                << "| still none" << (r.channels.size() - withOwn - filled) << "(of which no guide id" << noId << ")";
+        for (auto it = why.constBegin(); it != why.constEnd(); ++it) {
+            qInfo().noquote() << "  none because" << it.key() << ":" << it.value();
+            qInfo().noquote() << "    e.g." << examples[it.key()].join(QStringLiteral(" / "));
+        }
     }
 
     void clean_names_settings()

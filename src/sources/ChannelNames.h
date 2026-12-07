@@ -29,4 +29,7 @@ QString region(const QString &raw);
 // A written-out country code as the same upper-case code ("uk" -> "GB").
 QString canonicalCountry(const QString &code);
 
+// Is this a country or region code as playlists write them (any case: "PT", "uk", "LATAM")?
+bool isRegionCode(const QString &code);
+
 }
