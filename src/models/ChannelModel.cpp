@@ -69,6 +69,8 @@ void ChannelModel::recomputeCleaned()
     if (!m_cleaning) {
         m_cleaning = new QFutureWatcher<QVector<QString>>(this);
         connect(m_cleaning, &QFutureWatcherBase::finished, this, [this] {
+            // Clearing the watcher says "finished" too, with nothing to read.
+            if (m_cleaning->future().resultCount() < 1) return;
             const QVector<QString> done = m_cleaning->result();
             if (done.size() != m_original.size()) return;
             m_cleaned = done;
@@ -133,6 +135,8 @@ void ChannelModel::recomputeLogos()
     if (!m_logoWatch) {
         m_logoWatch = new QFutureWatcher<QVector<QString>>(this);
         connect(m_logoWatch, &QFutureWatcherBase::finished, this, [this] {
+            // Clearing the watcher says "finished" too, with nothing to read.
+            if (m_logoWatch->future().resultCount() < 1) return;
             const QVector<QString> done = m_logoWatch->result();
             if (done.size() != m_original.size()) return;
             m_filledLogo = done;

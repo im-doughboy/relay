@@ -1446,6 +1446,29 @@ private slots:
         }
     }
 
+    // Turning either off after a big playlist was tidied (on another thread) crashed
+    // the TV: the cleared watcher still said "finished", with nothing in it.
+    void turning_off_on_a_big_playlist()
+    {
+        QByteArray m3u = "#EXTM3U\n";
+        for (int i = 0; i < 6000; ++i)
+            m3u += "#EXTINF:-1 group-title=\"G\",US | Channel " + QByteArray::number(i) + " HD\nhttp://h/live/u/p/"
+                   + QByteArray::number(1000 + i) + ".ts\n";
+        ChannelModel model;
+        model.setNameCleaning(true, {});
+        model.setLogoIndex(std::make_shared<const LogoIndex>(logoFixture()));
+        model.setPlaylist(M3uParser::parse(m3u));
+        QTRY_VERIFY_WITH_TIMEOUT(!model.cleaningBusy() && !model.logosBusy(), 20000);
+        QTest::qWait(100);
+        model.setLogoIndex(nullptr);
+        model.setNameCleaning(false, {});
+        QTest::qWait(200);
+        QCOMPARE(model.data(model.index(5), ChannelModel::NameRole).toString(), QStringLiteral("US | Channel 5 HD"));
+        // And on again.
+        model.setNameCleaning(true, {});
+        QTRY_COMPARE_WITH_TIMEOUT(model.data(model.index(5), ChannelModel::NameRole).toString(), QStringLiteral("Channel 5"), 20000);
+    }
+
     void clean_names_settings()
     {
         QSettings().remove("names");
