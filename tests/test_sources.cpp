@@ -5791,6 +5791,67 @@ private slots:
         qunsetenv("RELAY_TMDB_URL");
     }
 
+    // TMDB's saved answers: one a line, old ones and the oldest beyond the limit left out,
+    // 0.8's one large file removed.
+    void tmdb_cache()
+    {
+        QTemporaryDir dir;
+        QString language = QLocale().name().replace(QLatin1Char('_'), QLatin1Char('-'));
+        if (language == QLatin1String("C")) language = QStringLiteral("en-US");
+        const QString base = dir.filePath(QStringLiteral("tmdb-") + language);
+        QFile old(base + QStringLiteral(".json"));
+        QVERIFY(old.open(QIODevice::WriteOnly));
+        old.write("{}");
+        old.close();
+        const qint64 now = QDateTime::currentSecsSinceEpoch();
+        auto line = [](const QString &path, qint64 at) {
+            return "get|" + path.toUtf8() + "?\t{\"body\":{\"n\":1},\"t\":" + QByteArray::number(at) + "}\n";
+        };
+        QFile saved(base + QStringLiteral(".cache"));
+        QVERIFY(saved.open(QIODevice::WriteOnly));
+        saved.write(line("/expired", now - 31 * 86400));
+        saved.write(line("/oldest", now - 20 * 86400));
+        for (int i = 0; i < 3000; ++i) saved.write(line(QStringLiteral("/%1").arg(i), now - 100));
+        saved.close();
+
+        qputenv("RELAY_TMDB_URL", "http://127.0.0.1:1");
+        {
+            TmdbClient tmdb(dir.path());
+            tmdb.setKey(QStringLiteral("k"));
+            QVERIFY(!QFile::exists(base + QStringLiteral(".json")));
+            auto ask = [&](const QString &path) {
+                int n = -1;
+                tmdb.fetch(path, {}, this, [&](const QJsonObject &o) { n = o.value(QStringLiteral("n")).toInt(); });
+                [&] { QTRY_VERIFY(n >= 0); }();
+                return n;
+            };
+            QCOMPARE(ask("/2999"), 1);
+            QCOMPARE(ask("/expired"), 0);
+            QCOMPARE(ask("/oldest"), 0);
+        }
+        // What is saved is read back by the next start.
+        QTcpServer server;
+        server.listen(QHostAddress::LocalHost);
+        connect(&server, &QTcpServer::newConnection, &server, [&] {
+            QTcpSocket *sock = server.nextPendingConnection();
+            connect(sock, &QTcpSocket::readyRead, sock, [sock] {
+                sock->readAll();
+                sock->write("HTTP/1.1 200 OK\r\nContent-Length: 7\r\nConnection: close\r\n\r\n{\"n\":2}");
+                sock->disconnectFromHost();
+            });
+        });
+        for (const QByteArray &url : {"http://127.0.0.1:" + QByteArray::number(server.serverPort()),
+                                      QByteArray("http://127.0.0.1:1")}) {   // then only from the file
+            qputenv("RELAY_TMDB_URL", url);
+            TmdbClient tmdb(dir.path());
+            tmdb.setKey(QStringLiteral("k"));
+            int n = -1;
+            tmdb.fetch(QStringLiteral("/new"), {}, this, [&](const QJsonObject &o) { n = o.value(QStringLiteral("n")).toInt(); });
+            QTRY_COMPARE(n, 2);
+        }
+        qunsetenv("RELAY_TMDB_URL");
+    }
+
     // Your own media: signing in to Plex (a code at plex.tv/link), Jellyfin
     // (Quick Connect) and Emby (name and password); their libraries in Movies
     // and Series beside the provider's; the server's watched marks and resume

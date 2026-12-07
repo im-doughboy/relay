@@ -21,8 +21,10 @@ class QNetworkAccessManager;
 // and gaps in Xtream or portal catalogues). Needs the user's own TMDB key:
 // the short "API key" or the long "API read access token".
 //
-// Answers are kept on disk (tmdb.json in the cache folder): titles that
-// were found for 30 days, titles that weren't for 7.
+// Answers are kept on disk (tmdb-<language>.cache in the cache folder, one a line):
+// titles that were found for 30 days, titles that weren't for 7. In memory they stay
+// compressed and are opened one at a time: unpacked, they took 200 MB of a TV's 1.6 GB
+// and webOS closed Relay.
 //
 // "This product uses the TMDB API but is not endorsed or certified by TMDB."
 class TmdbClient : public QObject
@@ -30,6 +32,8 @@ class TmdbClient : public QObject
     Q_OBJECT
 
 public:
+    static constexpr int kMaxCached = 3000;                    // answers kept
+    static constexpr qint64 kMaxCachedBytes = 12 * 1024 * 1024;   // compressed
     static QString trailerKey(const QJsonArray &videos);
     static QString logoPath(const QJsonArray &logos);
     static QString certification(const QJsonObject &details, bool tv);
@@ -105,10 +109,11 @@ private:
     QString m_key;
     QString m_language;
     bool m_rejected = false;
-    QHash<QString, QJsonObject> m_cache;
-    // The saved answers can be tens of megabytes on a TV: read and written
-    // away from the screen. Until read, a lookup waits for it.
-    QFuture<QHash<QString, QJsonObject>> m_load;
+    struct Entry { qint64 at = 0; QByteArray packed; };   // when it was had; qCompress'd JSON
+    static void trim(QHash<QString, Entry> &cache);       // the oldest go beyond the limits
+    QHash<QString, Entry> m_cache;
+    // Read and written away from the screen. Until read, a lookup waits for it.
+    QFuture<QHash<QString, Entry>> m_load;
     bool m_cacheReady = false;
     QFuture<void> m_saving;
     QHash<QString, QList<std::function<void(const QVariantMap &)>>> m_waiting;   // lookups in flight

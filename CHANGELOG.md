@@ -5,6 +5,10 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 0.9.0
 
+- **Less memory for movie and show details:** the details Relay keeps from TMDB now take a small
+  fraction of the memory, so a TV with big playlists is far less likely to close Relay while
+  Movies & series loads. Details are fetched again once after this update.
+
 - **Clean channel names:** country tags (US |, [DE]), quality tags (HD, FHD, 4K), symbols and
   emoji are taken off the channel names you see, so big playlists read tidily. Only what's shown
   changes: the guide, favorites, locks and other copies still work from the playlist's own names,

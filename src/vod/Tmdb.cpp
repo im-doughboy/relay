@@ -17,6 +17,7 @@
 #include <QtConcurrent>
 #include <QtDebug>
 
+#include <algorithm>
 #include <limits>
 
 // The YouTube trailer among TMDB's videos: an official trailer first, then
@@ -106,22 +107,32 @@ TmdbClient::TmdbClient(const QString &cacheDir, QObject *parent)
     m_language = QLocale().name().replace(QLatin1Char('_'), QLatin1Char('-'));
     if (m_language == QLatin1String("C")) m_language = QStringLiteral("en-US");
     QDir().mkpath(cacheDir);
-    m_cacheFile = cacheDir + QStringLiteral("/tmdb-") + m_language + QStringLiteral(".json");
+    const QString base = cacheDir + QStringLiteral("/tmdb-") + m_language;
+    m_cacheFile = base + QStringLiteral(".cache");
+    // Relay 0.8 and earlier kept one large JSON file. It is only a cache, and reading it
+    // takes the memory this change is about, so it goes.
+    QFile::remove(base + QStringLiteral(".json"));
     m_load = QtConcurrent::run([file = m_cacheFile] {
-        QHash<QString, QJsonObject> cache;
+        QHash<QString, Entry> cache;
         QFile f(file);
         if (!f.open(QIODevice::ReadOnly)) return cache;
-        const QJsonObject all = QJsonDocument::fromJson(f.readAll()).object();
         const qint64 now = QDateTime::currentSecsSinceEpoch();
-        for (auto it = all.begin(); it != all.end(); ++it) {
-            const QJsonObject o = it.value().toObject();
-            const qint64 age = now - qint64(o.value(QLatin1String("t")).toDouble());
+        while (!f.atEnd()) {   // one answer a line: key, a tab, its JSON
+            QByteArray line = f.readLine();
+            if (line.endsWith('\n')) line.chop(1);
+            const qsizetype tab = line.indexOf('\t');
+            if (tab <= 0) continue;
+            const QByteArray json = line.mid(tab + 1);
+            const QJsonObject o = QJsonDocument::fromJson(json).object();
+            const qint64 at = qint64(o.value(QLatin1String("t")).toDouble());
             const bool missing = o.value(QLatin1String("none")).toBool();
-            if (age < (missing ? kMissingDays : kFoundDays) * 86400) cache.insert(it.key(), o);
+            if (now - at < (missing ? kMissingDays : kFoundDays) * 86400)
+                cache.insert(QString::fromUtf8(line.left(tab)), {at, qCompress(json, 6)});
         }
+        trim(cache);
         return cache;
     });
-    m_load.then(this, [this](const QHash<QString, QJsonObject> &) { ensureCache(); });
+    m_load.then(this, [this](const QHash<QString, Entry> &) { ensureCache(); });
     m_saveTimer.setSingleShot(true);
     m_saveTimer.setInterval(4000);
     connect(&m_saveTimer, &QTimer::timeout, this, &TmdbClient::save);
@@ -138,9 +149,27 @@ void TmdbClient::ensureCache()
 {
     if (m_cacheReady) return;
     m_cacheReady = true;
-    QHash<QString, QJsonObject> saved = m_load.result();   // waits only if it isn't read yet
+    QHash<QString, Entry> saved = m_load.result();   // waits only if it isn't read yet
     for (auto it = m_cache.constBegin(); it != m_cache.constEnd(); ++it) saved.insert(it.key(), it.value());   // newer
     m_cache = std::move(saved);
+    m_load = {};   // let go of the future's own copy
+}
+
+void TmdbClient::trim(QHash<QString, Entry> &cache)
+{
+    qint64 bytes = 0;
+    for (const Entry &e : std::as_const(cache)) bytes += e.packed.size();
+    if (cache.size() <= kMaxCached && bytes <= kMaxCachedBytes) return;
+    QVector<QPair<qint64, QString>> byAge;
+    byAge.reserve(cache.size());
+    for (auto it = cache.constBegin(); it != cache.constEnd(); ++it) byAge.append({it->at, it.key()});
+    std::sort(byAge.begin(), byAge.end());
+    // Down to nine tenths, so this isn't done again at every answer.
+    for (qsizetype i = 0; i < byAge.size()
+         && (cache.size() > kMaxCached * 9 / 10 || bytes > kMaxCachedBytes * 9 / 10); ++i) {
+        bytes -= cache.value(byAge[i].second).packed.size();
+        cache.remove(byAge[i].second);
+    }
 }
 
 QString TmdbClient::apiBase()
@@ -314,14 +343,17 @@ QJsonObject TmdbClient::cached(const QString &key, bool *found)
     ensureCache();
     const auto it = m_cache.constFind(key);
     *found = it != m_cache.constEnd();
-    return *found ? it.value() : QJsonObject();
+    return *found ? QJsonDocument::fromJson(qUncompress(it->packed)).object() : QJsonObject();
 }
 
 void TmdbClient::store(const QString &key, const QJsonObject &valueIn)
 {
     QJsonObject value = valueIn;
-    value.insert(QStringLiteral("t"), double(QDateTime::currentSecsSinceEpoch()));
-    m_cache.insert(key, value);
+    const qint64 now = QDateTime::currentSecsSinceEpoch();
+    value.insert(QStringLiteral("t"), double(now));
+    ensureCache();
+    m_cache.insert(key, {now, qCompress(QJsonDocument(value).toJson(QJsonDocument::Compact), 6)});
+    if (m_cache.size() > kMaxCached) trim(m_cache);
     scheduleSave();
 }
 
@@ -335,14 +367,17 @@ void TmdbClient::save()
     m_saveTimer.stop();
     ensureCache();
     if (m_saving.isRunning()) { scheduleSave(); return; }   // one write at a time
+    trim(m_cache);
     m_saving = QtConcurrent::run([file = m_cacheFile, cache = m_cache] {
-        QJsonObject all;
-        for (auto it = cache.constBegin(); it != cache.constEnd(); ++it) all.insert(it.key(), it.value());
         QSaveFile f(file);
-        if (f.open(QIODevice::WriteOnly)) {
-            f.write(QJsonDocument(all).toJson(QJsonDocument::Compact));
-            f.commit();
+        if (!f.open(QIODevice::WriteOnly)) return;
+        // Written an answer at a time, so saving doesn't build the whole cache again in memory.
+        for (auto it = cache.constBegin(); it != cache.constEnd(); ++it) {
+            const QByteArray key = it.key().toUtf8();
+            if (key.contains('\t') || key.contains('\n')) continue;
+            f.write(key + '\t' + qUncompress(it->packed) + '\n');
         }
+        f.commit();
     });
 }
 
