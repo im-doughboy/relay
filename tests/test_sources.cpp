@@ -1318,6 +1318,58 @@ private slots:
         QCOMPARE(model.data(model.index(0), ChannelModel::LogoRole).toString(), QString());
     }
 
+    // Against the real lists, when RELAY_LOGO_DATA names a folder holding iptv-org's
+    // channels.json and logos.json and the tv-logos tree.json (a listing of its files
+    // from GitHub's API). Reports how many of iptv-org's own channels get the right
+    // logo from a decorated name alone. Skipped otherwise: CI needs no network.
+    void logos_real_lists_if_given()
+    {
+        const QString dir = QString::fromLocal8Bit(qgetenv("RELAY_LOGO_DATA"));
+        if (dir.isEmpty()) QSKIP("RELAY_LOGO_DATA not set");
+        auto read = [&](const char *name) { QFile f(dir + QLatin1Char('/') + QLatin1String(name)); return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray(); };
+        const QByteArray channels = read("channels.json"), logos = read("logos.json"), tree = read("tree.json");
+        QVERIFY(!channels.isEmpty() && !logos.isEmpty() && !tree.isEmpty());
+        QStringList paths;
+        for (const QJsonValue &v : QJsonDocument::fromJson(tree).object().value("tree").toArray()) paths << v.toObject().value("path").toString();
+
+        QElapsedTimer timer;
+        timer.start();
+        LogoIndex idx;
+        idx.addTvLogos(paths);
+        idx.addIptvOrg(channels, logos);
+        idx.built = QDateTime::currentDateTime();
+        qInfo() << "index built in" << timer.elapsed() << "ms:" << idx.size() << "entries";
+        timer.restart();
+        const QByteArray file = idx.serialize();
+        const LogoIndex back = LogoIndex::parse(file);
+        qInfo() << "file" << file.size() / 1024 << "KB, written and read back in" << timer.elapsed() << "ms";
+        QCOMPARE(back.size(), idx.size());
+
+        int total = 0, byId = 0, byName = 0, same = 0, other = 0;
+        QStringList wrong;
+        for (const QJsonValue &v : QJsonDocument::fromJson(channels).array()) {
+            const QJsonObject o = v.toObject();
+            const QString id = o.value("id").toString(), name = o.value("name").toString(), cc = o.value("country").toString();
+            if (!o.value("closed").isNull() || cc.isEmpty()) continue;
+            ++total;
+            const QString viaId = idx.find(id, {}, {}, {});
+            if (viaId.isEmpty()) continue;
+            ++byId;
+            // The channel as a playlist writes it: country tag, quality tag, no id.
+            const QString viaName = idx.find({}, {}, QStringLiteral("%1 | %2 HD").arg(cc, name), {});
+            if (viaName.isEmpty()) continue;
+            ++byName;
+            if (viaName == viaId) ++same;
+            else if (viaName.contains(QLatin1String("tv-logos"))) ++other;   // tv-logos' picture of it, not iptv-org's
+            else if (wrong.size() < 12) wrong << QStringLiteral("%1 -> %2").arg(id, viaName);
+        }
+        qInfo() << "channels" << total << "| with a logo by id" << byId << "| found from the name" << byName
+                << "| same picture" << same << "| tv-logos picture" << other
+                << "| a different iptv-org picture" << (byName - same - other);
+        for (const QString &w : std::as_const(wrong)) qInfo().noquote() << "  differs:" << w;
+        QVERIFY(byId > 10000);
+    }
+
     void clean_names_settings()
     {
         QSettings().remove("names");
