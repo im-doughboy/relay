@@ -1302,6 +1302,21 @@ FocusScope {
                 Text {
                     width: parent.width
                     wrapMode: Text.Wrap
+                    text: qsTr("Logos from open logo projects: channels whose playlist gives no logo, or one that doesn't load, get one from the iptv-org and tv-logos projects. Relay downloads their public lists (from GitHub) about once a week and matches your channels on this device; no channel names are sent anywhere. The pictures load from public hosts such as GitHub. A logo your playlist provides is never replaced, and a channel that could be several countries' is left alone.")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall
+                }
+                ActionButton {
+                    text: Settings.openLogos ? qsTr("Logos from open logo projects: on") : qsTr("Logos from open logo projects: off")
+                    onClicked: Settings.openLogos = !Settings.openLogos
+                }
+            }
+            Column {
+                width: card.width
+                spacing: 8
+                Text {
+                    width: parent.width
+                    wrapMode: Text.Wrap
                     text: qsTr("When a channel, movie or episode stops working, Relay carries on from another copy: another quality, or another playlist that has it. Right-click a channel's picture (Back on a TV remote) and choose Other versions to switch or link copies yourself.")
                     color: Theme.textSecondary
                     font.pixelSize: Theme.fontSmall

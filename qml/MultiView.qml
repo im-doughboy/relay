@@ -801,6 +801,7 @@ FocusScope {
                             width: 48; height: 32
                             anchors.verticalCenter: parent.verticalCenter
                             source: modelData.logo || ""
+                            fallbackSource: modelData.logoFallback || ""
                             name: modelData.name
                         }
                         Text {

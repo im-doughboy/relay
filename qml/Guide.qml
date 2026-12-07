@@ -689,6 +689,7 @@ FocusScope {
                     width: 60
                     height: 40
                     source: model.logo
+                    fallbackSource: model.logoFallback
                     name: row.name
                 }
                 Text {

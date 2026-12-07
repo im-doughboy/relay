@@ -41,6 +41,7 @@
 #include "player/ChannelHealth.h"
 #include "player/PlayerController.h"
 #include "sources/PlaylistService.h"
+#include "sources/ChannelLogos.h"
 #include "sources/ProviderTest.h"
 #include "sources/XtreamParser.h"
 #include "vod/VodService.h"
@@ -242,6 +243,10 @@ int main(int argc, char *argv[])
     auto *channels = new ChannelModel(&app);
     channels->setLibrary(library);
     channels->setNameCleaning(settings->cleanNames(), settings->nameRules());
+    auto *logos = new LogoService(dataDir, &app);
+    QObject::connect(logos, &LogoService::indexChanged, channels, [logos, channels] { channels->setLogoIndex(logos->index()); });
+    QObject::connect(settings, &AppSettings::openLogosChanged, logos, [settings, logos] { logos->setEnabled(settings->openLogos()); });
+    logos->setEnabled(settings->openLogos());
     QObject::connect(settings, &AppSettings::nameCleaningChanged, channels, [settings, channels] {
         channels->setNameCleaning(settings->cleanNames(), settings->nameRules());
     });

@@ -23,6 +23,7 @@ class PlayerController : public QObject
     Q_PROPERTY(QString currentName READ currentName NOTIFY currentChanged)
     Q_PROPERTY(QString currentGroup READ currentGroup NOTIFY currentChanged)
     Q_PROPERTY(QString currentLogo READ currentLogo NOTIFY currentChanged)
+    Q_PROPERTY(QString currentLogoFallback READ currentLogoFallback NOTIFY currentChanged)
     Q_PROPERTY(int zapGroup READ zapGroup NOTIFY currentChanged)
     Q_PROPERTY(bool hasPrevious READ hasPrevious NOTIFY currentChanged)
     Q_PROPERTY(QString pendingNumber READ pendingNumber NOTIFY pendingNumberChanged)
@@ -47,6 +48,7 @@ public:
     QString currentName() const;
     QString currentGroup() const;
     QString currentLogo() const;
+    QString currentLogoFallback() const;
     int zapGroup() const;
     bool hasPrevious() const { return m_previous >= 0; }
     QString pendingNumber() const { return m_pending; }

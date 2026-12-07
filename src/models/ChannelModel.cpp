@@ -82,6 +82,67 @@ void ChannelModel::recomputeCleaned()
     }));
 }
 
+QString ChannelModel::logoAt(int i) const
+{
+    if (i < 0 || i >= m_all.size()) return {};
+    const QString &own = m_all[i].logo;
+    if (!own.isEmpty()) return own;
+    return i < m_filledLogo.size() ? m_filledLogo[i] : QString();
+}
+
+QString ChannelModel::logoFallbackAt(int i) const
+{
+    if (i < 0 || i >= m_all.size() || m_all[i].logo.isEmpty() || i >= m_filledLogo.size()) return {};
+    return m_filledLogo[i];
+}
+
+void ChannelModel::setLogoIndex(std::shared_ptr<const LogoIndex> index)
+{
+    m_logoIndex = std::move(index);
+    recomputeLogos();
+}
+
+bool ChannelModel::logosBusy() const
+{
+    return m_logoWatch && m_logoWatch->isRunning();
+}
+
+void ChannelModel::recomputeLogos()
+{
+    m_filledLogo.clear();
+    if (m_logoWatch) m_logoWatch->setFuture({});
+    const int n = rowCount();
+    if (!m_logoIndex || m_original.isEmpty()) {
+        if (n > 0) emit dataChanged(index(0), index(n - 1), {LogoRole, LogoFallbackRole});
+        return;
+    }
+    auto work = [](const std::shared_ptr<const LogoIndex> &idx, const QVector<Channel> &channels) {
+        QVector<QString> out(channels.size());
+        for (qsizetype i = 0; i < channels.size(); ++i) {
+            const Channel &c = channels[i];
+            out[i] = idx->find(c.tvgId, c.epgId, c.name, c.group);
+        }
+        return out;
+    };
+    // Like the names: a small playlist at once, a big one on another thread.
+    if (m_original.size() < 5000) {
+        m_filledLogo = work(m_logoIndex, m_original);
+        if (n > 0) emit dataChanged(index(0), index(n - 1), {LogoRole, LogoFallbackRole});
+        return;
+    }
+    if (!m_logoWatch) {
+        m_logoWatch = new QFutureWatcher<QVector<QString>>(this);
+        connect(m_logoWatch, &QFutureWatcherBase::finished, this, [this] {
+            const QVector<QString> done = m_logoWatch->result();
+            if (done.size() != m_original.size()) return;
+            m_filledLogo = done;
+            const int rows = rowCount();
+            if (rows > 0) emit dataChanged(index(0), index(rows - 1), {LogoRole, LogoFallbackRole});
+        });
+    }
+    m_logoWatch->setFuture(QtConcurrent::run(work, m_logoIndex, m_original));
+}
+
 bool ChannelModel::cleaningBusy() const
 {
     return m_cleaning && m_cleaning->isRunning();
@@ -194,6 +255,7 @@ void ChannelModel::setPlaylist(const PlaylistResult &result)
         it->append(i);
     }
     recomputeCleaned();
+    recomputeLogos();
     applyNames();
     m_recentKeys = m_library ? m_library->recent() : QStringList();
 
@@ -367,7 +429,8 @@ QVariant ChannelModel::data(const QModelIndex &index, int role) const
     case NumberRole: return c.number;
     case NameRole: return c.name;
     case GroupRole: return labelForGroupId(c.group);
-    case LogoRole: return c.logo;
+    case LogoRole: return logoAt(global);
+    case LogoFallbackRole: return logoFallbackAt(global);
     case GlobalIndexRole: return global;
     case EpgIdRole: return c.epgId;
     case FavoriteRole: return m_library && m_library->isFavorite(m_keys[global]);
@@ -396,6 +459,7 @@ QHash<int, QByteArray> ChannelModel::roleNames() const
         {NameRole, "name"},
         {GroupRole, "group"},
         {LogoRole, "logo"},
+        {LogoFallbackRole, "logoFallback"},
         {GlobalIndexRole, "globalIndex"},
         {NowTitleRole, "nowTitle"},
         {NowProgressRole, "nowProgress"},
@@ -811,7 +875,8 @@ QVariantList ChannelModel::searchChannels(const QString &query, int limit) const
             {QStringLiteral("number"), c.number},
             {QStringLiteral("name"), c.name},
             {QStringLiteral("group"), labelForGroupId(c.group)},
-            {QStringLiteral("logo"), c.logo},
+            {QStringLiteral("logo"), logoAt(hits[k].index)},
+            {QStringLiteral("logoFallback"), logoFallbackAt(hits[k].index)},
             {QStringLiteral("nowTitle"), now},
         });
     }
@@ -856,7 +921,8 @@ QVariantList ChannelModel::programmeMaps(const QVector<Programme> &found, int li
             {QStringLiteral("globalIndex"), it.value()},
             {QStringLiteral("number"), c.number},
             {QStringLiteral("channelName"), c.name},
-            {QStringLiteral("logo"), c.logo},
+            {QStringLiteral("logo"), logoAt(it.value())},
+            {QStringLiteral("logoFallback"), logoFallbackAt(it.value())},
             {QStringLiteral("title"), p.title},
             {QStringLiteral("episode"), p.episode},
             {QStringLiteral("start"), double(p.start) * 1000.0},
@@ -891,7 +957,8 @@ QVariantMap ChannelModel::info(int globalIndex) const
         {QStringLiteral("number"), c->number},
         {QStringLiteral("name"), c->name},
         {QStringLiteral("group"), labelForGroupId(c->group)},
-        {QStringLiteral("logo"), c->logo},
+        {QStringLiteral("logo"), logoAt(globalIndex)},
+        {QStringLiteral("logoFallback"), logoFallbackAt(globalIndex)},
         {QStringLiteral("nowTitle"), now},
         {QStringLiteral("url"), c->url},
         {QStringLiteral("userAgent"), c->userAgent},

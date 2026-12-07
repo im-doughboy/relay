@@ -22,4 +22,11 @@ QString clean(const QString &raw, const QStringList &userRules = {}, bool keepQu
 // differ only by a quality tag keep their tags, so they stay tellable apart.
 QVector<QString> cleanAll(const QVector<Channel> &channels, const QStringList &userRules = {});
 
+// The country a name is tagged with ("US | CNN", "[DE] ARD", "CNN (UK)"), as an upper-case
+// code (UK and GBR are GB, USA is US), or "" when it has none.
+QString region(const QString &raw);
+
+// A written-out country code as the same upper-case code ("uk" -> "GB").
+QString canonicalCountry(const QString &code);
+
 }

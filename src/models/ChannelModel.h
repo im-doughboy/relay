@@ -3,6 +3,7 @@
 #include "epg/Programme.h"
 #include "sources/Catchup.h"
 #include "sources/Channel.h"
+#include "sources/ChannelLogos.h"
 
 #include <QAbstractListModel>
 #include <QFutureWatcher>
@@ -52,6 +53,7 @@ public:
         CatchupDaysRole,    // days of archive for catch-up, 0 = none
         LockedRole,         // parental lock on the channel or its group
         HealthRole,         // the health check's "working", "slow", "dead" or ""
+        LogoFallbackRole,   // a logo from the open logo projects to try when the playlist's doesn't load
     };
 
     static constexpr int FavoritesGroup = 0;
@@ -161,6 +163,12 @@ public:
     // Tidied names (ChannelNames) or the playlist's own, and the household's text to remove.
     void setNameCleaning(bool on, const QStringList &rules);
     bool cleaningBusy() const;   // a big playlist's names are still being tidied
+    // Logos from the open logo projects (ChannelLogos) for channels the playlist gives none
+    // (or one that doesn't load). Never replaces the playlist's own. null = off.
+    void setLogoIndex(std::shared_ptr<const LogoIndex> index);
+    bool logosBusy() const;
+    QString logo(int globalIndex) const { return logoAt(globalIndex); }
+    QString logoFallback(int globalIndex) const { return logoFallbackAt(globalIndex); }
     Q_INVOKABLE bool canEditGroup(int group) const { return group > AllGroup && group < m_members.size(); }
 
     // Reordering. Returns the item's new position. Channels can be moved
@@ -216,6 +224,9 @@ private:
     QVector<int> orderedMembers(const QString &group) const;
     void applyNames();
     void recomputeCleaned();
+    void recomputeLogos();
+    QString logoAt(int i) const;           // the playlist's logo, else a found one
+    QString logoFallbackAt(int i) const;   // a found one to try when the playlist's fails
     QString defaultName(int i) const;   // what shows without a rename of the owner's
 
     QVector<Channel> m_all;                  // display copy (custom names applied)
@@ -224,6 +235,9 @@ private:
     QVector<QString> m_foldedSearch;         // fold(name + playlist name): search finds either
     QVector<QString> m_cleaned;              // tidied name per channel (display unless renamed)
     bool m_cleanNames = true;
+    std::shared_ptr<const LogoIndex> m_logoIndex;
+    QVector<QString> m_filledLogo;           // found logo per channel ("" = none), when the index is on
+    QFutureWatcher<QVector<QString>> *m_logoWatch = nullptr;
     QFutureWatcher<QVector<QString>> *m_cleaning = nullptr;
     QStringList m_nameRules;
     QVector<QString> m_keys;                 // channelKey per global index

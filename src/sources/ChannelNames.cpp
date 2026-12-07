@@ -171,6 +171,37 @@ QString clean(const QString &raw, const QStringList &userRules, bool keepQuality
     return s.isEmpty() ? raw : s;
 }
 
+QString canonicalCountry(const QString &code)
+{
+    const QString u = code.trimmed().toUpper();
+    if (u == QLatin1String("UK") || u == QLatin1String("GBR")) return QStringLiteral("GB");
+    if (u == QLatin1String("USA")) return QStringLiteral("US");
+    return u;
+}
+
+QString region(const QString &raw)
+{
+    static const QRegularExpression prefix(
+        QStringLiteral("^\\s*([A-Za-z]{2,5}(?:-[A-Za-z]{2,4})?)\\s*(?:[:|]|\\s[-\\x{2013}\\x{2014}]\\s)"),
+        QRegularExpression::UseUnicodePropertiesOption);
+    static const QRegularExpression bracket(QStringLiteral("\\[([^\\]]*)\\]|\\(([^)]*)\\)"));
+    static const QRegularExpression split(QStringLiteral("[^\\p{L}\\p{N}\\-]+"),
+                                          QRegularExpression::UseUnicodePropertiesOption);
+    const QString s = withoutDecoration(raw.normalized(QString::NormalizationForm_KC));
+    const auto m = prefix.match(s);
+    if (m.hasMatch()) {
+        const QString tag = m.captured(1);
+        if (tag == tag.toUpper() && regions().contains(tag)) return canonicalCountry(tag);
+    }
+    for (auto it = bracket.globalMatch(s); it.hasNext();) {
+        const auto b = it.next();
+        const QString inner = b.captured(1).isNull() ? b.captured(2) : b.captured(1);
+        for (const QString &p : inner.split(split, Qt::SkipEmptyParts))
+            if (p == p.toUpper() && regions().contains(p)) return canonicalCountry(p);
+    }
+    return {};
+}
+
 QVector<QString> cleanAll(const QVector<Channel> &channels, const QStringList &userRules)
 {
     const qsizetype n = channels.size();

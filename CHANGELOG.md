@@ -12,6 +12,13 @@ under **What's new** when it offers the update. Write it for the people using Re
   channels that differ only by a tag keep it. Turn it off, or add your own text to remove, in
   Settings → Clean channel names.
 
+- **Logos for every channel:** a channel whose playlist gives no logo, or one that doesn't load,
+  gets one from the open iptv-org and tv-logos projects. Relay downloads their public lists about
+  once a week and matches your channels on your own device: no channel names are sent anywhere.
+  The logo your playlist provides is never replaced, and a name that could be several countries'
+  (a plain "CNN") is left without one rather than given the wrong one. Turn it off in Settings →
+  Logos from open logo projects.
+
 ## 0.8.0
 
 - **Profiles:** Settings → Profiles adds a profile for each person watching. Each has their own

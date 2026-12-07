@@ -101,6 +101,7 @@ Rectangle {
                 width: 120
                 height: 80
                 source: Player.currentLogo
+                fallbackSource: Player.currentLogoFallback
                 name: Player.currentName
             }
 

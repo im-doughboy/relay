@@ -335,6 +335,7 @@ FocusScope {
                         width: 56
                         height: modelData.kind === "movie" || modelData.kind === "series" ? 52 : 38
                         source: modelData.logo || modelData.poster || ""
+                        fallbackSource: modelData.logoFallback || ""
                         name: modelData.kind === "show" ? (modelData.channelName || "") : (modelData.name || "")
                     }
                     Column {

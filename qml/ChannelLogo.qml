@@ -4,7 +4,11 @@ import QtQuick
 Rectangle {
     id: root
     property string source
+    // From the open logo projects: tried when `source` fails to load.
+    property string fallbackSource
+    property bool usingFallback: false
     property string name
+    onSourceChanged: usingFallback = false
 
     radius: 6
     color: Theme.raised
@@ -14,7 +18,9 @@ Rectangle {
         id: img
         anchors.fill: parent
         anchors.margins: 4
-        source: root.source
+        source: root.usingFallback ? root.fallbackSource : root.source
+        onStatusChanged: if (status === Image.Error && !root.usingFallback && root.fallbackSource.length
+                              && root.fallbackSource !== root.source) root.usingFallback = true
         asynchronous: true
         cache: true
         fillMode: Image.PreserveAspectFit

@@ -226,7 +226,11 @@ public:
     // household's own text to remove from names. Display only; global.
     Q_PROPERTY(bool cleanNames READ cleanNames WRITE setCleanNames NOTIFY nameCleaningChanged)
     Q_PROPERTY(QStringList nameRules READ nameRules WRITE setNameRules NOTIFY nameCleaningChanged)
+    // Logos for channels without one, from open logo projects (iptv-org, tv-logos). Global.
+    Q_PROPERTY(bool openLogos READ openLogos WRITE setOpenLogos NOTIFY openLogosChanged)
 
+    bool openLogos() const;
+    void setOpenLogos(bool v);
     bool cleanNames() const;
     void setCleanNames(bool v);
     QStringList nameRules() const;
@@ -241,6 +245,7 @@ signals:
     void timeshiftMbChanged();
     void optionsChanged();
     void nameCleaningChanged();
+    void openLogosChanged();
     void keysChanged();
     void tmdbKeyChanged();
     void openSubtitlesKeyChanged();

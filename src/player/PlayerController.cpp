@@ -108,8 +108,12 @@ QString PlayerController::currentGroup() const
 
 QString PlayerController::currentLogo() const
 {
-    const Channel *c = m_channels->channel(m_current);
-    return c ? c->logo : QString();
+    return m_channels->logo(m_current);
+}
+
+QString PlayerController::currentLogoFallback() const
+{
+    return m_channels->logoFallback(m_current);
 }
 
 bool PlayerController::blockedNow(int globalIndex) const

@@ -402,6 +402,14 @@ void AppSettings::setTimeshiftMb(int mb)
         emit optionsChanged(); \
     }
 
+bool AppSettings::openLogos() const { return m_s.value(QStringLiteral("names/openLogos"), true).toBool(); }
+void AppSettings::setOpenLogos(bool v)
+{
+    if (v == openLogos()) return;
+    m_s.setValue(QStringLiteral("names/openLogos"), v);
+    emit openLogosChanged();
+}
+
 bool AppSettings::cleanNames() const { return m_s.value(QStringLiteral("names/clean"), true).toBool(); }
 void AppSettings::setCleanNames(bool v)
 {

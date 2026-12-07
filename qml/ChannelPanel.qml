@@ -548,6 +548,7 @@ FocusScope {
                         width: 64
                         height: 42
                         source: model.logo
+                        fallbackSource: model.logoFallback
                         name: model.name
                     }
                     Column {

@@ -22,6 +22,7 @@
 #include "player/PlayerController.h"
 #include "sources/ChannelMatch.h"
 #include "sources/ChannelNames.h"
+#include "sources/ChannelLogos.h"
 #include "sources/M3uParser.h"
 #include "sources/SavedPlaylist.h"
 #include "sources/XtreamParser.h"
@@ -461,6 +462,37 @@ protected:
         });
     }
 };
+
+namespace {
+LogoIndex logoFixture()
+{
+    const QByteArray channels = "["
+            "{\"id\":\"CNN.us\",\"name\":\"CNN\",\"alt_names\":[\"CNN US\"],\"country\":\"US\",\"closed\":null},"
+            "{\"id\":\"CNN.br\",\"name\":\"CNN\",\"alt_names\":[],\"country\":\"BR\",\"closed\":null},"
+            "{\"id\":\"BBCOne.uk\",\"name\":\"BBC One\",\"alt_names\":[\"BBC 1\"],\"country\":\"GB\",\"closed\":null},"
+            "{\"id\":\"Arte.fr\",\"name\":\"Arte\",\"alt_names\":[],\"country\":\"FR\",\"closed\":null},"
+            "{\"id\":\"NoLogo.us\",\"name\":\"No Logo\",\"alt_names\":[],\"country\":\"US\",\"closed\":null}"
+            "]";
+    const QByteArray logos = "["
+            "{\"channel\":\"CNN.us\",\"feed\":null,\"in_use\":true,\"width\":500,\"height\":500,\"format\":\"PNG\",\"url\":\"https://img.example/cnn-us.png\"},"
+            "{\"channel\":\"CNN.us\",\"feed\":null,\"in_use\":true,\"width\":500,\"height\":500,\"format\":\"SVG\",\"url\":\"https://img.example/cnn-us.svg\"},"
+            "{\"channel\":\"CNN.br\",\"feed\":null,\"in_use\":true,\"width\":300,\"height\":300,\"format\":\"PNG\",\"url\":\"https://img.example/cnn-br.png\"},"
+            "{\"channel\":\"BBCOne.uk\",\"feed\":\"HD\",\"in_use\":true,\"width\":900,\"height\":900,\"format\":\"PNG\",\"url\":\"https://img.example/bbc-hd.png\"},"
+            "{\"channel\":\"BBCOne.uk\",\"feed\":null,\"in_use\":true,\"width\":400,\"height\":400,\"format\":\"PNG\",\"url\":\"https://img.example/bbc.png\"},"
+            "{\"channel\":\"Arte.fr\",\"feed\":null,\"in_use\":true,\"width\":400,\"height\":400,\"format\":\"SVG\",\"url\":\"https://img.example/arte.svg\"}"
+            "]";
+    LogoIndex idx;
+    idx.addTvLogos({
+        QStringLiteral("countries/france/tf1-fr.png"),
+        QStringLiteral("countries/france/tf1-light-fr.png"),
+        QStringLiteral("countries/united-kingdom/sky-news-uk.png"),
+        QStringLiteral("countries/united-kingdom/sky-news-hd-uk.png"),
+        QStringLiteral("countries/united-states/readme.txt"),
+    });
+    idx.addIptvOrg(channels, logos);
+    return idx;
+}
+}
 
 class TestSources : public QObject
 {
@@ -1195,6 +1227,95 @@ private slots:
         model.setPlaylist(M3uParser::parse(m3u));
         QTRY_VERIFY_WITH_TIMEOUT(!model.cleaningBusy(), 20000);
         QTRY_COMPARE_WITH_TIMEOUT(model.data(model.index(5), ChannelModel::NameRole).toString(), QStringLiteral("Channel 5"), 5000);
+    }
+
+    // ---- Logos from open logo projects ----
+
+    void logos_match_by_guide_id()
+    {
+        const LogoIndex idx = logoFixture();
+        QCOMPARE(idx.find(QStringLiteral("CNN.us"), {}, {}, {}), QStringLiteral("https://img.example/cnn-us.png"));
+        // A feed's id is its channel's; the guide id works as well as the playlist's.
+        QCOMPARE(idx.find(QStringLiteral("CNN.us@SD"), {}, {}, {}), QStringLiteral("https://img.example/cnn-us.png"));
+        QCOMPARE(idx.find({}, QStringLiteral("cnn.br"), {}, {}), QStringLiteral("https://img.example/cnn-br.png"));
+        // The channel's own picture, not its HD feed's.
+        QCOMPARE(idx.find(QStringLiteral("BBCOne.uk"), {}, {}, {}), QStringLiteral("https://img.example/bbc.png"));
+        // SVG is left out; a channel with only that has none.
+        QCOMPARE(idx.find(QStringLiteral("Arte.fr"), {}, {}, {}), QString());
+    }
+
+    void logos_match_by_name_with_a_country()
+    {
+        const LogoIndex idx = logoFixture();
+        // The country in the name decides between two CNNs.
+        QCOMPARE(idx.find({}, {}, QStringLiteral("US | CNN HD"), {}), QStringLiteral("https://img.example/cnn-us.png"));
+        QCOMPARE(idx.find({}, {}, QStringLiteral("[BR] CNN"), {}), QStringLiteral("https://img.example/cnn-br.png"));
+        // The guide id's country, or a group that is one of them.
+        QCOMPARE(idx.find(QStringLiteral("Other.br"), {}, QStringLiteral("CNN"), {}), QStringLiteral("https://img.example/cnn-br.png"));
+        QCOMPARE(idx.find({}, {}, QStringLiteral("CNN"), QStringLiteral("US News")), QStringLiteral("https://img.example/cnn-us.png"));
+        // Alternative names work (and UK is GB).
+        QCOMPARE(idx.find({}, {}, QStringLiteral("UK: BBC 1"), {}), QStringLiteral("https://img.example/bbc.png"));
+    }
+
+    void logos_leave_unsure_channels_alone()
+    {
+        const LogoIndex idx = logoFixture();
+        // CNN with no country: two countries have it, so none.
+        QCOMPARE(idx.find({}, {}, QStringLiteral("CNN"), {}), QString());
+        // Tagged with a country that has none of that name.
+        QCOMPARE(idx.find({}, {}, QStringLiteral("DE | CNN"), {}), QString());
+        // Only one country has it: no country needed.
+        QCOMPARE(idx.find({}, {}, QStringLiteral("Sky News"), {}), QStringLiteral("https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-news-uk.png"));
+        // Light and dark variants and non-pictures aren't taken.
+        QCOMPARE(idx.find({}, {}, QStringLiteral("TF1"), {}), QStringLiteral("https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/france/tf1-fr.png"));
+        QCOMPARE(idx.find({}, {}, QStringLiteral("Unknown Channel"), {}), QString());
+    }
+
+    void logos_index_keeps_through_a_file()
+    {
+        LogoIndex idx = logoFixture();
+        idx.built = QDateTime::fromSecsSinceEpoch(1700000000);
+        const LogoIndex back = LogoIndex::parse(idx.serialize());
+        QCOMPARE(back.built, idx.built);
+        QCOMPARE(back.size(), idx.size());
+        QCOMPARE(back.find({}, {}, QStringLiteral("US | CNN"), {}), idx.find({}, {}, QStringLiteral("US | CNN"), {}));
+        QCOMPARE(back.find(QStringLiteral("CNN.us"), {}, {}, {}), QStringLiteral("https://img.example/cnn-us.png"));
+        QVERIFY(LogoIndex::parse(QByteArray("not an index")).isEmpty());
+    }
+
+    void logos_in_the_model()
+    {
+        const QByteArray m3u =
+            "#EXTM3U\n"
+            "#EXTINF:-1 tvg-id=\"CNN.us\" group-title=\"News\",CNN\nhttp://h/live/u/p/101.ts\n"
+            "#EXTINF:-1 tvg-id=\"BBCOne.uk\" tvg-logo=\"http://own.example/bbc.png\" group-title=\"UK\",BBC One\nhttp://h/live/u/p/102.ts\n"
+            "#EXTINF:-1 group-title=\"Other\",Unknown thing\nhttp://h/live/u/p/103.ts\n";
+        const PlaylistResult result = M3uParser::parse(m3u);
+        const QByteArray digestBefore = SavedPlaylist::digest(result);
+
+        ChannelModel model;
+        model.setPlaylist(result);
+        QCOMPARE(model.data(model.index(0), ChannelModel::LogoRole).toString(), QString());
+        model.setLogoIndex(std::make_shared<const LogoIndex>(logoFixture()));
+
+        // Found for the channel without one.
+        QCOMPARE(model.data(model.index(0), ChannelModel::LogoRole).toString(), QStringLiteral("https://img.example/cnn-us.png"));
+        QCOMPARE(model.data(model.index(0), ChannelModel::LogoFallbackRole).toString(), QString());
+        // The playlist's own logo stays, with the found one to fall back to.
+        QCOMPARE(model.data(model.index(1), ChannelModel::LogoRole).toString(), QStringLiteral("http://own.example/bbc.png"));
+        QCOMPARE(model.data(model.index(1), ChannelModel::LogoFallbackRole).toString(), QStringLiteral("https://img.example/bbc.png"));
+        // Nothing sure: none.
+        QCOMPARE(model.data(model.index(2), ChannelModel::LogoRole).toString(), QString());
+        // The playlist, its fingerprint and the channels' keys are as they were.
+        QCOMPARE(model.originalChannels()[0].logo, QString());
+        QCOMPARE(SavedPlaylist::digest(result), digestBefore);
+        ChannelModel plain;
+        plain.setPlaylist(result);
+        for (int i = 0; i < 3; ++i) QCOMPARE(model.keyAt(i), plain.keyAt(i));
+
+        // Turned off: back to what the playlist gave.
+        model.setLogoIndex(nullptr);
+        QCOMPARE(model.data(model.index(0), ChannelModel::LogoRole).toString(), QString());
     }
 
     void clean_names_settings()
