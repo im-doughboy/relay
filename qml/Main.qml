@@ -1868,7 +1868,7 @@ Window {
     }
 
     // A new version (Settings → Updates has the same).
-    UpdateBanner { z: 24; suppressed: win.showSetup }
+    UpdateBanner { z: 24; suppressed: win.showSetup; holdOff: win.dialogOpen; onReleased: win.restoreFocusAfterPin() }
     SubscriptionBanner { id: subscriptionBanner; z: 24; suppressed: win.showSetup || win.dialogOpen }
     // Back (a remote's, a controller's B, Esc) closes it first, whatever has the keys.
     Shortcut {
