@@ -1232,17 +1232,41 @@ void VodService::rebuildCategories()
     }
 }
 
+// One title across playlists and their copies ("EN - Martin" and "Martin"): the
+// same name, and years within one of each other when both say.
+bool VodService::sameTitle(const Title &a, const Title &b)
+{
+    return !a.name.isEmpty() && a.name == b.name && (a.year <= 0 || b.year <= 0 || qAbs(a.year - b.year) <= 1);
+}
+
+VodService::Title VodService::titleOf(const QVariantMap &progress)
+{
+    const bool episode = progress.value(QStringLiteral("kind")).toString() == QLatin1String("episode");
+    const QString title = progress.value(episode ? QStringLiteral("seriesTitle") : QStringLiteral("title")).toString();
+    // Kept: Continue watching is rebuilt as things play, and cleaning a title is slow.
+    static QHash<QString, Title> known;
+    const QString year = progress.value(QStringLiteral("year")).toString();   // episodes have none
+    const QString key = title + QChar(0x1f) + year;
+    auto it = known.constFind(key);
+    if (it == known.constEnd())
+        it = known.insert(key, {matchKey(title), TmdbClient::clean(title, year).year.toInt()});
+    return it.value();
+}
+
 QVector<VodModel::Row> VodService::continueRows() const
 {
     QVector<VodModel::Row> rows;
     QVector<qint64> times;
+    QVector<bool> hidden;   // finished: no row, but it still stands for its title's other copies
     const auto &all = m_library->allVodProgress();
     // Movies and series together, on both pages (newest first).
     {
         for (auto it = all.cbegin(); it != all.cend(); ++it) {
             const QVariantMap &p = it.value();
+            const bool watched = p.value(QStringLiteral("watched")).toBool();
+            // Trakt's marks are dated when they were fetched, not when watched.
             if (p.value(QStringLiteral("kind")).toString() != QLatin1String("movie")
-                || p.value(QStringLiteral("watched")).toBool())
+                || (watched && p.value(QStringLiteral("trakt")).toBool()))
                 continue;
             VodModel::Row r;
             const QString id = p.value(QStringLiteral("id")).toString();
@@ -1258,6 +1282,7 @@ QVector<VodModel::Row> VodService::continueRows() const
             r.subtitle = minutesLeft(p.value(QStringLiteral("pos")).toDouble(), p.value(QStringLiteral("dur")).toDouble());
             rows.append(r);
             times.append(p.value(QStringLiteral("t")).toLongLong());
+            hidden.append(watched);
         }
     }
     {
@@ -1278,8 +1303,7 @@ QVector<VodModel::Row> VodService::continueRows() const
             // the next one could be found from another playlist): kept two
             // weeks as "Next episode"; its page knows which.
             const bool finished = p.value(QStringLiteral("watched")).toBool();
-            if (finished && p.value(QStringLiteral("t")).toLongLong() < QDateTime::currentMSecsSinceEpoch() - 14LL * 24 * 3600 * 1000)
-                continue;
+            const bool old = finished && p.value(QStringLiteral("t")).toLongLong() < QDateTime::currentMSecsSinceEpoch() - 14LL * 24 * 3600 * 1000;
             VodModel::Row r;
             if (const VodItem *known = find(QStringLiteral("series"), it.key())) r.item = *known;
             else {
@@ -1298,14 +1322,27 @@ QVector<VodModel::Row> VodService::continueRows() const
                                                              p.value(QStringLiteral("dur")).toDouble());
             rows.append(r);
             times.append(p.value(QStringLiteral("t")).toLongLong());
+            hidden.append(old);
         }
     }
     QVector<int> order(rows.size());
     std::iota(order.begin(), order.end(), 0);
-    std::sort(order.begin(), order.end(), [&times](int a, int b) { return times[a] > times[b]; });
+    // Newest first; of two copies watched at the same moment, this playlist's own.
+    std::sort(order.begin(), order.end(), [&](int a, int b) {
+        if (times[a] != times[b]) return times[a] > times[b];
+        return !rows[a].item.id.startsWith(QLatin1Char('@')) && rows[b].item.id.startsWith(QLatin1Char('@'));
+    });
     QVector<VodModel::Row> sorted;
     sorted.reserve(rows.size());
-    for (int i : order) sorted.append(rows[i]);
+    QMultiHash<QString, Title> seen;
+    for (int i : order) {
+        const Title title = titleOf(all.value(rows[i].progressKey));
+        const QString slot = rows[i].kind + QLatin1Char(':') + title.name;
+        const QList<Title> before = seen.values(slot);
+        if (std::any_of(before.cbegin(), before.cend(), [&](const Title &t) { return sameTitle(t, title); })) continue;
+        seen.insert(slot, title);
+        if (!hidden[i]) sorted.append(rows[i]);
+    }
     return sorted;
 }
 
@@ -2440,17 +2477,25 @@ void VodService::saveProgress(const QVariantMap &descriptor, double position, do
 
 void VodService::forgetProgress(const QString &key)
 {
-    // A series' key forgets every episode of it.
-    if (key.startsWith(QLatin1String("series:"))) {
-        const QString sid = key.mid(7);
-        QStringList keys;
-        const auto &all = m_library->allVodProgress();
-        for (auto it = all.cbegin(); it != all.cend(); ++it)
-            if (it.value().value(QStringLiteral("seriesId")).toString() == sid) keys << it.key();
-        for (const QString &k : std::as_const(keys)) m_library->removeVodProgress(k);
-    } else {
-        m_library->removeVodProgress(key);
+    // A series' key forgets every episode of it; and the title's other copies go
+    // too, or one of them would take its place in Continue watching.
+    const bool series = key.startsWith(QLatin1String("series:"));
+    const bool movie = key.startsWith(QLatin1String("movie:"));
+    const auto &all = m_library->allVodProgress();
+    QStringList keys{key};
+    QVector<Title> titles;
+    for (auto it = all.cbegin(); it != all.cend(); ++it)
+        if (series ? it.value().value(QStringLiteral("seriesId")).toString() == key.mid(7) : movie && it.key() == key)
+            titles << titleOf(it.value());
+    const QString kind = series ? QStringLiteral("episode") : QStringLiteral("movie");
+    for (auto it = all.cbegin(); it != all.cend(); ++it) {
+        if (it.value().value(QStringLiteral("kind")).toString() != kind) continue;
+        const Title other = titleOf(it.value());
+        if ((series && it.value().value(QStringLiteral("seriesId")).toString() == key.mid(7))
+            || std::any_of(titles.cbegin(), titles.cend(), [&](const Title &t) { return sameTitle(t, other); }))
+            keys << it.key();
     }
+    for (const QString &k : std::as_const(keys)) m_library->removeVodProgress(k);
     m_items->refreshMarks();
     rebuildCategories();
     if (m_category == QLatin1String("continue")) rebuild();
@@ -2699,7 +2744,12 @@ void VodService::applyShared()
                 }
                 if (!found) continue;
                 key = QStringLiteral("movie:") + found->id;
-                if (all.value(key).value(QStringLiteral("t")).toLongLong() >= t) continue;
+                // As new here already, under this copy or another playlist's?
+                const Title wanted = titleOf(m);
+                if (std::any_of(all.cbegin(), all.cend(), [&](const QVariantMap &p) {
+                        return p.value(QStringLiteral("kind")).toString() == QLatin1String("movie")
+                               && p.value(QStringLiteral("t")).toLongLong() >= t && sameTitle(titleOf(p), wanted);
+                    })) continue;
                 entry = itemMap(*found, QStringLiteral("movie"));
                 entry.remove(QStringLiteral("url"));
             } else {
@@ -2709,14 +2759,14 @@ void VodService::applyShared()
                 const auto at = m_seriesMatch.constFind(want);
                 const VodItem *found = at == m_seriesMatch.constEnd() ? nullptr : &m_series[at.value()];
                 if (!found) continue;
-                // Newer here already (this episode, played on this Relay)?
-                bool newer = false;
-                for (auto it = all.cbegin(); it != all.cend() && !newer; ++it) {
-                    const QVariantMap &p = it.value();
-                    newer = p.value(QStringLiteral("seriesId")).toString() == found->id
-                            && p.value(QStringLiteral("season")).toInt() == season && p.value(QStringLiteral("episode")).toInt() == number
-                            && p.value(QStringLiteral("t")).toLongLong() >= t;
-                }
+                // As new here already (this episode, under this series or another playlist's copy)?
+                const Title wanted = titleOf(m);
+                const bool newer = std::any_of(all.cbegin(), all.cend(), [&](const QVariantMap &p) {
+                    return p.value(QStringLiteral("season")).toInt() == season && p.value(QStringLiteral("episode")).toInt() == number
+                           && p.value(QStringLiteral("t")).toLongLong() >= t
+                           && (p.value(QStringLiteral("seriesId")).toString() == found->id
+                               || (p.value(QStringLiteral("kind")).toString() == QLatin1String("episode") && sameTitle(titleOf(p), wanted)));
+                });
                 if (newer) continue;
                 // Its episodes aren't loaded: kept by season and number, which
                 // the series' page matches to its own episode (decorate).

@@ -366,6 +366,9 @@ private:
     void setLoading(bool loading);
     void rebuildCategories();
     void rebuild();
+    struct Title { QString name; int year = 0; };
+    static Title titleOf(const QVariantMap &progress);
+    static bool sameTitle(const Title &a, const Title &b);
     QVector<VodModel::Row> continueRows() const;
     QVector<VodModel::Row> favoriteRows() const;
     const VodItem *find(const QString &kind, const QString &id) const;

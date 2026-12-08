@@ -6164,6 +6164,70 @@ private slots:
         QVERIFY(!power.paired());
     }
 
+    // A title saved under two playlists' copies is one row of Continue watching.
+    void continue_once_per_title()
+    {
+        QTemporaryDir dir;
+        UserLibrary lib(dir.filePath("library.json"));
+        VodService vod(&lib, dir.filePath("vod"));
+        auto movie = [&](const QString &id, const QString &title, const QString &year, qint64 t, bool watched = false) {
+            lib.setVodProgress("movie:" + id, {{"kind", "movie"}, {"id", id}, {"title", title}, {"year", year},
+                                               {"pos", 100}, {"dur", 1000}, {"t", t}, {"watched", watched}});
+        };
+        auto episode = [&](const QString &series, const QString &title, int number, qint64 t) {
+            const QString id = QStringLiteral("~%1:1:%2").arg(series).arg(number);
+            lib.setVodProgress("episode:" + id, {{"kind", "episode"}, {"id", id}, {"seriesId", series}, {"seriesTitle", title},
+                                                 {"season", 1}, {"episode", number}, {"pos", 100}, {"dur", 1000}, {"t", t}});
+        };
+        auto count = [&] {
+            for (const QVariant &c : vod.categories())
+                if (c.toMap().value("id") == QLatin1String("continue")) return c.toMap().value("count").toInt();
+            return 0;
+        };
+        const qint64 now = QDateTime::currentMSecsSinceEpoch();
+        movie("1", "Heat", "1995", now - 5000);
+        movie("@p2:9", "EN - Heat", "1995", now - 4000);
+        movie("@p3:9", "FR - Heat - 1995 [4K]", "", now - 6000);
+        movie("@p4:9", "EN - Heat [MULTI-SUB] - 1995", "", now - 6500);
+        movie("2", "Dune", "1984", now - 3000);
+        movie("3", "Dune", "2021", now - 2000);              // another film of the name
+        movie("4", "Alien", "1979", now - 9000);
+        movie("@p2:4", "Alien", "1979", now - 8000, true);   // finished since, on the other copy
+        episode("7", "Martin", 1, now - 7000);
+        episode("@p3:7", "EN - Martin", 2, now - 6000);
+        episode("@p4:7", "IT - Martin (1992) [MULTI-SUB]", 1, now - 6200);
+        vod.refresh();
+        vod.setSection(0);
+        vod.setCategory(QStringLiteral("continue"));
+        QCOMPARE(vod.items()->count(), 3);                   // Dune twice, Heat (once)
+        QCOMPARE(count(), 3);
+        vod.setSection(1);
+        vod.setCategory(QStringLiteral("continue"));
+        QCOMPARE(vod.items()->count(), 1);                   // Martin
+        vod.forgetProgress(QStringLiteral("series:@p3:7"));
+        QCOMPARE(vod.items()->count(), 0);                   // not back as its other copy
+        vod.setSection(0);
+        vod.setCategory(QStringLiteral("continue"));
+        vod.forgetProgress(QStringLiteral("movie:@p2:9"));
+        QCOMPARE(vod.items()->count(), 2);
+        QVERIFY(lib.vodProgress("movie:1").isEmpty());
+        QVERIFY(lib.vodProgress("episode:~7:1:1").isEmpty());
+
+        // Another Relay's progress isn't written again beside a copy that has it.
+        PlaylistResult r;
+        Channel c;
+        c.name = QStringLiteral("Heat (1995)"); c.group = QStringLiteral("Movies"); c.url = QStringLiteral("http://one/1.mp4");
+        r.vodMovies << c;
+        vod.setSource(r);
+        vod.ensureLoaded();
+        QTRY_COMPARE(vod.movieCount(), 1);
+        movie("@p2:9", "EN - Heat", "1995", now - 1000);
+        const qsizetype before = lib.allVodProgress().size();
+        vod.applySharedProgress({QVariantMap{{"kind", "movie"}, {"title", "Heat"}, {"year", "1995"},
+                                             {"pos", 100}, {"dur", 1000}, {"t", now - 1000}}}, QStringLiteral("tv"));
+        QCOMPARE(lib.allVodProgress().size(), before);
+    }
+
     // Shared Continue watching: Trakt's paused list, and what another Relay asks for.
     void shared_continue()
     {
