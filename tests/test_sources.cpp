@@ -22,6 +22,7 @@
 #include "player/PlayerController.h"
 #include "sources/ChannelMatch.h"
 #include "sources/ChannelNames.h"
+#include "epg/EpgMatcher.h"
 #include "sources/ChannelLogos.h"
 #include "sources/M3uParser.h"
 #include "sources/SavedPlaylist.h"
@@ -1478,6 +1479,72 @@ private slots:
         QCOMPARE(s.nameRules(), QStringList({QStringLiteral("VIP"), QStringLiteral("PPV")}));
         s.setCleanNames(false);
         QVERIFY(!s.cleanNames());
+    }
+
+    // The roadmap's very large playlist (200,000 items), timed. Run with RELAY_BIG=1.
+    void very_large_playlist_if_asked()
+    {
+        if (qEnvironmentVariableIsEmpty("RELAY_BIG")) QSKIP("RELAY_BIG=1 times a 200,000-item playlist");
+        const char *words[] = {"News", "Sports", "Movie", "Kids", "Music", "Nature", "History", "Comedy", "Drama", "World"};
+        QByteArray m3u = "#EXTM3U\n";
+        m3u.reserve(40 * 1024 * 1024);
+        auto add = [&](const QByteArray &name, const QByteArray &group, const QByteArray &path) {
+            m3u += "#EXTINF:-1 tvg-logo=\"http://h/logo.png\" group-title=\"" + group + "\"," + name + "\nhttp://h/" + path + "\n";
+        };
+        for (int i = 0; i < 100000; ++i)
+            add("US | " + QByteArray(words[i % 10]) + " " + words[(i / 10) % 10] + " " + QByteArray::number(i) + " HD",
+                "US " + QByteArray(words[i % 7]), "live/u/p/" + QByteArray::number(i) + ".ts");
+        for (int i = 0; i < 50000; ++i)
+            add(QByteArray(words[i % 10]) + " Story " + QByteArray::number(i) + " (2001)", "Films " + QByteArray(words[i % 9]),
+                "movie/u/p/" + QByteArray::number(i) + ".mp4");
+        for (int i = 0; i < 50000; ++i)
+            add(QByteArray(words[i % 10]) + " Show " + QByteArray::number(i / 20) + " S01 E" + QByteArray::number(i % 20 + 1),
+                "Series " + QByteArray(words[i % 8]), "series/u/p/" + QByteArray::number(i) + ".mp4");
+
+        QElapsedTimer clock;
+        auto took = [&](const char *what) { const qint64 ms = clock.restart(); qInfo().noquote() << "BIG" << what << ms << "ms"; return ms; };
+        clock.start();
+        const PlaylistResult r = M3uParser::parse(m3u);
+        took("parse");
+        QTemporaryDir dir;
+        UserLibrary lib(dir.filePath("library.json"));
+        ChannelModel model;
+        model.setLibrary(&lib);
+        model.setNameCleaning(true, {});
+        clock.restart();
+        model.setPlaylist(r);
+        took("channels (screen held)");
+        QTRY_VERIFY_WITH_TIMEOUT(!model.cleaningBusy(), 120000);
+        took("names cleaned (behind)");
+        for (const char *q : {"n", "ne", "news", "sports 4242", "zzzz"}) {
+            clock.restart();
+            model.searchChannels(QString::fromLatin1(q), 40);
+            QVERIFY(took(qPrintable(QStringLiteral("channel search '%1'").arg(q))) < 100);
+        }
+        // The name tidying that matching to a guide does for every channel (the screen is held).
+        clock.restart();
+        for (const Channel &c : model.originalChannels()) EpgMatcher::normalize(c.name);
+        took("tidying names for the guide (screen held)");
+        VodService vod(&lib, dir.filePath("vod"));
+        clock.restart();
+        vod.setSource(r);
+        vod.ensureLoaded();
+        took("movies and series (screen held)");
+        QTRY_VERIFY_WITH_TIMEOUT(vod.movieCount() > 0, 120000);
+        took("movies and series ready");
+        for (const char *q : {"n", "news", "zzzz"}) {
+            clock.restart();
+            vod.search(QString::fromLatin1(q), 20);
+            QVERIFY(took(qPrintable(QStringLiteral("movie search '%1'").arg(q))) < 100);
+            vod.setFilter(QString::fromLatin1(q));
+            QVERIFY(took(qPrintable(QStringLiteral("movie page filter '%1'").arg(q))) < 100);
+        }
+        vod.setFilter(QString());
+        took("filter cleared");
+        QProcess mem;
+        mem.start(QStringLiteral("powershell"), {"-NoProfile", "-Command",
+                  QStringLiteral("(Get-Process -Id %1).PeakWorkingSet64 / 1MB").arg(QCoreApplication::applicationPid())});
+        if (mem.waitForFinished(20000)) qInfo().noquote() << "BIG peak memory MB" << mem.readAllStandardOutput().trimmed();
     }
 
     // ---- Model + controller ----
