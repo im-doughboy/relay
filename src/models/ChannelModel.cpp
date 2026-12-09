@@ -186,6 +186,7 @@ void ChannelModel::setEpgIds(const QVector<QString> &ids)
         m_original[i].epgId = ids[i];
     }
     refreshGuideRoles();
+    emit epgIdsChanged();
 }
 
 void ChannelModel::setCatchupAccount(const Catchup::Account &account)
@@ -229,6 +230,11 @@ void ChannelModel::refreshGuideRoles()
 void ChannelModel::setPlaylist(const PlaylistResult &result)
 {
     ++m_playlistSerial;
+    // The guide listings channels had, kept until they're matched again: a
+    // refresh mustn't blank the programme titles meanwhile.
+    QHash<QString, QString> listings;
+    for (int i = 0; i < m_all.size() && i < m_keys.size(); ++i)
+        if (!m_all[i].epgId.isEmpty()) listings.insert(m_keys[i], m_all[i].epgId);
     m_all = result.channels;
     m_original = result.channels;
     m_keys.clear();
@@ -250,6 +256,9 @@ void ChannelModel::setPlaylist(const PlaylistResult &result)
     for (int i = 0; i < m_all.size(); ++i) {
         const QString key = channelKey(m_all[i]);
         m_keys << key;
+        if (!listings.isEmpty() && m_all[i].epgId.isEmpty())
+            if (const auto had = listings.constFind(key); had != listings.constEnd())
+                m_all[i].epgId = m_original[i].epgId = had.value();
         if (!m_firstByKey.contains(key)) m_firstByKey.insert(key, i);
         const QString &g = m_all[i].group;
         auto it = m_byGroup.find(g);

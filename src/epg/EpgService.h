@@ -5,7 +5,7 @@
 
 #include <QDateTime>
 #include <QElapsedTimer>
-#include <QFutureSynchronizer>
+#include <QFuture>
 #include <QHash>
 #include <QObject>
 #include <QSet>
@@ -150,7 +150,7 @@ private:
     qint64 m_offsetSecs = 0;
     std::shared_ptr<std::atomic_bool> m_cancelled;
     quint64 m_generation = 0;
-    QFutureSynchronizer<void> m_matching;   // waited for before the database module goes
+    QList<QFuture<void>> m_matching;        // running ones, waited for before the database module goes
     QString m_pendingFingerprint;
     QElapsedTimer m_importClock;
 

@@ -64,7 +64,8 @@ void EpgService::reloadStats()
 
 void EpgService::shutdown()
 {
-    m_matching.waitForFinished();
+    for (QFuture<void> &f : m_matching) f.waitForFinished();
+    m_matching.clear();
     cancel();
     m_cache.clear();
     m_programmeCount = 0;
@@ -477,7 +478,9 @@ void EpgService::resolveLater(const QVector<Channel> &channels, const QHash<int,
         const EpgStore store(db, name);   // a connection of this thread's own
         return store.isOpen() ? match(store, channels, overrides, offsets) : QVector<QString>(channels.size());
     });
-    m_matching.addFuture(QFuture<void>(ids));
+    // A finished one is let go: it holds its whole answer.
+    m_matching.removeIf([](const QFuture<void> &f) { return f.isFinished(); });
+    m_matching.append(QFuture<void>(ids));
     ids.then(context, std::move(done));
 }
 

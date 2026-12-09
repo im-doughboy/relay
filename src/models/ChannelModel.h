@@ -202,6 +202,7 @@ public:
     QVariantList hiddenChannelsList() const;
 
 signals:
+    void epgIdsChanged();   // channels have been matched to the guide
     void groupsChanged();
     void countsChanged();
     void currentGroupChanged();

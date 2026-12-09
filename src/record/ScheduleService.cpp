@@ -36,10 +36,9 @@ ScheduleService::ScheduleService(ChannelModel *channels, EpgService *epg, const 
       m_net(new QNetworkAccessManager(this)), m_playlist(playlistId)
 {
     load();
-    // New guide listings: schedule what the series rules ask for (after the
-    // channels have been given their guide ids).
-    if (m_epg)
-        connect(m_epg, &EpgService::guideUpdated, this, [this] { QTimer::singleShot(1500, this, &ScheduleService::applySeries); });
+    // Channels matched to (new) guide listings: schedule what the series rules ask for.
+    if (m_epg && m_channels)
+        connect(m_channels, &ChannelModel::epgIdsChanged, this, &ScheduleService::applySeries, Qt::QueuedConnection);
     m_timer.setInterval(5000);
     connect(&m_timer, &QTimer::timeout, this, &ScheduleService::tick);
     m_timer.start();

@@ -3249,6 +3249,17 @@ private slots:
         QCOMPARE(failover.versions(0).size(), 2);
     }
 
+    // A refreshed playlist keeps each channel's guide listings until it's matched again.
+    void guide_listings_survive_a_refresh()
+    {
+        const PlaylistResult r = M3uParser::parse("#EXTM3U\n#EXTINF:-1,News\nhttp://one/live/u/p/1.ts\n");
+        ChannelModel model;
+        model.setPlaylist(r);
+        model.setEpgIds({QStringLiteral("news.id")});
+        model.setPlaylist(r);
+        QCOMPARE(model.data(model.index(0), ChannelModel::EpgIdRole).toString(), QStringLiteral("news.id"));
+    }
+
     // A dead channel carries on from another copy; the channel on screen stays.
     void failover_live()
     {
