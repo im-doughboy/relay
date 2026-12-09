@@ -27,6 +27,11 @@ FocusScope {
         reload()
         list.forceActiveFocus()
     }
+    // A big playlist's copies arrive a few seconds after it's opened.
+    Connections {
+        target: Failover
+        function onCopiesReady() { if (root.opened && !root.linking) root.reload() }
+    }
     function close() {
         if (!opened) return
         opened = false

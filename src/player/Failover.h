@@ -70,6 +70,8 @@ signals:
     // Every copy was tried; the channel itself is tried again, or nothing is left.
     void tryingAgain();
     void gaveUp();
+    // A big playlist's copies were still being worked out: versions() has them now.
+    void copiesReady();
 
 private:
     struct Copy {
@@ -79,6 +81,12 @@ private:
     };
     struct Index { QVector<ChannelMatch::Name> names; QHash<QString, QVector<int>> byKey; };
     static void build(Index *index, const QVector<struct Channel> &channels);
+    // A playlist's channels sorted by name for finding copies ("" is the one being
+    // watched), or null while a big one is still being worked out: copiesReady() follows.
+    // On a TV 100,000 channels took 6 seconds, which froze the screen.
+    const Index *indexFor(const QString &playlistId, const QVector<struct Channel> &channels) const;
+    void indexBuilt(const QString &playlistId, quint64 ticket, const Index &index);
+    void restartWait();   // what was being waited for was dropped: look again
     QVector<Copy> copiesOf(int globalIndex) const;
     QVector<Copy> ranked(int globalIndex) const;
     bool next();
@@ -96,9 +104,11 @@ private:
     std::function<bool(const QString &)> m_busy;
     std::function<int(const QString &, const QString &)> m_health;
 
-    mutable Index m_own;
-    mutable bool m_ownReady = false;
-    mutable QHash<QString, Index> m_theirs;
+    mutable QHash<QString, Index> m_indexes;
+    mutable QHash<QString, quint64> m_building;   // playlist id -> the build that counts
+    mutable quint64 m_ticket = 0;
+    quint64 m_ownSerial = 0;                      // ChannelModel::playlistSerial() of the own index
+    bool m_waitingIndex = false;                  // a failure waiting for its copies
 
     QSet<QString> m_tried;          // addresses tried for this channel
     QHash<QString, qint64> m_bad;   // addresses that failed lately, and when

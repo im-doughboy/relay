@@ -3220,6 +3220,35 @@ private slots:
         QCOMPARE(parse(QStringLiteral("CNN")).quality, 0);
     }
 
+    // A big playlist's copies are worked out away from the screen; a dead channel waits for them.
+    void failover_big_playlist()
+    {
+        QSettings().remove("playlists");
+        QTemporaryDir dir;
+        AppSettings settings;
+        settings.saveM3u(QStringLiteral("http://one/list.m3u"));
+        UserLibrary lib(dir.filePath("library.json"));
+        QByteArray m3u = "#EXTM3U\n#EXTINF:-1,US: CNN FHD\nhttp://one/live/u/p/1.ts\n#EXTINF:-1,US: CNN HD\nhttp://one/live/u/p/2.ts\n";
+        for (int i = 0; i < 3000; ++i)
+            m3u += "#EXTINF:-1,Channel " + QByteArray::number(i) + "\nhttp://one/live/u/p/" + QByteArray::number(100 + i) + ".ts\n";
+        ChannelModel model;
+        model.setLibrary(&lib);
+        model.setPlaylist(M3uParser::parse(m3u));
+        PlayerController player(&model, &settings);
+        OtherPlaylists others(&settings, dir.path());
+        Failover failover(&model, &player, &settings, &lib, &others);
+        QStringList played;
+        connect(&player, &PlayerController::playRequested, this, [&](const QString &u) { played << u.section('/', -1); });
+        player.tune(0);
+        QSignalSpy ready(&failover, &Failover::copiesReady);
+        QCOMPARE(failover.versions(0).size(), 1);            // only itself, for now
+        QVERIFY(failover.failed(404));                       // on its way
+        model.setPlaylist(M3uParser::parse(m3u));            // refreshed while waiting: still arrives
+        QTRY_COMPARE_WITH_TIMEOUT(played.value(played.size() - 1), QString("2.ts"), 20000);
+        QVERIFY(ready.count() >= 1);
+        QCOMPARE(failover.versions(0).size(), 2);
+    }
+
     // A dead channel carries on from another copy; the channel on screen stays.
     void failover_live()
     {

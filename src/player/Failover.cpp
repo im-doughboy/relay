@@ -10,6 +10,7 @@
 
 #include <QDateTime>
 #include <QUrl>
+#include <QtConcurrent>
 #include <QtDebug>
 
 #include <algorithm>
@@ -19,6 +20,7 @@ constexpr int kMaxTries = 4;                  // copies tried by themselves for 
 constexpr int kRounds = 3;                    // then the channel itself, if it had been playing
 constexpr int kStableMs = 120000;             // playing this long: a later failure starts afresh
 constexpr qint64 kBadMs = 10 * 60 * 1000;     // a copy that failed goes last for this long
+constexpr int kBigList = 2000;                // from this many channels, indexed off the screen's thread
 
 // Answers that mean the login's connections are all in use.
 bool isLimit(int status) { return status == 407 || status == 429 || status == 458 || status == 509; }
@@ -30,11 +32,27 @@ Failover::Failover(ChannelModel *channels, PlayerController *player, AppSettings
                    UserLibrary *library, OtherPlaylists *others, QObject *parent)
     : QObject(parent), m_channels(channels), m_player(player), m_settings(settings), m_library(library), m_others(others)
 {
-    connect(m_channels, &QAbstractItemModel::modelReset, this, [this] { m_ownReady = false; });
+    connect(m_channels, &QAbstractItemModel::modelReset, this, [this] {
+        // Reset also when only the rows shown change: the index stays then.
+        if (m_channels->playlistSerial() == m_ownSerial) return;
+        m_ownSerial = m_channels->playlistSerial();
+        m_indexes.remove(QString());
+        m_building.remove(QString());
+        restartWait();
+    });
+    m_ownSerial = m_channels->playlistSerial();
     connect(m_player, &PlayerController::startedOver, this, &Failover::reset);
     if (m_others)
         connect(m_others, &OtherPlaylists::changed, this, [this] {
-            m_theirs.clear();
+            const auto own = m_indexes.constFind(QString());
+            const bool keep = own != m_indexes.constEnd();
+            const Index mine = keep ? own.value() : Index();
+            m_indexes.clear();
+            if (keep) m_indexes.insert(QString(), mine);
+            const quint64 building = m_building.value(QString());
+            m_building.clear();
+            if (building) m_building.insert(QString(), building);
+            restartWait();
             // Only a wait for these lists; a wait that has run out is dealt with below.
             if (m_waitLists.isActive() && !m_others->loading() && !next()) emit gaveUp();
         });
@@ -44,12 +62,22 @@ Failover::Failover(ChannelModel *channels, PlayerController *player, AppSettings
     connect(&m_stable, &QTimer::timeout, this, [this] { m_tried.clear(); m_tries = m_rounds = 0; m_limit = m_switchedOnce = false; });
 }
 
+void Failover::restartWait()
+{
+    if (!m_waitingIndex) return;
+    QTimer::singleShot(0, this, [this] {   // after the change has finished
+        if (!m_waitingIndex) return;
+        m_waitingIndex = false;
+        if (!next()) emit gaveUp();
+    });
+}
+
 void Failover::reset()
 {
     for (QTimer *t : {&m_waitLists, &m_backoff, &m_stable}) t->stop();
     m_tried.clear();
     m_tries = m_rounds = 0;
-    m_everPlayed = m_limit = m_switchedOnce = false;
+    m_everPlayed = m_limit = m_switchedOnce = m_waitingIndex = false;
 }
 
 void Failover::started()
@@ -70,7 +98,7 @@ QString Failover::currentUrl() const
 bool Failover::failed(int httpStatus)
 {
     if (!m_settings->switchCopies() || m_player->vodActive() || !m_player->hasChannel()) return false;
-    if (m_waitLists.isActive() || m_backoff.isActive()) return true;   // already on it
+    if (m_waitLists.isActive() || m_backoff.isActive() || m_waitingIndex) return true;   // already on it
     m_stable.stop();
     if (isLimit(httpStatus) && m_player->copy().isEmpty()) m_limit = true;
     const QString url = currentUrl();
@@ -82,7 +110,7 @@ bool Failover::failed(int httpStatus)
 bool Failover::stalled(int httpStatus)
 {
     if (!m_settings->switchCopies() || m_player->vodActive() || !m_player->hasChannel()) return false;
-    if (m_waitLists.isActive() || m_backoff.isActive()) return false;
+    if (m_waitLists.isActive() || m_backoff.isActive() || m_waitingIndex) return false;
     // On the TV a refused channel stalls before it's given up on.
     if (isLimit(httpStatus) && m_player->copy().isEmpty()) m_limit = true;
     const QString url = currentUrl();
@@ -119,6 +147,11 @@ bool Failover::next()
     const bool waited = m_waitLists.isActive();
     m_waitLists.stop();
     if (tryNext()) return true;
+    if (m_tries < kMaxTries && !m_building.isEmpty()) {
+        m_waitingIndex = true;
+        emit searching();
+        return true;
+    }
     if (!waited && m_tries < kMaxTries && m_others && m_settings->playlistIds().size() > 1) {
         prepare();
         if (m_others->loading()) {
@@ -170,15 +203,52 @@ void Failover::build(Index *index, const QVector<Channel> &channels)
     }
 }
 
+const Failover::Index *Failover::indexFor(const QString &playlistId, const QVector<Channel> &channels) const
+{
+    const auto it = m_indexes.constFind(playlistId);
+    if (it != m_indexes.constEnd() && it->names.size() == channels.size()) return &it.value();
+    if (channels.size() < kBigList) {
+        Index &index = m_indexes[playlistId];
+        build(&index, channels);
+        return &index;
+    }
+    if (!m_building.contains(playlistId)) {
+        const quint64 ticket = ++m_ticket;
+        m_building.insert(playlistId, ticket);
+        Failover *self = const_cast<Failover *>(this);
+        QtConcurrent::run([channels] {
+            Index index;
+            build(&index, channels);
+            return index;
+        }).then(self, [self, playlistId, ticket](const Index &index) { self->indexBuilt(playlistId, ticket, index); });
+    }
+    return nullptr;
+}
+
+void Failover::indexBuilt(const QString &playlistId, quint64 ticket, const Index &index)
+{
+    if (m_building.value(playlistId) != ticket) return;   // the list changed meanwhile
+    m_building.remove(playlistId);
+    m_indexes.insert(playlistId, index);
+    if (!m_building.isEmpty()) return;
+    emit copiesReady();
+    if (m_waitingIndex) {
+        m_waitingIndex = false;
+        if (!next()) emit gaveUp();
+    }
+}
+
 QVector<Failover::Copy> Failover::copiesOf(int globalIndex) const
 {
     QVector<Copy> out;
     const QVector<Channel> &own = m_channels->originalChannels();
     if (globalIndex < 0 || globalIndex >= own.size()) return out;
-    if (!m_ownReady || m_own.names.size() != own.size()) { build(&m_own, own); m_ownReady = true; }
+    const Index *mine = indexFor(QString(), own);
+    if (!mine) return out;
+    const Index ownIndex = *mine;   // a copy: indexing another playlist may move it
 
     const Channel &me = own[globalIndex];
-    const ChannelMatch::Name &myName = m_own.names[globalIndex];
+    const ChannelMatch::Name &myName = ownIndex.names[globalIndex];
     const QString myKey = m_channels->keyAt(globalIndex);
     const QSet<QString> links = m_library ? m_library->linkedCopies(myKey) : QSet<QString>();
     const QSet<QString> refused = m_library ? m_library->refusedCopies(myKey) : QSet<QString>();
@@ -213,7 +283,7 @@ QVector<Failover::Copy> Failover::copiesOf(int globalIndex) const
         const QString key = m_channels->keyAt(i);
         if (m_parental && m_parental->blocked(i)) return;
         if (!linked && m_library && (m_library->isChannelHidden(key) || m_library->isGroupHidden(own[i].group))) return;
-        add(active, key, own[i], m_own.names[i], linked);
+        add(active, key, own[i], ownIndex.names[i], linked);
     };
     const QStringList ids = m_settings->playlistIds();
     for (const QString &l : links) {
@@ -222,18 +292,18 @@ QVector<Failover::Copy> Failover::copiesOf(int globalIndex) const
         const Channel *c = m_others && ids.contains(pid) ? m_others->channel(pid, key) : nullptr;
         if (c && (unlocked || !m_others->isLocked(pid, key))) add(pid, key, *c, ChannelMatch::parse(c->name, c->group), true);
     }
-    for (int i : m_own.byKey.value(myName.key)) ownAt(i, false);
+    for (int i : ownIndex.byKey.value(myName.key)) ownAt(i, false);
     if (!m_others) return out;
     for (const QString &pid : ids) {
         if (pid == active) continue;
         const QVector<Channel> *list = m_others->list(pid);
         if (!list) continue;
-        auto it = m_theirs.find(pid);
-        if (it == m_theirs.end()) { it = m_theirs.insert(pid, Index()); build(&it.value(), *list); }
-        for (int i : it->byKey.value(myName.key)) {
+        const Index *theirs = indexFor(pid, *list);
+        if (!theirs) continue;
+        for (int i : theirs->byKey.value(myName.key)) {
             const QString key = ChannelModel::channelKey((*list)[i]);
             if (!unlocked && m_others->isLocked(pid, key)) continue;
-            add(pid, key, (*list)[i], it->names[i], false);
+            add(pid, key, (*list)[i], theirs->names[i], false);
         }
     }
     return out;

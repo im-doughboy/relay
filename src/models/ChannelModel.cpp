@@ -228,6 +228,7 @@ void ChannelModel::refreshGuideRoles()
 
 void ChannelModel::setPlaylist(const PlaylistResult &result)
 {
+    ++m_playlistSerial;
     m_all = result.channels;
     m_original = result.channels;
     m_keys.clear();

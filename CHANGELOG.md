@@ -9,6 +9,9 @@ under **What's new** when it offers the update. Write it for the people using Re
   playlist could appear twice, most often after restoring a backup. The latest one is shown, and
   removing it removes the other copies too.
 
+- **No screen freeze when a channel doesn't play:** Relay now looks for another copy of it in the
+  background. With big playlists on a TV that could hold the screen for several seconds.
+
 - **Less memory for movie and show details:** the details Relay keeps from TMDB now take a small
   fraction of the memory, so a TV with big playlists is far less likely to close Relay while
   Movies & series loads. Details are fetched again once after this update.

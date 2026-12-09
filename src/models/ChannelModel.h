@@ -77,6 +77,7 @@ public:
     // The playlist's own group names (for choosing a kids profile's).
     Q_INVOKABLE QStringList playlistGroups() const { return m_playlistGroups; }
     void setPlaylist(const PlaylistResult &result);
+    quint64 playlistSerial() const { return m_playlistSerial; }   // changes when the channels do
     const Channel *channel(int globalIndex) const;
     const QVector<Channel> &channels() const { return m_all; }            // with custom names
     const QVector<Channel> &originalChannels() const { return m_original; } // as the playlist had them (for guide matching)
@@ -258,4 +259,5 @@ private:
     QTimer m_guideTick;   // keeps "now playing" text and progress current
     Catchup::Account m_catchupAccount;
     std::function<bool(int)> m_blocked;
+    quint64 m_playlistSerial = 0;
 };
