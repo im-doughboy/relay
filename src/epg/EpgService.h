@@ -5,12 +5,14 @@
 
 #include <QDateTime>
 #include <QElapsedTimer>
+#include <QFutureSynchronizer>
 #include <QHash>
 #include <QObject>
 #include <QSet>
 #include <QVariantList>
 
 #include <atomic>
+#include <functional>
 #include <memory>
 #include <vector>
 
@@ -82,6 +84,12 @@ public:
     QVector<QString> resolve(const QVector<Channel> &channels,
                              const QHash<int, QString> &overrides = {},
                              const QHash<int, int> &offsets = {}) const;
+    // resolve() for a big playlist without holding the screen: matched on another
+    // thread, then done(ids) here. A small one is answered before this returns.
+    // On a TV, 19,000 channels held the screen for 3 seconds.
+    void resolveLater(const QVector<Channel> &channels, const QHash<int, QString> &overrides,
+                      const QHash<int, int> &offsets, QObject *context,
+                      std::function<void(const QVector<QString> &)> done);
     static QString withOffset(const QString &id, int minutes);
     static QString baseId(const QString &epgId);
     qint64 offsetSecs(const QString &epgId) const;   // the playlist's plus the channel's
@@ -130,6 +138,8 @@ private:
     void setState(bool busy, const QString &status);
     void finish(const ImportResult &result);
     void reloadStats();
+    static QVector<QString> match(const EpgStore &store, const QVector<Channel> &channels,
+                                  const QHash<int, QString> &overrides, const QHash<int, int> &offsets);
 
     QString m_dbPath;
     std::unique_ptr<EpgStore> m_store;     // main-thread reader
@@ -140,6 +150,7 @@ private:
     qint64 m_offsetSecs = 0;
     std::shared_ptr<std::atomic_bool> m_cancelled;
     quint64 m_generation = 0;
+    QFutureSynchronizer<void> m_matching;   // waited for before the database module goes
     QString m_pendingFingerprint;
     QElapsedTimer m_importClock;
 

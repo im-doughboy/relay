@@ -64,6 +64,7 @@ void EpgService::reloadStats()
 
 void EpgService::shutdown()
 {
+    m_matching.waitForFinished();
     cancel();
     m_cache.clear();
     m_programmeCount = 0;
@@ -457,10 +458,35 @@ QVector<QString> EpgService::resolve(const QVector<Channel> &channels,
                                      const QHash<int, QString> &overrides,
                                      const QHash<int, int> &offsets) const
 {
+    if (m_programmeCount == 0 || !m_store) return QVector<QString>(channels.size());
+    return match(*m_store, channels, overrides, offsets);
+}
+
+void EpgService::resolveLater(const QVector<Channel> &channels, const QHash<int, QString> &overrides,
+                              const QHash<int, int> &offsets, QObject *context,
+                              std::function<void(const QVector<QString> &)> done)
+{
+    constexpr int kBigList = 2000;
+    if (channels.size() < kBigList || m_programmeCount == 0 || !m_store) {
+        done(resolve(channels, overrides, offsets));
+        return;
+    }
+    static std::atomic_uint connections{0};
+    const QString name = QStringLiteral("epg-match-%1").arg(++connections);
+    QFuture<QVector<QString>> ids = QtConcurrent::run([db = m_dbPath, name, channels, overrides, offsets] {
+        const EpgStore store(db, name);   // a connection of this thread's own
+        return store.isOpen() ? match(store, channels, overrides, offsets) : QVector<QString>(channels.size());
+    });
+    m_matching.addFuture(QFuture<void>(ids));
+    ids.then(context, std::move(done));
+}
+
+QVector<QString> EpgService::match(const EpgStore &store, const QVector<Channel> &channels,
+                                   const QHash<int, QString> &overrides, const QHash<int, int> &offsets)
+{
     QVector<QString> ids(channels.size());
-    if (m_programmeCount == 0 || !m_store) return ids;
-    const QHash<QString, QString> byId = m_store->channelIdsByLowercase();
-    const QHash<QString, QString> byName = m_store->channelIdsByName();
+    const QHash<QString, QString> byId = store.channelIdsByLowercase();
+    const QHash<QString, QString> byName = store.channelIdsByName();
     for (int i = 0; i < channels.size(); ++i) {
         const Channel &c = channels[i];
         QString id;

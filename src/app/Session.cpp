@@ -210,15 +210,21 @@ void Session::applyGuideMapping()
             if (i >= 0) offsets.insert(i, it.value());
         }
     }
-    const QVector<QString> ids = m_epg->resolve(m_channels->originalChannels(), chosen, offsets);
-    m_channels->setEpgIds(ids);
-    m_player->refreshProgram();
-    if (m_epg->hasGuide()) {
-        const int matched = int(std::count_if(ids.cbegin(), ids.cend(),
-                                              [](const QString &id) { return !id.isEmpty(); }));
-        qInfo().noquote() << QStringLiteral("Guide: matched %1 of %2 channels")
-                                 .arg(matched).arg(ids.size());
-    }
+    // Only the latest asked counts, and only for the channels it was asked about.
+    const quint64 ticket = ++m_matchTicket;
+    const quint64 serial = m_channels->playlistSerial();
+    m_epg->resolveLater(m_channels->originalChannels(), chosen, offsets, this,
+                        [this, ticket, serial](const QVector<QString> &ids) {
+        if (ticket != m_matchTicket || serial != m_channels->playlistSerial()) return;
+        m_channels->setEpgIds(ids);
+        m_player->refreshProgram();
+        if (m_epg->hasGuide()) {
+            const int matched = int(std::count_if(ids.cbegin(), ids.cend(),
+                                                  [](const QString &id) { return !id.isEmpty(); }));
+            qInfo().noquote() << QStringLiteral("Guide: matched %1 of %2 channels")
+                                     .arg(matched).arg(ids.size());
+        }
+    });
 }
 
 void Session::refreshGuide()

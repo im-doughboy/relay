@@ -314,6 +314,15 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(updated.count(), 1, 10000);
         QCOMPARE(epg.programmeCount(), 3);                      // A News, A Later, B Film
 
+        // A big playlist is matched away from the screen, with the same answers.
+        QVector<Channel> big = playlist;
+        big.resize(3000);
+        QVector<QString> later;
+        epg.resolveLater(big, {}, {}, this, [&](const QVector<QString> &r) { later = r; });
+        QVERIFY(later.isEmpty());
+        QTRY_COMPARE(later.size(), 3000);
+        QCOMPARE(later, epg.resolve(big));
+
         QVector<QString> ids = epg.resolve(playlist);
         QCOMPARE(epg.nowNext(ids[0]).now.title, QStringLiteral("A News"));
         // tvg-shift: the film that started this hour shows an hour later.

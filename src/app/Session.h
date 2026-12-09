@@ -133,4 +133,5 @@ private:
     QByteArray m_digest;             // fingerprint of the channels shown (SavedPlaylist::digest)
     QDateTime m_loadedAt;
     QString m_summary;
+    quint64 m_matchTicket = 0;   // applyGuideMapping()
 };
