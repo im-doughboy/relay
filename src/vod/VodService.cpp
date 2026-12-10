@@ -31,6 +31,7 @@
 #include <QTimer>
 #include <QUrlQuery>
 #include <QtConcurrent>
+#include <tuple>
 
 #ifdef RELAY_WEBOS
 #include <malloc.h>
@@ -111,6 +112,14 @@ QVariantMap itemMap(const VodItem &it, const QString &kind)
 // ---- VodModel ------------------------------------------------------------------
 
 namespace {
+// Freeing a hundred thousand titles held a TV's screen for a second: what's
+// replaced is handed to another thread to free.
+template <typename... T> void letGo(T &&...old)
+{
+    auto held = std::make_shared<std::tuple<std::decay_t<T>...>>(std::forward<T>(old)...);
+    QtConcurrent::run([held = std::move(held)]() mutable { held.reset(); });
+}
+
 // Logs which steps took the time, when together they took long enough to be felt.
 struct StepTimes {
     QString what;
@@ -129,8 +138,10 @@ struct StepTimes {
 void VodModel::setRows(QVector<Row> rows)
 {
     beginResetModel();
+    if (m_rows.size() > 5000) letGo(std::move(m_rows), std::move(m_where));
     m_rows = std::move(rows);
-    m_where.clear();
+    m_where = {};
+    m_where.reserve(m_rows.size());
     for (int i = 0; i < m_rows.size(); ++i) m_where[m_rows[i].kind + QLatin1Char(':') + m_rows[i].item.id].append(i);
     endResetModel();
     emit countChanged();
@@ -1215,6 +1226,18 @@ void VodService::applyCatalogue(Catalogue cat)
     StepTimes times(QStringLiteral("VOD: showing a list"));
     const bool listsFinal = merge();   // with the other playlists' titles (or just these)
     times.done("merge");
+    if (m_isExtra) {
+        // Another playlist's titles are only combined into the main list and
+        // looked up from it: no screen list, categories or posters of their own.
+        m_seriesDetails.clear();
+        m_status.clear();
+        m_error.clear();
+        qInfo().noquote() << QStringLiteral("VOD: %1 movies and %2 series from another playlist%3")
+                                 .arg(m_movies.size()).arg(m_series.size())
+                                 .arg(cat.fromCache ? QStringLiteral(" (saved copy)") : QString());
+        emit stateChanged();
+        return;
+    }
     m_seriesDetails.clear();
     m_status.clear();
     m_error.clear();
@@ -2927,6 +2950,8 @@ bool VodService::merge()
     QtConcurrent::run([sources] { return combined(sources); }).then(this, [this, gen, load, playlists](Merged m) {
         if (gen != m_mergeGeneration || load != m_generation) return;   // something newer, or let go
         StepTimes times(QStringLiteral("VOD: showing the combined lists"));
+        letGo(std::move(m_movies), std::move(m_series), std::move(m_movieFolded), std::move(m_seriesFolded),
+              std::move(m_movieIndex), std::move(m_seriesIndex), std::move(m_sourcesOf));
         m_movies = std::move(m.movies);
         m_series = std::move(m.series);
         m_movieCats = std::move(m.movieCats);
@@ -2934,12 +2959,9 @@ bool VodService::merge()
         m_movieFolded = std::move(m.movieFolded);
         m_seriesFolded = std::move(m.seriesFolded);
         m_sourcesOf = std::move(m.sourcesOf);
-        indexTitles();
-        // Another source's id (Continue watching from before, a favorite) finds the title.
-        for (auto it = m.movieAliases.constBegin(); it != m.movieAliases.constEnd(); ++it)
-            if (!m_movieIndex.contains(it.key())) m_movieIndex.insert(it.key(), it.value());
-        for (auto it = m.seriesAliases.constBegin(); it != m.seriesAliases.constEnd(); ++it)
-            if (!m_seriesIndex.contains(it.key())) m_seriesIndex.insert(it.key(), it.value());
+        ++m_catalogueSerial;
+        m_movieIndex = std::move(m.movieIndex);
+        m_seriesIndex = std::move(m.seriesIndex);
         if (playlists > 1 || m.shared > 0)
             qInfo().noquote() << QStringLiteral("VOD: %1 movies and %2 series from %3 playlists, %4 titles on more than one source")
                                      .arg(m_movies.size()).arg(m_series.size()).arg(playlists).arg(m.shared);
@@ -3044,6 +3066,16 @@ VodService::Merged VodService::combined(const QVector<MergeSource> &sources)
     };
     one(true, m.movies, m.movieCats, m.movieFolded, m.movieAliases);
     one(false, m.series, m.seriesCats, m.seriesFolded, m.seriesAliases);
+    auto index = [](const QVector<VodItem> &items, QHash<QString, int> &aliases, QHash<QString, int> &out) {
+        out.reserve(items.size() + aliases.size());
+        for (int i = 0; i < items.size(); ++i) out.insert(items[i].id, i);
+        // Another source's id (Continue watching from before, a favorite) finds the title.
+        for (auto it = aliases.constBegin(); it != aliases.constEnd(); ++it)
+            if (!out.contains(it.key())) out.insert(it.key(), it.value());
+        aliases.clear();
+    };
+    index(m.movies, m.movieAliases, m.movieIndex);
+    index(m.series, m.seriesAliases, m.seriesIndex);
     return m;
 }
 

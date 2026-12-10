@@ -457,6 +457,7 @@ private:
         QStringList movieFolded, seriesFolded;
         QHash<QString, QVector<SourceRef>> sourcesOf;
         QHash<QString, int> movieAliases, seriesAliases;
+        QHash<QString, int> movieIndex, seriesIndex;   // by id, aliases included
         int shared = 0;
     };
     static Merged combined(const QVector<MergeSource> &sources);
