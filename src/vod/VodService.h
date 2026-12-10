@@ -7,6 +7,7 @@
 #include <QHash>
 #include <QSet>
 #include <QObject>
+#include <memory>
 #include <QVariantList>
 #include <QVariantMap>
 
@@ -378,6 +379,8 @@ private:
     void publish(const QVariantMap &details);
     // Posters for the grid from TMDB, shown rows first.
     void fillPosters();
+    struct PosterAsk { QString kind, id, title, year; };
+    void askPosters(quint64 gen, const std::shared_ptr<QVector<PosterAsk>> &list, int from);
     void markTraktMovies();
     void markTraktMovies(const QStringList &ids);
     static bool traktMovieWatched(const QHash<QString, QList<int>> &trakt, const VodItem &item);

@@ -14,7 +14,8 @@ under **What's new** when it offers the update. Write it for the people using Re
   moment after the channels instead.
 
 - **No more long freeze while Movies & series gets ready:** with several big playlists on a TV,
-  the screen could stop for ten seconds while Relay put your watched marks on the combined list.
+  the screen could stop for several seconds, more than once, while Relay saved the lists, put your
+  watched marks on them and looked up posters.
 
 - **No screen freeze when a channel doesn't play:** Relay now looks for another copy of it in the
   background. With big playlists on a TV that could hold the screen for several seconds.

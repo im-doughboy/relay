@@ -89,6 +89,7 @@ FocusScope {
         return items.length >= 2 ? { id: "fy:live", label: qsTr("On now for you"), count: items.length, items: items, forYou: true } : null
     }
     function reload() {
+        const began = Date.now()
         if (forYou) {
             const list = Vod.forYouShelves(30)
             const live = liveRow()
@@ -108,8 +109,10 @@ FocusScope {
         if (!pool.length && shelves.length) pool.push(...shelves[0].items.slice(0, 6).filter(i => i.kind !== "live"))
         if (!featured || !pool.some(i => i.id === featured.id && i.kind === featured.kind))
             featured = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null
+        const listed = Date.now()
         if (featured) Vod.requestDetails(featured.kind, featured.id)
         syncSelection()
+        if (Date.now() - began > 150) console.info("Movies page: rows made in", listed - began, "ms, shown in", Date.now() - listed, "ms")
     }
     // Back to the top (opening the page, or a new tab).
     function reset() {

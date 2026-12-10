@@ -110,6 +110,22 @@ QVariantMap itemMap(const VodItem &it, const QString &kind)
 
 // ---- VodModel ------------------------------------------------------------------
 
+namespace {
+// Logs which steps took the time, when together they took long enough to be felt.
+struct StepTimes {
+    QString what;
+    QStringList steps;
+    QElapsedTimer all, one;
+    explicit StepTimes(QString w) : what(std::move(w)) { all.start(); one.start(); }
+    void done(const char *step) { steps << QStringLiteral("%1 %2").arg(QLatin1String(step)).arg(one.restart()); }
+    ~StepTimes()
+    {
+        if (all.elapsed() > 150)
+            qInfo().noquote() << QStringLiteral("%1 took %2 ms (%3)").arg(what).arg(all.elapsed()).arg(steps.join(QStringLiteral(", ")));
+    }
+};
+}
+
 void VodModel::setRows(QVector<Row> rows)
 {
     beginResetModel();
@@ -308,14 +324,36 @@ void VodService::markTraktMovies(const QStringList &ids)
 void VodService::fillPosters()
 {
     if (!m_tmdb->active()) return;
-    const quint64 gen = m_generation;
+    auto list = std::make_shared<QVector<PosterAsk>>();
     QSet<QString> asked;
     auto ask = [&](const QString &kind, const VodItem &it) {
+        if (!it.poster.isEmpty()) return;
         const QString key = kind + QLatin1Char(':') + it.id;
-        if (!it.poster.isEmpty() || asked.contains(key)) return;
+        if (asked.contains(key)) return;
         asked.insert(key);
-        const QString id = it.id;
-        m_tmdb->lookup(kind, it.title, it.year, this, [this, gen, kind, id](const QVariantMap &info) {
+        list->append(PosterAsk{kind, it.id, it.title, it.year});
+    };
+    // What's on screen first, then everything else.
+    for (int i = 0; i < m_items->count(); ++i)
+        if (const VodModel::Row *r = m_items->row(i)) ask(r->kind, r->item);
+    for (const VodItem &it : std::as_const(m_movies)) ask(QStringLiteral("movie"), it);
+    for (const VodItem &it : std::as_const(m_series)) ask(QStringLiteral("series"), it);
+    if (list->isEmpty()) return;
+    qInfo().noquote() << QStringLiteral("TMDB: looking up %1 titles without a poster").arg(list->size());
+    askPosters(m_generation, list, 0);
+}
+
+// A few milliseconds' worth at a time: answers already kept come back at
+// once, and a thousand of them together held a TV's screen for two seconds.
+void VodService::askPosters(quint64 gen, const std::shared_ptr<QVector<PosterAsk>> &list, int from)
+{
+    if (gen != m_generation) return;
+    QElapsedTimer spent;
+    spent.start();
+    while (from < list->size() && spent.elapsed() < 8) {
+        const PosterAsk a = list->at(from++);
+        const QString kind = a.kind, id = a.id;
+        m_tmdb->lookup(kind, a.title, a.year, this, [this, gen, kind, id](const QVariantMap &info) {
             if (gen != m_generation || info.isEmpty()) return;
             QVector<VodItem> &list = kind == QLatin1String("movie") ? m_movies : m_series;
             const auto &index = kind == QLatin1String("movie") ? m_movieIndex : m_seriesIndex;
@@ -329,14 +367,9 @@ void VodService::fillPosters()
             if (item.rating <= 0) item.rating = info.value(QStringLiteral("rating")).toDouble();
             m_items->updateItem(kind, item);
         });
-    };
-    // What's on screen first, then everything else.
-    for (int i = 0; i < m_items->count(); ++i)
-        if (const VodModel::Row *r = m_items->row(i)) ask(r->kind, r->item);
-    for (const VodItem &it : std::as_const(m_movies)) ask(QStringLiteral("movie"), it);
-    for (const VodItem &it : std::as_const(m_series)) ask(QStringLiteral("series"), it);
-    if (!asked.isEmpty())
-        qInfo().noquote() << QStringLiteral("TMDB: looking up %1 titles without a poster").arg(asked.size());
+    }
+    if (from < list->size())
+        QTimer::singleShot(8, this, [this, gen, list, from] { askPosters(gen, list, from); });
 }
 
 QStringList VodService::movieUrls(const QString &id) const
@@ -800,51 +833,59 @@ void VodService::fetchFromServer(bool quiet)
                                                 : reply->errorString();
             } else {
                 pending->data[i] = reply->readAll();
-                if (!VodParser::isList(pending->data[i])) {
-                    pending->error[i] = tr("the server didn't send a list");
-                    pending->data[i].clear();
-                }
             }
             if (--pending->remaining > 0) return;
 
-            const bool moviesOk = pending->error[1].isEmpty();
-            const bool seriesOk = pending->error[3].isEmpty();
-            qInfo().noquote() << QStringLiteral("VOD: server lists downloaded in %1 ms (%2 MB)%3")
-                                     .arg(pending->timer.elapsed())
-                                     .arg((pending->data[1].size() + pending->data[3].size()) / 1048576.0, 0, 'f', 1)
-                                     .arg(moviesOk && seriesOk ? QString()
-                                          : QStringLiteral(" · problems: movies %1, series %2")
-                                                .arg(moviesOk ? QStringLiteral("ok") : pending->error[1],
-                                                     seriesOk ? QStringLiteral("ok") : pending->error[3]));
-            if (!moviesOk && !seriesOk) {
-                const QString why = pending->error[1];
-                if (!m_m3uMovies.isEmpty() || !m_m3uEpisodes.isEmpty()) { useM3uFallback(why); return; }
-                setLoading(false);
-                setStatus(QString());
-                if (!quiet) setError(tr("Couldn't load movies and series: %1.").arg(why));
-                return;
-            }
-
-            // Cache what arrived, then parse off the UI thread.
-            QDir().mkpath(m_cacheRoot + QLatin1Char('/') + m_account);
-            for (int k = 0; k < 4; ++k) {
-                if (!pending->error[k].isEmpty()) continue;
-                QSaveFile f(cachePath(QString::fromLatin1(kLists[k])));
-                if (f.open(QIODevice::WriteOnly)) { f.write(pending->data[k]); f.commit(); }
-            }
-            setStatus(tr("Reading movies and series…"));
-            QtConcurrent::run([pending] {
+            // Checking, saving and reading 80 MB of lists held a TV's screen for
+            // ten seconds: all of it away from the UI thread.
+            const qint64 took = pending->timer.elapsed();
+            QStringList paths;
+            for (const char *list : kLists) paths << cachePath(QString::fromLatin1(list));
+            const QString folder = m_cacheRoot + QLatin1Char('/') + m_account;
+            const QString notAList = tr("the server didn't send a list");
+            if (!quiet) setStatus(tr("Reading movies and series…"));
+            QtConcurrent::run([pending, paths, folder, notAList] {
+                for (int k = 0; k < 4; ++k)
+                    if (pending->error[k].isEmpty() && !VodParser::isList(pending->data[k])) {
+                        pending->error[k] = notAList;
+                        pending->data[k].clear();
+                    }
                 Catalogue cat;
+                if (!pending->error[1].isEmpty() && !pending->error[3].isEmpty()) return cat;
+                // Cache what arrived.
+                QDir().mkpath(folder);
+                for (int k = 0; k < 4; ++k) {
+                    if (!pending->error[k].isEmpty()) continue;
+                    QSaveFile f(paths[k]);
+                    if (f.open(QIODevice::WriteOnly)) { f.write(pending->data[k]); f.commit(); }
+                }
                 cat.movieCats = VodParser::parseCategories(pending->data[0]);
                 cat.movies = VodParser::parseMovies(pending->data[1]);
                 cat.seriesCats = VodParser::parseCategories(pending->data[2]);
                 cat.series = VodParser::parseSeries(pending->data[3]);
                 cat.movieFolded = foldAll(cat.movies);
                 cat.seriesFolded = foldAll(cat.series);
-                for (QByteArray &d : pending->data) d.clear();
                 return cat;
-            }).then(this, [this, gen](Catalogue cat) {
+            }).then(this, [this, gen, pending, took, quiet](Catalogue cat) {
                 if (gen != m_generation) return;
+                const bool moviesOk = pending->error[1].isEmpty();
+                const bool seriesOk = pending->error[3].isEmpty();
+                qInfo().noquote() << QStringLiteral("VOD: server lists downloaded in %1 ms (%2 MB)%3")
+                                         .arg(took)
+                                         .arg((pending->data[1].size() + pending->data[3].size()) / 1048576.0, 0, 'f', 1)
+                                         .arg(moviesOk && seriesOk ? QString()
+                                              : QStringLiteral(" · problems: movies %1, series %2")
+                                                    .arg(moviesOk ? QStringLiteral("ok") : pending->error[1],
+                                                         seriesOk ? QStringLiteral("ok") : pending->error[3]));
+                for (QByteArray &d : pending->data) d.clear();
+                if (!moviesOk && !seriesOk) {
+                    const QString why = pending->error[1];
+                    if (!m_m3uMovies.isEmpty() || !m_m3uEpisodes.isEmpty()) { useM3uFallback(why); return; }
+                    setLoading(false);
+                    setStatus(QString());
+                    if (!quiet) setError(tr("Couldn't load movies and series: %1.").arg(why));
+                    return;
+                }
                 if (cat.movies.isEmpty() && cat.series.isEmpty()
                     && (!m_m3uMovies.isEmpty() || !m_m3uEpisodes.isEmpty())) {
                     useM3uFallback(tr("the server's lists are empty"));
@@ -1171,7 +1212,9 @@ void VodService::applyCatalogue(Catalogue cat)
     m_portalInfo = std::move(cat.portalInfo);
     m_loaded = true;   // before merge(), which waits for this playlist's titles
     m_loading = false;
+    StepTimes times(QStringLiteral("VOD: showing a list"));
     const bool listsFinal = merge();   // with the other playlists' titles (or just these)
+    times.done("merge");
     m_seriesDetails.clear();
     m_status.clear();
     m_error.clear();
@@ -1180,12 +1223,15 @@ void VodService::applyCatalogue(Catalogue cat)
                              .arg(m_series.size()).arg(m_seriesCats.size())
                              .arg(cat.fromCache ? QStringLiteral(" (saved copy)") : QString());
     emit stateChanged();
+    times.done("screen");
     rebuildCategories();
+    times.done("categories");
     bool known = !m_category.startsWith(QLatin1String("c:"));
     for (const QVariant &c : std::as_const(m_categoryList))
         if (c.toMap().value(QStringLiteral("id")).toString() == m_category) known = true;
     if (!known) { m_category = QStringLiteral("all"); emit categoryChanged(); }
     rebuild();
+    times.done("grid");
     if (!listsFinal) { m_fillAfterMerge = true; return; }
     fillPosters();
     markTraktMovies();
@@ -2880,6 +2926,7 @@ bool VodService::merge()
     const quint64 load = m_generation;
     QtConcurrent::run([sources] { return combined(sources); }).then(this, [this, gen, load, playlists](Merged m) {
         if (gen != m_mergeGeneration || load != m_generation) return;   // something newer, or let go
+        StepTimes times(QStringLiteral("VOD: showing the combined lists"));
         m_movies = std::move(m.movies);
         m_series = std::move(m.series);
         m_movieCats = std::move(m.movieCats);
@@ -2896,13 +2943,19 @@ bool VodService::merge()
         if (playlists > 1 || m.shared > 0)
             qInfo().noquote() << QStringLiteral("VOD: %1 movies and %2 series from %3 playlists, %4 titles on more than one source")
                                      .arg(m_movies.size()).arg(m_series.size()).arg(playlists).arg(m.shared);
+        times.done("index");
         emit stateChanged();
+        times.done("screen");
         rebuildCategories();
+        times.done("categories");
         rebuild();
+        times.done("grid");
         applyServerMarks();
         applyShared();
+        times.done("marks");
         if (std::exchange(m_fillAfterMerge, false)) {
             fillPosters();
+            times.done("posters");
             markTraktMovies();
         }
     });
