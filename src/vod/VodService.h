@@ -409,11 +409,16 @@ private:
     void applyShared();
     // Titles by matchKey, built once per catalogue (cleaning every title is slow
     // on a TV): movies' indexes, and each series' first index.
-    void buildMatchIndex();
-    QHash<QString, QVector<int>> m_movieMatch;
-    QHash<QString, int> m_seriesMatch;
-    const VodItem *m_matchMoviesData = nullptr, *m_matchSeriesData = nullptr;
-    qsizetype m_matchMoviesSize = -1, m_matchSeriesSize = -1;
+    // Titles by matchKey, for finding what another Relay or a server watched.
+    struct MatchIndex {
+        QHash<QString, QVector<int>> movies;
+        QHash<QString, int> series;
+    };
+    static MatchIndex matchIndexOf(const QVector<VodItem> &movies, const QVector<VodItem> &series);
+    bool buildMatchIndex();   // false: being built, and the marks follow when it is
+    MatchIndex m_match;
+    quint64 m_catalogueSerial = 1, m_matchSerial = 0;   // which catalogue m_match is of
+    bool m_matchBuilding = false;
     QHash<QString, QVariantList> m_shared;   // by where it came from
     QHash<QString, QVariantList> m_serverMarks;
     QVector<Extra> m_extras;

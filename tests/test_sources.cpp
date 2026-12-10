@@ -6335,6 +6335,30 @@ private slots:
         QCOMPARE(lib.allVodProgress().size(), before);
     }
 
+    // In a big catalogue another Relay's progress is matched away from the screen, then put on.
+    void shared_progress_in_a_big_catalogue()
+    {
+        QTemporaryDir dir;
+        UserLibrary lib(dir.filePath("library.json"));
+        VodService vod(&lib, dir.filePath("vod"));
+        PlaylistResult r;
+        for (int i = 0; i < 6000; ++i) {
+            Channel c;
+            c.name = QStringLiteral("Film number %1 (2001)").arg(i);
+            c.group = QStringLiteral("Movies");
+            c.url = QStringLiteral("http://one/%1.mp4").arg(i);
+            r.vodMovies << c;
+        }
+        vod.setSource(r);
+        vod.ensureLoaded();
+        QTRY_COMPARE_WITH_TIMEOUT(vod.movieCount(), 6000, 20000);
+        vod.applySharedProgress({QVariantMap{{"kind", "movie"}, {"title", "Film number 42"}, {"year", "2001"},
+                                             {"pos", 100}, {"dur", 1000}, {"t", QDateTime::currentMSecsSinceEpoch()}}},
+                                QStringLiteral("tv"));
+        QVERIFY(lib.allVodProgress().isEmpty());             // not yet
+        QTRY_COMPARE_WITH_TIMEOUT(lib.allVodProgress().size(), 1, 20000);
+    }
+
     // Shared Continue watching: Trakt's paused list, and what another Relay asks for.
     void shared_continue()
     {

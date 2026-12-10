@@ -588,6 +588,7 @@ void VodService::clear()
     m_account.clear();
     m_m3uMovies.clear();
     m_m3uEpisodes.clear();
+    ++m_catalogueSerial;
     m_movies.clear();
     m_series.clear();
     m_movieCats.clear();
@@ -633,6 +634,7 @@ void VodService::release()
     if (!m_loaded && !m_loading) return;
     qInfo().noquote() << "VOD: letting go of the catalogue until Movies & series opens again";
     ++m_generation;   // a load still on its way is dropped
+    ++m_catalogueSerial;
     m_movies.clear();
     m_series.clear();
     m_movieCats.clear();
@@ -2612,7 +2614,7 @@ void VodService::setServerMarks(const QString &source, const QVariantList &marks
 void VodService::applyServerMarks()
 {
     if (m_serverMarks.isEmpty() || m_isExtra) return;
-    buildMatchIndex();
+    if (!buildMatchIndex()) return;
     int changed = 0;
     for (const QVariantList &marks : std::as_const(m_serverMarks)) {
         for (const QVariant &v : marks) {
@@ -2627,7 +2629,7 @@ void VodService::applyServerMarks()
                 const QString want = matchKey(m.value(QStringLiteral("title")).toString());
                 const int year = m.value(QStringLiteral("year")).toInt();
                 const VodItem *found = nullptr;
-                for (const int i : m_movieMatch.value(want)) {
+                for (const int i : m_match.movies.value(want)) {
                     const VodItem &it = m_movies[i];
                     const int y = TmdbClient::clean(it.title, it.year).year.toInt();
                     if (year <= 0 || y <= 0 || qAbs(y - year) <= 1) { found = &it; break; }
@@ -2701,27 +2703,48 @@ void VodService::applySharedProgress(const QVariantList &entries, const QString 
     applyShared();
 }
 
-void VodService::buildMatchIndex()
+VodService::MatchIndex VodService::matchIndexOf(const QVector<VodItem> &movies, const QVector<VodItem> &series)
 {
-    if (m_matchMoviesData == m_movies.constData() && m_matchMoviesSize == m_movies.size()
-            && m_matchSeriesData == m_series.constData() && m_matchSeriesSize == m_series.size())
-        return;
-    m_movieMatch.clear();
-    m_seriesMatch.clear();
-    for (int i = 0; i < m_movies.size(); ++i) m_movieMatch[matchKey(m_movies[i].title)].append(i);
+    MatchIndex index;
+    for (int i = 0; i < movies.size(); ++i) index.movies[matchKey(movies[i].title)].append(i);
     // The first series of a name, as before.
-    for (int i = 0; i < m_series.size(); ++i) {
-        const QString k = matchKey(m_series[i].title);
-        if (!m_seriesMatch.contains(k)) m_seriesMatch.insert(k, i);
+    for (int i = 0; i < series.size(); ++i) {
+        const QString k = matchKey(series[i].title);
+        if (!index.series.contains(k)) index.series.insert(k, i);
     }
-    m_matchMoviesData = m_movies.constData(); m_matchMoviesSize = m_movies.size();
-    m_matchSeriesData = m_series.constData(); m_matchSeriesSize = m_series.size();
+    return index;
+}
+
+bool VodService::buildMatchIndex()
+{
+    if (m_matchSerial == m_catalogueSerial) return true;
+    constexpr int kBigCatalogue = 5000;
+    if (m_movies.size() + m_series.size() < kBigCatalogue) {
+        m_match = matchIndexOf(m_movies, m_series);
+        m_matchSerial = m_catalogueSerial;
+        return true;
+    }
+    // Cleaning 100,000 titles held a TV's screen for 9 seconds: done away from
+    // it, and the marks are put on when it's ready.
+    if (m_matchBuilding) return false;
+    m_matchBuilding = true;
+    const quint64 serial = m_catalogueSerial;
+    QtConcurrent::run(&VodService::matchIndexOf, m_movies, m_series).then(this, [this, serial](MatchIndex index) {
+        m_matchBuilding = false;
+        if (serial == m_catalogueSerial) {
+            m_match = std::move(index);
+            m_matchSerial = serial;
+        }
+        applyServerMarks();   // builds again if the catalogue changed meanwhile
+        applyShared();
+    });
+    return false;
 }
 
 void VodService::applyShared()
 {
     if (m_shared.isEmpty() || m_isExtra || (m_movies.isEmpty() && m_series.isEmpty())) return;
-    buildMatchIndex();   // once per catalogue: cleaning every title each time held the TV up 7 s
+    if (!buildMatchIndex()) return;
     int changed = 0;
     const auto &all = m_library->allVodProgress();
     for (const QVariantList &entries : std::as_const(m_shared)) {
@@ -2737,7 +2760,7 @@ void VodService::applyShared()
                 const QString want = matchKey(m.value(QStringLiteral("title")).toString());
                 const int year = TmdbClient::clean(m.value(QStringLiteral("title")).toString(), m.value(QStringLiteral("year")).toString()).year.toInt();
                 const VodItem *found = nullptr;
-                for (const int i : m_movieMatch.value(want)) {
+                for (const int i : m_match.movies.value(want)) {
                     const VodItem &it = m_movies[i];
                     const int y = TmdbClient::clean(it.title, it.year).year.toInt();
                     if (year <= 0 || y <= 0 || qAbs(y - year) <= 1) { found = &it; break; }
@@ -2756,8 +2779,8 @@ void VodService::applyShared()
                 const QString want = matchKey(m.value(QStringLiteral("seriesTitle")).toString());
                 const int season = m.value(QStringLiteral("season")).toInt(), number = m.value(QStringLiteral("episode")).toInt();
                 if (want.isEmpty() || season <= 0 || number <= 0) continue;
-                const auto at = m_seriesMatch.constFind(want);
-                const VodItem *found = at == m_seriesMatch.constEnd() ? nullptr : &m_series[at.value()];
+                const auto at = m_match.series.constFind(want);
+                const VodItem *found = at == m_match.series.constEnd() ? nullptr : &m_series[at.value()];
                 if (!found) continue;
                 // As new here already (this episode, under this series or another playlist's copy)?
                 const Title wanted = titleOf(m);
@@ -2811,6 +2834,7 @@ void VodService::clearExtraSources()
 
 void VodService::indexTitles()
 {
+    ++m_catalogueSerial;
     m_movieIndex.clear();
     m_seriesIndex.clear();
     for (int i = 0; i < m_movies.size(); ++i) m_movieIndex.insert(m_movies[i].id, i);
