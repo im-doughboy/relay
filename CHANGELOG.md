@@ -20,6 +20,9 @@ under **What's new** when it offers the update. Write it for the people using Re
 - **Search keeps up while you type:** with a big TV guide, looking for shows no longer holds the
   screen; they're added to the results a moment later.
 
+- **No freeze a minute after leaving Movies & series,** when Relay frees the memory its lists used,
+  and big lists are put together faster.
+
 - **Relay starts a little sooner:** Settings is now built after the first picture instead of before it.
 
 - **No screen freeze when a channel doesn't play:** Relay now looks for another copy of it in the

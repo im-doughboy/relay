@@ -63,6 +63,7 @@ private:
     ChannelModel *m_channels;
     UserLibrary *m_library;
     QSettings m_s;
+    mutable int m_hasPin = -1;   // -1: not read yet
     bool m_unlocked = false;
     int m_failures = 0;
     QElapsedTimer m_lockout;

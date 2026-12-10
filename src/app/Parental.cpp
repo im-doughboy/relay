@@ -33,7 +33,13 @@ bool Parental::validPin(const QString &pin)
     return re.match(pin).hasMatch();
 }
 
-bool Parental::hasPin() const { return !m_s.value("parental/pinHash").toString().isEmpty(); }
+// Asked for every title of a list (is its category locked?): kept, because
+// reading the settings 100,000 times held a TV's screen. notify() forgets it.
+bool Parental::hasPin() const
+{
+    if (m_hasPin < 0) m_hasPin = m_s.value("parental/pinHash").toString().isEmpty() ? 0 : 1;
+    return m_hasPin == 1;
+}
 bool Parental::lockSettings() const { return m_s.value("parental/lockSettings", true).toBool(); }
 
 void Parental::setLockSettings(bool on)
@@ -47,6 +53,7 @@ int Parental::lockCount() const { return m_library->lockCount(); }
 
 void Parental::notify()
 {
+    m_hasPin = -1;
     ++m_revision;
     m_channels->notifyLocksChanged();
     emit changed();

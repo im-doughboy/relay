@@ -748,6 +748,14 @@ void VodService::release()
     qInfo().noquote() << "VOD: letting go of the catalogue until Movies & series opens again";
     ++m_generation;   // a load still on its way is dropped
     ++m_catalogueSerial;
+    // Freeing three playlists' titles here held a TV's screen for two seconds,
+    // while its owner was somewhere else.
+    letGo(std::move(m_movies), std::move(m_series), std::move(m_movieFolded), std::move(m_seriesFolded),
+          std::move(m_movieIndex), std::move(m_seriesIndex), std::move(m_ownMovies), std::move(m_ownSeries),
+          std::move(m_ownMovieIndex), std::move(m_ownSeriesIndex), std::move(m_ownMovieFolded),
+          std::move(m_ownSeriesFolded), std::move(m_sourcesOf), std::move(m_m3uEpisodeMap), std::move(m_match));
+    m_match = {};
+    m_matchSerial = 0;
     m_movies.clear();
     m_series.clear();
     m_movieCats.clear();
