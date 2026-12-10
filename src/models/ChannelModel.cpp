@@ -914,6 +914,19 @@ QVariantList ChannelModel::findProgrammes(const QVariantMap &filter, int limit) 
                          limit);
 }
 
+void ChannelModel::findProgrammesLater(const QString &tag, const QVariantMap &filter, int limit)
+{
+    if (!m_epg || m_members.size() <= AllGroup) { emit programmesFound(tag, {}); return; }
+    m_epg->searchAnyLater(filter.value(QStringLiteral("words")).toStringList(),
+                          qint64(filter.value(QStringLiteral("from")).toDouble() / 1000),
+                          qint64(filter.value(QStringLiteral("to")).toDouble() / 1000),
+                          qint64(filter.value(QStringLiteral("minMinutes")).toDouble() * 60),
+                          qint64(filter.value(QStringLiteral("maxMinutes")).toDouble() * 60), limit * 3, this,
+                          [this, tag, limit](const QVector<Programme> &found) {
+                              if (m_members.size() > AllGroup) emit programmesFound(tag, programmeMaps(found, limit));
+                          });
+}
+
 QVariantList ChannelModel::programmeMaps(const QVector<Programme> &found, int limit) const
 {
     QVariantList out;

@@ -570,6 +570,31 @@ QVector<Programme> EpgService::searchAny(const QStringList &words, qint64 from, 
     return list;
 }
 
+void EpgService::searchAnyLater(const QStringList &words, qint64 from, qint64 to, qint64 minLen, qint64 maxLen, int limit,
+                                QObject *context, std::function<void(const QVector<Programme> &)> done)
+{
+    constexpr int kBigGuide = 20000;
+    if (!m_store || m_programmeCount < kBigGuide) {
+        done(searchAny(words, from, to, minLen, maxLen, limit));
+        return;
+    }
+    from = qMax(from, nowSecs());
+    if (to > 0 && to <= from) { done({}); return; }
+    static std::atomic_uint connections{0};
+    const QString name = QStringLiteral("epg-search-%1").arg(++connections);
+    QFuture<QVector<Programme>> found = QtConcurrent::run(
+        [db = m_dbPath, name, words, from, to, minLen, maxLen, limit, offset = m_offsetSecs] {
+            const EpgStore store(db, name);   // a connection of this thread's own
+            if (!store.isOpen()) return QVector<Programme>();
+            QVector<Programme> list = store.searchAny(words, from - offset, to > 0 ? to - offset : 0, minLen, maxLen, limit);
+            for (Programme &p : list) { p.start += offset; p.stop += offset; }
+            return list;
+        });
+    m_matching.removeIf([](const QFuture<void> &f) { return f.isFinished(); });
+    m_matching.append(QFuture<void>(found));
+    found.then(context, std::move(done));
+}
+
 QVariantList EpgService::programmes(const QString &epgId, double fromMs, double toMs) const
 {
     QVariantList out;

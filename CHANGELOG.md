@@ -15,7 +15,7 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 - **No more long freeze while Movies & series gets ready:** with several big playlists on a TV,
   the screen could stop for several seconds, more than once, while Relay saved the lists, put your
-  watched marks on them and looked up posters.
+  watched marks on them, looked up posters and searched the guide for "On now for you".
 
 - **No screen freeze when a channel doesn't play:** Relay now looks for another copy of it in the
   background. With big playlists on a TV that could hold the screen for several seconds.

@@ -73,14 +73,24 @@ FocusScope {
     function infoOf(item) { return item ? root.infos[keyOf(item)] || null : null }
 
     // Live TV on now that matches For you's threads (Martial arts, Anime…).
+    // Searching the whole guide takes seconds on a TV: asked for in the
+    // background (at most once a minute), the row added when it answers.
+    property var liveFound: []
+    property string liveWords: ""
+    property double liveAskedAt: 0
     function liveRow() {
         const words = Vod.forYouThreads()
         if (!words.length) return null
         const now = Date.now()
-        const found = Channels.findProgrammes({ words: words, from: now, to: now + 60000 }, 20)
+        if (words.join("|") !== liveWords || now - liveAskedAt > 60000) {
+            liveWords = words.join("|")
+            liveAskedAt = now
+            Channels.findProgrammesLater("forYouLive", { words: words, from: now, to: now + 60000 }, 20)
+        }
         const items = []
         const seen = {}
-        for (const p of found) {
+        for (const p of liveFound) {
+            if (p.stop <= now) continue
             if (seen[p.globalIndex]) continue
             seen[p.globalIndex] = true
             items.push({ kind: "live", id: "live:" + p.globalIndex, globalIndex: p.globalIndex, title: p.title,
@@ -231,6 +241,16 @@ FocusScope {
     Connections {
         target: ForYou
         function onChanged() { reloadTimer.restart() }
+    }
+    Connections {
+        target: Channels
+        function onProgrammesFound(tag, found) {
+            if (tag !== "forYouLive") return
+            root.liveFound = found
+            if (root.forYou) reloadTimer.restart()
+        }
+        // Another channel list or guide: the found places no longer fit.
+        function onEpgIdsChanged() { root.liveFound = []; root.liveAskedAt = 0; if (root.forYou) reloadTimer.restart() }
     }
     TitleClip { id: clip; player: trailer }
     onVisibleChanged: {

@@ -193,6 +193,8 @@ public:
     // Search in your own words: what the AI made of it ({words, from, to (ms,
     // 0: any), minMinutes, maxMinutes}), as searchProgrammes' maps.
     Q_INVOKABLE QVariantList findProgrammes(const QVariantMap &filter, int limit = 50) const;
+    // The same without holding the screen: answered by programmesFound(tag, ...).
+    Q_INVOKABLE void findProgrammesLater(const QString &tag, const QVariantMap &filter, int limit = 50);
     static QString fold(const QString &text);
 
     // Next/previous channel within `group`, wrapping around. Used for zapping.
@@ -202,7 +204,8 @@ public:
     QVariantList hiddenChannelsList() const;
 
 signals:
-    void epgIdsChanged();   // channels have been matched to the guide
+    void epgIdsChanged();
+    void programmesFound(const QString &tag, const QVariantList &found);   // channels have been matched to the guide
     void groupsChanged();
     void countsChanged();
     void currentGroupChanged();
