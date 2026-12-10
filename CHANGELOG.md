@@ -17,6 +17,11 @@ under **What's new** when it offers the update. Write it for the people using Re
   the screen could stop for several seconds, more than once, while Relay saved the lists, put your
   watched marks on them, looked up posters and searched the guide for "On now for you".
 
+- **Search keeps up while you type:** with a big TV guide, looking for shows no longer holds the
+  screen; they're added to the results a moment later.
+
+- **Relay starts a little sooner:** Settings is now built after the first picture instead of before it.
+
 - **No screen freeze when a channel doesn't play:** Relay now looks for another copy of it in the
   background. With big playlists on a TV that could hold the screen for several seconds.
 

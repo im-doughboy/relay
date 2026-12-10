@@ -195,6 +195,7 @@ public:
     Q_INVOKABLE QVariantList findProgrammes(const QVariantMap &filter, int limit = 50) const;
     // The same without holding the screen: answered by programmesFound(tag, ...).
     Q_INVOKABLE void findProgrammesLater(const QString &tag, const QVariantMap &filter, int limit = 50);
+    Q_INVOKABLE void searchProgrammesLater(const QString &tag, const QString &query, int limit = 50);
     static QString fold(const QString &text);
 
     // Next/previous channel within `group`, wrapping around. Used for zapping.

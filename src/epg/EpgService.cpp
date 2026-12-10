@@ -570,26 +570,45 @@ QVector<Programme> EpgService::searchAny(const QStringList &words, qint64 from, 
     return list;
 }
 
+namespace { constexpr int kBigGuide = 20000; }   // programmes: fewer are searched at once
+
+void EpgService::searchLater(const QString &text, int limit, QObject *context,
+                             std::function<void(const QVector<Programme> &)> done)
+{
+    if (!m_store || m_programmeCount < kBigGuide || text.isEmpty()) {
+        done(search(text, limit));
+        return;
+    }
+    onWorker([text, now = nowSecs() - m_offsetSecs, limit](const EpgStore &store) { return store.search(text, now, limit); },
+             context, std::move(done));
+}
+
 void EpgService::searchAnyLater(const QStringList &words, qint64 from, qint64 to, qint64 minLen, qint64 maxLen, int limit,
                                 QObject *context, std::function<void(const QVector<Programme> &)> done)
 {
-    constexpr int kBigGuide = 20000;
     if (!m_store || m_programmeCount < kBigGuide) {
         done(searchAny(words, from, to, minLen, maxLen, limit));
         return;
     }
     from = qMax(from, nowSecs());
     if (to > 0 && to <= from) { done({}); return; }
+    onWorker([words, from = from - m_offsetSecs, to = to > 0 ? to - m_offsetSecs : 0, minLen, maxLen, limit](const EpgStore &store) {
+        return store.searchAny(words, from, to, minLen, maxLen, limit);
+    }, context, std::move(done));
+}
+
+void EpgService::onWorker(std::function<QVector<Programme>(const EpgStore &)> query, QObject *context,
+                          std::function<void(const QVector<Programme> &)> done)
+{
     static std::atomic_uint connections{0};
     const QString name = QStringLiteral("epg-search-%1").arg(++connections);
-    QFuture<QVector<Programme>> found = QtConcurrent::run(
-        [db = m_dbPath, name, words, from, to, minLen, maxLen, limit, offset = m_offsetSecs] {
-            const EpgStore store(db, name);   // a connection of this thread's own
-            if (!store.isOpen()) return QVector<Programme>();
-            QVector<Programme> list = store.searchAny(words, from - offset, to > 0 ? to - offset : 0, minLen, maxLen, limit);
-            for (Programme &p : list) { p.start += offset; p.stop += offset; }
-            return list;
-        });
+    QFuture<QVector<Programme>> found = QtConcurrent::run([db = m_dbPath, name, query = std::move(query), offset = m_offsetSecs] {
+        const EpgStore store(db, name);   // a connection of this thread's own
+        if (!store.isOpen()) return QVector<Programme>();
+        QVector<Programme> list = query(store);
+        for (Programme &p : list) { p.start += offset; p.stop += offset; }
+        return list;
+    });
     m_matching.removeIf([](const QFuture<void> &f) { return f.isFinished(); });
     m_matching.append(QFuture<void>(found));
     found.then(context, std::move(done));

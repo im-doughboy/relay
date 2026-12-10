@@ -58,6 +58,13 @@ private:
     QVector<Row> m_rows;
     QHash<QString, QList<int>> m_where;   // "kind:id" -> its rows (a title can be in several)
     UserLibrary *m_library = nullptr;
+    // A big list still on its way into m_rows.
+    void takeRows(int n);
+    void addMore(quint64 fill);
+    QVector<Row> m_later;
+    int m_next = 0;
+    quint64 m_fill = 0;
+    QHash<QString, VodItem> m_missed;     // posters for rows not there yet
 };
 
 // Movies and series ("video on demand"). With an Xtream login (typed in, or
@@ -347,6 +354,7 @@ private:
         QVector<VodItem> movies, series;
         QVector<VodParser::Category> movieCats, seriesCats;
         QStringList movieFolded, seriesFolded;
+        QHash<QString, int> movieIndex, seriesIndex;
         QHash<QString, QVariantList> m3uEpisodes;
         QHash<QString, QVariantMap> portalInfo;
         QString error;
@@ -427,6 +435,7 @@ private:
     QVector<Extra> m_extras;
     QHash<QString, QVector<SourceRef>> m_sourcesOf;   // "movie:<id>" / "series:<id>": where it plays (first: its own details)
     QVector<VodItem> m_ownMovies, m_ownSeries;
+    QHash<QString, int> m_ownMovieIndex, m_ownSeriesIndex;   // by id
     QVector<VodParser::Category> m_ownMovieCats, m_ownSeriesCats;
     QStringList m_ownMovieFolded, m_ownSeriesFolded;
     bool m_combine = true;
@@ -461,7 +470,6 @@ private:
         int shared = 0;
     };
     static Merged combined(const QVector<MergeSource> &sources);
-    void indexTitles();
     quint64 m_mergeGeneration = 0;     // a background merge started before the latest is dropped
     bool m_fillAfterMerge = false;     // posters and Trakt marks wait for the combined lists
     VodService *serviceOf(const SourceRef &r) { return r.extra < 0 ? this : m_extras.value(r.extra).svc; }

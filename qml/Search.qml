@@ -32,43 +32,73 @@ FocusScope {
         opened = false
         closed()
     }
+    // Shows come from searching the whole guide, which takes seconds on a TV:
+    // asked for in the background and added to the results when they arrive.
+    property int showsTag: 0
+    property var pending: null    // {tag, add(shows)}: what's waiting for them
     function runSearch() {
         const q = field.text.trim()
         asking = false
+        pending = null
+        const tag = ++showsTag
         if (!q.length) { results = []; channelCount = showCount = movieCount = seriesCount = 0; return }
         const channels = Channels.searchChannels(q, 40)
-        const shows = q.length >= 2 ? Channels.searchProgrammes(q, 40) : []
-        const out = []
-        if (channels.length) {
-            out.push({ kind: "header", label: qsTr("Channels"), count: channels.length })
-            for (const c of channels) out.push(Object.assign({ kind: "channel" }, c))
-        }
-        if (shows.length) {
-            out.push({ kind: "header", label: qsTr("Shows"), count: shows.length })
-            for (const s of shows) out.push(Object.assign({ kind: "show" }, s))
-        }
         const vod = q.length >= 2 ? Vod.search(q, 20) : []
         const movies = vod.filter(v => v.kind === "movie"), series = vod.filter(v => v.kind === "series")
-        if (movies.length) {
-            out.push({ kind: "header", label: qsTr("Movies"), count: movies.length })
-            for (const m of movies) out.push(m)
-        }
-        if (series.length) {
-            out.push({ kind: "header", label: qsTr("Series"), count: series.length })
-            for (const m of series) out.push(m)
-        }
-        // Ask the AI: first when nothing matched the words as typed, else last.
-        if (canAsk) {
-            const ask = { kind: "ask", text: q }
-            if (out.length) out.push({ kind: "header", label: qsTr("In your own words") }, ask)
-            else out.push(ask)
+        const put = (shows) => {
+            const out = []
+            if (channels.length) {
+                out.push({ kind: "header", label: qsTr("Channels"), count: channels.length })
+                for (const c of channels) out.push(Object.assign({ kind: "channel" }, c))
+            }
+            if (shows.length) {
+                out.push({ kind: "header", label: qsTr("Shows"), count: shows.length })
+                for (const s of shows) out.push(Object.assign({ kind: "show" }, s))
+            }
+            if (movies.length) {
+                out.push({ kind: "header", label: qsTr("Movies"), count: movies.length })
+                for (const m of movies) out.push(m)
+            }
+            if (series.length) {
+                out.push({ kind: "header", label: qsTr("Series"), count: series.length })
+                for (const m of series) out.push(m)
+            }
+            // Ask the AI: first when nothing matched the words as typed, else last.
+            if (canAsk) {
+                const ask = { kind: "ask", text: q }
+                if (out.length) out.push({ kind: "header", label: qsTr("In your own words") }, ask)
+                else out.push(ask)
+            }
+            showCount = shows.length
+            showResults(out)
         }
         channelCount = channels.length
-        showCount = shows.length
         movieCount = movies.length
         seriesCount = series.length
+        results = []
+        put([])
+        if (q.length >= 2) {
+            pending = { tag: "search:" + tag, add: put }
+            Channels.searchProgrammesLater(pending.tag, q, 40)
+        }
+    }
+    // New results, keeping the highlight on what it was on.
+    function showResults(out) {
+        const was = list.currentIndex > firstSelectable(0, 1) ? results[list.currentIndex] : null
         results = out
-        list.currentIndex = firstSelectable(0, 1)
+        const same = was ? out.findIndex(r => r.kind === was.kind && r.id === was.id && r.globalIndex === was.globalIndex
+                                              && r.start === was.start) : -1
+        list.currentIndex = same >= 0 ? same : firstSelectable(0, 1)
+    }
+    Connections {
+        target: Channels
+        function onProgrammesFound(tag, found) {
+            const p = root.pending
+            if (!p || p.tag !== tag) return
+            root.pending = null
+            if (found.length) p.add(found)
+            else if (p.none) p.none()
+        }
     }
     function firstSelectable(from, dir) {
         for (let i = from; i >= 0 && i < results.length; i += dir)
@@ -77,6 +107,7 @@ FocusScope {
     }
     function ask(text) {
         asking = true
+        pending = null
         askTag++
         results = [{ kind: "header", label: qsTr("Asking the AI…") }]
         list.currentIndex = -1
@@ -85,37 +116,44 @@ FocusScope {
     }
     function showFound(f) {
         asking = false
-        const out = [{ kind: "note", label: f.summary ? "“" + field.text.trim() + "”  →  " + f.summary : "" }]
         const kinds = f.kinds || []
+        const channels = []
         if (kinds.indexOf("live") >= 0) {
-            const seen = {}, channels = []
+            const seen = {}
             for (const w of f.words || [])
                 for (const c of Channels.searchChannels(w, 10))
                     if (!seen[c.globalIndex] && channels.length < 20) { seen[c.globalIndex] = true; channels.push(c) }
+        }
+        const vod = Vod.searchAny(f, 20)
+        const movies = vod.filter(v => v.kind === "movie"), series = vod.filter(v => v.kind === "series")
+        const summary = f.summary ? "“" + field.text.trim() + "”  →  " + f.summary : ""
+        const put = (shows, waiting) => {
+            const out = [{ kind: "note", label: summary }]
             if (channels.length) {
                 out.push({ kind: "header", label: qsTr("Channels"), count: channels.length })
                 for (const c of channels) out.push(Object.assign({ kind: "channel" }, c))
             }
-            const shows = Channels.findProgrammes(f, 40)
             if (shows.length) {
                 out.push({ kind: "header", label: qsTr("Shows"), count: shows.length })
                 for (const s of shows) out.push(Object.assign({ kind: "show" }, s))
             }
+            if (movies.length) {
+                out.push({ kind: "header", label: qsTr("Movies"), count: movies.length })
+                for (const m of movies) out.push(m)
+            }
+            if (series.length) {
+                out.push({ kind: "header", label: qsTr("Series"), count: series.length })
+                for (const m of series) out.push(m)
+            }
+            if (out.length === 1 && !waiting) out.push({ kind: "note", label: qsTr("Nothing in your playlists matches that.") })
+            showResults(out)
+            if (list.currentIndex >= 0) list.forceActiveFocus()
         }
-        const vod = Vod.searchAny(f, 20)
-        const movies = vod.filter(v => v.kind === "movie"), series = vod.filter(v => v.kind === "series")
-        if (movies.length) {
-            out.push({ kind: "header", label: qsTr("Movies"), count: movies.length })
-            for (const m of movies) out.push(m)
-        }
-        if (series.length) {
-            out.push({ kind: "header", label: qsTr("Series"), count: series.length })
-            for (const m of series) out.push(m)
-        }
-        if (out.length === 1) out.push({ kind: "note", label: qsTr("Nothing in your playlists matches that.") })
-        results = out
-        list.currentIndex = firstSelectable(0, 1)
-        if (list.currentIndex >= 0) list.forceActiveFocus()
+        results = []
+        if (kinds.indexOf("live") < 0) { put([], false); return }
+        put([], true)
+        pending = { tag: "ask:" + askTag, add: (shows) => put(shows, false), none: () => put([], false) }
+        Channels.findProgrammesLater(pending.tag, f, 40)
     }
     Connections {
         target: Ai

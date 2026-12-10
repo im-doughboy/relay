@@ -16,7 +16,11 @@ Window {
                                        || profilePicker.opened || profileContent.opened || profileName.opened
     // The first playlist is in: once its channels have loaded, offer a backup.
     property bool backupAfterSetup: false
-    onShowSetupChanged: if (!showSetup && setupScreen.firstRun) { setupScreen.firstRun = false; backupAfterSetup = true }
+    readonly property var setupScreen: setupLoader.item   // null until Settings has been made
+    onShowSetupChanged: {
+        if (showSetup) setupLoader.need()
+        else if (setupScreen && setupScreen.firstRun) { setupScreen.firstRun = false; backupAfterSetup = true }
+    }
     readonly property bool backupOfferDue: backupAfterSetup && Session.ready && !Playlists.busy && !showSetup && !dialogOpen
     onBackupOfferDueChanged: if (backupOfferDue) {
         backupAfterSetup = false
@@ -1878,20 +1882,36 @@ Window {
         onActivated: subscriptionBanner.close()
     }
 
-    SetupScreen {
-        id: setupScreen
+    // Settings is by far the biggest screen. It isn't made before the first
+    // picture: a few seconds later, a bit at a time, or at once if it's wanted.
+    Loader {
+        id: setupLoader
         anchors.fill: parent
-        visible: win.showSetup
         focus: win.showSetup
-        onCloseRequested: { win.showSetup = false; win.returnFocus() }
-        onBackupRequested: backupOffer.open(Backup.reminderDue, true)
-        onReportRequested: reportOffer.open()
-        onPinRequested: (mode, reason, ok) => pinDialog.open(mode, reason, ok)
-        onProfilesRequested: profilePicker.open(true)
-        onProfilePinRequested: (mode, id, ok) => { pinDialog.profileId = id; pinDialog.open(mode, "", ok) }
-        onProfileContentRequested: (id) => profileContent.open(id)
-        onProfileNameRequested: (heading, current, ok) => { profileName.onSave = ok; profileName.open(heading, current, "", " ") }   // no "Original:" line
-        focusGuard: !win.dialogOpen
+        active: false
+        function make(inBackground) {
+            if (active) { if (!inBackground) asynchronous = false; return }   // finishes it now
+            asynchronous = inBackground
+            setSource("SetupScreen.qml", { visible: false })
+            active = true
+        }
+        function need() { make(false) }
+        Component.onCompleted: if (win.showSetup) need()
+    }
+    Timer { interval: 5000; running: true; onTriggered: setupLoader.make(true) }
+    Binding { target: setupLoader.item; property: "visible"; value: win.showSetup; when: setupLoader.item !== null }
+    Binding { target: setupLoader.item; property: "focus"; value: win.showSetup; when: setupLoader.item !== null }
+    Binding { target: setupLoader.item; property: "focusGuard"; value: !win.dialogOpen; when: setupLoader.item !== null }
+    Connections {
+        target: setupLoader.item
+        function onCloseRequested() { win.showSetup = false; win.returnFocus() }
+        function onBackupRequested() { backupOffer.open(Backup.reminderDue, true) }
+        function onReportRequested() { reportOffer.open() }
+        function onPinRequested(mode, reason, onOk) { pinDialog.open(mode, reason, onOk) }
+        function onProfilesRequested() { profilePicker.open(true) }
+        function onProfilePinRequested(mode, profileId, onOk) { pinDialog.profileId = profileId; pinDialog.open(mode, "", onOk) }
+        function onProfileContentRequested(profileId) { profileContent.open(profileId) }
+        function onProfileNameRequested(heading, current, onOk) { profileName.onSave = onOk; profileName.open(heading, current, "", " ") }   // no "Original:" line
     }
 
     // Esc always gets out of settings, even if keyboard focus went astray.

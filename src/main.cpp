@@ -57,6 +57,7 @@
 #include <QDir>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QElapsedTimer>
 #include <QGuiApplication>
 #include <QIcon>
 #include <QQmlApplicationEngine>
@@ -121,6 +122,8 @@ void darkTitleBar(QWindow *window)
 
 int main(int argc, char *argv[])
 {
+    QElapsedTimer startup;   // where the time goes before the first picture, for the log
+    startup.start();
 #ifdef RELAY_WEBOS
     if (!tvPrepare()) return 1;
     Backup::setRestart(tvRestartApp);
@@ -487,6 +490,7 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
     engine.setNetworkAccessManagerFactory(&imageCache);
     engine.setInitialProperties({{QStringLiteral("startFullscreen"), cli.isSet(fullscreenOpt)}});
+    const qint64 servicesReady = startup.elapsed();
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
 #if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
@@ -499,8 +503,13 @@ int main(int argc, char *argv[])
         return 1;
     }
 
+    const qint64 screensReady = startup.elapsed();
     darkTitleBar(qobject_cast<QWindow *>(engine.rootObjects().first()));
     if (auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first())) {
+        QObject::connect(window, &QQuickWindow::frameSwapped, window, [startup, servicesReady, screensReady] {
+            qInfo().noquote() << QStringLiteral("Startup: services %1 ms, screens %2 ms, first picture at %3 ms")
+                                     .arg(servicesReady).arg(screensReady - servicesReady).arg(startup.elapsed());
+        }, static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection));
         QObject::connect(window, &QQuickWindow::sceneGraphError, window, [](QQuickWindow::SceneGraphError, const QString &message) {
             qWarning().noquote() << "Graphics:" << message;
         });

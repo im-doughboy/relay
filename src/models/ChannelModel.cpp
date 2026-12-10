@@ -903,6 +903,14 @@ QVariantList ChannelModel::searchProgrammes(const QString &query, int limit) con
     return programmeMaps(m_epg->search(query.trimmed(), limit * 3), limit);
 }
 
+void ChannelModel::searchProgrammesLater(const QString &tag, const QString &query, int limit)
+{
+    if (!m_epg || query.trimmed().size() < 2 || m_members.size() <= AllGroup) { emit programmesFound(tag, {}); return; }
+    m_epg->searchLater(query.trimmed(), limit * 3, this, [this, tag, limit](const QVector<Programme> &found) {
+        if (m_members.size() > AllGroup) emit programmesFound(tag, programmeMaps(found, limit));
+    });
+}
+
 QVariantList ChannelModel::findProgrammes(const QVariantMap &filter, int limit) const
 {
     if (!m_epg || m_members.size() <= AllGroup) return {};

@@ -70,6 +70,18 @@ QStringList foldAll(const QVector<VodItem> &items)
     return out;
 }
 
+// What a freshly read list needs before it's shown, worked out on the thread
+// that read it: names folded for searching, and where each title is by id.
+template <typename Catalogue> void foldAndIndex(Catalogue &cat)
+{
+    cat.movieFolded = foldAll(cat.movies);
+    cat.seriesFolded = foldAll(cat.series);
+    cat.movieIndex.reserve(cat.movies.size());
+    for (int i = 0; i < cat.movies.size(); ++i) cat.movieIndex.insert(cat.movies[i].id, i);
+    cat.seriesIndex.reserve(cat.series.size());
+    for (int i = 0; i < cat.series.size(); ++i) cat.seriesIndex.insert(cat.series[i].id, i);
+}
+
 bool matches(const QString &folded, const QStringList &tokens)
 {
     for (const QString &t : tokens)
@@ -135,22 +147,77 @@ struct StepTimes {
 };
 }
 
+// Putting 80,000 titles into the grid at once held a TV's screen for most of a
+// second: a big list starts with its first screenfuls, the rest following.
+namespace {
+constexpr int kAllAtOnce = 8000, kFirstRows = 1000, kMoreRows = 2000;
+}
+
 void VodModel::setRows(QVector<Row> rows)
 {
+    ++m_fill;
     beginResetModel();
-    if (m_rows.size() > 5000) letGo(std::move(m_rows), std::move(m_where));
-    m_rows = std::move(rows);
+    if (m_rows.size() > 5000 || m_later.size() > 5000) letGo(std::move(m_rows), std::move(m_where), std::move(m_later));
+    m_rows = {};
     m_where = {};
-    m_where.reserve(m_rows.size());
-    for (int i = 0; i < m_rows.size(); ++i) m_where[m_rows[i].kind + QLatin1Char(':') + m_rows[i].item.id].append(i);
+    m_later = {};
+    m_missed.clear();
+    m_next = 0;
+    if (rows.size() > kAllAtOnce) {
+        m_later = std::move(rows);
+        m_rows.reserve(m_later.size());
+        m_where.reserve(m_later.size());
+        takeRows(kFirstRows);
+    } else {
+        m_rows = std::move(rows);
+        for (int i = 0; i < m_rows.size(); ++i) m_where[m_rows[i].kind + QLatin1Char(':') + m_rows[i].item.id].append(i);
+    }
     endResetModel();
     emit countChanged();
+    if (m_next < m_later.size()) QTimer::singleShot(16, this, [this, fill = m_fill] { addMore(fill); });
+}
+
+void VodModel::takeRows(int n)
+{
+    for (; n > 0 && m_next < m_later.size(); --n, ++m_next) {
+        Row r = std::move(m_later[m_next]);
+        const QString key = r.kind + QLatin1Char(':') + r.item.id;
+        // A poster that arrived while it waited.
+        if (!m_missed.isEmpty())
+            if (const auto it = m_missed.constFind(key); it != m_missed.constEnd()) {
+                r.item.poster = it->poster;
+                r.item.year = it->year;
+                r.item.rating = it->rating;
+            }
+        m_where[key].append(int(m_rows.size()));
+        m_rows.append(std::move(r));
+    }
+}
+
+void VodModel::addMore(quint64 fill)
+{
+    if (fill != m_fill) return;   // another list since
+    const int n = qMin<int>(kMoreRows, int(m_later.size()) - m_next);
+    beginInsertRows({}, int(m_rows.size()), int(m_rows.size()) + n - 1);
+    takeRows(n);
+    endInsertRows();
+    emit countChanged();
+    if (m_next < m_later.size()) {
+        QTimer::singleShot(16, this, [this, fill] { addMore(fill); });
+        return;
+    }
+    letGo(std::move(m_later));
+    m_later = {};
+    m_missed.clear();
+    m_next = 0;
 }
 
 void VodModel::updateItem(const QString &kind, const VodItem &item)
 {
     // Looked up, not searched: thousands of posters can arrive at once.
-    for (int i : m_where.value(kind + QLatin1Char(':') + item.id)) {
+    const QString key = kind + QLatin1Char(':') + item.id;
+    if (m_next < m_later.size()) m_missed.insert(key, item);
+    for (int i : m_where.value(key)) {
         m_rows[i].item.poster = item.poster;
         m_rows[i].item.year = item.year;
         m_rows[i].item.rating = item.rating;
@@ -642,6 +709,8 @@ void VodService::clear()
     m_movieIndex.clear();
     m_seriesIndex.clear();
     m_ownMovies.clear();
+    m_ownMovieIndex.clear();
+    m_ownSeriesIndex.clear();
     m_ownSeries.clear();
     m_ownMovieCats.clear();
     m_ownSeriesCats.clear();
@@ -688,6 +757,8 @@ void VodService::release()
     m_movieIndex.clear();
     m_seriesIndex.clear();
     m_ownMovies.clear();
+    m_ownMovieIndex.clear();
+    m_ownSeriesIndex.clear();
     m_ownSeries.clear();
     m_ownMovieCats.clear();
     m_ownSeriesCats.clear();
@@ -773,8 +844,7 @@ void VodService::loadFromCacheOrNetwork(bool forceNetwork)
         cat.movies = VodParser::parseMovies(data[1]);
         cat.seriesCats = VodParser::parseCategories(data[2]);
         cat.series = VodParser::parseSeries(data[3]);
-        cat.movieFolded = foldAll(cat.movies);
-        cat.seriesFolded = foldAll(cat.series);
+        foldAndIndex(cat);
         cat.fromCache = true;
         return cat;
     }).then(this, [this, gen, stale](Catalogue cat) {
@@ -874,8 +944,7 @@ void VodService::fetchFromServer(bool quiet)
                 cat.movies = VodParser::parseMovies(pending->data[1]);
                 cat.seriesCats = VodParser::parseCategories(pending->data[2]);
                 cat.series = VodParser::parseSeries(pending->data[3]);
-                cat.movieFolded = foldAll(cat.movies);
-                cat.seriesFolded = foldAll(cat.series);
+                foldAndIndex(cat);
                 return cat;
             }).then(this, [this, gen, pending, took, quiet](Catalogue cat) {
                 if (gen != m_generation) return;
@@ -926,8 +995,7 @@ void VodService::useM3uFallback(const QString &reason)
         for (const QString &c : m.movieCategories) cat.movieCats.append({c, c});
         for (const QString &c : m.seriesCategories) cat.seriesCats.append({c, c});
         cat.m3uEpisodes = m.episodes;
-        cat.movieFolded = foldAll(cat.movies);
-        cat.seriesFolded = foldAll(cat.series);
+        foldAndIndex(cat);
         return cat;
     }).then(this, [this, gen](Catalogue cat) {
         if (gen != m_generation) return;
@@ -1012,8 +1080,7 @@ VodService::Catalogue VodService::portalCatalogueFromJson(const QByteArray &json
     for (const QJsonValue &v : o.value(QLatin1String("series")).toArray()) cat.series.append(itemFromJson(v.toObject()));
     const QJsonObject info = o.value(QLatin1String("info")).toObject();
     for (auto it = info.begin(); it != info.end(); ++it) cat.portalInfo.insert(it.key(), it.value().toObject().toVariantMap());
-    cat.movieFolded = foldAll(cat.movies);
-    cat.seriesFolded = foldAll(cat.series);
+    foldAndIndex(cat);
     return cat;
 }
 
@@ -1112,8 +1179,7 @@ void VodService::fetchFromPortal(bool quiet)
         QDir().mkpath(m_cacheRoot + QLatin1Char('/') + m_account);
         QSaveFile f(cachePath(QStringLiteral("portal")));
         if (f.open(QIODevice::WriteOnly)) { f.write(portalCatalogueToJson(cat)); f.commit(); }
-        cat.movieFolded = foldAll(cat.movies);
-        cat.seriesFolded = foldAll(cat.series);
+        foldAndIndex(cat);
         applyCatalogue(std::move(cat));
     };
 
@@ -1213,6 +1279,8 @@ void VodService::portalSeriesDetails(const VodItem &item, std::function<void(con
 
 void VodService::applyCatalogue(Catalogue cat)
 {
+    m_ownMovieIndex = std::move(cat.movieIndex);
+    m_ownSeriesIndex = std::move(cat.seriesIndex);
     m_ownMovies = std::move(cat.movies);
     m_ownSeries = std::move(cat.series);
     m_ownMovieCats = std::move(cat.movieCats);
@@ -2901,15 +2969,6 @@ void VodService::clearExtraSources()
     m_mergeTimer->start();
 }
 
-void VodService::indexTitles()
-{
-    ++m_catalogueSerial;
-    m_movieIndex.clear();
-    m_seriesIndex.clear();
-    for (int i = 0; i < m_movies.size(); ++i) m_movieIndex.insert(m_movies[i].id, i);
-    for (int i = 0; i < m_series.size(); ++i) m_seriesIndex.insert(m_series[i].id, i);
-}
-
 bool VodService::merge()
 {
     const quint64 gen = ++m_mergeGeneration;
@@ -2925,7 +2984,9 @@ bool VodService::merge()
         m_seriesCats = m_ownSeriesCats;
         m_movieFolded = m_ownMovieFolded;
         m_seriesFolded = m_ownSeriesFolded;
-        indexTitles();
+        ++m_catalogueSerial;
+        m_movieIndex = m_ownMovieIndex;
+        m_seriesIndex = m_ownSeriesIndex;
     }
     if (!combining) return true;
     // Not while this playlist's own titles are still loading: they're
