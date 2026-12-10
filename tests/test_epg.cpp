@@ -314,6 +314,16 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(updated.count(), 1, 10000);
         QCOMPARE(epg.programmeCount(), 3);                      // A News, A Later, B Film
 
+        // And checked away from the screen: a changed one still updates the guide.
+        QVector<Channel> bigger = playlist;
+        bigger.resize(3000);
+        bigger[2999].name = QStringLiteral("Spare Channel");
+        epg.refresh(bigger, {a, b}, false);
+        QCOMPARE(updated.count(), 1);
+        QTRY_COMPARE_WITH_TIMEOUT(updated.count(), 2, 10000);
+        epg.refresh(playlist, {a, b}, true);                    // back to the small one
+        QTRY_COMPARE_WITH_TIMEOUT(updated.count(), 3, 10000);
+
         // A big playlist is matched away from the screen, with the same answers.
         QVector<Channel> big = playlist;
         big.resize(3000);
@@ -337,7 +347,7 @@ private slots:
         QVERIFY(!epg.hasChannel(QStringLiteral("spare")));
         // Picked by hand: kept at the next import, then used.
         epg.refresh(playlist, {a, b}, false, {QStringLiteral("spare")});
-        QTRY_COMPARE_WITH_TIMEOUT(updated.count(), 2, 10000);
+        QTRY_COMPARE_WITH_TIMEOUT(updated.count(), 4, 10000);
         QVERIFY(epg.hasChannel(QStringLiteral("spare")));
         ids = epg.resolve(playlist, {{2, QStringLiteral("spare")}, {0, QStringLiteral("-")}}, {{1, 0}});
         QCOMPARE(epg.nowNext(ids[2]).now.title, QStringLiteral("Spare Show"));

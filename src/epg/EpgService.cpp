@@ -90,6 +90,7 @@ void EpgService::setDatabase(const QString &path)
 void EpgService::cancel()
 {
     ++m_generation;
+    ++m_checkTicket;
     if (m_cancelled) m_cancelled->store(true);
     m_downloads.clear();
     if (m_busy) setState(false, QString());
@@ -147,6 +148,7 @@ void EpgService::setOffsetMinutes(int minutes)
 void EpgService::refresh(const QVector<Channel> &channels, const QStringList &urls, bool force,
                          const QSet<QString> &extraIds)
 {
+    const quint64 ticket = ++m_checkTicket;   // a check still running from before no longer counts
     QStringList sources;
     for (const QString &u : urls)
         if (!u.trimmed().isEmpty() && !sources.contains(u.trimmed())) sources << u.trimmed();
@@ -160,29 +162,52 @@ void EpgService::refresh(const QVector<Channel> &channels, const QStringList &ur
     }
 
     if (!m_store) return;
-    const QString print = fingerprint(channels, sources, extraIds);
-    const qint64 updated = m_store->meta(QStringLiteral("updated")).toLongLong();
-    const bool fresh = m_store->meta(QStringLiteral("fingerprint")) == print
-        && nowSecs() - updated < m_refreshAfter;
-    if (fresh && !force) {
+    const QString stored = m_store->meta(QStringLiteral("fingerprint"));
+    const bool recent = nowSecs() - m_store->meta(QStringLiteral("updated")).toLongLong() < m_refreshAfter;
+    constexpr int kBigList = 2000;
+    if (channels.size() < kBigList) {
+        refreshChecked(sources, force, check(channels, sources, extraIds, stored, recent, force));
+        return;
+    }
+    // Going through every name held a TV's screen for 2.5 seconds with 19,000 channels.
+    QtConcurrent::run(&EpgService::check, channels, sources, extraIds, stored, recent, force)
+        .then(this, [this, ticket, sources, force](const Check &c) {
+            if (ticket == m_checkTicket) refreshChecked(sources, force, c);
+        });
+}
+
+EpgService::Check EpgService::check(const QVector<Channel> &channels, const QStringList &sources, const QSet<QString> &extraIds,
+                                    const QString &storedPrint, bool recent, bool force)
+{
+    Check c;
+    c.print = fingerprint(channels, sources, extraIds);
+    c.current = recent && storedPrint == c.print;
+    if (c.current && !force) return c;
+    c.wanted = wantedFor(channels);
+    for (const QString &id : extraIds) c.wanted.tvgIds.insert(id.toLower());
+    return c;
+}
+
+void EpgService::refreshChecked(const QStringList &sources, bool force, const Check &c)
+{
+    if (!m_store) return;
+    if (c.current && !force) {
         qInfo().noquote() << "Guide: stored guide is current, updated"
                           << m_lastUpdated.toString(Qt::ISODate);
         return;
     }
-    if (m_busy && !force && print == m_pendingFingerprint) return;   // already on its way
+    if (m_busy && !force && c.print == m_pendingFingerprint) return;   // already on its way
 
     cancel();
     m_importClock.start();
-    m_pendingFingerprint = print;
+    m_pendingFingerprint = c.print;
     m_lastError.clear();
     emit stateChanged();
-    Wanted wanted = wantedFor(channels);
-    for (const QString &id : extraIds) wanted.tvgIds.insert(id.toLower());
     QHash<QString, QString> meta{
         {QStringLiteral("url"), sources.join(QLatin1Char('\n'))},
-        {QStringLiteral("fingerprint"), print},
+        {QStringLiteral("fingerprint"), c.print},
     };
-    fetchNext(m_generation, sources, 0, {}, {}, wanted, meta);
+    fetchNext(m_generation, sources, 0, {}, {}, c.wanted, meta);
 }
 
 void EpgService::fetchNext(quint64 gen, const QStringList &sources, int index, QStringList files,

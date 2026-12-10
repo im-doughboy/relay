@@ -130,6 +130,16 @@ private:
                                   std::shared_ptr<std::atomic_bool> cancelled,
                                   const std::function<void(int)> &progress);
 
+    // What refresh() works out from the channels: whether the stored guide still
+    // fits them, and if not, what to keep from the new one.
+    struct Check {
+        QString print;
+        bool current = false;
+        Wanted wanted;
+    };
+    static Check check(const QVector<Channel> &channels, const QStringList &sources, const QSet<QString> &extraIds,
+                       const QString &storedPrint, bool recent, bool force);
+    void refreshChecked(const QStringList &sources, bool force, const Check &c);
     void startImport(const QStringList &files, const Wanted &wanted,
                      const QHash<QString, QString> &meta);
     // Fetches sources[index…] one after another, then imports what arrived.
@@ -150,6 +160,7 @@ private:
     qint64 m_offsetSecs = 0;
     std::shared_ptr<std::atomic_bool> m_cancelled;
     quint64 m_generation = 0;
+    quint64 m_checkTicket = 0;              // the latest refresh()
     QList<QFuture<void>> m_matching;        // running ones, waited for before the database module goes
     QString m_pendingFingerprint;
     QElapsedTimer m_importClock;
