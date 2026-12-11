@@ -4,6 +4,7 @@
 
 #include "EpgMatcher.h"
 #include "PublicGuides.h"
+#include "sources/EventNames.h"
 #include "EpgStore.h"
 #include "XmltvParser.h"
 #include "app/AppSettings.h"
@@ -572,12 +573,14 @@ QString EpgService::baseId(const QString &epgId)
 
 qint64 EpgService::offsetSecs(const QString &epgId) const
 {
+    if (isEventId(epgId)) return 0;   // an event's time is exact; the guide's correction isn't for it
     const int i = epgId.lastIndexOf(QChar(0x1f));
     return m_offsetSecs + (i < 0 ? 0 : epgId.mid(i + 1).toLongLong() * 60);
 }
 
 bool EpgService::hasChannel(const QString &id) const
 {
+    if (isEventId(id)) return m_events.contains(id);
     return m_store && m_store->hasChannel(id);
 }
 
@@ -598,7 +601,11 @@ QVector<QString> EpgService::resolve(const QVector<Channel> &channels,
     // No channels, as in the moment between two playlists: the guide's names
     // aren't read just to match nothing.
     if (channels.isEmpty() || m_programmeCount == 0 || !m_store) return QVector<QString>(channels.size());
-    return match(*m_store, channels, overrides, offsets);
+    QHash<QString, Programme> events;
+    const QVector<QString> ids = match(*m_store, channels, overrides, offsets, &events);
+    m_events = events;
+    m_cache.clear();
+    return ids;
 }
 
 void EpgService::resolveLater(const QVector<Channel> &channels, const QHash<int, QString> &overrides,
@@ -612,19 +619,29 @@ void EpgService::resolveLater(const QVector<Channel> &channels, const QHash<int,
     }
     static std::atomic_uint connections{0};
     const QString name = QStringLiteral("epg-match-%1").arg(++connections);
-    QFuture<QVector<QString>> ids = QtConcurrent::run([db = m_dbPath, name, channels, overrides, offsets] {
+    using Answer = std::pair<QVector<QString>, QHash<QString, Programme>>;
+    QFuture<Answer> ids = QtConcurrent::run([db = m_dbPath, name, channels, overrides, offsets] {
         const EpgStore store(db, name);   // a connection of this thread's own
-        return store.isOpen() ? match(store, channels, overrides, offsets) : QVector<QString>(channels.size());
+        Answer a;
+        a.first = QVector<QString>(channels.size());
+        if (store.isOpen()) a.first = match(store, channels, overrides, offsets, &a.second);
+        return a;
     });
     // A finished one is let go: it holds its whole answer.
     m_matching.removeIf([](const QFuture<void> &f) { return f.isFinished(); });
     m_matching.append(QFuture<void>(ids));
-    ids.then(context, std::move(done));
+    ids.then(context, [this, done = std::move(done)](const Answer &a) {
+        m_events = a.second;
+        m_cache.clear();
+        done(a.first);
+    });
 }
 
 QVector<QString> EpgService::match(const EpgStore &store, const QVector<Channel> &channels,
-                                   const QHash<int, QString> &overrides, const QHash<int, int> &offsets)
+                                   const QHash<int, QString> &overrides, const QHash<int, int> &offsets,
+                                   QHash<QString, Programme> *events)
 {
+    const qint64 now = nowSecs();
     QVector<QString> ids(channels.size());
     const QHash<QString, QString> byId = store.channelIdsByLowercase();
     const QHash<QString, QString> byName = store.channelIdsByName();
@@ -651,6 +668,21 @@ QVector<QString> EpgService::match(const EpgStore &store, const QVector<Channel>
                     }
             }
         }
+        // An event channel with no guide of its own gets its event as a guide entry.
+        if (id.isEmpty() && events && chosen.isEmpty() && c.name.contains(QLatin1Char(':'))) {
+            const EventNames::Event ev = EventNames::parse(c.name, now);
+            if (ev.isEvent && !ev.noEvent && ev.start > 0 && !ev.title.isEmpty()) {
+                const QString eid = QStringLiteral("event:") + QString::number(i);
+                Programme p;
+                p.channel = eid;
+                p.start = ev.start;
+                p.stop = ev.start + EventNames::kEventSeconds;
+                p.title = ev.title;
+                events->insert(eid, p);
+                ids[i] = eid;
+                continue;
+            }
+        }
         ids[i] = withOffset(id, offsets.contains(i) ? offsets.value(i) : c.tvgShiftMinutes);
     }
     return ids;
@@ -658,6 +690,15 @@ QVector<QString> EpgService::match(const EpgStore &store, const QVector<Channel>
 
 EpgService::NowNext EpgService::nowNext(const QString &epgId) const
 {
+    if (isEventId(epgId)) {
+        NowNext e;
+        const auto p = m_events.constFind(epgId);
+        if (p == m_events.constEnd()) return e;
+        const qint64 t = nowSecs();
+        if (t >= p->stop) return e;
+        (t >= p->start ? (e.hasNow = true, e.now = *p) : (e.hasNext = true, e.next = *p));
+        return e;
+    }
     if (epgId.isEmpty() || m_programmeCount == 0 || !m_store) return {};
     const qint64 now = nowSecs();
     auto it = m_cache.constFind(epgId);
@@ -686,6 +727,41 @@ QVector<Programme> EpgService::search(const QString &text, int limit) const
     return list;
 }
 
+namespace {
+// Event entries whose title has a word of `words`, added to a search's answer, soonest first.
+void addEvents(QVector<Programme> *list, const QHash<QString, Programme> &events, const QStringList &words,
+               qint64 from, qint64 to, int limit)
+{
+    if (words.isEmpty() || events.isEmpty()) return;
+    QVector<Programme> more;
+    for (const Programme &p : events) {
+        if (p.stop <= from || (to > 0 && p.start >= to)) continue;
+        for (const QString &w : words)
+            if (p.title.contains(w, Qt::CaseInsensitive)) { more.append(p); break; }
+    }
+    if (more.isEmpty()) return;
+    *list += more;
+    std::stable_sort(list->begin(), list->end(), [](const Programme &a, const Programme &b) { return a.start < b.start; });
+    if (list->size() > limit) list->resize(limit);
+}
+}
+
+QVector<Programme> EpgService::events(const QStringList &words, qint64 from, qint64 to, int limit) const
+{
+    QVector<Programme> out;
+    for (const Programme &p : m_events) {
+        if (p.stop <= from || (to > 0 && p.start >= to)) continue;
+        bool ok = words.isEmpty();
+        for (const QString &w : words) ok = ok || p.title.contains(w, Qt::CaseInsensitive);
+        if (ok) out.append(p);
+    }
+    std::sort(out.begin(), out.end(), [](const Programme &a, const Programme &b) {
+        return a.start != b.start ? a.start < b.start : a.title < b.title;
+    });
+    if (out.size() > limit) out.resize(limit);
+    return out;
+}
+
 QVector<Programme> EpgService::searchAny(const QStringList &words, qint64 from, qint64 to, qint64 minLen, qint64 maxLen,
                                          int limit) const
 {
@@ -694,6 +770,8 @@ QVector<Programme> EpgService::searchAny(const QStringList &words, qint64 from, 
     if (to > 0 && to <= from) return {};
     QVector<Programme> list = m_store->searchAny(words, from - m_offsetSecs, to > 0 ? to - m_offsetSecs : 0, minLen, maxLen, limit);
     for (Programme &p : list) { p.start += m_offsetSecs; p.stop += m_offsetSecs; }
+    if (minLen <= EventNames::kEventSeconds && (maxLen == 0 || maxLen >= EventNames::kEventSeconds))
+        addEvents(&list, m_events, words, from, to, limit);
     return list;
 }
 
@@ -719,9 +797,15 @@ void EpgService::searchAnyLater(const QStringList &words, qint64 from, qint64 to
     }
     from = qMax(from, nowSecs());
     if (to > 0 && to <= from) { done({}); return; }
+    // The worker's answer comes back shifted by the guide's correction; events aren't, so they're added here.
     onWorker([words, from = from - m_offsetSecs, to = to > 0 ? to - m_offsetSecs : 0, minLen, maxLen, limit](const EpgStore &store) {
         return store.searchAny(words, from, to, minLen, maxLen, limit);
-    }, context, std::move(done));
+    }, context, [this, words, from, to, minLen, maxLen, limit, done = std::move(done)](const QVector<Programme> &found) {
+        QVector<Programme> list = found;
+        if (minLen <= EventNames::kEventSeconds && (maxLen == 0 || maxLen >= EventNames::kEventSeconds))
+            addEvents(&list, m_events, words, from, to, limit);
+        done(list);
+    });
 }
 
 void EpgService::onWorker(std::function<QVector<Programme>(const EpgStore &)> query, QObject *context,
@@ -762,6 +846,10 @@ QVariantList EpgService::programmes(const QString &epgId, double fromMs, double 
 
 QVector<Programme> EpgService::range(const QString &epgId, qint64 from, qint64 to) const
 {
+    if (isEventId(epgId)) {
+        const auto p = m_events.constFind(epgId);
+        return p != m_events.constEnd() && p->stop > from && p->start < to ? QVector<Programme>{*p} : QVector<Programme>();
+    }
     if (epgId.isEmpty() || !m_store) return {};
     const qint64 off = offsetSecs(epgId);
     QVector<Programme> list = m_store->range(baseId(epgId), from - off, to - off);

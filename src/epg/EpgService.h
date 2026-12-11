@@ -94,6 +94,8 @@ public:
                       const QHash<int, int> &offsets, QObject *context,
                       std::function<void(const QVector<QString> &)> done);
     static QString withOffset(const QString &id, int minutes);
+    // Guide ids Relay makes up for event channels, from their names ("event:12"): one programme each.
+    static bool isEventId(const QString &id) { return id.startsWith(QLatin1String("event:")); }
     static QString baseId(const QString &epgId);
     qint64 offsetSecs(const QString &epgId) const;   // the playlist's plus the channel's
     bool hasChannel(const QString &id) const;        // listings stored for this guide channel
@@ -105,6 +107,9 @@ public:
     QVector<Programme> search(const QString &text, int limit) const;
     // EpgStore::searchAny from now on (`from`, `to`: Unix seconds, 0: from
     // now / any time), in the guide's corrected times.
+    // The event channels' entries (title matching any of `words`; none: all) that start before `to`
+    // (0: any time) and end after `from`, soonest first.
+    QVector<Programme> events(const QStringList &words, qint64 from, qint64 to, int limit) const;
     QVector<Programme> searchAny(const QStringList &words, qint64 from, qint64 to, qint64 minLen, qint64 maxLen, int limit) const;
     // The same two, away from the screen when the guide is big.
     void searchLater(const QString &text, int limit, QObject *context,
@@ -162,7 +167,8 @@ private:
     void finish(const ImportResult &result);
     void reloadStats();
     static QVector<QString> match(const EpgStore &store, const QVector<Channel> &channels,
-                                  const QHash<int, QString> &overrides, const QHash<int, int> &offsets);
+                                  const QHash<int, QString> &overrides, const QHash<int, int> &offsets,
+                                  QHash<QString, Programme> *events = nullptr);
 
     QString m_dbPath;
     std::unique_ptr<EpgStore> m_store;     // main-thread reader
@@ -188,6 +194,7 @@ private:
     bool m_shiftKnown = false;
     int m_shift = 0;
 
+    mutable QHash<QString, Programme> m_events;   // event channels' own guide entries, by their made-up id
     struct CacheEntry { NowNext value; qint64 validUntil = 0; };
     mutable QHash<QString, CacheEntry> m_cache;
 };

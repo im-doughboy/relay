@@ -2,6 +2,8 @@
 #include "epg/EpgService.h"
 #include "epg/EpgStore.h"
 #include "epg/PublicGuides.h"
+#include "sources/ChannelNames.h"
+#include "sources/EventNames.h"
 #include "epg/XmltvParser.h"
 
 #include <QDateTime>
@@ -528,6 +530,90 @@ private slots:
             split.provider.append({QStringLiteral("t%1").arg(i), i * 3600 + (i % 2 ? 3600 : 7200)});
         }
         QVERIFY(!PublicGuides::detectShift({split}, &m, &v));
+    }
+
+    void eventChannelsShowTheirEventAtItsTime()
+    {
+        const qint64 now = QDateTime(QDate(2026, 12, 11), QTime(14, 0), QTimeZone::UTC).toSecsSinceEpoch();
+        auto at = [](int y, int mo, int d, int h, int mi) {
+            return QDateTime(QDate(y, mo, d), QTime(h, mi), QTimeZone::UTC).toSecsSinceEpoch();
+        };
+        auto e = EventNames::parse(QStringLiteral("BR - FANATIZ 01 : WISLA PLOCK @ RAKOW CZESTOCHOWA DEC 11 – 11:55 AM ET / 04:55 PM UK"), now);
+        QVERIFY(e.isEvent && !e.noEvent);
+        QCOMPARE(e.service, QStringLiteral("FANATIZ 01"));
+        QCOMPARE(e.title, QStringLiteral("WISLA PLOCK @ RAKOW CZESTOCHOWA"));
+        QCOMPARE(e.start, at(2026, 12, 11, 16, 55));                       // 11:55 in New York in December
+        e = EventNames::parse(QStringLiteral("US - FLO 006 : Wrestling - Bishop Ryan Open (Mat 4) - 11/12 09:00 ET - 11/12 14:00 UK"), now);
+        QCOMPARE(e.service, QStringLiteral("FLO 006"));
+        QCOMPARE(e.title, QStringLiteral("Wrestling - Bishop Ryan Open (Mat 4)"));
+        QCOMPARE(e.start, at(2026, 12, 11, 14, 0));
+        e = EventNames::parse(QStringLiteral("AR - UDINESE VS FROSINONE 19:45 CET"), now);
+        QVERIFY(e.isEvent);
+        QCOMPARE(e.service, QString());
+        QCOMPARE(e.title, QStringLiteral("UDINESE VS FROSINONE"));
+        QCOMPARE(e.start, at(2026, 12, 11, 18, 45));                       // today, CET is UTC+1 in winter
+        e = EventNames::parse(QStringLiteral("US - UFC 08 : UFC 335: FIGHT PASS PRELIMS – DEC 12 – 05:00 PM ET / 10:00 PM UK"), now);
+        QCOMPARE(e.title, QStringLiteral("UFC 335: FIGHT PASS PRELIMS"));
+        QCOMPARE(e.start, at(2026, 12, 12, 22, 0));
+        e = EventNames::parse(QStringLiteral("US - X 01 : A VS B - JUL 4 – 08:00 PM ET"), now);
+        QCOMPARE(e.start, at(2026, 7, 5, 0, 0));                           // summer: New York is UTC-4
+        for (const char *none : {"US - UFC 22 : NO EVENT", "US - ESPN+ 547 : NO EVENT SCHEDULED", "US - TENNIS 19 : ", "US - PRIME 82 :"}) {
+            e = EventNames::parse(QString::fromUtf8(none), now);
+            QVERIFY2(e.isEvent && e.noEvent, none);
+        }
+        for (const char *plain : {"US - CNN HD", "NBA: Lakers", "Channel 12:30 news", "UK | BBC One", "US - NETFLIX 3 4K"})
+            QVERIFY2(!EventNames::parse(QString::fromUtf8(plain), now).isEvent, plain);
+        QCOMPARE(EventNames::shortName(QStringLiteral("US - FLO 006 : Wrestling - Bishop Ryan Open (Mat 4) - 11/12 09:00 ET - 11/12 14:00 UK")),
+                 QStringLiteral("FLO 006 · Wrestling - Bishop Ryan Open (Mat 4)"));
+        QCOMPARE(EventNames::shortName(QStringLiteral("US - UFC 22 : NO EVENT")), QStringLiteral("UFC 22 · No event"));
+        QCOMPARE(EventNames::shortName(QStringLiteral("US - CNN HD")), QString());
+        QCOMPARE(ChannelNames::clean(QStringLiteral("US - FLO 006 : Wrestling - Bishop Ryan Open (Mat 4) - 11/12 09:00 ET - 11/12 14:00 UK")),
+                 QStringLiteral("FLO 006 · Wrestling - Bishop Ryan Open (Mat 4)"));
+        QCOMPARE(ChannelNames::clean(QStringLiteral("US | CNN HD")), QStringLiteral("CNN"));   // other names as before
+    }
+
+    void eventChannelsGetAGuideEntry()
+    {
+        QTemporaryDir dir;
+        const qint64 now = QDateTime::currentSecsSinceEpoch();
+        const qint64 base = now - now % 3600;
+        QFile f(dir.filePath(QStringLiteral("g.xml")));
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(QStringLiteral("<?xml version=\"1.0\"?><tv><channel id=\"news\"><display-name>News</display-name></channel>"
+                               "<programme channel=\"news\" start=\"%1 +0000\" stop=\"%2 +0000\"><title>Headlines</title></programme></tv>")
+                    .arg(QDateTime::fromSecsSinceEpoch(base).toUTC().toString(QStringLiteral("yyyyMMddHHmmss")),
+                         QDateTime::fromSecsSinceEpoch(base + 3600).toUTC().toString(QStringLiteral("yyyyMMddHHmmss"))).toUtf8());
+        f.close();
+        auto written = [](qint64 t) {
+            const QDateTime d = QDateTime::fromSecsSinceEpoch(t, QTimeZone::UTC);
+            return d.toString(QStringLiteral("dd/MM HH:mm")) + QStringLiteral(" UTC");
+        };
+        QVector<Channel> playlist(4);
+        playlist[0].name = QStringLiteral("News");
+        playlist[1].name = QStringLiteral("US - TEST 01 : Big Fight - %1").arg(written(now - 1800));      // on now
+        playlist[2].name = QStringLiteral("US - TEST 02 : Later Fight - %1").arg(written(now + 7200));    // in two hours
+        playlist[3].name = QStringLiteral("US - TEST 03 : NO EVENT");
+        EpgService epg(dir.filePath(QStringLiteral("guide.sqlite")));
+        QSignalSpy updated(&epg, &EpgService::guideUpdated);
+        epg.refresh(playlist, {f.fileName()}, true);
+        QTRY_COMPARE_WITH_TIMEOUT(updated.count(), 1, 10000);
+        epg.setOffsetMinutes(120);                                  // the guide's own correction doesn't touch an event's time
+        const QVector<QString> ids = epg.resolve(playlist);
+        QCOMPARE(ids[0], QStringLiteral("news"));
+        QVERIFY(EpgService::isEventId(ids[1]));
+        QVERIFY(EpgService::isEventId(ids[2]));
+        QCOMPARE(ids[3], QString());
+        const auto nn = epg.nowNext(ids[1]);
+        QVERIFY(nn.hasNow);
+        QCOMPARE(nn.now.title, QStringLiteral("Big Fight"));
+        QVERIFY(epg.nowNext(ids[2]).hasNext && !epg.nowNext(ids[2]).hasNow);
+        QCOMPARE(epg.nowNext(ids[2]).next.start, (now + 7200) - (now + 7200) % 60);
+        const QVector<Programme> list = epg.events({}, now, 0, 10);
+        QCOMPARE(list.size(), 2);
+        QCOMPARE(list[0].title, QStringLiteral("Big Fight"));       // soonest first
+        QCOMPARE(epg.events({QStringLiteral("later")}, now, 0, 10).size(), 1);
+        QCOMPARE(epg.range(ids[2], now, now + 4 * 3600).size(), 1);
+        QCOMPARE(epg.searchAny({QStringLiteral("fight")}, now, 0, 0, 0, 10).size(), 2);
     }
 };
 

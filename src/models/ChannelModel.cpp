@@ -996,6 +996,15 @@ void ChannelModel::findProgrammesLater(const QString &tag, const QVariantMap &fi
                           });
 }
 
+// Event channels' entries from now on, soonest first, optionally only those with a word of `text`
+// in the title.
+QVariantList ChannelModel::upcomingEvents(const QString &text, int limit) const
+{
+    if (!m_epg || m_members.size() <= AllGroup) return {};
+    const QStringList words = text.split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    return programmeMaps(m_epg->events(words, QDateTime::currentSecsSinceEpoch(), 0, limit * 3), limit);
+}
+
 QVariantList ChannelModel::programmeMaps(const QVector<Programme> &found, int limit) const
 {
     QVariantList out;
@@ -1019,7 +1028,7 @@ QVariantList ChannelModel::programmeMaps(const QVector<Programme> &found, int li
         if (it == byEpg.constEnd()) continue;
         const Channel &c = m_all[it.value()];
         // search() applied the playlist's offset; add the channel's own.
-        const qint64 own = m_epg->offsetSecs(c.epgId) - m_epg->offsetSecs(QString());
+        const qint64 own = EpgService::isEventId(c.epgId) ? 0 : m_epg->offsetSecs(c.epgId) - m_epg->offsetSecs(QString());
         p.start += own;
         p.stop += own;
         out.append(QVariantMap{

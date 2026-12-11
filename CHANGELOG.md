@@ -5,6 +5,10 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 0.9.0
 
+- **Event channels:** pay-per-view and sports-pass channels show their event instead of the provider's
+  long label (for example "FLO 006 · Wrestling - Bishop Ryan Open (Mat 4)"), and "NO EVENT" channels
+  say so. Each gets a guide entry at the event's time, and **Events by time** (the list you see in Search
+  before you type) shows them soonest first, with what is on now at the top.
 - **Fill channels without a guide from free public guides:** a new switch in Settings → Guide. Relay
   downloads the small public guide for each country whose channels your provider's guide misses, and
   fills in only those channels; your provider's listings are never replaced. US local stations are

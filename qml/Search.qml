@@ -25,6 +25,7 @@ FocusScope {
         field.text = ""
         results = []
         asking = false
+        runSearch()
         field.forceActiveFocus()
     }
     function close() {
@@ -41,7 +42,18 @@ FocusScope {
         asking = false
         pending = null
         const tag = ++showsTag
-        if (!q.length) { results = []; channelCount = showCount = movieCount = seriesCount = 0; return }
+        if (!q.length) {
+            // Nothing typed: the event channels' events, soonest first (pay-per-view and sports passes).
+            channelCount = showCount = movieCount = seriesCount = 0
+            const events = Channels.upcomingEvents("", 200)
+            const out = []
+            if (events.length) {
+                out.push({ kind: "header", label: qsTr("Events by time"), count: events.length })
+                for (const e of events) out.push(Object.assign({ kind: "show" }, e))
+            }
+            showResults(out)
+            return
+        }
         const channels = Channels.searchChannels(q, 40)
         const vod = q.length >= 2 ? Vod.search(q, 20) : []
         const movies = vod.filter(v => v.kind === "movie"), series = vod.filter(v => v.kind === "series")

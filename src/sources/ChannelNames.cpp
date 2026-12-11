@@ -1,4 +1,5 @@
 #include "ChannelNames.h"
+#include "EventNames.h"
 
 #include <QHash>
 #include <QRegularExpression>
@@ -108,6 +109,9 @@ bool tagOnlyBracket(const QString &inner, bool keepQuality)
 
 QString clean(const QString &raw, const QStringList &userRules, bool keepQuality)
 {
+    // An event channel shows its event, not the provider's long label with its times.
+    const QString event = EventNames::shortName(raw);
+    if (!event.isEmpty()) return event;
     static const QRegularExpression brackets(QStringLiteral("\\[([^\\]]*)\\]|\\(([^)]*)\\)"));
     static const QRegularExpression prefix(
         QStringLiteral("^\\s*([A-Za-z]{2,5}(?:-[A-Za-z]{2,4})?)\\s*(?:[:|]|\\s[-\\x{2013}\\x{2014}]\\s)\\s*"),
