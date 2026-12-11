@@ -558,6 +558,8 @@ int main(int argc, char *argv[])
         QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/images"));
     QQmlApplicationEngine engine;
     engine.setNetworkAccessManagerFactory(&imageCache);
+    // Qt.quit() in the screens ("Leave Relay"): on the TV nothing was listening, so it did nothing.
+    QObject::connect(&engine, &QQmlEngine::quit, &app, &QCoreApplication::quit);
     engine.setInitialProperties({{QStringLiteral("startFullscreen"), cli.isSet(fullscreenOpt)}});
     const qint64 servicesReady = startup.elapsed();
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,

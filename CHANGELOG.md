@@ -5,6 +5,8 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 0.9.0
 
+- **Leave Relay works on the TV:** choosing it from Relay's menu now closes Relay. It did nothing
+  before, so the only way out was holding Back.
 - **Edit many channels at once:** in Settings, **Edit channels on a phone…** shows a code to scan
   (or an address to open on a computer on the same network). The page lists your channels by
   group or search, and you tick many and hide them, show them again, rename them (find and
