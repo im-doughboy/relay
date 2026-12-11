@@ -174,6 +174,10 @@ bool EpgStore::commitImport(const QHash<QString, QString> &metaValues)
     exec(QStringLiteral("UPDATE programmes SET stop = start + %1 WHERE stop IS NULL OR stop = 0")
              .arg(kFallbackLength));
 
+    // Counted once here: counting a big guide held a TV's screen each time it
+    // was opened (see programmeCount).
+    exec(QStringLiteral("INSERT OR REPLACE INTO meta(key, value) SELECT 'programmes', COUNT(*) FROM programmes"));
+
     QSqlDatabase db = QSqlDatabase::database(m_connection, false);
     QSqlQuery q(db);
     q.prepare(QStringLiteral("INSERT OR REPLACE INTO meta(key, value) VALUES(?, ?)"));
@@ -364,6 +368,9 @@ QVector<Programme> EpgStore::searchAny(const QStringList &words, qint64 from, qi
 
 int EpgStore::programmeCount() const
 {
+    const QString kept = meta(QStringLiteral("programmes"));
+    if (!kept.isEmpty()) return kept.toInt();
+    // A guide saved by an earlier Relay.
     QSqlQuery q(QSqlDatabase::database(m_connection, false));
     return (q.exec(QStringLiteral("SELECT COUNT(*) FROM programmes")) && q.next())
         ? q.value(0).toInt() : 0;

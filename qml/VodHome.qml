@@ -100,14 +100,18 @@ FocusScope {
     }
     function reload() {
         const began = Date.now()
+        let found = 0
         if (forYou) {
             const list = Vod.forYouShelves(30)
+            found = Date.now()
             const live = liveRow()
             // After Continue watching and the first two of For you's rows.
             if (live) list.splice(Math.min(list.length, list.length && list[0].id === "continue" ? 3 : 2), 0, live)
             shelves = list
         } else {
-            shelves = Vod.shelves(30)
+            const list = Vod.shelves(30)
+            found = Date.now()
+            shelves = list
         }
         // The spotlight: one of the newest (or best rated) titles with a picture, kept while browsing.
         const pool = []
@@ -122,7 +126,8 @@ FocusScope {
         const listed = Date.now()
         if (featured) Vod.requestDetails(featured.kind, featured.id)
         syncSelection()
-        if (Date.now() - began > 150) console.info("Movies page: rows made in", listed - began, "ms, shown in", Date.now() - listed, "ms")
+        if (Date.now() - began > 150)
+            console.info("Movies page: rows found in", found - began, "ms, made in", listed - found, "ms, shown in", Date.now() - listed, "ms")
     }
     // Back to the top (opening the page, or a new tab).
     function reset() {

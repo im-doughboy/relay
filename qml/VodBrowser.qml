@@ -477,7 +477,9 @@ FocusScope {
         anchors.right: parent.right
         anchors.rightMargin: 16
         clip: true
-        model: Vod.items
+        // Not filled while the home page covers it: on a TV that was a third
+        // of a second of making posters nobody saw.
+        model: root.browsing ? null : Vod.items
         cellWidth: Math.floor(width / root.columns)
         cellHeight: Math.round((cellWidth - 20) * 1.5) + 66
         keyNavigationEnabled: false
@@ -615,7 +617,7 @@ FocusScope {
     Column {
         anchors.centerIn: grid
         spacing: 14
-        visible: Vod.loading && grid.count === 0
+        visible: Vod.loading && Vod.items.count === 0
         BusyIndicator {
             anchors.horizontalCenter: parent.horizontalCenter
             running: parent.visible
@@ -632,7 +634,7 @@ FocusScope {
         anchors.centerIn: grid
         width: Math.min(520, grid.width - 40)
         spacing: 16
-        visible: !Vod.loading && grid.count === 0
+        visible: !Vod.loading && Vod.items.count === 0
         Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
@@ -655,7 +657,7 @@ FocusScope {
     }
     // Background refresh of an already-shown list
     Rectangle {
-        visible: Vod.loading && grid.count > 0
+        visible: Vod.loading && Vod.items.count > 0
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 24
