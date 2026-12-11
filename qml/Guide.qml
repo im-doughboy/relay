@@ -90,12 +90,17 @@ FocusScope {
         windowStart = floorHalfHour(nowMs)
         focusTime = nowMs
         groupFocused = false
+        opening = Settings.tv
         opened = true
         const row = Channels.rowOf(Player.currentIndex)
         list.currentIndex = row >= 0 ? row : 0
         list.positionViewAtIndex(list.currentIndex, ListView.Center)
         list.forceActiveFocus()
+        Qt.callLater(() => guide.opening = false)
     }
+    // On a TV, while the guide opens: its rows come first, then each fills
+    // with its programmes, a row at a time (all at once held the screen).
+    property bool opening: false
     function close() {
         if (!opened) return
         opened = false
@@ -633,6 +638,12 @@ FocusScope {
             // Locked channel, PIN not entered: no programme details.
             readonly property bool hidden: model.locked && !Parental.unlocked
             property var progs: []
+            property bool filled: true
+            Timer {
+                running: !row.filled
+                interval: 30 * (1 + index % 12)
+                onTriggered: row.filled = true
+            }
 
             function load() {
                 if (hidden) { progs = []; return }
@@ -646,7 +657,7 @@ FocusScope {
                 return null
             }
 
-            Component.onCompleted: load()
+            Component.onCompleted: { filled = !guide.opening; load() }
             onEpgIdChanged: load()
             Connections {
                 target: guide
@@ -742,7 +753,7 @@ FocusScope {
                 }
 
                 Repeater {
-                    model: row.progs
+                    model: row.filled ? row.progs : []
                     delegate: Rectangle {
                         readonly property var p: modelData
                         readonly property real x0: Math.max(0, (p.start - guide.windowStart) * guide.pxPerMs)
