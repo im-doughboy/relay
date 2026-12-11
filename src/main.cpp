@@ -129,8 +129,8 @@ QObject *buildScreens(QQmlEngine &engine, const QVariantMap &initial)
 {
     QEventLoop wait;
     QQmlComponent component(&engine);
-    component.loadFromModule("Relay", "Main", QQmlComponent::Asynchronous);
-    // (Not "while loading": the status is still empty until the module is found.)
+    // By its address: Qt crashes building a loadFromModule() component in slices.
+    component.loadUrl(QUrl(QStringLiteral("qrc:/qt/qml/Relay/Main.qml")), QQmlComponent::Asynchronous);
     QElapsedTimer waited;
     waited.start();
     while (!component.isReady() && !component.isError() && waited.elapsed() < 60000)
