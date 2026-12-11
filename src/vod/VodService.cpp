@@ -125,16 +125,6 @@ QVariantMap itemMap(const VodItem &it, const QString &kind)
 // ---- VodModel ------------------------------------------------------------------
 
 namespace {
-#ifdef RELAY_WEBOS
-// Hands freed memory back to the TV, which judges apps by what they hold (the
-// C library would otherwise keep it for Relay's own later use). On a worker:
-// it held a TV's screen for most of a second. After a moment, so that what is
-// being freed on other workers is gone first.
-void trimLater()
-{
-    QTimer::singleShot(1500, qApp, [] { QtConcurrent::run([] { malloc_trim(0); }); });
-}
-#endif
 
 // Logs which steps took the time, when together they took long enough to be felt.
 struct StepTimes {
@@ -823,7 +813,7 @@ void VodService::release()
     rebuildCategories();
     rebuild();
 #ifdef RELAY_WEBOS
-    trimLater();
+    trimMemory();
 #endif
 }
 
@@ -2793,6 +2783,7 @@ void VodService::addExtraSource(const QString &playlistId, const QString &name, 
     }
     auto *svc = new VodService(m_library, m_cacheRoot, this);
     svc->m_isExtra = true;
+    svc->m_tmdb->onlyWhenAsked();   // another copy of the poster cache is rarely used
     svc->m_trailerFinder = m_trailerFinder;
     svc->setSource(result);
     if (!svc->available()) { svc->deleteLater(); m_mergeTimer->start(); return; }

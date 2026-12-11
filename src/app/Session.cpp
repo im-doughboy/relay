@@ -6,6 +6,7 @@
 #include "record/ScheduleService.h"
 #include "epg/EpgService.h"
 #include "models/ChannelModel.h"
+#include "models/Parallel.h"
 #include "player/PlayerController.h"
 #include "sources/PlaylistService.h"
 #include "sources/SavedPlaylist.h"
@@ -438,7 +439,7 @@ void Session::saveChannels(const PlaylistResult &result)
         // (115 MB after a 100 MB M3U): hand it back to the TV, which judges
         // apps by what they hold.
         copy = PlaylistResult{};
-        malloc_trim(0);
+        trimMemory();
 #endif
     });
 }

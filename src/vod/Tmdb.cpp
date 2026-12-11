@@ -1,4 +1,5 @@
 #include "Tmdb.h"
+#include "../models/Parallel.h"
 
 #include "VodParser.h"
 
@@ -112,6 +113,18 @@ TmdbClient::TmdbClient(const QString &cacheDir, QObject *parent)
     // Relay 0.8 and earlier kept one large JSON file. It is only a cache, and reading it
     // takes the memory this change is about, so it goes.
     QFile::remove(base + QStringLiteral(".json"));
+    QTimer::singleShot(0, this, [this] {
+        if (!m_onlyWhenAsked) startLoad();
+    });
+    m_saveTimer.setSingleShot(true);
+    m_saveTimer.setInterval(4000);
+    connect(&m_saveTimer, &QTimer::timeout, this, &TmdbClient::save);
+}
+
+void TmdbClient::startLoad()
+{
+    if (m_loadStarted) return;
+    m_loadStarted = true;
     m_load = QtConcurrent::run([file = m_cacheFile] {
         QHash<QString, Entry> cache;
         QFile f(file);
@@ -133,9 +146,6 @@ TmdbClient::TmdbClient(const QString &cacheDir, QObject *parent)
         return cache;
     });
     m_load.then(this, [this](const QHash<QString, Entry> &) { ensureCache(); });
-    m_saveTimer.setSingleShot(true);
-    m_saveTimer.setInterval(4000);
-    connect(&m_saveTimer, &QTimer::timeout, this, &TmdbClient::save);
 }
 
 TmdbClient::~TmdbClient()
@@ -143,11 +153,13 @@ TmdbClient::~TmdbClient()
     m_saving.waitForFinished();
     if (m_saveTimer.isActive()) save();
     m_saving.waitForFinished();
+    letGo(std::move(m_cache));   // thousands of answers: not freed on the screen's thread
 }
 
 void TmdbClient::ensureCache()
 {
     if (m_cacheReady) return;
+    startLoad();
     m_cacheReady = true;
     QHash<QString, Entry> saved = m_load.result();   // waits only if it isn't read yet
     for (auto it = m_cache.constBegin(); it != m_cache.constEnd(); ++it) saved.insert(it.key(), it.value());   // newer

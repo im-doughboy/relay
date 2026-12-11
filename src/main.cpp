@@ -417,42 +417,47 @@ int main(int argc, char *argv[])
         const int gen = *extrasGen;
         vod->setOwnSource(settings->activeId(), settings->activeName());
         vod->clearExtraSources();
-        for (const QString &id : settings->playlistIds()) {
-            if (id == settings->activeId()) continue;
-            const AppSettings::Source src = settings->source(id);
-            const QString name = settings->playlistName(id);
-            PlaylistResult r;
-            XtreamParser::Credentials c;
-            if (src.type == QLatin1String("xtream") && !src.server.isEmpty()) {
-                r.xtreamServer = src.server; r.xtreamUser = src.user; r.xtreamPassword = src.password;
-            } else if (src.type == QLatin1String("m3u") && !src.m3u.isEmpty()
-                       && XtreamParser::credentialsFromPlaylistUrl(QUrl::fromUserInput(src.m3u), &c)) {
-                r.xtreamServer = c.server; r.xtreamUser = c.username; r.xtreamPassword = c.password;
-            } else if (src.type == QLatin1String("m3u") && !src.m3u.isEmpty()) {
-                // A whole playlist to read: only once Movies & series are opened.
-                auto start = [vod, id, name, url = src.m3u, gen, extrasGen] {
-                    if (gen != *extrasGen) return;
-                    auto *loader = new PlaylistService(vod);
-                    QObject::connect(loader, &PlaylistService::loaded, vod, [vod, loader, id, name, gen, extrasGen](const PlaylistResult &res) {
-                        loader->deleteLater();
-                        if (gen == *extrasGen) vod->addExtraSource(id, name, res);
+        // Switching playlists asks several times over: the others are added
+        // once, after the last.
+        QTimer::singleShot(0, vod, [vod, settings, extrasGen, gen] {
+            if (gen != *extrasGen) return;
+            for (const QString &id : settings->playlistIds()) {
+                if (id == settings->activeId()) continue;
+                const AppSettings::Source src = settings->source(id);
+                const QString name = settings->playlistName(id);
+                PlaylistResult r;
+                XtreamParser::Credentials c;
+                if (src.type == QLatin1String("xtream") && !src.server.isEmpty()) {
+                    r.xtreamServer = src.server; r.xtreamUser = src.user; r.xtreamPassword = src.password;
+                } else if (src.type == QLatin1String("m3u") && !src.m3u.isEmpty()
+                           && XtreamParser::credentialsFromPlaylistUrl(QUrl::fromUserInput(src.m3u), &c)) {
+                    r.xtreamServer = c.server; r.xtreamUser = c.username; r.xtreamPassword = c.password;
+                } else if (src.type == QLatin1String("m3u") && !src.m3u.isEmpty()) {
+                    // A whole playlist to read: only once Movies & series are opened.
+                    auto start = [vod, id, name, url = src.m3u, gen, extrasGen] {
+                        if (gen != *extrasGen) return;
+                        auto *loader = new PlaylistService(vod);
+                        QObject::connect(loader, &PlaylistService::loaded, vod, [vod, loader, id, name, gen, extrasGen](const PlaylistResult &res) {
+                            loader->deleteLater();
+                            if (gen == *extrasGen) vod->addExtraSource(id, name, res);
+                        });
+                        QObject::connect(loader, &PlaylistService::failed, loader, &QObject::deleteLater);
+                        loader->loadM3u(url);
+                    };
+                    if (vod->loaded() || vod->loading()) { start(); continue; }
+                    auto once = std::make_shared<QMetaObject::Connection>();
+                    *once = QObject::connect(vod, &VodService::stateChanged, vod, [vod, start, once] {
+                        if (!vod->loaded() && !vod->loading()) return;
+                        QObject::disconnect(*once);
+                        start();
                     });
-                    QObject::connect(loader, &PlaylistService::failed, loader, &QObject::deleteLater);
-                    loader->loadM3u(url);
-                };
-                if (vod->loaded() || vod->loading()) { start(); continue; }
-                auto once = std::make_shared<QMetaObject::Connection>();
-                *once = QObject::connect(vod, &VodService::stateChanged, vod, [vod, start, once] {
-                    if (!vod->loaded() && !vod->loading()) return;
-                    QObject::disconnect(*once);
-                    start();
-                });
-                continue;
-            } else {
-                continue;   // a portal: not combined (yet)
+                    continue;
+                } else {
+                    continue;   // a portal: not combined (yet)
+                }
+                vod->addExtraSource(id, name, r);
             }
-            vod->addExtraSource(id, name, r);
-        }
+        });
     };
     QObject::connect(settings, &AppSettings::playlistsChanged, vod, refreshVodExtras);
     QObject::connect(settings, &AppSettings::sourceChanged, vod, refreshVodExtras);

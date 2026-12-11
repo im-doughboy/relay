@@ -41,6 +41,8 @@ public:
     static QString languageCode() { const QString n = QLocale().name().left(2); return n == QLatin1String("C") || n.isEmpty() ? QStringLiteral("en") : n; }
     TmdbClient(const QString &cacheDir, QObject *parent = nullptr);
     ~TmdbClient() override;
+    // The saved answers are read when first needed, not straight away.
+    void onlyWhenAsked() { m_onlyWhenAsked = true; }
 
     void setKey(const QString &key);
     bool active() const { return !m_key.isEmpty() && !m_rejected; }
@@ -115,6 +117,8 @@ private:
     // Read and written away from the screen. Until read, a lookup waits for it.
     QFuture<QHash<QString, Entry>> m_load;
     bool m_cacheReady = false;
+    bool m_loadStarted = false, m_onlyWhenAsked = false;
+    void startLoad();
     QFuture<void> m_saving;
     QHash<QString, QList<std::function<void(const QVariantMap &)>>> m_waiting;   // lookups in flight
     QList<Pending> m_queue;
