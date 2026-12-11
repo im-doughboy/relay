@@ -370,9 +370,12 @@ FocusScope {
                 onTextChanged: {
                     filterTimer.restart()
                     if (!text.length) return
-                    root.browsing = false
+                    // From the rows, the search goes in before the grid is shown, so
+                    // it's made once, with what was found (not with everything first).
+                    if (root.browsing) Vod.filter = text
                     // A search looks through everything, not the category that was open.
                     if (Vod.category !== "all") { Vod.category = "all"; root.syncCategory() }
+                    root.browsing = false
                 }
                 Keys.onUpPressed: tabBar.forceActiveFocus()
                 Keys.onDownPressed: root.browsing ? home.focusRows() : grid.forceActiveFocus()

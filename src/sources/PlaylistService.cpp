@@ -1,5 +1,6 @@
 #include "app/AppSettings.h"
 #include "PlaylistService.h"
+#include "../models/ChannelModel.h"
 
 #include "app/Servers.h"
 
@@ -131,6 +132,7 @@ void PlaylistService::loadM3u(const QString &location)
                 r.xtreamPassword = c.password;
             }
             r.digest = SavedPlaylist::digest(r);
+            ChannelModel::prepare(r);
             return r;
         })
             .then(this, [this, gen](PlaylistResult r) {
@@ -236,6 +238,7 @@ void PlaylistService::loadXtream(const QString &server, const QString &username,
                     r.xtreamUser = c.username;
                     r.xtreamPassword = c.password;
                     r.digest = SavedPlaylist::digest(r);
+                    ChannelModel::prepare(r);
                     return r;
                 }).then(this, [this, gen](PlaylistResult r) {
                     if (gen == m_generation) finishWith(r);
@@ -257,6 +260,7 @@ void PlaylistService::loadSaved(const QString &path, const QByteArray &source, c
     QtConcurrent::run([path, source, secrets] {
         PlaylistResult r;
         SavedPlaylist::read(path, source, secrets, &r);   // leaves r empty if it can't
+        ChannelModel::prepare(r);
         return r;
     }).then(this, [this, gen, login, none, clock](PlaylistResult r) {
         if (gen != m_generation) return;

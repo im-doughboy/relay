@@ -164,6 +164,9 @@ constexpr int kBigCatalogue = 20000;
 namespace {
 #ifdef RELAY_WEBOS
 constexpr int kAllAtOnce = 8000, kFirstRows = 1000, kMoreRows = 800;   // each lot under 200 ms on a TV
+// And the poster cards on screen are made a line at a time: all at once,
+// they held it for 150 ms.
+constexpr int kLine = 8, kLines = 4, kShort = 200;
 #else
 constexpr int kAllAtOnce = 8000, kFirstRows = 1000, kMoreRows = 2000;
 #endif
@@ -179,11 +182,20 @@ void VodModel::setRows(QVector<Row> rows)
     m_later = {};
     m_missed.clear();
     m_next = 0;
-    if (rows.size() > kAllAtOnce) {
+#ifdef RELAY_WEBOS
+    // Long lists only: a short one (Continue watching) is made again while
+    // you're in it, and has to keep your place.
+    const bool inLots = rows.size() > kShort;
+    const int first = kLine;
+#else
+    const bool inLots = rows.size() > kAllAtOnce;
+    const int first = kFirstRows;
+#endif
+    if (inLots) {
         m_later = std::move(rows);
         m_rows.reserve(m_later.size());
         m_where.reserve(m_later.size());
-        takeRows(kFirstRows);
+        takeRows(first);
     } else {
         m_rows = std::move(rows);
         for (int i = 0; i < m_rows.size(); ++i) m_where[m_rows[i].kind + QLatin1Char(':') + m_rows[i].item.id].append(i);
@@ -213,13 +225,19 @@ void VodModel::takeRows(int n)
 void VodModel::addMore(quint64 fill)
 {
     if (fill != m_fill) return;   // another list since
-    const int n = qMin<int>(kMoreRows, int(m_later.size()) - m_next);
+#ifdef RELAY_WEBOS
+    const int lot = m_rows.size() < kLine * kLines ? kLine : kMoreRows;
+    const int wait = m_rows.size() < kLine * kLines ? 40 : 16;   // a frame drawn between lines
+#else
+    const int lot = kMoreRows, wait = 16;
+#endif
+    const int n = qMin<int>(lot, int(m_later.size()) - m_next);
     beginInsertRows({}, int(m_rows.size()), int(m_rows.size()) + n - 1);
     takeRows(n);
     endInsertRows();
     emit countChanged();
     if (m_next < m_later.size()) {
-        QTimer::singleShot(16, this, [this, fill] { addMore(fill); });
+        QTimer::singleShot(wait, this, [this, fill] { addMore(fill); });
         return;
     }
     letGo(std::move(m_later));
@@ -1992,11 +2010,11 @@ void VodService::rebuild()
     // Searching: movies and series together, every category, this page's kind first.
     if (!tokens.isEmpty()) {
         StepTimes times(QStringLiteral("VOD: search"));
+        QVector<int> hits[2];
         for (int pass = 0; pass < 2; ++pass) {
             const int section = pass == 0 ? m_section : 1 - m_section;
             const QVector<VodItem> &all = section == 0 ? m_movies : m_series;
             const QStringList &fold = section == 0 ? m_movieFolded : m_seriesFolded;
-            const QString k = section == 0 ? QStringLiteral("movie") : QStringLiteral("series");
             // Compared on all the processor's cores: 100,000 titles per letter typed.
             const qsizetype n = qMin(all.size(), fold.size());
             QByteArray found(n, 0);
@@ -2004,7 +2022,7 @@ void VodService::rebuild()
             parallelFor(n, [is, &fold, &tokens](qsizetype from, qsizetype to) {
                 for (qsizetype i = from; i < to; ++i) is[i] = matches(fold.at(i), tokens);
             });
-            QVector<int> hit;
+            QVector<int> &hit = hits[pass];
             auto blocked = perCategory([this, section](const VodItem &it) { return blockedItem(section, it); });
             for (int i = 0; i < n; ++i)
                 if (is[i] && !blocked(all[i])) hit.append(i);
@@ -2017,16 +2035,21 @@ void VodService::rebuild()
             default: break;
             }
             times.done("sort");
-            const qsizetype start = rows.size();
-            rows.resize(start + hit.size());
-            VodModel::Row *out = rows.data() + start;
-            const VodItem *in = all.constData();
-            const int *at = hit.constData();
-            parallelFor(hit.size(), [=, &k](qsizetype from, qsizetype to) {
+        }
+        // Made once at their full length: growing it copied every row again.
+        rows.resize(hits[0].size() + hits[1].size());
+        VodModel::Row *out = rows.data();
+        for (int pass = 0; pass < 2; ++pass) {
+            const int section = pass == 0 ? m_section : 1 - m_section;
+            const VodItem *in = (section == 0 ? m_movies : m_series).constData();
+            const QString k = section == 0 ? QStringLiteral("movie") : QStringLiteral("series");
+            const int *at = hits[pass].constData();
+            parallelFor(hits[pass].size(), [=, &k](qsizetype from, qsizetype to) {
                 for (qsizetype i = from; i < to; ++i) out[i] = VodModel::Row{in[at[i]], k, QString(), QString()};
             });
-            times.done("rows");
+            out += hits[pass].size();
         }
+        times.done("rows");
         m_items->setRows(std::move(rows));
         times.done("model");
         return;

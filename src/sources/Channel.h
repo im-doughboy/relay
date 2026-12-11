@@ -1,5 +1,6 @@
 #pragma once
 
+#include <memory>
 #include <QByteArray>
 #include <QDateTime>
 #include <QMetaType>
@@ -50,6 +51,13 @@ struct PlaylistResult
     // (SavedPlaylist): the time it was saved.
     QDateTime savedAt;
     QByteArray digest;       // fingerprint of the live channels (SavedPlaylist::digest)
+    // Each channel's key and searchable name, worked out where the playlist
+    // was read (ChannelModel::prepare): on the screen's thread they held a TV
+    // up. Empty: ChannelModel works them out itself.
+    QVector<QString> keys, foldedNames;
+    // A second copy of the channels, for ChannelModel to take: it changes
+    // their names, and copying 19,000 of them to do that belongs there too.
+    std::shared_ptr<QVector<Channel>> spare;
 
     QString error;           // non-empty when loading failed
 };

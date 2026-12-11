@@ -66,6 +66,8 @@ public:
     // Xtream-style URLs end in a numeric stream id ("s:12345"); anything
     // else uses the full URL.
     static QString channelKey(const Channel &channel);
+    // Fills result's keys and foldedNames; safe on any thread.
+    static void prepare(PlaylistResult &result);
 
     void setLibrary(UserLibrary *library) { m_library = library; }
     // Which groups the one watching may see (a kids profile); none: all.
@@ -239,6 +241,7 @@ private:
     QVector<Channel> m_original;             // as loaded
     QVector<QString> m_folded;               // fold(name) per channel, for sorting
     QVector<QString> m_foldedSearch;         // fold(name + playlist name): search finds either
+    QVector<QString> m_readyFold;   // the playlist names, folded ahead (may be empty)
     QVector<QString> m_cleaned;              // tidied name per channel (display unless renamed)
     bool m_cleanNames = true;
     std::shared_ptr<const LogoIndex> m_logoIndex;

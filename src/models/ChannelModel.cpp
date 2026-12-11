@@ -180,13 +180,14 @@ void ChannelModel::applyNames()
     const Channel *original = std::as_const(m_original).data();
     auto *folded = m_folded.data();
     auto *search = m_foldedSearch.data();
+    const QString *ready = m_readyFold.size() == m_all.size() ? m_readyFold.constData() : nullptr;
     parallelFor(m_all.size(), [=](qsizetype from, qsizetype to) {
         for (qsizetype i = from; i < to; ++i) {
-            folded[i] = fold(all[i].name);
+            const bool own = all[i].name == original[i].name;
+            folded[i] = own && ready ? ready[i] : fold(all[i].name);
             // Typing a word of the playlist's own name still finds the channel.
-            search[i] = all[i].name == original[i].name
-                            ? folded[i]
-                            : folded[i] + QLatin1Char(' ') + fold(original[i].name);
+            search[i] = own ? folded[i]
+                            : folded[i] + QLatin1Char(' ') + (ready ? ready[i] : fold(original[i].name));
         }
     });
 }
@@ -239,6 +240,19 @@ void ChannelModel::refreshGuideRoles()
     if (n > 0) emit dataChanged(index(0), index(n - 1), {NowTitleRole, NowProgressRole, EpgIdRole});
 }
 
+void ChannelModel::prepare(PlaylistResult &result)
+{
+    result.keys.resize(result.channels.size());
+    result.foldedNames.resize(result.channels.size());
+    result.spare = std::make_shared<QVector<Channel>>(result.channels);
+    result.spare->detach();
+    for (qsizetype i = 0; i < result.channels.size(); ++i) {
+        const Channel &c = std::as_const(result.channels).at(i);
+        result.keys[i] = channelKey(c);
+        result.foldedNames[i] = fold(c.name);
+    }
+}
+
 void ChannelModel::setPlaylist(const PlaylistResult &result)
 {
     ++m_playlistSerial;
@@ -248,9 +262,13 @@ void ChannelModel::setPlaylist(const PlaylistResult &result)
     for (int i = 0; !result.channels.isEmpty() && i < m_all.size() && i < m_keys.size(); ++i)
         if (!m_all[i].epgId.isEmpty()) listings.insert(m_keys[i], m_all[i].epgId);
     letGo(std::move(m_all), std::move(m_original), std::move(m_keys), std::move(m_folded),
-          std::move(m_foldedSearch), std::move(m_firstByKey));
+          std::move(m_foldedSearch), std::move(m_firstByKey), std::move(m_readyFold));
     m_all = result.channels;
     m_original = result.channels;
+    if (result.spare && result.spare->size() == result.channels.size()) {
+        m_all.swap(*result.spare);   // taken: it's only good for one list
+        result.spare->clear();
+    }
     m_keys.clear();
     m_keys.reserve(m_all.size());
     m_firstByKey.clear();
@@ -267,8 +285,10 @@ void ChannelModel::setPlaylist(const PlaylistResult &result)
             m_byGroup.insert(g, {});
         }
 
-    QVector<QString> keys(m_all.size());
-    {
+    m_readyFold = result.foldedNames;
+    QVector<QString> keys = result.keys;
+    if (keys.size() != m_all.size()) {
+        keys.resize(m_all.size());
         const Channel *all = std::as_const(m_all).data();
         QString *out = keys.data();
         parallelFor(keys.size(), [=](qsizetype from, qsizetype to) {
