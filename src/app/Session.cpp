@@ -267,6 +267,12 @@ void Session::switchStorage(const QString &id)
     m_epg->cancel();
     m_player->stopVod();
     m_player->reset();
+#ifdef RELAY_WEBOS
+    // The movie lists are read again when Movies & series next opens, not
+    // while the new channel list loads: together they took a TV's memory, and
+    // it closed Relay.
+    m_vod->release();
+#endif
     m_vod->clear();
     m_catchup->clear();
     m_channels->setPlaylist(PlaylistResult{});

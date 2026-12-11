@@ -23,7 +23,8 @@ under **What's new** when it offers the update. Write it for the people using Re
 - **No freeze a minute after leaving Movies & series,** when Relay frees the memory its lists used,
   and big lists are put together faster.
 
-- **Switching playlists holds the screen for less time.**
+- **Switching playlists holds the screen for less time,** and on the TV it takes less memory:
+  the movie lists wait until you next open Movies & series.
 
 - **On the TV, opening Movies & series stalls for less time** from the second start on: the TV
   now keeps the graphics it prepared.
