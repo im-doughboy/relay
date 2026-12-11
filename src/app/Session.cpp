@@ -88,6 +88,7 @@ Session::Session(AppSettings *settings, PlaylistService *playlists, ChannelModel
     connect(m_playlists, &PlaylistService::loaded, this, &Session::onLoaded);
     connect(m_playlists, &PlaylistService::failed, this, &Session::onFailed);
     connect(m_epg, &EpgService::guideUpdated, this, &Session::applyGuideMapping);
+    connect(m_epg, &EpgService::guideUpdated, this, &Session::checkGuideZone);
 
     // Twice-daily guide refresh happens inside refresh(); just poll hourly.
     auto *timer = new QTimer(this);
@@ -236,6 +237,29 @@ void Session::applyGuideMapping()
             noteUnmatched(ids);
         }
     });
+}
+
+// The provider's guide in the wrong time zone: when comparing it with a public guide shows
+// every title off by the same time, move the guide by that (the playlist-wide setting).
+// Never over a time the household set, and undone for good when they undo it.
+void Session::checkGuideZone()
+{
+    int ahead = 0;
+    if (!m_epg->hasGuide() || !m_epg->detectedShift(&ahead) || m_settings->guideZoneUndone()) return;
+    const int now = m_settings->guideOffsetMinutes();
+    const int mine = m_settings->guideAutoOffset();
+    if (ahead == 0) {                       // the times agree now: take back what Relay moved
+        if (mine != 0 && now == mine) m_settings->setGuideOffsetMinutes(0);
+        m_settings->setGuideAutoOffset(0);
+        return;
+    }
+    if (now != 0 && now != mine) return;    // a time of their own
+    const int want = -ahead;
+    if (now != want) {
+        qInfo().noquote() << QStringLiteral("Guide: times were %1 min off; moved them").arg(ahead);
+        m_settings->setGuideOffsetMinutes(want);
+    }
+    m_settings->setGuideAutoOffset(want);
 }
 
 // Which countries the channels without a guide belong to (counts only in the log), and,

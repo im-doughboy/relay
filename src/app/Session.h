@@ -102,6 +102,7 @@ private:
     void setError(const QString &e);
     void applyGuideMapping();
     void noteUnmatched(const QVector<QString> &ids);
+    void checkGuideZone();
     QVector<QString> m_lastGuideIds;   // the guide channel each channel matched at the last mapping
     QStringList guideUrls() const;
     QSet<QString> chosenGuideIds() const;

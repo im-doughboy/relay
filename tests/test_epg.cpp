@@ -472,6 +472,63 @@ private slots:
         QCOMPARE(PublicGuides::callSign(QStringLiteral("US - ABC 02 MIDLAND TX (KMID) HD")), QStringLiteral("KMID"));
         QCOMPARE(PublicGuides::callSign(QStringLiteral("US - ESPN+ 327 : SIENA @ UALBANY")), QString());
     }
+
+    void aGuideInTheWrongTimeZoneIsFoundByComparing()
+    {
+        QTemporaryDir dir;
+        const qint64 now = QDateTime::currentSecsSinceEpoch();
+        const qint64 base = now - now % 3600;
+        // The same sixty programmes; the provider's run `shift` seconds later.
+        auto guide = [&](const char *id, qint64 shift) {
+            QString body = QStringLiteral("<channel id=\"%1\"><display-name>News</display-name></channel>").arg(QLatin1String(id));
+            for (int i = 0; i < 60; ++i)
+                body += QStringLiteral("<programme channel=\"%1\" start=\"%2 +0000\" stop=\"%3 +0000\"><title>Show %4</title></programme>\n")
+                            .arg(QLatin1String(id),
+                                 QDateTime::fromSecsSinceEpoch(base + i * 3600 + shift).toUTC().toString(QStringLiteral("yyyyMMddHHmmss")),
+                                 QDateTime::fromSecsSinceEpoch(base + i * 3600 + shift + 3600).toUTC().toString(QStringLiteral("yyyyMMddHHmmss")))
+                            .arg(i);
+            return body;
+        };
+        auto write = [&](const QString &name, const QString &body) {
+            QFile f(dir.filePath(name));
+            if (f.open(QIODevice::WriteOnly)) f.write(("<?xml version=\"1.0\"?><tv>" + body + "</tv>").toUtf8());
+            return QUrl::fromLocalFile(f.fileName()).toString();
+        };
+        QVector<Channel> playlist(1);
+        playlist[0].name = QStringLiteral("US: News");
+        for (const qint64 shift : {qint64(2 * 3600), qint64(0), qint64(-5 * 3600 - 1800)}) {
+            const QString provider = write(QStringLiteral("p.xml"), guide("news", shift));
+            const QString fill = write(QStringLiteral("f.xml"), guide("news.us", 0)) + QStringLiteral("#relay-fill-us");
+            EpgService epg(dir.filePath(QStringLiteral("guide%1.sqlite").arg(shift)));
+            QSignalSpy updated(&epg, &EpgService::guideUpdated);
+            epg.refresh(playlist, {provider, fill}, true);
+            QTRY_COMPARE_WITH_TIMEOUT(updated.count(), 1, 10000);
+            int minutes = 12345;
+            QVERIFY(epg.detectedShift(&minutes));
+            QCOMPARE(minutes, int(shift / 60));                 // the provider's times run this far ahead
+        }
+        // Without a public guide to compare with: can't tell.
+        {
+            const QString provider = write(QStringLiteral("p.xml"), guide("news", 3600));
+            EpgService epg(dir.filePath(QStringLiteral("alone.sqlite")));
+            QSignalSpy updated(&epg, &EpgService::guideUpdated);
+            epg.refresh(playlist, {provider}, true);
+            QTRY_COMPARE_WITH_TIMEOUT(updated.count(), 1, 10000);
+            QVERIFY(!epg.detectedShift(nullptr));
+        }
+        // Too little in common, or no clear winner: no answer.
+        using PublicGuides::Airing;
+        PublicGuides::ShiftPair few;
+        for (int i = 0; i < 10; ++i) { few.provider.append({QStringLiteral("a%1").arg(i), 7200 + i * 3600}); few.publicGuide.append({QStringLiteral("a%1").arg(i), i * 3600}); }
+        int m = 0, v = 0;
+        QVERIFY(!PublicGuides::detectShift({few}, &m, &v));
+        PublicGuides::ShiftPair split;      // half the titles agree on +1 h, half on +2 h
+        for (int i = 0; i < 100; ++i) {
+            split.publicGuide.append({QStringLiteral("t%1").arg(i), i * 3600});
+            split.provider.append({QStringLiteral("t%1").arg(i), i * 3600 + (i % 2 ? 3600 : 7200)});
+        }
+        QVERIFY(!PublicGuides::detectShift({split}, &m, &v));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestEpg)

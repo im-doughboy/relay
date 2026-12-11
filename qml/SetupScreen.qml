@@ -953,6 +953,24 @@ FocusScope {
                     font.pixelSize: Theme.fontSmall
                 }
                 Row {
+                    visible: Settings.guideAutoOffset !== 0 && Settings.guideOffsetMinutes === Settings.guideAutoOffset
+                    spacing: 8
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Relay found the guide's times off and moved them by %1, by comparing with a public guide.")
+                                  .arg(root.offsetText(Settings.guideAutoOffset))
+                        width: card.width - 140
+                        wrapMode: Text.Wrap
+                        color: Theme.textSecondary
+                        font.pixelSize: Theme.fontSmall
+                    }
+                    ActionButton {
+                        implicitWidth: 120
+                        text: qsTr("Undo")
+                        onClicked: { Settings.guideZoneUndone = true; Settings.guideOffsetMinutes = 0; Settings.guideAutoOffset = 0 }
+                    }
+                }
+                Row {
                     spacing: 8
                     ActionButton { implicitWidth: 120; text: qsTr("− 30 min"); onClicked: Settings.guideOffsetMinutes = Settings.guideOffsetMinutes - 30 }
                     Text {

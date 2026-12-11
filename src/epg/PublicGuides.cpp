@@ -134,4 +134,40 @@ QStringList countriesToFill(const QVector<Channel> &channels, const QVector<bool
     return out;
 }
 
+QString titleKey(const QString &title)
+{
+    QString out;
+    for (const QChar ch : title)
+        if (ch.isLetterOrNumber()) out += ch.toLower();
+    return out;
+}
+
+bool detectShift(const QVector<ShiftPair> &pairs, int *minutes, int *votes)
+{
+    constexpr qint64 kMax = 14 * 3600;
+    QHash<int, int> tally;   // minutes -> titles that agree
+    for (const ShiftPair &p : pairs) {
+        QHash<QString, QVector<qint64>> byTitle;
+        for (const Airing &a : p.provider) byTitle[a.title].append(a.start);
+        for (const Airing &a : p.publicGuide) {
+            QSet<int> seen;   // one vote per programme and shift
+            for (qint64 s : byTitle.value(a.title)) {
+                const qint64 d = s - a.start;
+                if (d < -kMax || d > kMax || d % 900 != 0) continue;
+                seen.insert(int(d / 60));
+            }
+            for (int m : seen) ++tally[m];
+        }
+    }
+    int best = 0, bestVotes = 0, second = 0;
+    for (auto it = tally.cbegin(); it != tally.cend(); ++it) {
+        if (it.value() > bestVotes) { second = bestVotes; bestVotes = it.value(); best = it.key(); }
+        else if (it.value() > second) second = it.value();
+    }
+    if (bestVotes < 40 || bestVotes < 2 * second) return false;
+    if (minutes) *minutes = best;
+    if (votes) *votes = bestVotes;
+    return true;
+}
+
 } // namespace PublicGuides

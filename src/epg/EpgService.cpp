@@ -61,6 +61,9 @@ void EpgService::reloadStats()
     m_programmeCount = m_store->programmeCount();
     const qint64 updated = m_store->meta(QStringLiteral("updated")).toLongLong();
     m_lastUpdated = updated > 0 ? QDateTime::fromSecsSinceEpoch(updated) : QDateTime();
+    const QString shift = m_store->meta(QStringLiteral("shiftMinutes"));
+    m_shiftKnown = !shift.isEmpty();
+    m_shift = shift.toInt();
     m_cache.clear();
 }
 
@@ -398,7 +401,9 @@ EpgService::ImportResult EpgService::runImport(const QStringList &files, const Q
     const qint64 keepTo = now + keepFuture;
     QHash<QString, int> kept;   // guide channel id -> the file its programmes come from
     QSet<QString> declared;     // every <channel> id seen in the current file
-    QSet<QString> ownNames;     // what the provider's guides already cover (names and ids)
+    QHash<QString, QString> ownNames;   // what the provider's guides already cover (names and ids) -> its channel
+    QHash<QString, QString> compare;    // a public guide's channel -> the provider's, for the time-zone check
+    QHash<QString, QVector<PublicGuides::Airing>> publicAirings, providerAirings;
     qint64 totalBytes = 0, doneBytes = 0;
     for (const QString &f : files) totalBytes += QFileInfo(f).size();
     totalBytes = qMax<qint64>(1, totalBytes);
@@ -438,9 +443,13 @@ EpgService::ImportResult EpgService::runImport(const QStringList &files, const Q
             ++fWanted;
             norms.removeDuplicates();
             if (isFill) {
-                bool covered = ownNames.contains(c.id.toLower());
-                for (const QString &n : norms) covered = covered || ownNames.contains(n);
-                if (covered) { ++fCovered; return; }
+                QString own = ownNames.value(c.id.toLower());
+                for (const QString &n : norms) if (own.isEmpty()) own = ownNames.value(n);
+                if (!own.isEmpty()) {
+                    ++fCovered;
+                    if (compare.size() < 600) compare.insert(c.id, own);   // its times tell the provider's zone
+                    return;
+                }
                 kept.insert(c.id, fileIndex);
                 QStringList keyed;
                 for (const QString &n : norms) if (!n.isEmpty()) keyed << PublicGuides::nameKey(fillFor, n);
@@ -448,11 +457,16 @@ EpgService::ImportResult EpgService::runImport(const QStringList &files, const Q
                 return;
             }
             kept.insert(c.id, fileIndex);
-            ownNames.insert(c.id.toLower());
-            for (const QString &n : norms) if (!n.isEmpty()) ownNames.insert(n);
+            ownNames.insert(c.id.toLower(), c.id);
+            for (const QString &n : norms) if (!n.isEmpty() && !ownNames.contains(n)) ownNames.insert(n, c.id);
             store.addChannel(c, norms);
         };
         parser.onProgramme = [&](const Programme &p) {
+            if (isFill && compare.contains(p.channel)) {
+                if (p.start > now - 6 * 3600 && p.start < now + 3 * 24 * 3600)
+                    publicAirings[p.channel].append({PublicGuides::titleKey(p.title), p.start});
+                return;
+            }
             const auto it = kept.constFind(p.channel);
             if (it == kept.constEnd()) {
                 // Programmes for a channel the file never declared still count if
@@ -462,7 +476,7 @@ EpgService::ImportResult EpgService::runImport(const QStringList &files, const Q
                 if (isFill) return;                 // a fill keeps only the channels it declares
                 declared.insert(p.channel);
                 kept.insert(p.channel, fileIndex);
-                ownNames.insert(p.channel.toLower());
+                ownNames.insert(p.channel.toLower(), p.channel);
                 EpgChannel c;
                 c.id = p.channel;
                 store.addChannel(c, {});
@@ -475,6 +489,8 @@ EpgService::ImportResult EpgService::runImport(const QStringList &files, const Q
             if (isFill && p.start > now + 3 * 24 * 3600) return;   // a fill only needs the next few days
             store.addProgramme(p);
             ++result.programmes;
+            if (!isFill && p.start > now - 6 * 3600 - 14 * 3600 && p.start < now + 3 * 24 * 3600 + 14 * 3600)
+                providerAirings[p.channel].append({PublicGuides::titleKey(p.title), p.start});
         };
 
         while (!in.atEnd()) {
@@ -499,6 +515,27 @@ EpgService::ImportResult EpgService::runImport(const QStringList &files, const Q
         parsedProgrammes += parser.programmeCount();
     }
 
+    // Do the provider's times agree with a public guide's for the same channels? Only a
+    // difference both can be tested for tells the zone; the answer goes in the meta.
+    QString shiftMinutes, shiftVotes;
+    if (!compare.isEmpty()) {
+        QVector<PublicGuides::ShiftPair> pairs;
+        for (auto it = compare.cbegin(); it != compare.cend(); ++it) {
+            PublicGuides::ShiftPair pair;
+            pair.publicGuide = publicAirings.value(it.key());
+            if (pair.publicGuide.isEmpty()) continue;
+            pair.provider = providerAirings.value(it.value());
+            if (!pair.provider.isEmpty()) pairs.append(pair);
+        }
+        int minutes = 0, votes = 0;
+        const bool known = PublicGuides::detectShift(pairs, &minutes, &votes);
+        qInfo().noquote() << QStringLiteral("Guide: time check against public guides: %1 channels compared, %2")
+                                 .arg(pairs.size())
+                                 .arg(known ? QStringLiteral("the provider's times run %1 min ahead (%2 titles agree)").arg(minutes).arg(votes)
+                                            : QStringLiteral("can't tell"));
+        if (known) { shiftMinutes = QString::number(minutes); shiftVotes = QString::number(votes); }
+    }
+
     if (result.programmes == 0) {
         store.rollbackImport();
         result.error = parsedProgrammes > 0
@@ -510,6 +547,8 @@ EpgService::ImportResult EpgService::runImport(const QStringList &files, const Q
 
     QHash<QString, QString> meta = metaIn;
     meta.insert(QStringLiteral("updated"), QString::number(now));
+    meta.insert(QStringLiteral("shiftMinutes"), shiftMinutes);   // "" when it couldn't be told
+    meta.insert(QStringLiteral("shiftVotes"), shiftVotes);
     if (!store.commitImport(meta)) {
         result.error = tr("Couldn't save the guide: %1").arg(store.errorString());
         return result;

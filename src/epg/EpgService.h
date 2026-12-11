@@ -57,6 +57,9 @@ public:
     bool hasGuide() const { return m_programmeCount > 0; }
     int programmeCount() const { return m_programmeCount; }
     QDateTime lastUpdated() const { return m_lastUpdated; }
+    // How far the provider's times run ahead of the public guides' (minutes), when the last
+    // import could tell by comparing them; false when it couldn't.
+    bool detectedShift(int *minutes) const { if (m_shiftKnown && minutes) *minutes = m_shift; return m_shiftKnown; }
 
     // Imports the guide files at `urls` (http(s), file:// or local paths;
     // earlier ones win when two list the same channel) for these channels,
@@ -182,6 +185,8 @@ private:
     QString m_lastError;
     int m_programmeCount = 0;
     QDateTime m_lastUpdated;
+    bool m_shiftKnown = false;
+    int m_shift = 0;
 
     struct CacheEntry { NowNext value; qint64 validUntil = 0; };
     mutable QHash<QString, CacheEntry> m_cache;

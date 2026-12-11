@@ -448,6 +448,21 @@ RELAY_OPTION(int, guideRefreshHours, setGuideRefreshHours, "guide/refreshHours",
 RELAY_OPTION(int, guideDaysAhead, setGuideDaysAhead, "guide/daysAhead", 8, toInt, qBound(1, v, 14))
 RELAY_OPTION(bool, guidePublicFill, setGuidePublicFill, "guide/publicFill", false, toBool, v)
 
+int AppSettings::guideAutoOffset() const { return m_active.isEmpty() ? 0 : m_s.value(key("guideAutoOffset"), 0).toInt(); }
+void AppSettings::setGuideAutoOffset(int minutes)
+{
+    if (m_active.isEmpty() || minutes == guideAutoOffset()) return;
+    m_s.setValue(key("guideAutoOffset"), minutes);
+    emit sourceChanged();
+}
+bool AppSettings::guideZoneUndone() const { return !m_active.isEmpty() && m_s.value(key("guideZoneUndone"), false).toBool(); }
+void AppSettings::setGuideZoneUndone(bool v)
+{
+    if (m_active.isEmpty() || v == guideZoneUndone()) return;
+    m_s.setValue(key("guideZoneUndone"), v);
+    emit sourceChanged();
+}
+
 QStringList AppSettings::guideFillCountries() const
 {
     return m_active.isEmpty() ? QStringList() : m_s.value(key("guideFillCountries")).toStringList();

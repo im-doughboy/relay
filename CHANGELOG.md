@@ -9,6 +9,10 @@ under **What's new** when it offers the update. Write it for the people using Re
   downloads the small public guide for each country whose channels your provider's guide misses, and
   fills in only those channels; your provider's listings are never replaced. US local stations are
   found by the call sign in their name. It is off until you turn it on.
+- **A guide in the wrong time zone is found and moved:** with the switch above on, Relay compares your
+  provider's listings with a public guide's for the same channels. If every title is off by the same
+  time, it moves the guide by that and says so in Settings → Guide, with **Undo**. A time you set
+  yourself is never changed.
 
 ## 0.8.1
 

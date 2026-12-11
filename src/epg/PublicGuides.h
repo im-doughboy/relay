@@ -43,4 +43,14 @@ QString nameKey(const QString &country, const QString &normalizedName);
 QStringList countriesToFill(const QVector<Channel> &channels, const QVector<bool> &unmatched,
                             int minChannels = 25, int limit = 8);
 
+// ---- is the provider's guide in the wrong time zone? ----
+// One programme as (title, start) for comparing two guides of the same channel.
+struct Airing { QString title; qint64 start = 0; };
+QString titleKey(const QString &title);   // case, spaces and marks left out
+struct ShiftPair { QVector<Airing> provider, publicGuide; };
+// How many minutes the provider's times run ahead of the public guide's (negative: behind),
+// worked out from the programmes both list; `votes` is how many titles agreed on it. Returns
+// false when there isn't enough to tell: too few titles in common, or no clear winner.
+bool detectShift(const QVector<ShiftPair> &pairs, int *minutes, int *votes);
+
 } // namespace PublicGuides

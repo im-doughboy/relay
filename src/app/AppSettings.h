@@ -51,6 +51,10 @@ class AppSettings : public QObject
     Q_PROPERTY(int guideRefreshHours READ guideRefreshHours WRITE setGuideRefreshHours NOTIFY optionsChanged)
     Q_PROPERTY(int guideDaysAhead READ guideDaysAhead WRITE setGuideDaysAhead NOTIFY optionsChanged)
     // Channels the provider's guide misses are filled in from free public guides, country by country.
+    // Set by Relay when it found the guide's times off (comparing with a public guide), and whether
+    // the household undid that.
+    Q_PROPERTY(int guideAutoOffset READ guideAutoOffset WRITE setGuideAutoOffset NOTIFY sourceChanged)
+    Q_PROPERTY(bool guideZoneUndone READ guideZoneUndone WRITE setGuideZoneUndone NOTIFY sourceChanged)
     Q_PROPERTY(bool guidePublicFill READ guidePublicFill WRITE setGuidePublicFill NOTIFY optionsChanged)
     Q_PROPERTY(int playlistRefreshHours READ playlistRefreshHours WRITE setPlaylistRefreshHours NOTIFY optionsChanged)
     // Interface size in percent (read before the window is made: needs a restart).
@@ -185,6 +189,10 @@ public:
     int guideRefreshHours() const;
     void setGuideRefreshHours(int v);
     int guideDaysAhead() const;
+    int guideAutoOffset() const;
+    void setGuideAutoOffset(int minutes);
+    bool guideZoneUndone() const;
+    void setGuideZoneUndone(bool v);
     bool guidePublicFill() const;
     void setGuidePublicFill(bool v);
     // The countries whose public guides this playlist downloads (worked out from its channels).
