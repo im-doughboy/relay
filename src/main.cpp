@@ -129,11 +129,14 @@ QObject *buildScreens(QQmlEngine &engine, const QVariantMap &initial)
 {
     QEventLoop wait;
     QQmlComponent component(&engine);
-    QObject::connect(&component, &QQmlComponent::statusChanged, &wait, &QEventLoop::quit);
     component.loadFromModule("Relay", "Main", QQmlComponent::Asynchronous);
-    if (component.isLoading()) wait.exec();
+    // (Not "while loading": the status is still empty until the module is found.)
+    QElapsedTimer waited;
+    waited.start();
+    while (!component.isReady() && !component.isError() && waited.elapsed() < 60000)
+        QCoreApplication::processEvents(QEventLoop::WaitForMoreEvents);
     if (!component.isReady()) {
-        qWarning().noquote() << "Screens:" << component.errorString();
+        qWarning().noquote() << "Screens: couldn't load them" << component.status() << component.errorString();
         return nullptr;
     }
     struct Incubator : QQmlIncubator {
