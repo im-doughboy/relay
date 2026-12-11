@@ -114,6 +114,7 @@ add_library(relay_core STATIC
     src/epg/EpgMatcher.h           src/epg/EpgMatcher.cpp
     src/epg/PublicGuides.h         src/epg/PublicGuides.cpp
     src/sources/EventNames.h       src/sources/EventNames.cpp
+    src/app/SetupTour.h            src/app/SetupTour.cpp
     src/epg/EpgStore.h             src/epg/EpgStore.cpp
     src/epg/EpgService.h           src/epg/EpgService.cpp
     src/vod/VodParser.h            src/vod/VodParser.cpp
@@ -227,6 +228,7 @@ set(RELAY_QML_FILES
     qml/Poster.qml
     qml/VodBrowser.qml
     qml/VodTabs.qml
+    qml/SetupTour.qml
     qml/VodDetails.qml
     qml/VodOsd.qml
     qml/TimeshiftBar.qml

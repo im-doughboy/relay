@@ -1,4 +1,5 @@
 #include "PhoneRemote.h"
+#include "SetupTour.h"
 
 #include "RemoteInput.h"
 #include "BackupLock.h"
@@ -68,6 +69,16 @@ void PhoneRemote::setOfferBackup(bool on)
     const bool was = keyed();
     m_offerBackup = on;
     qInfo().noquote() << "Phone remote: backup to the phone is" << (on ? "offered" : "off");
+    keyedChanged(was);
+    emit changed();
+}
+
+void PhoneRemote::setOfferTour(bool on)
+{
+    if (on == m_offerTour) return;
+    const bool was = keyed();
+    m_offerTour = on;
+    qInfo().noquote() << "Phone remote: the set-up tour on the phone is" << (on ? "offered" : "off");
     keyedChanged(was);
     emit changed();
 }
@@ -473,6 +484,7 @@ void PhoneRemote::onRequest(QTcpSocket *socket, const QByteArray &method, const 
             o.insert(QStringLiteral("now"), m_nowShowing);
             o.insert(QStringLiteral("setup"), m_setup);
             if (m_offerBackup) o.insert(QStringLiteral("offerBackup"), true);
+            if (m_offerTour) o.insert(QStringLiteral("offerTour"), true);
             if (m_offerReport) {
                 o.insert(QStringLiteral("offerReport"), true);
                 o.insert(QStringLiteral("issueUrl"), m_issueUrl ? m_issueUrl() : QString());
@@ -580,6 +592,27 @@ void PhoneRemote::onRequest(QTcpSocket *socket, const QByteArray &method, const 
         qInfo().noquote() << "Phone remote: restoring the backup from the phone; Relay starts again";
         reply(socket, 202, QByteArray(), QByteArray());
         if (m_restart) QTimer::singleShot(1500, this, m_restart);   // the phone hears it first
+        return;
+    }
+    // The set-up tour, answered from the phone while it is open on the screen.
+    if (path == QLatin1String("/tour") || path == QLatin1String("/tour/apply") || path == QLatin1String("/tour/skip")) {
+        if (!tokenValid(token)) { refused(socket, token); return; }
+        if (!m_offerTour || !m_tour) { reply(socket, 409, "text/plain", "Relay isn't showing the set-up tour now."); return; }
+        if (method == "GET" && path == QLatin1String("/tour")) {
+            reply(socket, 200, "application/json", QJsonDocument(m_tour->toJson()).toJson(QJsonDocument::Compact));
+            return;
+        }
+        if (method != "POST") { reply(socket, 405, "text/plain", "Not here."); return; }
+        if (path == QLatin1String("/tour")) {
+            m_tour->answer(QJsonDocument::fromJson(body).object());
+            reply(socket, 200, "application/json", QJsonDocument(m_tour->toJson()).toJson(QJsonDocument::Compact));
+        } else if (path == QLatin1String("/tour/apply")) {
+            const int n = m_tour->apply();
+            reply(socket, 200, "application/json", QJsonDocument(QJsonObject{{QStringLiteral("hidden"), n}}).toJson(QJsonDocument::Compact));
+        } else {
+            m_tour->finish();
+            reply(socket, 204, QByteArray(), QByteArray());
+        }
         return;
     }
     // Download a backup (offered after setup), locked with the passphrase the

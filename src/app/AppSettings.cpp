@@ -448,6 +448,19 @@ RELAY_OPTION(int, guideRefreshHours, setGuideRefreshHours, "guide/refreshHours",
 RELAY_OPTION(int, guideDaysAhead, setGuideDaysAhead, "guide/daysAhead", 8, toInt, qBound(1, v, 14))
 RELAY_OPTION(bool, guidePublicFill, setGuidePublicFill, "guide/publicFill", false, toBool, v)
 
+QString AppSettings::tourArea() const { return m_s.value(QStringLiteral("tour/area")).toString(); }
+void AppSettings::setTourArea(const QString &area)
+{
+    if (area == tourArea()) return;
+    if (area.isEmpty()) m_s.remove(QStringLiteral("tour/area")); else m_s.setValue(QStringLiteral("tour/area"), area);
+}
+bool AppSettings::tourDone() const { return !m_active.isEmpty() && m_s.value(key("tourDone"), false).toBool(); }
+void AppSettings::setTourDone(bool v)
+{
+    if (m_active.isEmpty() || v == tourDone()) return;
+    m_s.setValue(key("tourDone"), v);
+}
+
 int AppSettings::guideAutoOffset() const { return m_active.isEmpty() ? 0 : m_s.value(key("guideAutoOffset"), 0).toInt(); }
 void AppSettings::setGuideAutoOffset(int minutes)
 {

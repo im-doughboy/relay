@@ -4,6 +4,7 @@
 #include "epg/PublicGuides.h"
 #include "sources/ChannelNames.h"
 #include "sources/EventNames.h"
+#include "app/SetupTour.h"
 #include "epg/XmltvParser.h"
 
 #include <QDateTime>
@@ -614,6 +615,56 @@ private slots:
         QCOMPARE(epg.events({QStringLiteral("later")}, now, 0, 10).size(), 1);
         QCOMPARE(epg.range(ids[2], now, now + 4 * 3600).size(), 1);
         QCOMPARE(epg.searchAny({QStringLiteral("fight")}, now, 0, 0, 0, 10).size(), 2);
+    }
+
+    void theTourWorksOutWhatToAsk()
+    {
+        const char *names[] = {"US | ESPN HD", "US | ESPN FHD", "US | ESPN 4K", "UK | BBC One", "DE | ZDF",
+                               "US - ABC EAST", "US - ABC WEST", "US - NBC 11 BAY AREA (KNTV) HD", "US | Lone West Channel", "Plain Channel"};
+        QVector<Channel> list;
+        for (const char *n : names) { Channel c; c.name = QString::fromUtf8(n); list.append(c); }
+        const SetupTourPlan::Analysis a = SetupTourPlan::analyse(list);
+        QCOMPARE(a.countries.first(), QStringLiteral("us"));
+        QCOMPARE(a.countryCount.value(QStringLiteral("us")), 7);
+        QCOMPARE(a.countryCount.value(QStringLiteral("uk")), 1);
+        QCOMPARE(a.region[9], QString());                              // says no country: never dropped by country
+        // Copies: the 4K one stays, the others are the duplicates; other channels aren't.
+        QVERIFY(a.duplicate[0] && a.duplicate[1] && !a.duplicate[2]);
+        QVERIFY(!a.duplicate[3] && !a.duplicate[4] && !a.duplicate[7]);
+        // East and West both in the list: a pair. A West alone isn't.
+        QCOMPARE(char(a.feed[5]), 'e');
+        QCOMPARE(char(a.feed[6]), 'w');
+        QCOMPARE(char(a.feed[8]), char(0));
+        // Local stations by the area's city; no area, no stations.
+        QCOMPARE(SetupTourPlan::localStations(list, QStringLiteral("Bay Area, CA")), QVector<int>{7});
+        QVERIFY(SetupTourPlan::localStations(list, QString()).isEmpty());
+        QVERIFY(SetupTourPlan::localStations(list, QStringLiteral("94103")).isEmpty());   // a ZIP code names no channel
+        // East or West from where the area is.
+        QCOMPARE(SetupTourPlan::feedFor(QStringLiteral("17101"), 0), QStringLiteral("east"));
+        QCOMPARE(SetupTourPlan::feedFor(QStringLiteral("94103"), 0), QStringLiteral("west"));
+        QCOMPARE(SetupTourPlan::feedFor(QStringLiteral("Midland, TX"), 0), QStringLiteral("east"));
+        QCOMPARE(SetupTourPlan::feedFor(QStringLiteral("Denver CO"), 0), QStringLiteral("west"));
+        QCOMPARE(SetupTourPlan::feedFor(QString(), -480), QStringLiteral("west"));
+        QCOMPARE(SetupTourPlan::feedFor(QString(), -300), QStringLiteral("east"));
+        QCOMPARE(SetupTourPlan::feedFor(QString(), 0), QString());                       // nothing says: no suggestion
+        QCOMPARE(SetupTourPlan::feedFor(QStringLiteral("Paris"), -480), QString());
+        QCOMPARE(SetupTourPlan::countryName(QStringLiteral("uk")), QStringLiteral("United Kingdom"));
+
+        // A very large playlist is looked through in moments (200,000 channels, a fifth of them copies).
+        QVector<Channel> big;
+        big.reserve(200000);
+        for (int i = 0; i < 200000; ++i) {
+            Channel c;
+            c.name = QStringLiteral("%1 | Channel %2 %3").arg(i % 3 ? "US" : "DE").arg(i / 5).arg(i % 5 == 0 ? "FHD" : "HD");
+            c.group = QStringLiteral("Group %1").arg(i % 40);
+            big.append(c);
+        }
+        QElapsedTimer clock;
+        clock.start();
+        const SetupTourPlan::Analysis b = SetupTourPlan::analyse(big);
+        qInfo() << "Tour: 200000 channels looked through in" << clock.elapsed() << "ms";
+        QVERIFY(clock.elapsed() < 10000);
+        QVERIFY(b.countryCount.value(QStringLiteral("us")) > 100000);
     }
 };
 

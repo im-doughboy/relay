@@ -11,7 +11,7 @@ Window {
     property bool showSetup: !Settings.hasSource && !Session.ready
     property string playbackError: ""
     // A dialog over everything has the keyboard (the PIN, the backup offer).
-    readonly property bool dialogOpen: pinDialog.opened || backupOffer.opened || reportOffer.opened || stillWatching.opened
+    readonly property bool dialogOpen: pinDialog.opened || setupTour.opened || backupOffer.opened || reportOffer.opened || stillWatching.opened
                                        || profileName.opened || profileContent.opened   // opened from Settings: its guard waits
                                        || profilePicker.opened || profileContent.opened || profileName.opened
     // The first playlist is in: once its channels have loaded, offer a backup.
@@ -24,7 +24,9 @@ Window {
     readonly property bool backupOfferDue: backupAfterSetup && Session.ready && !Playlists.busy && !showSetup && !dialogOpen
     onBackupOfferDueChanged: if (backupOfferDue) {
         backupAfterSetup = false
-        if (Settings.hasSource && !Backup.saved) backupOffer.open(false)
+        // The set-up tour first, so the backup has the tidied list.
+        if (Settings.hasSource && !Tour.done()) setupTour.open()
+        else if (Settings.hasSource && !Backup.saved) backupOffer.open(false)
     }
 
     width: 1280
@@ -1908,6 +1910,7 @@ Window {
         target: setupLoader.item
         function onCloseRequested() { win.showSetup = false; win.returnFocus() }
         function onBackupRequested() { backupOffer.open(Backup.reminderDue, true) }
+        function onTourRequested() { setupTour.open() }
         function onReportRequested() { reportOffer.open() }
         function onPinRequested(mode, reason, onOk) { pinDialog.open(mode, reason, onOk) }
         function onProfilesRequested() { profilePicker.open(true) }
@@ -1948,6 +1951,15 @@ Window {
     }
 
     // After the first playlist: make a backup (and once more a week later).
+    SetupTour {
+        id: setupTour
+        z: 49
+        onMessage: (text) => toast.show(text)
+        onFinished: {
+            win.restoreFocusAfterPin()
+            if (!Backup.saved) Qt.callLater(() => backupOffer.open(false))
+        }
+    }
     BackupOffer {
         id: backupOffer
         z: 49

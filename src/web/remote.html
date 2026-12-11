@@ -153,6 +153,33 @@
       <div class="error" id="rErr"></div>
       <button type="button" class="accent hidden" id="rGo">Restore and start again</button>
     </section>
+    <section class="card hidden" id="tour">
+      <h1>Tidy your channels</h1>
+      <p>Nothing changes until you tap Apply. Relay is waiting on the screen too: answer here or there.</p>
+      <div id="tBusy">Looking through your channels…</div>
+      <div id="tBody" class="hidden">
+        <h2>Countries to keep</h2>
+        <div id="tCountries"></div>
+        <h2>Your area</h2>
+        <p>Your city (like “Harrisburg, PA”) or ZIP code finds your local stations and tells East from West. It stays on the TV or computer.</p>
+        <div class="fields"><label>City or ZIP code<input class="field" id="tArea" autocapitalize="words" autocorrect="off" spellcheck="false"></label></div>
+        <p id="tLocal"></p>
+        <div id="tFeedBox" class="hidden">
+          <p id="tFeedText"></p>
+          <button type="button" id="tEast">Keep East</button>
+          <button type="button" id="tWest">Keep West</button>
+          <button type="button" id="tBoth">Keep both</button>
+        </div>
+        <h2>Duplicates</h2>
+        <p id="tDupText"></p>
+        <label id="tDupLabel"><input type="checkbox" id="tDup"> Hide the extra copies</label>
+        <p><b id="tSummary"></b></p>
+        <div class="error" id="tErr"></div>
+        <button type="button" class="accent" id="tApply">Apply</button>
+        <button type="button" id="tSkip">Skip</button>
+      </div>
+      <div id="tDone"></div>
+    </section>
     <section class="card hidden" id="backup">
       <h1>Download a backup</h1>
       <p>One file with your playlists (and their logins), favorites and settings, locked with a passphrase. Open it on another computer or TV to set it up in one step.</p>
@@ -454,6 +481,71 @@
     } catch (e) { $("rErr").textContent = "Can't reach Relay."; $("rGo").disabled = false; }
   });
 
+  // The set-up tour: the phone answers the questions Relay shows on its screen.
+  let tourText = "", tourBusy = false;
+  const tourHeaders = { "X-Relay-Token": token, "Content-Type": "application/json" };
+  function tourSend(answers) {
+    return fetch("/tour", { method: "POST", headers: { "X-Relay-Token": token, "Content-Type": "application/json" }, body: JSON.stringify(answers) })
+      .then(r => r.ok ? r.json() : null).then(d => { if (d) showTour(d); });
+  }
+  function showTour(d) {
+    const text = JSON.stringify(d);
+    if (text === tourText) return;
+    tourText = text;
+    $("tBusy").classList.toggle("hidden", !d.busy && d.ready);
+    $("tBody").classList.toggle("hidden", !d.ready);
+    if (!d.ready) return;
+    const box = $("tCountries");
+    box.textContent = "";
+    for (const c of d.countries) {
+      const row = document.createElement("label");
+      row.style.display = "block";
+      const cb = document.createElement("input");
+      cb.type = "checkbox"; cb.checked = c.keep;
+      cb.addEventListener("change", () => tourSend({ keep: { [c.code]: cb.checked } }));
+      row.append(cb, " " + c.name + " · " + c.count.toLocaleString() + " channels");
+      box.appendChild(row);
+    }
+    if (document.activeElement !== $("tArea")) $("tArea").value = d.area;
+    $("tLocal").textContent = !d.area ? "" : d.localCount > 0 ? "Found " + d.localCount + " local stations for " + d.area + "."
+                                           : "No channel in your playlist names that place. Local stations often carry the city or the call letters.";
+    $("tFeedBox").classList.toggle("hidden", d.feedPairs === 0);
+    $("tFeedText").textContent = d.feedPairs + " channels come in an East and a West feed." +
+        (d.suggestedFeed ? " For your area the " + d.suggestedFeed + " feed is the one on at your local time." : " Tell us your area and we'll suggest one.");
+    for (const [id, v] of [["tEast", "east"], ["tWest", "west"], ["tBoth", ""]]) $(id).classList.toggle("accent", d.feed === v);
+    $("tDupText").textContent = d.duplicateCount > 0 ? d.duplicateCount.toLocaleString() + " channels are another copy of one you have in a better quality. Relay keeps the best copy of each." : "No duplicates found.";
+    $("tDupLabel").classList.toggle("hidden", d.duplicateCount === 0);
+    $("tDup").checked = d.hideDuplicates;
+    $("tSummary").textContent = "In all, Apply hides " + d.willHide.toLocaleString() + " of your " + d.channelCount.toLocaleString() + " channels.";
+  }
+  async function loadTour() {
+    if (tourBusy) return;
+    tourBusy = true;
+    try { const r = await fetch("/tour", { headers: { "X-Relay-Token": token } }); if (r.ok) showTour(await r.json()); }
+    catch (e) {} finally { tourBusy = false; }
+  }
+  let areaTimer = 0;
+  $("tArea").addEventListener("input", () => { clearTimeout(areaTimer); areaTimer = setTimeout(() => tourSend({ area: $("tArea").value }), 500); });
+  $("tEast").addEventListener("click", () => tourSend({ feed: "east" }));
+  $("tWest").addEventListener("click", () => tourSend({ feed: "west" }));
+  $("tBoth").addEventListener("click", () => tourSend({ feed: "" }));
+  $("tDup").addEventListener("change", () => tourSend({ hideDuplicates: $("tDup").checked }));
+  $("tApply").addEventListener("click", async () => {
+    $("tApply").disabled = true;
+    try {
+      const r = await fetch("/tour/apply", { method: "POST", headers: { "X-Relay-Token": token } });
+      if (!r.ok) { $("tErr").textContent = await r.text(); $("tApply").disabled = false; return; }
+      const d = await r.json();
+      $("tBody").classList.add("hidden");
+      $("tDone").textContent = "✓ Hid " + d.hidden.toLocaleString() + " channels. They're listed in Relay's Settings if you want any back.";
+    } catch (e) { $("tErr").textContent = "Can't reach Relay."; $("tApply").disabled = false; }
+  });
+  $("tSkip").addEventListener("click", async () => {
+    try { await fetch("/tour/skip", { method: "POST", headers: { "X-Relay-Token": token } }); } catch (e) {}
+    $("tBody").classList.add("hidden");
+    $("tDone").textContent = "Skipped. Nothing was changed.";
+  });
+
   // Download a backup (Relay offers it after setup): the file is saved on the phone.
   $("bGo").addEventListener("click", async () => {
     $("bErr").textContent = "";
@@ -506,6 +598,9 @@
     // From Relay's Settings: another playlist, or a change to the one it names.
     const goal = (s && s.setupGoal) || "";
     $("pTitle").textContent = goal === "add" ? "Add a playlist to Relay" : goal && goal !== "restore" ? "Change \u201c" + goal + "\u201d" : "Add a provider";
+    const tourOn = !!(s && s.paired && s.offerTour);
+    if (tourOn || $("tDone").textContent === "") $("tour").classList.toggle("hidden", !tourOn);
+    if (tourOn) loadTour();
     const offer = !!(s && s.paired && s.offerBackup);
     if (offer || $("bDone").textContent === "") $("backup").classList.toggle("hidden", !offer);
     const on = !!(s && s.paired && s.setup);

@@ -15,6 +15,7 @@ class QTcpServer;
 class QTimer;
 class QTcpSocket;
 class RemoteInput;
+class SetupTour;
 
 // Phone as a remote (QML: Phone). When it's on, Relay serves a remote page on
 // the home network: http://<this computer>:8800. A phone pairs once with the
@@ -52,6 +53,8 @@ class PhoneRemote : public QObject
     // After setup: the phone page offers "Download a backup". Like setup, it
     // keeps the server running and setupUrl pairs a phone with a one-time key.
     Q_PROPERTY(bool offerBackup READ offerBackup WRITE setOfferBackup NOTIFY changed)
+    // The set-up tour is open on the screen: the phone's page can answer it too.
+    Q_PROPERTY(bool offerTour READ offerTour WRITE setOfferTour NOTIFY changed)
     // Report a problem: the phone page offers the report and the GitHub issue.
     // Like the backup, it keeps the server running with a one-time key.
     Q_PROPERTY(bool offerReport READ offerReport WRITE setOfferReport NOTIFY changed)
@@ -72,6 +75,9 @@ public:
     bool setup() const { return m_setup; }
     void setSetup(bool on);
     bool offerBackup() const { return m_offerBackup; }
+    bool offerTour() const { return m_offerTour; }
+    void setOfferTour(bool on);
+    void setTour(SetupTour *tour) { m_tour = tour; }
     void setOfferBackup(bool on);
     bool offerReport() const { return m_offerReport; }
     void setOfferReport(bool on);
@@ -140,7 +146,7 @@ private:
     int m_portTries = 0;
     void newCode();
     void newSetupKey();
-    bool keyed() const { return m_setup || m_offerBackup || m_offerReport; }   // a QR code can pair a phone
+    bool keyed() const { return m_setup || m_offerBackup || m_offerTour || m_offerReport; }   // a QR code can pair a phone
     bool wanted() const { return enabled() || keyed() || shareContinue(); }      // the server runs for any of them
     void startSharing();
     void announceShare();
@@ -154,6 +160,8 @@ private:
     void keyedChanged(bool was);
     bool m_setup = false;
     bool m_offerBackup = false;
+    bool m_offerTour = false;
+    SetupTour *m_tour = nullptr;
     bool m_offerReport = false;
     std::function<QByteArray(const QString &)> m_makeBackup;
     std::function<QByteArray()> m_makeReport;

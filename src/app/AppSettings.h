@@ -189,6 +189,11 @@ public:
     int guideRefreshHours() const;
     void setGuideRefreshHours(int v);
     int guideDaysAhead() const;
+    // The set-up tour: your area (kept on the device) and whether this playlist's tour is done.
+    QString tourArea() const;
+    void setTourArea(const QString &area);
+    bool tourDone() const;
+    void setTourDone(bool v);
     int guideAutoOffset() const;
     void setGuideAutoOffset(int minutes);
     bool guideZoneUndone() const;

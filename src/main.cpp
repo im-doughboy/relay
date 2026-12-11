@@ -1,5 +1,6 @@
 #include "app/AppSettings.h"
 #include "app/Backup.h"
+#include "app/SetupTour.h"
 #include "app/Activity.h"
 #include "app/SecretStore.h"
 #include "app/Fonts.h"
@@ -540,6 +541,9 @@ int main(int argc, char *argv[])
     auto *backup = new Backup(settings, library, dataDir, &app);
     backup->setHistory(history);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Backup", backup);
+    auto *tour = new SetupTour(channels, settings, &app);
+    phone->setTour(tour);
+    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Tour", tour);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Activity", new Activity(&app));
     phone->setBackupHandlers([backup](const QString &f) { return backup->describe(f); },
                              [backup](const QString &f, const QString &pass) { return backup->restoreFrom(f, pass); },

@@ -5,6 +5,11 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 0.9.0
 
+- **Set-up tour:** when a playlist's channels have loaded, Relay offers to tidy them, before it
+  offers a backup, so the backup has the tidied list. It asks which countries to keep, your area (a
+  city or ZIP code, kept on the device) to find your local stations and suggest the East or West
+  feed, and what to do about duplicates. Nothing changes until you choose **Apply**, and you can
+  answer on the screen or on your phone. Run it again any time from Settings, **Tidy my channels**.
 - **Event channels:** pay-per-view and sports-pass channels show their event instead of the provider's
   long label (for example "FLO 006 · Wrestling - Bishop Ryan Open (Mat 4)"), and "NO EVENT" channels
   say so. Each gets a guide entry at the event's time, and **Events by time** (the list you see in Search

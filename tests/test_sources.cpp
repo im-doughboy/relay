@@ -64,6 +64,7 @@ extern "C" {
 #include "cast/TsSegmenter.h"
 #include "vod/VodParser.h"
 #include "epg/EpgService.h"
+#include "app/SetupTour.h"
 #include "vod/VodParser.h"
 #include "sources/Catchup.h"
 #include "sources/CatchupService.h"
@@ -5235,6 +5236,25 @@ private slots:
         phone.setOfferBackup(false);
         QVERIFY(phone.setupUrl().isEmpty());
         QVERIFY(phone.running());                 // the phone remote is still on
+        // The set-up tour, the same way: answered from the phone only while it is open on the screen.
+        {
+            ChannelModel tourChannels;
+            AppSettings tourSettings;
+            SetupTour tour(&tourChannels, &tourSettings);
+            phone.setTour(&tour);
+            QCOMPARE(get("/tour", token).first, 409);                       // not open
+            phone.setOfferTour(true);
+            QVERIFY(!phone.setupUrl().isEmpty());
+            QVERIFY(get("/state", token).second.contains("\"offerTour\":true"));
+            QCOMPARE(get("/tour", {}).first, 403);                           // paired phones only
+            const auto t = get("/tour", token);
+            QCOMPARE(t.first, 200);
+            QVERIFY(t.second.contains("\"ready\":false") && t.second.contains("countries"));
+            phone.setOfferTour(false);
+            QCOMPARE(get("/tour", token).first, 409);
+            QVERIFY(phone.setupUrl().isEmpty());
+            phone.setTour(nullptr);
+        }
         // The problem report, the same way.
         phone.setReportMaker([] { return QByteArray("a report"); }, [] { return QStringLiteral("https://github.com/x/y/issues/new?body=z"); });
         QCOMPARE(get("/report.txt", token).first, 409);
