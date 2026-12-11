@@ -23,8 +23,8 @@ under **What's new** when it offers the update. Write it for the people using Re
 - **No freeze a minute after leaving Movies & series,** when Relay frees the memory its lists used,
   and big lists are put together faster.
 
-- **On the TV, Relay no longer freezes while it starts,** and opening Movies & series and the
-  guide stalls for less time from the second start on.
+- **On the TV, opening Movies & series stalls for less time** from the second start on: the TV
+  now keeps the graphics it prepared.
 
 - **Relay starts a little sooner:** Settings is now built after the first picture instead of before it.
 
