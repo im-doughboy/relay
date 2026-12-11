@@ -938,11 +938,20 @@ void ChannelModel::findProgrammesLater(const QString &tag, const QVariantMap &fi
 QVariantList ChannelModel::programmeMaps(const QVector<Programme> &found, int limit) const
 {
     QVariantList out;
-    // Guide channel -> first visible playlist channel using it.
+    // Guide channel -> first visible playlist channel using it, only for the
+    // guide channels found: asking all 19,000 whether they're locked held a
+    // TV's screen for a second.
+    QSet<QString> wanted;
+    for (const Programme &p : found) wanted.insert(p.channel);
+    if (wanted.isEmpty()) return out;
     QHash<QString, int> byEpg;
-    for (int i : m_members[AllGroup])
-        if (!m_all[i].epgId.isEmpty() && !byEpg.contains(EpgService::baseId(m_all[i].epgId)) && !(m_blocked && m_blocked(i)))
-            byEpg.insert(EpgService::baseId(m_all[i].epgId), i);
+    for (int i : m_members[AllGroup]) {
+        if (m_all[i].epgId.isEmpty()) continue;
+        const QString id = EpgService::baseId(m_all[i].epgId);
+        if (!wanted.contains(id) || byEpg.contains(id) || (m_blocked && m_blocked(i))) continue;
+        byEpg.insert(id, i);
+        if (byEpg.size() == wanted.size()) break;
+    }
 
     for (Programme p : found) {
         const auto it = byEpg.constFind(p.channel);
