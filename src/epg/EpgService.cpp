@@ -3,6 +3,7 @@
 #include "app/Servers.h"
 
 #include "EpgMatcher.h"
+#include "PublicGuides.h"
 #include "EpgStore.h"
 #include "XmltvParser.h"
 #include "app/AppSettings.h"
@@ -195,6 +196,27 @@ EpgService::Check EpgService::check(const QVector<Channel> &channels, const QStr
     if (c.current && !force) return c;
     c.wanted = wantedFor(channels);
     for (const QString &id : extraIds) c.wanted.tvgIds.insert(id.toLower());
+    // A public guide keeps only the channels of its own country.
+    QSet<QString> fills;
+    for (const QString &s : sources) {
+        const QString fc = PublicGuides::fillCountry(s);
+        if (!fc.isEmpty()) fills.insert(fc);
+    }
+    if (!fills.isEmpty()) {
+        QHash<QString, QVector<Channel>> byCountry;
+        Wanted locals;
+        for (const Channel &ch : channels) {
+            const QString fc = PublicGuides::countryOf(ch);
+            if (fills.contains(fc)) byCountry[fc].append(ch);
+            if (fc == QLatin1String("us") && fills.contains(QStringLiteral("usl"))) {
+                const QString cs = PublicGuides::callSign(ch.name);
+                if (!cs.isEmpty())
+                    for (const QString &n : PublicGuides::callSignNames(cs)) locals.names.insert(n);
+            }
+        }
+        for (auto it = byCountry.cbegin(); it != byCountry.cend(); ++it) c.fill.insert(it.key(), wantedFor(it.value()));
+        if (fills.contains(QStringLiteral("usl"))) c.fill.insert(QStringLiteral("usl"), locals);
+    }
     return c;
 }
 
@@ -211,6 +233,8 @@ void EpgService::refreshChecked(const QStringList &sources, bool force, const Ch
     cancel();
     m_importClock.start();
     m_pendingFingerprint = c.print;
+    m_fillOf.clear();
+    m_fillWanted = c.fill;
     m_lastError.clear();
     emit stateChanged();
     QHash<QString, QString> meta{
@@ -236,15 +260,19 @@ void EpgService::fetchNext(quint64 gen, const QStringList &sources, int index, Q
         startImport(files, wanted, meta);
         return;
     }
-    const QString source = sources[index];
+    const QString tagged = sources[index];
+    const QString fillFor = PublicGuides::fillCountry(tagged);
+    const QString source = PublicGuides::withoutTag(tagged);
     const QString which = sources.size() > 1 ? tr(" %1 of %2").arg(index + 1).arg(sources.size()) : QString();
     qInfo().noquote() << "Guide: updating from" << Log::redact(source);
 
     const QUrl qurl = QUrl::fromUserInput(source, QString(), QUrl::AssumeLocalFile);
     if (qurl.isLocalFile()) {
         const QString path = qurl.toLocalFile();
-        if (QFileInfo::exists(path)) files << path;
-        else problems << tr("Guide file not found: %1").arg(path);
+        if (QFileInfo::exists(path)) {
+            files << path;
+            if (!fillFor.isEmpty()) m_fillOf.insert(path, fillFor);
+        } else problems << tr("Guide file not found: %1").arg(path);
         fetchNext(gen, sources, index + 1, files, problems, wanted, meta);
         return;
     }
@@ -278,10 +306,13 @@ void EpgService::fetchNext(quint64 gen, const QStringList &sources, int index, Q
             setState(true, tr("Downloading guide%1… %2 MB").arg(which).arg(got / 1048576.0, 0, 'f', 1));
     });
     connect(reply, &QNetworkReply::finished, this,
-            [this, reply, gen, download, sources, index, files, problems, wanted, meta]() mutable {
+            [this, reply, gen, download, sources, index, files, problems, wanted, meta, fillFor]() mutable {
         reply->deleteLater();
         if (gen != m_generation) return;
-        if (reply->error() != QNetworkReply::NoError) {
+        if (reply->error() != QNetworkReply::NoError && !fillFor.isEmpty()) {
+            // A public guide that's gone just isn't used; the provider's guide still is.
+            qWarning().noquote() << "Guide: a public guide for" << fillFor << "isn't available";
+        } else if (reply->error() != QNetworkReply::NoError) {
             const int http = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
             problems << (http >= 400 ? tr("Guide download failed (HTTP %1).").arg(http)
                                      : tr("Guide download failed: %1").arg(reply->errorString()));
@@ -291,6 +322,7 @@ void EpgService::fetchNext(quint64 gen, const QStringList &sources, int index, Q
             qInfo().noquote() << QStringLiteral("Guide: downloaded %1 MB")
                                      .arg(download->size() / 1048576.0, 0, 'f', 1);
             files << download->fileName();
+            if (!fillFor.isEmpty()) m_fillOf.insert(download->fileName(), fillFor);
             download->close();   // the file stays until m_downloads is cleared; lets the importer open it on Windows
         }
         fetchNext(gen, sources, index + 1, files, problems, wanted, meta);
@@ -315,8 +347,10 @@ void EpgService::startImport(const QStringList &files, const Wanted &wanted,
 
     const QString db = m_dbPath;
     const qint64 keepFuture = m_keepFuture;
-    QtConcurrent::run([files, db, wanted, meta, keepFuture, cancelled, progress] {
-        return runImport(files, db, wanted, meta, keepFuture, cancelled, progress);
+    const QHash<QString, QString> fillOf = m_fillOf;
+    const QHash<QString, Wanted> fillWanted = m_fillWanted;
+    QtConcurrent::run([files, db, wanted, meta, fillOf, fillWanted, keepFuture, cancelled, progress] {
+        return runImport(files, db, wanted, meta, fillOf, fillWanted, keepFuture, cancelled, progress);
     }).then(this, [this, gen](ImportResult r) {
         if (gen != m_generation) return;
         m_downloads.clear();
@@ -344,6 +378,8 @@ void EpgService::finish(const ImportResult &r)
 EpgService::ImportResult EpgService::runImport(const QStringList &files, const QString &databasePath,
                                                const Wanted &wanted,
                                                const QHash<QString, QString> &metaIn,
+                                               const QHash<QString, QString> &fillOf,
+                                               const QHash<QString, Wanted> &fillWanted,
                                                qint64 keepFuture,
                                                std::shared_ptr<std::atomic_bool> cancelled,
                                                const std::function<void(int)> &progress)
@@ -362,6 +398,7 @@ EpgService::ImportResult EpgService::runImport(const QStringList &files, const Q
     const qint64 keepTo = now + keepFuture;
     QHash<QString, int> kept;   // guide channel id -> the file its programmes come from
     QSet<QString> declared;     // every <channel> id seen in the current file
+    QSet<QString> ownNames;     // what the provider's guides already cover (names and ids)
     qint64 totalBytes = 0, doneBytes = 0;
     for (const QString &f : files) totalBytes += QFileInfo(f).size();
     totalBytes = qMax<qint64>(1, totalBytes);
@@ -376,25 +413,44 @@ EpgService::ImportResult EpgService::runImport(const QStringList &files, const Q
             continue;
         }
         declared.clear();
+        // A public guide fills in only the channels of its country that the
+        // provider's guides leave out; it never replaces or joins one they have.
+        const QString fillFor = fillOf.value(files[fileIndex]);
+        const bool isFill = !fillFor.isEmpty();
+        const Wanted &fileWanted = isFill ? fillWanted.value(fillFor) : wanted;
+        int fSeen = 0, fWanted = 0, fCovered = 0;
         XmltvParser parser;
         parser.onChannel = [&](const EpgChannel &c) {
+            ++fSeen;
             declared.insert(c.id);
             store.addListed(c.id, c.names.value(0));
             QStringList norms;
-            bool want = wanted.tvgIds.contains(c.id.toLower());
+            bool want = fileWanted.tvgIds.contains(c.id.toLower());
             for (const QString &name : c.names) {
                 const QString n = EpgMatcher::normalize(name);
                 norms << n;
-                if (wanted.names.contains(n)) want = true;
+                if (fileWanted.names.contains(n)) want = true;
             }
             const QString idNorm = EpgMatcher::normalize(c.id);
-            if (!want && wanted.names.contains(idNorm)) want = true;
+            if (!want && fileWanted.names.contains(idNorm)) want = true;
             norms << idNorm;
-            if (want && !kept.contains(c.id)) {     // an earlier file's channel wins
+            if (!want || kept.contains(c.id)) return;   // an earlier file's channel wins
+            ++fWanted;
+            norms.removeDuplicates();
+            if (isFill) {
+                bool covered = ownNames.contains(c.id.toLower());
+                for (const QString &n : norms) covered = covered || ownNames.contains(n);
+                if (covered) { ++fCovered; return; }
                 kept.insert(c.id, fileIndex);
-                norms.removeDuplicates();
-                store.addChannel(c, norms);
+                QStringList keyed;
+                for (const QString &n : norms) if (!n.isEmpty()) keyed << PublicGuides::nameKey(fillFor, n);
+                store.addChannel(c, keyed);
+                return;
             }
+            kept.insert(c.id, fileIndex);
+            ownNames.insert(c.id.toLower());
+            for (const QString &n : norms) if (!n.isEmpty()) ownNames.insert(n);
+            store.addChannel(c, norms);
         };
         parser.onProgramme = [&](const Programme &p) {
             const auto it = kept.constFind(p.channel);
@@ -403,8 +459,10 @@ EpgService::ImportResult EpgService::runImport(const QStringList &files, const Q
                 // a playlist tvg-id points at it.
                 if (declared.contains(p.channel) || !wanted.tvgIds.contains(p.channel.toLower()))
                     return;
+                if (isFill) return;                 // a fill keeps only the channels it declares
                 declared.insert(p.channel);
                 kept.insert(p.channel, fileIndex);
+                ownNames.insert(p.channel.toLower());
                 EpgChannel c;
                 c.id = p.channel;
                 store.addChannel(c, {});
@@ -414,6 +472,7 @@ EpgService::ImportResult EpgService::runImport(const QStringList &files, const Q
             }
             const qint64 end = p.stop > 0 ? p.stop : p.start + 6 * 3600;
             if (end < keepFrom || p.start > keepTo) return;
+            if (isFill && p.start > now + 3 * 24 * 3600) return;   // a fill only needs the next few days
             store.addProgramme(p);
             ++result.programmes;
         };
@@ -432,6 +491,9 @@ EpgService::ImportResult EpgService::runImport(const QStringList &files, const Q
                 progress(percent);
             }
         }
+        if (isFill)
+            qInfo().noquote() << QStringLiteral("Guide: public guide %1: %2 channels, %3 wanted (%4 already covered), %5 names asked for")
+                                     .arg(fillFor).arg(fSeen).arg(fWanted).arg(fCovered).arg(fileWanted.names.size());
         doneBytes += in.size();
         if (!parser.finish() || !parser.errorString().isEmpty()) problems << parser.errorString();
         parsedProgrammes += parser.programmeCount();
@@ -527,6 +589,7 @@ QVector<QString> EpgService::match(const EpgStore &store, const QVector<Channel>
     QVector<QString> ids(channels.size());
     const QHash<QString, QString> byId = store.channelIdsByLowercase();
     const QHash<QString, QString> byName = store.channelIdsByName();
+    const bool anyFill = store.meta(QStringLiteral("url")).contains(QLatin1String("#relay-fill-"));
     for (int i = 0; i < channels.size(); ++i) {
         const Channel &c = channels[i];
         QString id;
@@ -536,6 +599,19 @@ QVector<QString> EpgService::match(const EpgStore &store, const QVector<Channel>
         if (id.isEmpty() && !c.tvgId.isEmpty()) id = byId.value(c.tvgId.toLower());
         if (id.isEmpty()) id = byName.value(EpgMatcher::normalize(c.name));
         if (id.isEmpty() && !c.tvgId.isEmpty()) id = byName.value(EpgMatcher::normalize(c.tvgId));
+        if (id.isEmpty() && anyFill) {
+            // A public guide's channel, and only one of the channel's own country.
+            const QString country = PublicGuides::countryOf(c);
+            if (!country.isEmpty()) id = byName.value(PublicGuides::nameKey(country, EpgMatcher::normalize(c.name)));
+            if (id.isEmpty() && country == QLatin1String("us")) {
+                const QString cs = PublicGuides::callSign(c.name);
+                if (!cs.isEmpty())
+                    for (const QString &n : PublicGuides::callSignNames(cs)) {
+                        id = byName.value(PublicGuides::nameKey(QStringLiteral("usl"), n));
+                        if (!id.isEmpty()) break;
+                    }
+            }
+        }
         ids[i] = withOffset(id, offsets.contains(i) ? offsets.value(i) : c.tvgShiftMinutes);
     }
     return ids;

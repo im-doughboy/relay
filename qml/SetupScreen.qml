@@ -932,6 +932,15 @@ FocusScope {
                 value: Settings.guideDaysAhead
                 onChosen: (v) => Settings.guideDaysAhead = v
             }
+            ActionButton {
+                visible: Session.ready
+                text: Settings.guidePublicFill ? qsTr("Fill channels without a guide from free public guides: on")
+                                               : qsTr("Fill channels without a guide from free public guides: off")
+                onClicked: {
+                    Settings.guidePublicFill = !Settings.guidePublicFill
+                    if (Settings.guidePublicFill) Session.fillGuideGaps()
+                }
+            }
             Column {
                 visible: Session.ready
                 width: card.width

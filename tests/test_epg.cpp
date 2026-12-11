@@ -1,6 +1,7 @@
 #include "epg/EpgMatcher.h"
 #include "epg/EpgService.h"
 #include "epg/EpgStore.h"
+#include "epg/PublicGuides.h"
 #include "epg/XmltvParser.h"
 
 #include <QDateTime>
@@ -369,6 +370,107 @@ private slots:
         epg.refresh(playlist, {c}, true);
         QTRY_COMPARE_WITH_TIMEOUT(updated.count(), before + 1, 10000);
         QCOMPARE(epg.programmeCount(), 1);
+    }
+
+    void countryIsReadFromTheIdTheNameOrTheGroup()
+    {
+        auto country = [](const char *tvgId, const char *name, const char *group) {
+            Channel c;
+            c.tvgId = QString::fromLatin1(tvgId);
+            c.name = QString::fromUtf8(name);
+            c.group = QString::fromUtf8(group);
+            return PublicGuides::countryOf(c);
+        };
+        QCOMPARE(country("ABC.us", "ABC", ""), QStringLiteral("us"));
+        QCOMPARE(country("ABC.us2", "ABC", ""), QStringLiteral("us"));
+        QCOMPARE(country("ABC.us@East", "ABC", ""), QStringLiteral("us"));
+        QCOMPARE(country("BBCOne.uk", "BBC One", ""), QStringLiteral("uk"));
+        QCOMPARE(country("", "UK | BBC One", ""), QStringLiteral("uk"));
+        QCOMPARE(country("", "[DE] ZDF", ""), QStringLiteral("de"));
+        QCOMPARE(country("", "GB: ITV", ""), QStringLiteral("uk"));      // GB is the UK
+        QCOMPARE(country("", "ESPN", "US"), QStringLiteral("us"));
+        QCOMPARE(country("", "ESPN", "US: Sports"), QStringLiteral("us"));
+        // Not a country: no guess.
+        QCOMPARE(country("", "ESPN", "Sports"), QString());
+        QCOMPARE(country("", "Mystery", ""), QString());
+        QCOMPARE(country("channel.xx", "Mystery", ""), QString());
+        QCOMPARE(country("abc.com", "ABC", ""), QString());
+        QCOMPARE(country("", "TV: Something", ""), QString());           // TV is no country
+        // A source carries its country and loses it again for the download.
+        const QString src = PublicGuides::sourceFor(QStringLiteral("us"));
+        QVERIFY(src.startsWith(QStringLiteral("https://")));
+        QCOMPARE(PublicGuides::fillCountry(src), QStringLiteral("us"));
+        QVERIFY(!PublicGuides::withoutTag(src).contains(QLatin1Char('#')));
+        QCOMPARE(PublicGuides::fillCountry(QStringLiteral("https://example.com/guide.xml")), QString());
+        QCOMPARE(PublicGuides::sourceFor(QStringLiteral("xx")), QString());
+    }
+
+    void publicGuidesFillOnlyWhatTheProviderLacks()
+    {
+        QTemporaryDir dir;
+        const qint64 now = QDateTime::currentSecsSinceEpoch();
+        const qint64 base = now - now % 3600;
+        auto prog = [](const char *ch, qint64 start, const char *title) {
+            return QStringLiteral("<programme channel=\"%1\" start=\"%2 +0000\" stop=\"%3 +0000\"><title>%4</title></programme>\n")
+                .arg(QLatin1String(ch), QDateTime::fromSecsSinceEpoch(start).toUTC().toString(QStringLiteral("yyyyMMddHHmmss")),
+                     QDateTime::fromSecsSinceEpoch(start + 3600).toUTC().toString(QStringLiteral("yyyyMMddHHmmss")),
+                     QLatin1String(title));
+        };
+        auto write = [&](const QString &name, const QString &body) {
+            QFile f(dir.filePath(name));
+            if (f.open(QIODevice::WriteOnly)) f.write(("<?xml version=\"1.0\"?><tv>" + body + "</tv>").toUtf8());
+            return f.fileName();
+        };
+        const QString provider = write(QStringLiteral("provider.xml"),
+            QStringLiteral("<channel id=\"news\"><display-name>News</display-name></channel>")
+            + prog("news", base, "Provider News"));
+        const QString fill = write(QStringLiteral("us.xml"),
+            QStringLiteral("<channel id=\"news.us\"><display-name>News</display-name></channel>"
+                           "<channel id=\"weather.us\"><display-name>Weather</display-name></channel>"
+                           "<channel id=\"sky.us\"><display-name>Sky Sports</display-name></channel>")
+            + prog("news.us", base, "Fill News") + prog("weather.us", base, "Fill Weather") + prog("sky.us", base, "Fill Sky"));
+
+        const QString locals = write(QStringLiteral("usl.xml"),
+            QStringLiteral("<channel id=\"KNTV-DT.usl\"><display-name>KNTV-DT</display-name></channel>"
+                           "<channel id=\"KMID-DT.usl\"><display-name>KMID-DT</display-name></channel>")
+            + prog("KNTV-DT.usl", base, "Local Evening News") + prog("KMID-DT.usl", base, "Other Town News"));
+        QVector<Channel> playlist(7);
+        playlist[5].name = QStringLiteral("US - NBC 11 BAY AREA (KNTV) FHD");   // a local station, by call sign
+        playlist[6].name = QStringLiteral("UK - NBC 11 BAY AREA (KNTV) FHD");   // not a US channel: no US call sign
+        playlist[0].name = QStringLiteral("US: News");            // the provider has it: the provider's stays
+        playlist[1].name = QStringLiteral("US: Weather");         // nobody has it: the US guide fills it
+        playlist[2].name = QStringLiteral("UK: Weather");         // same name, other country: not filled
+        playlist[3].name = QStringLiteral("Mystery");             // no country: not filled
+        playlist[4].name = QStringLiteral("Sky Sports");          // a name, but no country to agree with
+        for (Channel &c : playlist) c.tvgId.clear();
+
+        EpgService epg(dir.filePath(QStringLiteral("guide.sqlite")));
+        QSignalSpy updated(&epg, &EpgService::guideUpdated);
+        const QString fillSource = QUrl::fromLocalFile(fill).toString() + QStringLiteral("#relay-fill-us");
+        const QString localsSource = QUrl::fromLocalFile(locals).toString() + QStringLiteral("#relay-fill-usl");
+        epg.refresh(playlist, {provider, fillSource, localsSource}, true);
+        QTRY_COMPARE_WITH_TIMEOUT(updated.count(), 1, 10000);
+        QCOMPARE(epg.programmeCount(), 3);                        // Provider News, Fill Weather, Local Evening News
+        const QVector<QString> ids = epg.resolve(playlist);
+        QCOMPARE(ids[0], QStringLiteral("news"));
+        QCOMPARE(ids[1], QStringLiteral("weather.us"));
+        QCOMPARE(ids[2], QString());
+        QCOMPARE(ids[3], QString());
+        QCOMPARE(ids[4], QString());
+        QCOMPARE(ids[5], QStringLiteral("KNTV-DT.usl"));
+        QCOMPARE(ids[6], QString());
+        QCOMPARE(epg.nowNext(ids[1]).now.title, QStringLiteral("Fill Weather"));
+
+        // A fill that can't be fetched leaves the provider's guide as it was.
+        QSignalSpy failed(&epg, &EpgService::importFailed);
+        const QString gone = QUrl::fromLocalFile(dir.filePath(QStringLiteral("missing.xml"))).toString() + QStringLiteral("#relay-fill-us");
+        epg.refresh(playlist, {provider, gone}, true);
+        QTRY_COMPARE_WITH_TIMEOUT(updated.count(), 2, 10000);
+        QCOMPARE(failed.count(), 0);
+        QCOMPARE(epg.programmeCount(), 1);
+        QCOMPARE(epg.resolve(playlist)[1], QString());
+        QCOMPARE(PublicGuides::callSign(QStringLiteral("US - ABC 02 MIDLAND TX (KMID) HD")), QStringLiteral("KMID"));
+        QCOMPARE(PublicGuides::callSign(QStringLiteral("US - ESPN+ 327 : SIENA @ UALBANY")), QString());
     }
 };
 

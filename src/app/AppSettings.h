@@ -50,6 +50,8 @@ class AppSettings : public QObject
     // only when Relay starts) and how many days of listings to keep ahead.
     Q_PROPERTY(int guideRefreshHours READ guideRefreshHours WRITE setGuideRefreshHours NOTIFY optionsChanged)
     Q_PROPERTY(int guideDaysAhead READ guideDaysAhead WRITE setGuideDaysAhead NOTIFY optionsChanged)
+    // Channels the provider's guide misses are filled in from free public guides, country by country.
+    Q_PROPERTY(bool guidePublicFill READ guidePublicFill WRITE setGuidePublicFill NOTIFY optionsChanged)
     Q_PROPERTY(int playlistRefreshHours READ playlistRefreshHours WRITE setPlaylistRefreshHours NOTIFY optionsChanged)
     // Interface size in percent (read before the window is made: needs a restart).
     Q_PROPERTY(int uiScale READ uiScale WRITE setUiScale NOTIFY optionsChanged)
@@ -183,6 +185,11 @@ public:
     int guideRefreshHours() const;
     void setGuideRefreshHours(int v);
     int guideDaysAhead() const;
+    bool guidePublicFill() const;
+    void setGuidePublicFill(bool v);
+    // The countries whose public guides this playlist downloads (worked out from its channels).
+    QStringList guideFillCountries() const;
+    void setGuideFillCountries(const QStringList &countries);
     void setGuideDaysAhead(int v);
     int playlistRefreshHours() const;
     int uiScale() const;

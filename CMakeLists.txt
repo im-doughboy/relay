@@ -112,6 +112,7 @@ add_library(relay_core STATIC
     src/epg/Programme.h
     src/epg/XmltvParser.h          src/epg/XmltvParser.cpp
     src/epg/EpgMatcher.h           src/epg/EpgMatcher.cpp
+    src/epg/PublicGuides.h         src/epg/PublicGuides.cpp
     src/epg/EpgStore.h             src/epg/EpgStore.cpp
     src/epg/EpgService.h           src/epg/EpgService.cpp
     src/vod/VodParser.h            src/vod/VodParser.cpp

@@ -72,6 +72,7 @@ public:
     // {server, user, pass, output}, or {} when it isn't one.
     Q_INVOKABLE QVariantMap splitXtreamLink(const QString &text) const;
     Q_INVOKABLE void refreshGuide();   // re-download the guide now
+    Q_INVOKABLE void fillGuideGaps();  // public guides were switched on: pick their countries
     // Automatic playlist refresh: true when the playlist was loaded longer
     // ago than the setting allows; reloadQuietly() then re-downloads it
     // without interrupting what's playing (and without error screens).
@@ -100,6 +101,8 @@ private:
     void onFailed(const QString &message);
     void setError(const QString &e);
     void applyGuideMapping();
+    void noteUnmatched(const QVector<QString> &ids);
+    QVector<QString> m_lastGuideIds;   // the guide channel each channel matched at the last mapping
     QStringList guideUrls() const;
     QSet<QString> chosenGuideIds() const;
     void refreshGuideIfNeeded(bool force);

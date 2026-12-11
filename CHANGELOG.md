@@ -3,6 +3,13 @@
 Each version's section here becomes the text of its release on GitHub, and Relay shows it
 under **What's new** when it offers the update. Write it for the people using Relay.
 
+## 0.9.0
+
+- **Fill channels without a guide from free public guides:** a new switch in Settings → Guide. Relay
+  downloads the small public guide for each country whose channels your provider's guide misses, and
+  fills in only those channels; your provider's listings are never replaced. US local stations are
+  found by the call sign in their name. It is off until you turn it on.
+
 ## 0.8.1
 
 - **Recordings keeps the tabs at the top:** Search and For you stay there, and from a TV remote or

@@ -134,6 +134,7 @@ private:
     };
     static ImportResult runImport(const QStringList &files, const QString &databasePath,
                                   const Wanted &wanted, const QHash<QString, QString> &meta,
+                                  const QHash<QString, QString> &fillOf, const QHash<QString, Wanted> &fillWanted,
                                   qint64 keepFuture,
                                   std::shared_ptr<std::atomic_bool> cancelled,
                                   const std::function<void(int)> &progress);
@@ -144,6 +145,7 @@ private:
         QString print;
         bool current = false;
         Wanted wanted;
+        QHash<QString, Wanted> fill;   // country -> what its public guide keeps
     };
     static Check check(const QVector<Channel> &channels, const QStringList &sources, const QSet<QString> &extraIds,
                        const QString &storedPrint, bool recent, bool force);
@@ -171,6 +173,8 @@ private:
     quint64 m_checkTicket = 0;              // the latest refresh()
     QList<QFuture<void>> m_matching;        // running ones, waited for before the database module goes
     QString m_pendingFingerprint;
+    QHash<QString, QString> m_fillOf;        // downloaded file -> the country it fills in
+    QHash<QString, Wanted> m_fillWanted;     // country -> the channels it may fill
     QElapsedTimer m_importClock;
 
     bool m_busy = false;

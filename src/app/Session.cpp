@@ -5,6 +5,7 @@
 #include "app/UserLibrary.h"
 #include "record/ScheduleService.h"
 #include "epg/EpgService.h"
+#include "epg/PublicGuides.h"
 #include "models/ChannelModel.h"
 #include "models/Parallel.h"
 #include "player/PlayerController.h"
@@ -194,6 +195,12 @@ QStringList Session::guideUrls() const
     if (urls.isEmpty() || m_settings->guideKeepOwn())
         for (const QString &u : AppSettings::splitAddresses(m_playlistGuideUrl))
             if (!urls.contains(u)) urls << u;
+    // Free public guides for the countries whose channels the provider's guide misses.
+    if (m_settings->guidePublicFill())
+        for (const QString &country : m_settings->guideFillCountries()) {
+            const QString s = PublicGuides::sourceFor(country);
+            if (!s.isEmpty() && !urls.contains(s)) urls << s;
+        }
     return urls;
 }
 
@@ -225,8 +232,48 @@ void Session::applyGuideMapping()
                                                   [](const QString &id) { return !id.isEmpty(); }));
             qInfo().noquote() << QStringLiteral("Guide: matched %1 of %2 channels")
                                      .arg(matched).arg(ids.size());
+            m_lastGuideIds = ids;
+            noteUnmatched(ids);
         }
     });
+}
+
+// Which countries the channels without a guide belong to (counts only in the log), and,
+// when public guides are on, the ones worth downloading. A country once chosen stays: its
+// channels are matched now, so they no longer count as missing.
+void Session::noteUnmatched(const QVector<QString> &ids)
+{
+    const QVector<Channel> &channels = m_channels->originalChannels();
+    QVector<bool> missing(channels.size());
+    QHash<QString, int> byCountry;
+    int none = 0, total = 0;
+    for (int i = 0; i < channels.size() && i < ids.size(); ++i) {
+        if (!ids[i].isEmpty()) continue;
+        missing[i] = true;
+        ++total;
+        const QString c = PublicGuides::countryOf(channels[i]);
+        if (c.isEmpty()) ++none; else ++byCountry[c];
+    }
+    QStringList shown;
+    for (auto it = byCountry.cbegin(); it != byCountry.cend(); ++it)
+        if (it.value() >= 25) shown << QStringLiteral("%1 %2").arg(it.key()).arg(it.value());
+    qInfo().noquote() << QStringLiteral("Guide: %1 channels without one (no country %2; %3)")
+                             .arg(total).arg(none).arg(shown.join(QStringLiteral(", ")));
+    if (!m_settings->guidePublicFill()) return;
+    QStringList chosen = m_settings->guideFillCountries();
+    bool added = false;
+    for (const QString &c : PublicGuides::countriesToFill(channels, missing))
+        if (!chosen.contains(c)) { chosen << c; added = true; }
+    if (!added) return;
+    chosen.sort();
+    m_settings->setGuideFillCountries(chosen);
+    refreshGuideIfNeeded(false);
+}
+
+// Public guides were just switched on: choose their countries now, from the last mapping.
+void Session::fillGuideGaps()
+{
+    if (m_ready && !m_lastGuideIds.isEmpty()) noteUnmatched(m_lastGuideIds);
 }
 
 void Session::refreshGuide()

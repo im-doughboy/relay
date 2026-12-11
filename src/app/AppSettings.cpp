@@ -446,6 +446,17 @@ RELAY_OPTION(bool, nightMode, setNightMode, "player/nightMode", false, toBool, v
 RELAY_OPTION(int, stillWatchingMinutes, setStillWatchingMinutes, "player/stillWatchingMinutes", 5, toInt, qBound(1, v, 30))
 RELAY_OPTION(int, guideRefreshHours, setGuideRefreshHours, "guide/refreshHours", 12, toInt, qBound(1, v, 168))
 RELAY_OPTION(int, guideDaysAhead, setGuideDaysAhead, "guide/daysAhead", 8, toInt, qBound(1, v, 14))
+RELAY_OPTION(bool, guidePublicFill, setGuidePublicFill, "guide/publicFill", false, toBool, v)
+
+QStringList AppSettings::guideFillCountries() const
+{
+    return m_active.isEmpty() ? QStringList() : m_s.value(key("guideFillCountries")).toStringList();
+}
+void AppSettings::setGuideFillCountries(const QStringList &countries)
+{
+    if (m_active.isEmpty() || countries == guideFillCountries()) return;
+    m_s.setValue(key("guideFillCountries"), countries);
+}
 RELAY_OPTION(int, playlistRefreshHours, setPlaylistRefreshHours, "playlists/refreshHours", 24, toInt, qBound(0, v, 168))
 RELAY_OPTION(int, uiScale, setUiScale, "ui/scale", 100, toInt, qBound(75, v, 200))
 RELAY_OPTION(OptString, externalPlayer, setExternalPlayer, "player/external", QString(), toString,
