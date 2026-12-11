@@ -92,8 +92,8 @@ QString expand(const QString &tmpl, qint64 start, qint64 stop, qint64 now)
 
 bool supported(const Channel &c, const Account &account)
 {
-    const QString t = c.catchupType.toLower();
     if (c.catchupDays <= 0) return false;
+    const QString t = c.catchupType.toLower();
     if (t == QLatin1String("portal")) return c.url.startsWith(QLatin1String("portal://"));
     if (t == QLatin1String("xc")) return account.valid() && !streamIdFromUrl(c.url).isEmpty();
     if (t == QLatin1String("default") || t == QLatin1String("append"))

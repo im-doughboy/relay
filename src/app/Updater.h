@@ -2,6 +2,7 @@
 
 #include <QObject>
 #include <QPointer>
+#include <QSettings>
 #include <QTimer>
 #include <QVariantMap>
 
@@ -76,6 +77,7 @@ signals:
     void downloaded(const QString &path);   // checked, about to be installed
 
 private:
+    mutable QSettings m_stored;   // for reading (a new one each time rewrites the file)
     QString token() const;
     void setState(const QString &state, const QString &status = QString());
     void download(const QUrl &url, bool withToken, int redirects);

@@ -243,11 +243,14 @@ private:
     QVector<QString> m_foldedSearch;         // fold(name + playlist name): search finds either
     QVector<QString> m_readyFold;   // the playlist names, folded ahead (may be empty)
     QVector<QString> m_cleaned;              // tidied name per channel (display unless renamed)
+    QVector<QString> m_cleanedFold;          // those folded, when tidied in the background
     bool m_cleanNames = true;
     std::shared_ptr<const LogoIndex> m_logoIndex;
     QVector<QString> m_filledLogo;           // found logo per channel ("" = none), when the index is on
     QFutureWatcher<QVector<QString>> *m_logoWatch = nullptr;
-    QFutureWatcher<QVector<QString>> *m_cleaning = nullptr;
+    // Tidied names, and the same folded for sorting and search.
+    struct Tidied { QVector<QString> names, folded; };
+    QFutureWatcher<Tidied> *m_cleaning = nullptr;
     QStringList m_nameRules;
     QVector<QString> m_keys;                 // channelKey per global index
     QHash<QString, int> m_firstByKey;        // key -> first global index

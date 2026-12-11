@@ -54,12 +54,11 @@ QVariantList Subscriptions::due() const
 {
     QVariantList out;
     const QDate today = QDate::currentDate();
-    const QSettings s;
     for (const QString &id : m_settings->playlistIds()) {
         const auto it = m_known.constFind(id);
         int days = 0;
         if (it == m_known.constEnd() || !dueOn(*it, today, &days)) continue;
-        if (s.value(dismissedKey(id)).toDate() == today) continue;
+        if (m_stored.value(dismissedKey(id)).toDate() == today) continue;
         out.append(QVariantMap{{QStringLiteral("playlistId"), id}, {QStringLiteral("name"), m_settings->playlistName(id)},
                                {QStringLiteral("until"), it->until.isValid() ? QLocale().toString(it->until, QLocale::LongFormat) : QString()},
                                {QStringLiteral("days"), days}});

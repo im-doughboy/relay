@@ -316,8 +316,9 @@ VodService::VodService(UserLibrary *library, const QString &cacheDir, QObject *p
       m_net(new QNetworkAccessManager(this)), m_items(new VodModel(this)),
       m_tmdb(new TmdbClient(cacheDir, this))
 {
-    setWatchedAt(QSettings().value(QStringLiteral("vod/watchedAt"), 90).toInt());
-    m_skipMode = qBound(0, QSettings().value(QStringLiteral("vod/skipMode"), 0).toInt(), 2);
+    const QSettings stored;   // one: each new one reads the settings file again
+    setWatchedAt(stored.value(QStringLiteral("vod/watchedAt"), 90).toInt());
+    m_skipMode = qBound(0, stored.value(QStringLiteral("vod/skipMode"), 0).toInt(), 2);
     m_items->setLibrary(library);
     connect(m_tmdb, &TmdbClient::keyRejected, this, &VodService::tmdbKeyRejected);
 #ifdef RELAY_WEBOS
@@ -327,7 +328,7 @@ VodService::VodService(UserLibrary *library, const QString &cacheDir, QObject *p
 #else
     const bool combineByDefault = true;
 #endif
-    m_combine = QSettings().value(QStringLiteral("vod/combine"), combineByDefault).toBool();
+    m_combine = stored.value(QStringLiteral("vod/combine"), combineByDefault).toBool();
     // Other playlists' catalogues arrive one by one: merged once they settle.
     m_mergeTimer = new QTimer(this);
     m_mergeTimer->setSingleShot(true);
@@ -2628,13 +2629,17 @@ void VodService::requestDetails(const QString &kind, const QString &id)
             emit detailsFailed(kind, id, tr("Couldn't load the episodes: %1").arg(reply->errorString()));
             return;
         }
-        const QVariantMap d = VodParser::parseSeriesInfo(reply->readAll(), m_creds, item);
-        if (d.value(QStringLiteral("episodes")).toList().isEmpty()) {
-            emit detailsFailed(kind, id, tr("The server has no episodes listed for this series."));
-            return;
-        }
-        m_seriesDetails.insert(id, d);
-        publish(decorate(d, kind, item));
+        // Hundreds of episodes are read away from the screen.
+        QtConcurrent::run([body = reply->readAll(), creds = m_creds, item] { return VodParser::parseSeriesInfo(body, creds, item); })
+            .then(this, [this, gen, item, kind, id](const QVariantMap &d) {
+                if (gen != m_generation) return;
+                if (d.value(QStringLiteral("episodes")).toList().isEmpty()) {
+                    emit detailsFailed(kind, id, tr("The server has no episodes listed for this series."));
+                    return;
+                }
+                m_seriesDetails.insert(id, d);
+                publish(decorate(d, kind, item));
+            });
     });
 }
 

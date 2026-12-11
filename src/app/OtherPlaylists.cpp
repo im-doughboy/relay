@@ -3,6 +3,7 @@
 #include "AppSettings.h"
 #include "Session.h"
 #include "models/ChannelModel.h"
+#include "models/Parallel.h"
 #include "sources/PlaylistService.h"
 
 #include <QFile>
@@ -42,7 +43,7 @@ void OtherPlaylists::forget(const QString &id)
     if (m_entries.remove(id)) { ++m_revision; emit changed(); }
 }
 
-void OtherPlaylists::readLibrary(const QString &id, Entry &e) const
+void OtherPlaylists::readLibrary(const QString &id, Entry &e, QVector<QString> &keys) const
 {
     QFile f(Session::storageDir(m_dataDir, id) + QStringLiteral("/library.json"));
     if (!f.open(QIODevice::ReadOnly)) return;
@@ -57,15 +58,20 @@ void OtherPlaylists::readLibrary(const QString &id, Entry &e) const
 
     // Leave out what the user hid in that playlist; use their channel names.
     QVector<Channel> kept;
+    QVector<QString> keptKeys;
     kept.reserve(e.channels.size());
-    for (Channel c : std::as_const(e.channels)) {
-        const QString k = ChannelModel::channelKey(c);
+    keptKeys.reserve(e.channels.size());
+    for (int i = 0; i < e.channels.size(); ++i) {
+        Channel c = std::as_const(e.channels).at(i);
+        const QString &k = std::as_const(keys).at(i);
         if (hiddenGroups.contains(c.group) || hiddenChannels.contains(k)) continue;
         const QString custom = names.value(k).toString();
         if (!custom.isEmpty()) c.name = custom;
         kept.append(c);
+        keptKeys.append(k);
     }
     e.channels = std::move(kept);
+    keys = std::move(keptKeys);
 }
 
 const QVector<Channel> *OtherPlaylists::list(const QString &id) const
@@ -116,13 +122,26 @@ void OtherPlaylists::ensure(const QString &id, bool savedFirst)
         Entry &e = m_entries[id];
         e.channels = r.channels;
         e.fromSaved = r.savedAt.isValid();
-        readLibrary(id, e);
-        e.byKey.clear();
-        e.folded.clear();
-        for (int i = 0; i < e.channels.size(); ++i) {
-            e.byKey.insert(ChannelModel::channelKey(e.channels[i]), i);
-            e.folded << fold(e.channels[i].name);
+        // The loader worked the keys out as it read the playlist: 19,000 of
+        // them, twice, on the screen's thread held a TV up.
+        QVector<QString> keys = r.keys;
+        if (keys.size() != e.channels.size()) {
+            keys.clear();
+            for (const Channel &c : std::as_const(e.channels)) keys.append(ChannelModel::channelKey(c));
         }
+        readLibrary(id, e, keys);
+        e.byKey.clear();
+        e.byKey.reserve(e.channels.size());
+        QVector<QString> folded(e.channels.size());
+        {
+            const Channel *all = std::as_const(e.channels).data();
+            QString *out = folded.data();
+            parallelFor(folded.size(), [=](qsizetype from, qsizetype to) {
+                for (qsizetype i = from; i < to; ++i) out[i] = fold(all[i].name);
+            });
+        }
+        e.folded = QStringList(folded.cbegin(), folded.cend());
+        for (int i = 0; i < e.channels.size(); ++i) e.byKey.insert(keys[i], i);
         e.state = QStringLiteral("ready");
         qInfo().noquote() << QStringLiteral("Playlists: loaded %1 channels of \"%2\"")
                                  .arg(e.channels.size()).arg(m_settings->playlistName(id));

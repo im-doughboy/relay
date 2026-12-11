@@ -537,9 +537,14 @@ void TmdbClient::details(const QString &kind, const QString &title, const QStrin
         };
         auto fetch = [=](const QString &cacheKey, const QString &path, QUrlQuery query,
                          std::function<void(const QJsonObject &)> use) {
-            bool found = false;
-            const QJsonObject hit = cached(cacheKey, &found);
-            if (found) { use(hit.value(QLatin1String("data")).toObject()); oneDone(); return; }
+            ensureCache();
+            if (const auto it = m_cache.constFind(cacheKey); it != m_cache.constEnd()) {
+                // Unpacked away from the screen: a long series has dozens of
+                // saved seasons, and together they held a TV up for a second.
+                QtConcurrent::run([packed = it->packed] { return QJsonDocument::fromJson(qUncompress(packed)).object(); })
+                    .then(this, [=](const QJsonObject &hit) { use(hit.value(QLatin1String("data")).toObject()); oneDone(); });
+                return;
+            }
             get(path, query, this, [=](int http, const QJsonObject &body) {
                 if (http == 200) {
                     store(cacheKey, QJsonObject{{"data", body}});

@@ -28,6 +28,7 @@ under **What's new** when it offers the update. Write it for the people using Re
 - **Fixed a rare crash on the TV** that could happen while Relay was already stuck for a moment.
 - **Searching Movies & series is quicker,** and the TV pauses less while searching, while For you is worked out and when a playlist's channels are updated.
 - **Movies & series needs a lot less memory while it loads,** so a TV with little to spare slows down less.
+- **The TV no longer stops for a moment** while a series with many episodes loads, or a little while after starting or switching playlists.
 - **On the TV, the guide opens sooner:** the channels appear first and their programmes fill in.
 - **Switching playlists holds the screen for less time,** and on the TV it takes less memory:
   the movie lists wait until you next open Movies & series.

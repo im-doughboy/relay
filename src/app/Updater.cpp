@@ -38,7 +38,7 @@ Updater::Updater(QObject *parent) : QObject(parent), m_net(new QNetworkAccessMan
     QTimer::singleShot(kFirstCheckMs, this, [this] { if (autoCheck()) check(false); });
     m_timer.setInterval(kLookMs);
     connect(&m_timer, &QTimer::timeout, this, [this] {
-        const qint64 last = QSettings().value(QStringLiteral("updates/lastCheck")).toLongLong();
+        const qint64 last = m_stored.value(QStringLiteral("updates/lastCheck")).toLongLong();
         if (autoCheck() && QDateTime::currentSecsSinceEpoch() - last >= kEverySecs) check(false);
     });
     m_timer.start();
@@ -83,10 +83,10 @@ bool Updater::available() const
 
 bool Updater::offered() const
 {
-    return available() && QSettings().value(QStringLiteral("updates/skipped")).toString() != latestVersion();
+    return available() && m_stored.value(QStringLiteral("updates/skipped")).toString() != latestVersion();
 }
 
-bool Updater::autoCheck() const { return QSettings().value(QStringLiteral("updates/auto"), true).toBool(); }
+bool Updater::autoCheck() const { return m_stored.value(QStringLiteral("updates/auto"), true).toBool(); }
 
 void Updater::setAutoCheck(bool on)
 {

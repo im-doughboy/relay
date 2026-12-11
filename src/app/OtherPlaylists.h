@@ -62,7 +62,8 @@ private:
         QHash<QString, int> byKey;
         QSet<QString> lockedChannels, lockedGroups;
     };
-    void readLibrary(const QString &id, Entry &e) const;
+    // keys: each channel's, kept in step with what's left of them.
+    void readLibrary(const QString &id, Entry &e, QVector<QString> &keys) const;
     QVariantMap toMap(const Entry &e, int i, bool withUrl) const;
 
     AppSettings *m_settings;

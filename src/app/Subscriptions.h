@@ -3,6 +3,7 @@
 #include <QDate>
 #include <QHash>
 #include <QObject>
+#include <QSettings>
 #include <QVariantList>
 
 class AppSettings;
@@ -39,6 +40,9 @@ signals:
 
 private:
     AppSettings *m_settings;
+    // One for reading: making a new one each time rewrote the settings file,
+    // which a TV waits for.
+    mutable QSettings m_stored;
     QNetworkAccessManager *m_net;
     QTimer *m_timer;
     QHash<QString, Known> m_known;

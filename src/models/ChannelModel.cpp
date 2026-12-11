@@ -54,8 +54,9 @@ QString ChannelModel::defaultName(int i) const
 
 void ChannelModel::recomputeCleaned()
 {
-    letGo(std::move(m_cleaned));
+    letGo(std::move(m_cleaned), std::move(m_cleanedFold));
     m_cleaned.clear();
+    m_cleanedFold.clear();
     if (!m_cleanNames) {
         if (m_cleaning) m_cleaning->setFuture({});
         return;
@@ -69,20 +70,27 @@ void ChannelModel::recomputeCleaned()
         return;
     }
     if (!m_cleaning) {
-        m_cleaning = new QFutureWatcher<QVector<QString>>(this);
+        m_cleaning = new QFutureWatcher<Tidied>(this);
         connect(m_cleaning, &QFutureWatcherBase::finished, this, [this] {
             // Clearing the watcher says "finished" too, with nothing to read.
             if (m_cleaning->future().resultCount() < 1) return;
-            const QVector<QString> done = m_cleaning->result();
-            if (done.size() != m_original.size()) return;
-            m_cleaned = done;
+            const Tidied done = m_cleaning->result();
+            if (done.names.size() != m_original.size()) return;
+            m_cleaned = done.names;
+            m_cleanedFold = done.folded;
             applyNames();
             const int n = rowCount();
             if (n > 0) emit dataChanged(index(0), index(n - 1), {NameRole});
         });
     }
     m_cleaning->setFuture(QtConcurrent::run([channels = m_original, rules = m_nameRules] {
-        return ChannelNames::cleanAll(channels, rules);
+        Tidied t;
+        t.names = ChannelNames::cleanAll(channels, rules);
+        // Folded here too: doing it for 19,000 names on the screen's thread
+        // when they arrived held a TV up.
+        t.folded.reserve(t.names.size());
+        for (const QString &n : std::as_const(t.names)) t.folded.append(fold(n));
+        return t;
     }));
 }
 
@@ -181,10 +189,15 @@ void ChannelModel::applyNames()
     auto *folded = m_folded.data();
     auto *search = m_foldedSearch.data();
     const QString *ready = m_readyFold.size() == m_all.size() ? m_readyFold.constData() : nullptr;
+    const bool haveTidy = m_cleanedFold.size() == m_all.size() && m_cleaned.size() == m_all.size();
+    const QString *tidy = haveTidy ? std::as_const(m_cleaned).data() : nullptr;
+    const QString *tidyFold = haveTidy ? std::as_const(m_cleanedFold).data() : nullptr;
     parallelFor(m_all.size(), [=](qsizetype from, qsizetype to) {
         for (qsizetype i = from; i < to; ++i) {
             const bool own = all[i].name == original[i].name;
-            folded[i] = own && ready ? ready[i] : fold(all[i].name);
+            if (own && ready) folded[i] = ready[i];
+            else if (tidy && all[i].name == tidy[i]) folded[i] = tidyFold[i];
+            else folded[i] = fold(all[i].name);
             // Typing a word of the playlist's own name still finds the channel.
             search[i] = own ? folded[i]
                             : folded[i] + QLatin1Char(' ') + (ready ? ready[i] : fold(original[i].name));
