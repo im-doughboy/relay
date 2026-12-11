@@ -70,6 +70,17 @@ bool safeRelative(const QString &rel)
     return rel == QLatin1String("schedule.json") || library.match(rel).hasMatch() || history.match(rel).hasMatch();
 }
 
+// The recordings folder in a backup is the other device's. It's kept only when
+// this one has that folder too.
+QByteArray withoutMissingFolder(const QByteArray &schedule)
+{
+    QJsonObject o = QJsonDocument::fromJson(schedule).object();
+    const QString folder = o.value(QLatin1String("folder")).toString();
+    if (folder.isEmpty() || (QDir::isAbsolutePath(folder) && QDir(folder).exists())) return schedule;
+    o.remove(QStringLiteral("folder"));
+    return QJsonDocument(o).toJson(QJsonDocument::Indented);
+}
+
 } // namespace
 
 Backup::Backup(AppSettings *settings, UserLibrary *library, const QString &dataDir, QObject *parent)
@@ -283,7 +294,10 @@ bool Backup::applyPending(const QString &dataDir)
         const QString path = dataDir + QLatin1Char('/') + it.key();
         QDir().mkpath(QFileInfo(path).absolutePath());
         QFile f(path);
-        if (f.open(QIODevice::WriteOnly)) { f.write(it.value().toString().toUtf8()); ++written; }
+        if (!f.open(QIODevice::WriteOnly)) continue;
+        const QByteArray data = it.value().toString().toUtf8();
+        f.write(it.key() == QLatin1String("schedule.json") ? withoutMissingFolder(data) : data);
+        ++written;
     }
     qInfo().noquote() << QStringLiteral("Backup: restored %1 settings and %2 files")
                              .arg(settings.size()).arg(written);

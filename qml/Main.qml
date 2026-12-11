@@ -363,10 +363,12 @@ Window {
 
     // Movies & series: live TV lets go of its connection, which previews need
     // (providers cut the channel off otherwise), and comes back on leaving.
-    // Not one that's paused or rewound (it would lose what was kept). And a
+    // Recordings keeps it away too, so moving there from Movies doesn't start
+    // it again. Not one that's paused or rewound (it would lose what was kept). And a
     // trailer full screen on the TV plays on the TV's one player.
     readonly property bool liveAway: !Player.vodActive && Player.hasChannel && !Cast.active
-                                     && ((vodBrowser.opened && Previews.enabled) || Health.running || (Settings.tv && vodBrowser.trailerOpen))
+                                     && ((vodBrowser.opened && Previews.enabled) || recordings.opened || Health.running
+                                         || (Settings.tv && vodBrowser.trailerOpen))
     onLiveAwayChanged: {
         if (!liveAway) { liveBack.restart(); return }
         liveBack.stop()
@@ -1565,7 +1567,7 @@ Window {
         onClosed: if (!vodBrowser.opened) win.returnFocus()
         onMessage: (text) => toast.show(text)
         onPlayRequested: (d) => { recordings.close(); Player.playVod(d) }
-        onMoviesRequested: (section) => { recordings.close(); win.openVod(section) }
+        onTabRequested: (tab) => { recordings.close(); win.openVod(Vod.section); vodBrowser.openTab(tab) }
         onPinRequested: (reason, ok) => win.requestPin(reason, ok)
     }
 

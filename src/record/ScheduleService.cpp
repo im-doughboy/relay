@@ -32,7 +32,7 @@ qint64 nowSecs() { return QDateTime::currentSecsSinceEpoch(); }
 ScheduleService::ScheduleService(ChannelModel *channels, EpgService *epg, const QString &dataDir,
                                  const QString &defaultFolder, const QString &playlistId, QObject *parent)
     : QObject(parent), m_channels(channels), m_epg(epg),
-      m_path(dataDir + QStringLiteral("/schedule.json")), m_folder(defaultFolder),
+      m_path(dataDir + QStringLiteral("/schedule.json")), m_folder(defaultFolder), m_defaultFolder(defaultFolder),
       m_net(new QNetworkAccessManager(this)), m_playlist(playlistId)
 {
     load();
@@ -82,8 +82,12 @@ void ScheduleService::load()
     QFile f(m_path);
     if (!f.open(QIODevice::ReadOnly)) return;
     const QJsonObject root = QJsonDocument::fromJson(f.readAll()).object();
+#ifndef RELAY_WEBOS
+    // The folder chosen here. A backup could bring one from another kind of
+    // computer ("C:/…" on Linux); a TV has no way to choose one at all.
     const QString folder = root.value(QLatin1String("folder")).toString();
-    if (!folder.isEmpty()) m_folder = folder;
+    if (!folder.isEmpty() && QDir::isAbsolutePath(folder)) m_folder = folder;
+#endif
     for (const QJsonValue &v : root.value(QLatin1String("items")).toArray()) {
         const QJsonObject o = v.toObject();
         Item it;
@@ -131,6 +135,10 @@ void ScheduleService::load()
         for (const QJsonValue &e : o.value(QLatin1String("skipped")).toArray()) sr.skipped << qint64(e.toDouble());
         if (!sr.id.isEmpty() && !sr.title.isEmpty()) m_series.append(sr);
     }
+    // A folder that isn't kept is taken out of the file now, not at the next
+    // recording: it can hold another computer's user name, and the file goes
+    // into backups.
+    if (root.contains(QLatin1String("folder")) && m_folder == m_defaultFolder) save();
 }
 
 void ScheduleService::save()
@@ -163,8 +171,11 @@ void ScheduleService::save()
     }
     QSaveFile f(m_path);
     if (f.open(QIODevice::WriteOnly)) {
-        f.write(QJsonDocument(QJsonObject{{"version", 1}, {"folder", m_folder}, {"items", arr}, {"series", series}})
-                    .toJson(QJsonDocument::Indented));
+        QJsonObject root{{"version", 1}, {"items", arr}, {"series", series}};
+        // Only a chosen folder: the usual one holds this computer's user name,
+        // and this file goes into backups.
+        if (m_folder != m_defaultFolder) root.insert(QStringLiteral("folder"), m_folder);
+        f.write(QJsonDocument(root).toJson(QJsonDocument::Indented));
         f.commit();
     }
 }

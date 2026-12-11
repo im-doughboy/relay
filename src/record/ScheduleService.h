@@ -114,6 +114,7 @@ private:
     EpgService *m_epg;
     QString m_path;
     QString m_folder;
+    const QString m_defaultFolder;
     QNetworkAccessManager *m_net;
     QVector<Item> m_items;
     QVector<Series> m_series;

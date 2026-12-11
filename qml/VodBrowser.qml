@@ -114,6 +114,18 @@ FocusScope {
         else if (Vod.section === 0) { Vod.section = 1; syncCategory(); if (browsing) { home.reset(); home.focusRows() } }
         else recordingsRequested()
     }
+    // One of the tabs at the top, from here or from Recordings.
+    function openTab(t) {
+        if (t === "search") { focusSearch(); return }
+        if (t === "recordings") { recordingsRequested(); return }
+        searchOpen = false
+        if (t === "foryou") { forYou = true; showHome(); home.reset(); return }
+        forYou = false
+        const section = t === "series" ? 1 : 0
+        if (Vod.section !== section) { Vod.section = section; syncCategory() }
+        showHome()
+        home.reset()
+    }
     // A remote's or the phone's Search: the box at the top.
     function focusSearch() {
         details.close()
@@ -195,95 +207,19 @@ FocusScope {
             }
         }
 
-        FocusScope {
+        VodTabs {
             id: tabBar
             anchors.centerIn: parent
-            width: tabRow.width
-            height: tabRow.height
-            readonly property var tabs: [
-                { id: "search", icon: Icons.search, label: "" },
-                { id: "foryou", icon: "", label: qsTr("For you") },
-                { id: "movies", icon: "", label: qsTr("Movies") },
-                { id: "series", icon: "", label: qsTr("Series") },
-                { id: "recordings", icon: "", label: qsTr("Recordings") },
-            ]
-            readonly property int sectionTab: root.forYou ? 1 : Vod.section === 1 ? 3 : 2
-            property int at: sectionTab
-            onActiveFocusChanged: if (activeFocus) at = root.searchOpen ? 0 : sectionTab
-            function openTab(i) {
-                const t = tabs[i].id
-                if (t === "search") { root.focusSearch(); return }
-                if (t === "recordings") { root.recordingsRequested(); return }
-                root.searchOpen = false
-                if (t === "foryou") { root.forYou = true; root.showHome(); home.reset(); return }
-                root.forYou = false
-                const section = t === "series" ? 1 : 0
-                if (Vod.section !== section) { Vod.section = section; root.syncCategory() }
-                root.showHome()
-                home.reset()
+            headerHeight: header.height
+            sectionTab: root.forYou ? 1 : Vod.section === 1 ? 3 : 2
+            searchOpen: root.searchOpen
+            onChosen: (t) => root.openTab(t)
+            onDownPressed: {
+                if (at !== sectionTab && at !== 0) openTab(at)
+                else if (at === 0) root.focusSearch()
+                else root.browsing ? home.focusRows() : grid.forceActiveFocus()
             }
-            Keys.onPressed: (e) => {
-                switch (e.key) {
-                case Qt.Key_Left: at = Math.max(0, at - 1); break
-                case Qt.Key_Right: at = Math.min(tabs.length - 1, at + 1); break
-                case Qt.Key_Return:
-                case Qt.Key_Enter: openTab(at); break
-                case Qt.Key_Down:
-                    if (at !== sectionTab && at !== 0) openTab(at)
-                    else if (at === 0) root.focusSearch()
-                    else root.browsing ? home.focusRows() : grid.forceActiveFocus()
-                    break
-                case Qt.Key_Escape:
-                case Qt.Key_Backspace: root.close(); break
-                default: return
-                }
-                e.accepted = true
-            }
-
-            Row {
-                id: tabRow
-                spacing: Math.round(header.height * 0.12)
-                Repeater {
-                    model: tabBar.tabs
-                    delegate: Rectangle {
-                        id: tab
-                        required property var modelData
-                        required property int index
-                        readonly property bool current: index === 0 ? root.searchOpen : (!root.searchOpen && index === tabBar.sectionTab)
-                        readonly property bool lit: tabBar.activeFocus && tabBar.at === index
-                        height: Math.round(header.height * 0.5)
-                        width: modelData.label ? tabText.implicitWidth + height * 0.9 : height
-                        radius: height / 2
-                        color: lit ? Theme.text : current ? "#40FFFFFF" : (tabMouse.containsMouse ? "#22FFFFFF" : "transparent")
-                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
-                        Text {
-                            id: tabText
-                            visible: tab.modelData.label.length > 0
-                            anchors.centerIn: parent
-                            text: tab.modelData.label + (tab.index === 3 && Schedule.recordingCount > 0 ? "  ●" : "")
-                            color: tab.lit ? Theme.background : Theme.text
-                            opacity: tab.lit || tab.current ? 1 : 0.8
-                            font.pixelSize: Math.round(Math.max(Theme.fontBody, Math.min(24, header.height * 0.24)))
-                            font.weight: tab.lit || tab.current ? Font.DemiBold : Font.Medium
-                        }
-                        Icon {
-                            visible: tab.modelData.icon.length > 0
-                            anchors.centerIn: parent
-                            width: Math.round(parent.height * 0.5)
-                            height: width
-                            path: tab.modelData.icon
-                            color: tab.lit ? Theme.background : Theme.text
-                        }
-                        MouseArea {
-                            id: tabMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: tabBar.openTab(tab.index)
-                        }
-                    }
-                }
-            }
+            onBackPressed: root.close()
         }
 
         CloseButton {

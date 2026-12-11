@@ -3,8 +3,8 @@ import QtQuick.Controls.Basic
 import Relay.Core
 
 // Recordings, scheduled recordings and reminders. Reached from the Movies /
-// Series screen (third tab). Enter plays a recording, Delete removes (press
-// twice), Esc goes back to TV.
+// Series screen (the last tab). Enter plays a recording, Delete removes (press
+// twice), ↑ from the top goes to the tabs, Esc goes back to TV.
 FocusScope {
     id: root
     property bool opened: false
@@ -13,7 +13,7 @@ FocusScope {
     signal closed()
     signal message(string text)
     signal playRequested(var descriptor)
-    signal moviesRequested(int section)
+    signal tabRequested(string tab)     // another of the tabs at the top
     signal pinRequested(string reason, var onOk)
 
     readonly property var all: (Schedule.revision, Schedule.items)
@@ -28,8 +28,10 @@ FocusScope {
         opened = true
         confirmId = ""
         list.currentIndex = 0
-        list.forceActiveFocus()
+        focusPage()
     }
+    // The items, or the sections when there are none to be on.
+    function focusPage() { (rows.length ? list : sections).forceActiveFocus() }
     function close() {
         if (!opened) return
         opened = false
@@ -103,10 +105,10 @@ FocusScope {
 
     visible: opened
     Keys.onEscapePressed: close()
-    // LB / RB: Series before, Movies after (round).
+    // LB / RB: Series before, For you after (round).
     Keys.onPressed: (e) => {
-        if (e.key === Qt.Key_AudioRewind) { moviesRequested(1); e.accepted = true }
-        else if (e.key === Qt.Key_AudioForward) { moviesRequested(0); e.accepted = true }
+        if (e.key === Qt.Key_AudioRewind) { tabRequested("series"); e.accepted = true }
+        else if (e.key === Qt.Key_AudioForward) { tabRequested("foryou"); e.accepted = true }
     }
 
     Rectangle {
@@ -120,35 +122,17 @@ FocusScope {
         id: header
         width: parent.width
         height: Math.round(Math.max(64, Math.min(100, root.height * 0.095)))
-        Row {
+        VodTabs {
+            id: tabBar
             anchors.centerIn: parent
-            spacing: Math.round(header.height * 0.12)
-            Repeater {
-                model: [qsTr("Movies"), qsTr("Series"), qsTr("Recordings")]
-                delegate: Rectangle {
-                    readonly property bool current: index === 2
-                    height: Math.round(header.height * 0.5)
-                    width: tabText.implicitWidth + height * 0.9
-                    radius: height / 2
-                    color: current ? "#40FFFFFF" : (tabMouse.containsMouse ? "#22FFFFFF" : "transparent")
-                    Text {
-                        id: tabText
-                        anchors.centerIn: parent
-                        text: modelData + (index === 2 && Schedule.recordingCount > 0 ? "  ●" : "")
-                        color: Theme.text
-                        opacity: parent.current ? 1 : 0.8
-                        font.pixelSize: Math.round(Math.max(Theme.fontBody, Math.min(24, header.height * 0.24)))
-                        font.weight: parent.current ? Font.DemiBold : Font.Medium
-                    }
-                    MouseArea {
-                        id: tabMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: if (index < 2) root.moviesRequested(index)
-                    }
-                }
+            headerHeight: header.height
+            sectionTab: 4
+            onChosen: (t) => { if (t === "recordings") root.focusPage(); else root.tabRequested(t) }
+            onDownPressed: {
+                if (at !== sectionTab) openTab(at)
+                else root.focusPage()
             }
+            onBackPressed: root.close()
         }
         CloseButton {
             id: closeButton
@@ -161,7 +145,8 @@ FocusScope {
             anchors.right: closeButton.left
             anchors.rightMargin: 16
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(implicitWidth, Math.max(0, closeButton.x - 16 - (parent.width / 2 + 260)))
+            visible: !Settings.tv       // a TV's own folder means nothing to anyone
+            width: Math.min(implicitWidth, Math.max(0, closeButton.x - 32 - (tabBar.x + tabBar.width)))
             elide: Text.ElideLeft
             text: qsTr("Saved to %1").arg(Schedule.folder)
             color: Theme.textMuted
@@ -186,12 +171,15 @@ FocusScope {
         keyNavigationEnabled: false
         Keys.onPressed: (e) => {
             switch (e.key) {
-            case Qt.Key_Up: if (root.section > 0) { root.section--; list.currentIndex = 0 } break
+            case Qt.Key_Up:
+                if (root.section > 0) { root.section--; list.currentIndex = 0 }
+                else tabBar.forceActiveFocus()
+                break
             case Qt.Key_Down: if (root.section < 3) { root.section++; list.currentIndex = 0 } break
             case Qt.Key_Right:
             case Qt.Key_Return:
             case Qt.Key_Enter: list.forceActiveFocus(); break
-            case Qt.Key_Tab: root.moviesRequested(0); break
+            case Qt.Key_Tab: root.tabRequested("foryou"); break
             case Qt.Key_Escape:
             case Qt.Key_Backspace: root.close(); break
             default: return
@@ -248,13 +236,16 @@ FocusScope {
 
         Keys.onPressed: (e) => {
             switch (e.key) {
-            case Qt.Key_Up: if (currentIndex > 0) currentIndex--; break
+            case Qt.Key_Up:
+                if (currentIndex > 0) currentIndex--
+                else tabBar.forceActiveFocus()
+                break
             case Qt.Key_Down: if (currentIndex < count - 1) currentIndex++; break
             case Qt.Key_Left: sections.forceActiveFocus(); break
             case Qt.Key_Return:
             case Qt.Key_Enter: root.activate(currentIndex); break
             case Qt.Key_Delete: root.removeAt(currentIndex); break
-            case Qt.Key_Tab: root.moviesRequested(0); break
+            case Qt.Key_Tab: root.tabRequested("foryou"); break
             case Qt.Key_Escape:
             case Qt.Key_Backspace: root.close(); break
             default: return

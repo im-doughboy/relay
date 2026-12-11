@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(Relay VERSION 0.8.0 LANGUAGES CXX)
+project(Relay VERSION 0.8.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -224,6 +224,7 @@ set(RELAY_QML_FILES
     qml/RenameDialog.qml
     qml/Poster.qml
     qml/VodBrowser.qml
+    qml/VodTabs.qml
     qml/VodDetails.qml
     qml/VodOsd.qml
     qml/TimeshiftBar.qml

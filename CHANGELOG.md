@@ -3,8 +3,13 @@
 Each version's section here becomes the text of its release on GitHub, and Relay shows it
 under **What's new** when it offers the update. Write it for the people using Relay.
 
-## 0.9.0
+## 0.8.1
 
+- **Recordings keeps the tabs at the top:** Search and For you stay there, and from a TV remote or
+  the keyboard you can press ↑ to get to them.
+- **Live TV no longer starts playing again on the Recordings screen.**
+- **Restoring a backup no longer brings over the other device's recordings folder,** so a TV doesn't
+  show a folder from your computer.
 - **Continue watching shows each title once:** a movie or show you have on more than one
   playlist could appear twice, most often after restoring a backup. The latest one is shown, and
   removing it removes the other copies too.

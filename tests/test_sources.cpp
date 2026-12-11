@@ -2582,6 +2582,36 @@ private slots:
         QCOMPARE(again.items().size(), 2);
     }
 
+    void recordings_folder_stays_with_its_device()
+    {
+        QTemporaryDir dir;
+        const QString usual = dir.filePath("Usual");
+        auto saved = [&] {
+            QFile f(dir.filePath("schedule.json"));
+            return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+        };
+        auto write = [&](const QByteArray &json) {
+            QFile f(dir.filePath("schedule.json"));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(json);
+        };
+        {
+            ScheduleService schedule(nullptr, nullptr, dir.path(), usual);
+            schedule.setFolder(dir.filePath("Chosen"));
+            QVERIFY(saved().contains("Chosen"));
+            schedule.setFolder(usual);
+            QVERIFY(!saved().contains("folder"));   // the usual one isn't written down
+        }
+        write("{\"version\":1,\"folder\":\"not/a/whole/path\"}");
+        QCOMPARE(ScheduleService(nullptr, nullptr, dir.path(), usual).folder(), usual);
+        QVERIFY(!saved().contains("folder"));   // taken out, so no backup carries it
+        write("{\"version\":1,\"folder\":\"" + usual.toUtf8() + "\"}");
+        QCOMPARE(ScheduleService(nullptr, nullptr, dir.path(), usual).folder(), usual);
+        QVERIFY(!saved().contains("folder"));
+        write("{\"version\":1,\"folder\":\"" + dir.filePath("Chosen").toUtf8() + "\"}");
+        QCOMPARE(ScheduleService(nullptr, nullptr, dir.path(), usual).folder(), dir.filePath("Chosen"));
+    }
+
     void parental_pin_and_locks()
     {
         QSettings().remove("parental");
