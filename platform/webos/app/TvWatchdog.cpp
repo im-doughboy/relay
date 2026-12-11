@@ -34,6 +34,7 @@ std::atomic<long long> g_beat{0};   // the main thread's last heartbeat (ms); 0:
 pid_t g_mainTid = 0;
 int g_fd = -1;                      // freeze.log
 std::atomic<int> g_sampleFd{-1};    // where samples go: freeze.log, or profile.log while profiling
+std::atomic<bool> g_profiling{false};
 char g_profileFlag[512];            // <data>/profile-on: while it exists, sample every 10 ms
 char g_profilePath[512];
 TvSafeReader g_stack;               // the main thread's stack, read without running off its end
@@ -68,8 +69,9 @@ void onSample(int, siginfo_t *, void *context)
     // compiler does), which hid who called them.
     if (fd >= 0) tvWriteStackWords(fd, g_stack, uc->uc_mcontext.arm_sp, 64, 65536);
     // The real calls, from the unwind tables (the words above can be stale).
+    // Only while profiling: unwinding from a signal can crash, now and then.
     void *frames[48];
-    const int n = backtrace(frames, 48);
+    const int n = g_profiling.load() ? backtrace(frames, 48) : 0;
     writeTo(fd, " bt:");
     for (int i = 0; i < n; ++i) {
         char text[16];
@@ -102,10 +104,12 @@ bool profile()
             close(maps);
         }
         g_sampleFd = fd;
+        g_profiling = true;
         active = true;
         QMetaObject::invokeMethod(g_tick, [] { g_loop = nowMs(); g_tick->start(); }, Qt::QueuedConnection);
     } else if (!on && active) {
         g_sampleFd = g_fd;
+        g_profiling = false;
         active = false;
         QMetaObject::invokeMethod(g_tick, &QTimer::stop, Qt::QueuedConnection);
     }

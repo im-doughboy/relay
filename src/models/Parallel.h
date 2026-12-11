@@ -1,8 +1,10 @@
 #pragma once
+#include <QCoreApplication>
 #include <QDebug>
 #include <QElapsedTimer>
 #include <QThread>
 #include <QThreadPool>
+#include <QTimer>
 #include <QVector>
 #include <QtConcurrent>
 #include <memory>
@@ -64,15 +66,18 @@ template <typename... T> void letGo(T &&...old)
 #ifdef RELAY_WEBOS
 // Hands freed memory back to the TV, which judges apps by what they hold (the
 // C library would otherwise keep it for Relay's own later use). On a worker:
-// it held a TV's screen for most of a second. Queued behind what is still
-// being freed.
+// it held a TV's screen for most of a second. And a few seconds later, not at
+// once: while it runs, whatever else asks for memory waits, so not in the
+// middle of switching playlists.
 inline void trimMemory()
 {
-    (void)QtConcurrent::run(cleanupPool(), [] {
-        QElapsedTimer t;
-        t.start();
-        malloc_trim(0);
-        if (t.elapsed() > 150) qInfo() << "Memory: handing it back took" << t.elapsed() << "ms";
+    QTimer::singleShot(6000, qApp, [] {
+        (void)QtConcurrent::run(cleanupPool(), [] {
+            QElapsedTimer t;
+            t.start();
+            malloc_trim(0);
+            if (t.elapsed() > 150) qInfo() << "Memory: handing it back took" << t.elapsed() << "ms";
+        });
     });
 }
 #endif

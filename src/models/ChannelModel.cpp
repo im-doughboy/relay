@@ -54,6 +54,7 @@ QString ChannelModel::defaultName(int i) const
 
 void ChannelModel::recomputeCleaned()
 {
+    letGo(std::move(m_cleaned));
     m_cleaned.clear();
     if (!m_cleanNames) {
         if (m_cleaning) m_cleaning->setFuture({});
@@ -112,6 +113,7 @@ bool ChannelModel::logosBusy() const
 
 void ChannelModel::recomputeLogos()
 {
+    letGo(std::move(m_filledLogo));
     m_filledLogo.clear();
     if (m_logoWatch) m_logoWatch->setFuture({});
     const int n = rowCount();
@@ -243,7 +245,7 @@ void ChannelModel::setPlaylist(const PlaylistResult &result)
     // The guide listings channels had, kept until they're matched again: a
     // refresh mustn't blank the programme titles meanwhile.
     QHash<QString, QString> listings;
-    for (int i = 0; i < m_all.size() && i < m_keys.size(); ++i)
+    for (int i = 0; !result.channels.isEmpty() && i < m_all.size() && i < m_keys.size(); ++i)
         if (!m_all[i].epgId.isEmpty()) listings.insert(m_keys[i], m_all[i].epgId);
     letGo(std::move(m_all), std::move(m_original), std::move(m_keys), std::move(m_folded),
           std::move(m_foldedSearch), std::move(m_firstByKey));

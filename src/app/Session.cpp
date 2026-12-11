@@ -15,6 +15,7 @@
 #include "sources/CatchupService.h"
 
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QLocale>
 #include <QTimer>
@@ -262,12 +263,19 @@ void Session::setStorage(UserLibrary *library, ScheduleService *schedule, const 
 
 void Session::switchStorage(const QString &id)
 {
+    // Where the time goes, said when it's long enough to notice.
+    QElapsedTimer all, one;
+    all.start();
+    one.start();
+    QStringList took;
+    auto step = [&](const char *what) { took << QStringLiteral("%1 %2").arg(QLatin1String(what)).arg(one.restart()); };
     endQuietRefresh();
     m_digest.clear();
     m_playlists->cancel();
     m_epg->cancel();
     m_player->stopVod();
     m_player->reset();
+    step("player");
 #ifdef RELAY_WEBOS
     // The movie lists are read again when Movies & series next opens, not
     // while the new channel list loads: together they took a TV's memory, and
@@ -276,17 +284,26 @@ void Session::switchStorage(const QString &id)
 #endif
     m_vod->clear();
     m_catchup->clear();
+    step("movies");
     m_channels->setPlaylist(PlaylistResult{});
+    step("channels");
     m_playlistGuideUrl.clear();
     m_summary.clear();
     emit summaryChanged();
     if (m_ready) { m_ready = false; emit readyChanged(); }
+    step("screen");
     m_settings->setActive(id);
+    step("source");
     const QString dir = storageDir(m_dataDir, id);
     QDir().mkpath(dir);
     if (m_library) m_library->setPath(dir + QStringLiteral("/library.json"));
+    step("library");
     m_epg->setDatabase(dir + QStringLiteral("/guide.sqlite"));
+    step("guide");
     if (m_schedule) m_schedule->setPlaylist(id);
+    step("schedule");
+    if (all.elapsed() > 150)
+        qInfo().noquote() << QStringLiteral("Playlists: switching took %1 ms (%2)").arg(all.elapsed()).arg(took.join(QStringLiteral(", ")));
     qInfo().noquote() << "Playlists: now using" << m_settings->playlistName(id);
 }
 
