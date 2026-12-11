@@ -88,6 +88,81 @@ QString cleanEpisodeTitle(QString t, const QString &show)
     return t.trimmed();
 }
 
+// A server's list, read an element at a time: turned into one QJsonDocument it
+// took several times its own size in memory (and a TV with little of it starts
+// swapping). Elements that aren't objects come as empty ones. False when it
+// isn't a well-formed JSON array.
+template <typename Each> bool eachOf(const QByteArray &json, Each each)
+{
+    const char *p = json.constData();
+    const char *const end = p + json.size();
+    const auto space = [&] { while (p < end && (*p == ' ' || *p == '\n' || *p == '\r' || *p == '\t')) ++p; };
+    if (json.startsWith("\xef\xbb\xbf")) p += 3;
+    space();
+    if (p == end || *p != '[') return false;
+    ++p;
+    space();
+    if (p < end && *p == ']') {
+        ++p;
+        space();
+        return p == end;
+    }
+    for (;;) {
+        space();
+        const char *from = p;
+        int depth = 0;
+        bool quoted = false;
+        for (; p < end; ++p) {
+            const char c = *p;
+            if (quoted) {
+                if (c == '\\' && p + 1 < end) ++p;
+                else if (c == '"') quoted = false;
+            } else if (c == '"') {
+                quoted = true;
+            } else if (c == '{' || c == '[') {
+                ++depth;
+            } else if (c == '}' || c == ']') {
+                if (depth == 0) break;
+                --depth;
+            } else if (c == ',' && depth == 0) {
+                break;
+            }
+        }
+        if (p >= end || p == from) return false;
+        const QByteArray one = QByteArray::fromRawData(from, p - from);
+        QJsonParseError err;
+        if (*from == '{') {
+            const QJsonDocument d = QJsonDocument::fromJson(one, &err);
+            if (err.error != QJsonParseError::NoError) return false;
+            each(d.object());
+        } else {
+            QJsonDocument::fromJson('[' + one + ']', &err);
+            if (err.error != QJsonParseError::NoError) return false;
+            each(QJsonObject());
+        }
+        if (*p == ']') {
+            ++p;
+            space();
+            return p == end;
+        }
+        if (*p != ',') return false;
+        ++p;
+    }
+}
+
+// A category, year or file type is the same on thousands of titles: one string
+// between them, not a copy each.
+struct Shared {
+    QSet<QString> had;
+    QString operator()(const QString &s)
+    {
+        const auto it = had.constFind(s);
+        if (it != had.constEnd()) return *it;
+        had.insert(s);
+        return s;
+    }
+};
+
 } // namespace
 
 namespace VodParser {
@@ -130,51 +205,49 @@ QVector<Category> parseCategories(const QByteArray &json)
 
 bool isList(const QByteArray &json)
 {
-    QJsonParseError err;
-    const QJsonDocument d = QJsonDocument::fromJson(json, &err);
-    return err.error == QJsonParseError::NoError && d.isArray();
+    return eachOf(json, [](const QJsonObject &) {});
 }
 
 QVector<VodItem> parseMovies(const QByteArray &json)
 {
     QVector<VodItem> out;
-    const QJsonArray arr = QJsonDocument::fromJson(json).array();
-    out.reserve(arr.size());
-    for (const QJsonValue &v : arr) {
-        const QJsonObject o = v.toObject();
+    Shared same;
+    const bool whole = eachOf(json, [&](const QJsonObject &o) {
         VodItem it;
         it.id = str(o, "stream_id");
-        if (it.id.isEmpty()) continue;
+        if (it.id.isEmpty()) return;
         it.title = str(o, "name");
         it.poster = str(o, "stream_icon");
-        it.categoryId = str(o, "category_id");
+        it.categoryId = same(str(o, "category_id"));
         it.rating = num(o, "rating");
         it.added = qint64(num(o, "added"));
-        it.ext = str(o, "container_extension");
-        it.year = yearOf(str(o, "year") + QLatin1Char(' ') + str(o, "releasedate"), it.title);
+        it.ext = same(str(o, "container_extension"));
+        it.year = same(yearOf(str(o, "year") + QLatin1Char(' ') + str(o, "releasedate"), it.title));
         out.append(it);
-    }
+    });
+    if (!whole) return {};   // cut short: none of it
+    out.squeeze();
     return out;
 }
 
 QVector<VodItem> parseSeries(const QByteArray &json)
 {
     QVector<VodItem> out;
-    const QJsonArray arr = QJsonDocument::fromJson(json).array();
-    out.reserve(arr.size());
-    for (const QJsonValue &v : arr) {
-        const QJsonObject o = v.toObject();
+    Shared same;
+    const bool whole = eachOf(json, [&](const QJsonObject &o) {
         VodItem it;
         it.id = str(o, "series_id");
-        if (it.id.isEmpty()) continue;
+        if (it.id.isEmpty()) return;
         it.title = str(o, "name");
         it.poster = firstOf(o, {"cover", "stream_icon"});
-        it.categoryId = str(o, "category_id");
+        it.categoryId = same(str(o, "category_id"));
         it.rating = num(o, "rating");
         it.added = qint64(num(o, "last_modified"));
-        it.year = yearOf(firstOf(o, {"releaseDate", "release_date", "year"}), it.title);
+        it.year = same(yearOf(firstOf(o, {"releaseDate", "release_date", "year"}), it.title));
         out.append(it);
-    }
+    });
+    if (!whole) return {};
+    out.squeeze();
     return out;
 }
 

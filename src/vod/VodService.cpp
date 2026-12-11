@@ -904,9 +904,13 @@ void VodService::loadFromCacheOrNetwork(bool forceNetwork)
             if (f.open(QIODevice::ReadOnly)) data[i] = f.readAll();
         }
         cat.movieCats = VodParser::parseCategories(data[0]);
+        data[0].clear();
         cat.movies = VodParser::parseMovies(data[1]);
+        data[1].clear();   // each file's text goes as soon as it's read: tens of MB
         cat.seriesCats = VodParser::parseCategories(data[2]);
+        data[2].clear();
         cat.series = VodParser::parseSeries(data[3]);
+        data[3].clear();
         foldAndIndex(cat);
         cat.fromCache = true;
         return cat;

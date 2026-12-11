@@ -1947,6 +1947,25 @@ private slots:
         QCOMPARE(s[0].year, QStringLiteral("2015"));
     }
 
+    // The lists are read a title at a time: what's inside a title's text
+    // mustn't split it, and a list that was cut short is none at all.
+    void vod_lists_read_a_title_at_a_time()
+    {
+        const auto m = VodParser::parseMovies(
+            "\xef\xbb\xbf [ null, 3,\n {\"stream_id\":1,\"name\":\"A, \\\"B\\\" }] {[\\\\\",\"extra\":{\"x\":[1,2]}} ,\r\n"
+            "\t{\"stream_id\":2,\"name\":\"C\"} ]\n");
+        QCOMPARE(m.size(), 2);
+        QCOMPARE(m[0].title, QStringLiteral("A, \"B\" }] {[\\"));
+        QCOMPARE(m[1].title, QStringLiteral("C"));
+        QVERIFY(VodParser::isList(" [ ] "));
+        for (const char *broken : {"[{\"stream_id\":1},", "[{\"stream_id\":1}", "[{\"stream_id\":1},]",
+                                   "[{\"stream_id\":1}} ]", "[{\"stream_id\":1} {\"stream_id\":2}]",
+                                   "[{\"stream_id\":1}] x", "[{\"stream_id\":}]", "[nonsense]", ""}) {
+            QVERIFY2(VodParser::parseMovies(broken).isEmpty(), broken);
+            QVERIFY2(!VodParser::isList(broken), broken);
+        }
+    }
+
     void vod_details()
     {
         XtreamParser::Credentials c{QStringLiteral("http://h:80/"), QStringLiteral("u"), QStringLiteral("p")};
