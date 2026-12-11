@@ -34,6 +34,10 @@
 #ifdef RELAY_WEBOS
 #include "TvPlatform.h"   // platform/webos/app: SDL's window and the TV's player
 #include "TvVideo.h"
+#include <QEventLoop>
+#include <QQmlComponent>
+#include <QQmlIncubator>
+#include <memory>
 #else
 #include "player/MpvItem.h"
 #endif
@@ -118,6 +122,44 @@ void darkTitleBar(QWindow *window)
     Q_UNUSED(window);
 #endif
 }
+#ifdef RELAY_WEBOS
+// Main.qml, loaded and built while the event loop keeps running. Returns the
+// window (the caller's to delete), or nothing if the screens couldn't be made.
+QObject *buildScreens(QQmlEngine &engine, const QVariantMap &initial)
+{
+    QEventLoop wait;
+    QQmlComponent component(&engine);
+    QObject::connect(&component, &QQmlComponent::statusChanged, &wait, &QEventLoop::quit);
+    component.loadFromModule("Relay", "Main", QQmlComponent::Asynchronous);
+    if (component.isLoading()) wait.exec();
+    if (!component.isReady()) {
+        qWarning().noquote() << "Screens:" << component.errorString();
+        return nullptr;
+    }
+    struct Incubator : QQmlIncubator {
+        explicit Incubator(QEventLoop &loop) : QQmlIncubator(Asynchronous), done(loop) {}
+        void statusChanged(Status s) override { if (s == Ready || s == Error) done.quit(); }
+        QEventLoop &done;
+    } incubator(wait);
+    QQmlIncubationController controller;
+    engine.setIncubationController(&controller);
+    QTimer slices;
+    QObject::connect(&slices, &QTimer::timeout, &slices, [&controller] { controller.incubateFor(20); });
+    slices.start(5);
+    incubator.setInitialProperties(initial);
+    component.create(incubator);
+    if (incubator.isLoading()) wait.exec();
+    engine.setIncubationController(nullptr);
+    if (!incubator.isReady()) {
+        for (const QQmlError &e : incubator.errors()) qWarning().noquote() << "Screens:" << e.toString();
+        return nullptr;
+    }
+    // From here the window builds whatever is made later, between its frames.
+    if (auto *window = qobject_cast<QQuickWindow *>(incubator.object()))
+        engine.setIncubationController(window->incubationController());
+    return incubator.object();
+}
+#endif
 } // namespace
 
 int main(int argc, char *argv[])
@@ -493,6 +535,17 @@ int main(int argc, char *argv[])
     const qint64 servicesReady = startup.elapsed();
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
+#ifdef RELAY_WEBOS
+    // The TV takes seconds to load and build the screens. Both are done while
+    // the event loop runs: the files on Qt's own thread, then the screens a
+    // few milliseconds at a time. The playlist starts loading after, as before.
+    const std::unique_ptr<QObject> root(buildScreens(engine, {{QStringLiteral("startFullscreen"), cli.isSet(fullscreenOpt)}}));
+    if (!root) {
+        epg->shutdown();   // close the guide database while the app object still exists
+        return 1;
+    }
+    QObject *const mainWindow = root.get();
+#else
 #if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
     engine.loadFromModule("Relay", "Main");
 #else
@@ -503,9 +556,12 @@ int main(int argc, char *argv[])
         return 1;
     }
 
+    QObject *const mainWindow = engine.rootObjects().first();
+#endif
+
     const qint64 screensReady = startup.elapsed();
-    darkTitleBar(qobject_cast<QWindow *>(engine.rootObjects().first()));
-    if (auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first())) {
+    darkTitleBar(qobject_cast<QWindow *>(mainWindow));
+    if (auto *window = qobject_cast<QQuickWindow *>(mainWindow)) {
         QObject::connect(window, &QQuickWindow::frameSwapped, window, [startup, servicesReady, screensReady] {
             qInfo().noquote() << QStringLiteral("Startup: services %1 ms, screens %2 ms, first picture at %3 ms")
                                      .arg(servicesReady).arg(screensReady - servicesReady).arg(startup.elapsed());
@@ -523,7 +579,7 @@ int main(int argc, char *argv[])
     else if (settings->hasSource()) session->reload();
 
     if (cli.isSet(shotOpt)) {
-        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+        auto *window = qobject_cast<QQuickWindow *>(mainWindow);
         const QString path = cli.value(shotOpt);
         const int count = qMax(1, cli.value(shotCountOpt).toInt());
         auto *timer = new QTimer(&app);
