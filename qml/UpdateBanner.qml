@@ -104,7 +104,7 @@ Rectangle {
             Text {
                 id: notesText
                 width: parent.width
-                text: Updates.notes
+                text: root.showNotes ? Updates.notes : ""   // only laid out once asked for
                 textFormat: Text.MarkdownText
                 wrapMode: Text.Wrap
                 color: Theme.textSecondary

@@ -2229,7 +2229,7 @@ FocusScope {
                 Text {
                     id: updateNotesText
                     width: parent.width
-                    text: Updates.notes
+                    text: updatesBox.showNotes ? Updates.notes : ""   // only laid out once asked for
                     textFormat: Text.MarkdownText
                     wrapMode: Text.Wrap
                     color: Theme.textSecondary
