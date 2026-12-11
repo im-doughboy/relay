@@ -168,15 +168,16 @@ Done when (1.0 starts when every box is ticked):
 ## 1.0: Reach
 
 Build order (6 December): **profiles for each person first**, so the theme, the languages and
-the other settings that become a profile's are built once, in the profile. Then themes and launch
-links. **Translations last**, once every 1.0 screen and word is in place, so nothing is translated
+the other settings that become a profile's are built once, in the profile. Then themes, launch links
+and **What did they say?**, which uses the profile's subtitle language. **Translations last**, once every 1.0 screen and word is in place, so nothing is translated
 twice. The LG TV list runs alongside.
 
 | Feature | What it does |
 | --- | --- |
-| Profiles for each person | The profile decides what Relay shows and how it behaves. First start asks for a profile before anything else; it becomes the main profile, which can't be deleted or made a kids profile. **Who's watching?** opens Relay, and the profile picture in the corner of Movies & series, the guide and the home screen switches it. Each profile has a name, a picture (Relay's own original set) and an optional PIN, off by default. **Certifications:** each profile has a limit (All, 7+, 13+, 16+, 18+, read from each country's G…NC-17 and TV-Y…TV-MA through TMDB and the provider) and its own blocked titles; titles without one are hidden under a limit unless their category is ticked, and live TV keeps the ticked channel groups. **Kids experience** (simpler screens, no Settings) is its own switch, so a kids profile grows into a teen or a normal one by raising the limit. Per profile: audio, subtitle and display languages, how subtitles look, autoplay of the next episode and of previews, dialogue boost, theme and reminders; playlists, logins, keys, channel edits, the area and the parental PIN stay the household's. A bell beside the profile picture keeps that profile's notices: reminders, a dismissed update and new episodes of what they watch (1.1 adds their teams' games). A profile's settings travel with it to another Relay at home, over the same link as Shared Continue watching. |
+| Profiles for each person | The profile decides what Relay shows and how it behaves. First start asks for a profile before anything else; it becomes the main profile, which can't be deleted or made a kids profile. **Who's watching?** opens Relay, and the profile picture in the corner of Movies & series, the guide and the home screen switches it. **Who's watching?** shows the profiles' pictures large in one centred row: the one you're on bigger, with a ring, the others dimmed; **+ Add a profile** at the end of the row and **Manage profiles** under it (a pencil on each picture to change it); a Kids tag under kids profiles and a lock on those with a PIN. Each profile has a name, a picture (Relay's own original set) and an optional PIN, off by default. **Certifications:** each profile has a limit (All, 7+, 13+, 16+, 18+, read from each country's G…NC-17 and TV-Y…TV-MA through TMDB and the provider) and its own blocked titles; titles without one are hidden under a limit unless their category is ticked, and live TV keeps the ticked channel groups. **Kids experience** (simpler screens, no Settings) is its own switch, so a kids profile grows into a teen or a normal one by raising the limit. Per profile: audio, subtitle and display languages, how subtitles look, autoplay of the next episode and of previews, dialogue boost, theme and reminders; playlists, logins, keys, channel edits, the area and the parental PIN stay the household's. A bell beside the profile picture keeps that profile's notices: reminders, a dismissed update and new episodes of what they watch (1.1 adds their teams' games). A profile's settings travel with it to another Relay at home, over the same link as Shared Continue watching. |
 | Themes | A few full themes, true black for OLED, high contrast, an outline focus for viewing across the room. |
 | Launch links | Open Relay on a channel, the guide or a search from other apps (`relay://` on Windows, launch parameters on the TV). |
+| What did they say? | In the player: back 15 seconds, with subtitles in the profile's subtitle language for just those 15 seconds when none are on, then as before. A video without subtitles gets them from Subtitle search; with none anywhere, Relay says so. For movies, episodes and recordings, and live TV that can be rewound. |
 | Translations | Start with Spanish, Portuguese, French, German, Turkish and Arabic (right to left), in each profile's display language (the system's until changed). |
 | Relay on LG TVs | The webOS port: same screens and settings, the TV's own player, a Homebrew Channel repository, updates from inside Relay. What it still needs, compared with other LG IPTV apps (TiviBro, webOS IPTV Player, Qoder IPTV), is listed below. |
 
@@ -186,6 +187,7 @@ Done when:
 - [ ] Profiles switch from **Who's watching?** and from the profile picture on Movies & series, the guide and the home screen, with the TV remote too.
 - [ ] Two profiles with different subtitle, language and autoplay settings each get their own, and a profile added from another Relay brings its settings with it.
 - [ ] The bell shows a profile's reminders and notices, and only that profile's.
+- [ ] **What did they say?** goes back 15 seconds with subtitles in the profile's language, and turns them off again afterwards when they were off.
 
 **Relay on LG TVs, still to do:**
 
@@ -253,6 +255,13 @@ one channel, as the webOS port did. Test TV: Samsung UN58TU700DFXZA (2020), soft
 T-KSU2EAKUC-2310.0. Until then, Samsung owners can cast from Relay on a PC or use the Android
 version on a streaming stick.
 
+**Watch together (waits for a decision about running a service):** one person starts a party from
+the player and gets a short code; friends who type it watch the same title at the same second, each
+from their own playlist or own media (matched through TMDB). Pause, skipping and the next episode
+happen for everyone. Friends in other homes need a meeting point on the internet, so it waits for
+the same decision as movie details without a token (see Open questions); between Relays in one home
+it could work the way Shared Continue watching does.
+
 Other ideas: SIMKL beside Trakt, radio channels, waking the PC for recordings, matching the
 screen's frame rate, subtitles when casting, and movie details without a TMDB token (needs a
 decision about running a service). Your own media, profiles, protected channels and the AI extras
@@ -280,4 +289,5 @@ tests passing, and adds tests for what it brings.
 - 1.0: which languages first? Does the TV version ship at 1.0 or as a beta first?
 - 1.1: which source for game schedules and live scores is free, allowed in an app like Relay and
   reliable, and what if it disappears?
-- Later: is a small Relay-run service acceptable for movie details without a token?
+- Later: is a small Relay-run service acceptable, for movie details without a token and for Watch
+  together's meeting point?
