@@ -1,6 +1,7 @@
 #include "ForYou.h"
 
 #include "Tmdb.h"
+#include "../models/Parallel.h"
 #include "app/Ai.h"
 #include "app/Trakt.h"
 #include "app/WatchHistory.h"
@@ -71,6 +72,9 @@ struct ForYou::Run
     QHash<int, QStringList> threadSeeds;              // keyword: seed titles
     int pending = 0;
     std::function<void()> then;
+
+    // Indexes of the whole catalogue: freeing them held a TV's screen for a third of a second.
+    ~Run() { letGo(std::move(movieIndex), std::move(seriesIndex), std::move(categoryOf), std::move(cands)); }
 
     QString match(const QString &kind, const QString &title, const QString &year) const
     {
@@ -237,18 +241,30 @@ void ForYou::start()
     // The catalogue, without what's locked or outside a kids profile,
     // indexed by title away from the screen: tens of thousands of titles
     // take seconds on a TV.
-    QVector<VodItem> shown[2];
+    // What's hidden goes by category, so only that is asked here; the lists
+    // themselves are shared with the other thread, not copied.
+    QSet<QString> hidden[2];
     for (int section = 0; section < 2; ++section) {
-        const QVector<VodItem> all = m_vod->catalogue(section);
-        shown[section].reserve(all.size());
-        for (const VodItem &it : all)
-            if (!m_vod->hiddenItem(section, it)) shown[section].append(it);
+        QSet<QString> asked;
+        QString last;
+        bool first = true;
+        for (const VodItem &it : m_vod->catalogue(section)) {
+            if (!first && it.categoryId == last) continue;
+            first = false;
+            last = it.categoryId;
+            if (asked.contains(last)) continue;
+            asked.insert(last);
+            if (m_vod->hiddenItem(section, it)) hidden[section].insert(last);
+        }
     }
     QPointer<ForYou> self(this);
-    QtConcurrent::run([run, movies = shown[0], series = shown[1]] {
+    QtConcurrent::run([run, movies = m_vod->catalogue(0), series = m_vod->catalogue(1),
+                       hiddenMovies = hidden[0], hiddenSeries = hidden[1]] {
         for (int section = 0; section < 2; ++section) {
             const QString kind = section == 0 ? QStringLiteral("movie") : QStringLiteral("series");
+            const QSet<QString> &skip = section == 0 ? hiddenMovies : hiddenSeries;
             for (const VodItem &it : section == 0 ? movies : series) {
+                if (skip.contains(it.categoryId)) continue;
                 const TmdbClient::Query q = TmdbClient::clean(it.title, it.year);
                 const QString f = fold(q.title);
                 if (f.isEmpty()) continue;

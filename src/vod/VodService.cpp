@@ -1991,15 +1991,24 @@ void VodService::rebuild()
 
     // Searching: movies and series together, every category, this page's kind first.
     if (!tokens.isEmpty()) {
+        StepTimes times(QStringLiteral("VOD: search"));
         for (int pass = 0; pass < 2; ++pass) {
             const int section = pass == 0 ? m_section : 1 - m_section;
             const QVector<VodItem> &all = section == 0 ? m_movies : m_series;
             const QStringList &fold = section == 0 ? m_movieFolded : m_seriesFolded;
             const QString k = section == 0 ? QStringLiteral("movie") : QStringLiteral("series");
+            // Compared on all the processor's cores: 100,000 titles per letter typed.
+            const qsizetype n = qMin(all.size(), fold.size());
+            QByteArray found(n, 0);
+            char *is = found.data();
+            parallelFor(n, [is, &fold, &tokens](qsizetype from, qsizetype to) {
+                for (qsizetype i = from; i < to; ++i) is[i] = matches(fold.at(i), tokens);
+            });
             QVector<int> hit;
             auto blocked = perCategory([this, section](const VodItem &it) { return blockedItem(section, it); });
-            for (int i = 0; i < all.size() && i < fold.size(); ++i)
-                if (!blocked(all[i]) && matches(fold[i], tokens)) hit.append(i);
+            for (int i = 0; i < n; ++i)
+                if (is[i] && !blocked(all[i])) hit.append(i);
+            times.done(pass == 0 ? "match" : "match other");
             switch (m_sort) {
             case 1: std::stable_sort(hit.begin(), hit.end(), [&](int a, int b) { return all[a].added > all[b].added; }); break;
             case 2: std::stable_sort(hit.begin(), hit.end(), [&](int a, int b) { return fold[a] < fold[b]; }); break;
@@ -2007,9 +2016,19 @@ void VodService::rebuild()
             case 4: std::stable_sort(hit.begin(), hit.end(), [&](int a, int b) { return all[a].year > all[b].year; }); break;
             default: break;
             }
-            for (int i : hit) rows.append(VodModel::Row{all[i], k, QString(), QString()});
+            times.done("sort");
+            const qsizetype start = rows.size();
+            rows.resize(start + hit.size());
+            VodModel::Row *out = rows.data() + start;
+            const VodItem *in = all.constData();
+            const int *at = hit.constData();
+            parallelFor(hit.size(), [=, &k](qsizetype from, qsizetype to) {
+                for (qsizetype i = from; i < to; ++i) out[i] = VodModel::Row{in[at[i]], k, QString(), QString()};
+            });
+            times.done("rows");
         }
         m_items->setRows(std::move(rows));
+        times.done("model");
         return;
     }
 
