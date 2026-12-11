@@ -1694,6 +1694,43 @@ private slots:
         }
     }
 
+    // The channel editor: many changes at once, hidden channels listed, sent as one.
+    void channel_editor_changes_many()
+    {
+        QTemporaryDir dir;
+        UserLibrary library(dir.filePath(QStringLiteral("library.json")));
+        ChannelModel model;
+        model.setLibrary(&library);
+        model.setPlaylist(M3uParser::parse(sample()));
+        const int all = model.editorGroups().value("channelCount").toInt();
+        QVERIFY(all >= 4);
+        QCOMPARE(model.editorChannels({}, {}, false, 0, 500).value("total").toInt(), all);
+        QCOMPARE(model.editorChannels({}, {}, false, 0, 2).value("rows").toArray().size(), 2);   // a page
+        QVERIFY(model.editorChannels({}, QStringLiteral("zzzz-nothing"), false, 0, 50).value("total").toInt() == 0);
+        const QString first = model.editorChannels({}, {}, false, 0, 1).value("rows").toArray().first().toObject().value("name").toString();
+
+        const auto done = model.editorApply(QJsonObject{{"hide", QJsonArray{0, 1}}, {"rename", QJsonArray{QJsonObject{{"i", 2}, {"name", "  Renamed   here "}}}},
+                                                        {"list", QJsonObject{{"newName", "Mine"}, {"add", QJsonArray{2, 3}}}}});
+        QCOMPARE(done.value("hidden").toInt(), 2);
+        QCOMPARE(done.value("renamed").toInt(), 1);
+        QCOMPARE(done.value("added").toInt(), 2);
+        QCOMPARE(model.hiddenChannelsList().size(), 2);                       // what the tour hides shows here too
+        const auto hiddenOnly = model.editorChannels({}, {}, true, 0, 50);
+        QCOMPARE(hiddenOnly.value("total").toInt(), 2);
+        QVERIFY(hiddenOnly.value("rows").toArray().first().toObject().value("hidden").toBool());
+        QCOMPARE(model.originalChannelName(2) == model.editorChannels({}, {}, false, 2, 1).value("rows").toArray().first().toObject().value("original").toString(), true);
+        QCOMPARE(model.editorChannels({}, QStringLiteral("renamed here"), false, 0, 50).value("total").toInt(), 1);
+        QCOMPARE(model.editorGroups().value("lists").toArray().size(), 1);
+        QCOMPARE(model.editorGroups().value("hiddenCount").toInt(), 2);
+
+        const auto back = model.editorApply(QJsonObject{{"unhide", QJsonArray{0, 1}}, {"rename", QJsonArray{QJsonObject{{"i", 2}, {"name", ""}}}}});
+        QCOMPARE(back.value("shown").toInt(), 2);
+        QCOMPARE(model.hiddenChannelsList().size(), 0);
+        QVERIFY(model.editorChannels({}, QStringLiteral("renamed here"), false, 0, 50).value("total").toInt() == 0);
+        QVERIFY(!first.isEmpty());
+        QVERIFY(model.editorApply(QJsonObject{{"hide", QJsonArray{-5, 99999}}}).value("hidden").toInt() == 0);   // nonsense is ignored
+    }
+
     // Two profiles keep their own favourites; a kids profile sees only its groups.
     void profiles()
     {
@@ -5254,6 +5291,18 @@ private slots:
             QCOMPARE(get("/tour", token).first, 409);
             QVERIFY(phone.setupUrl().isEmpty());
             phone.setTour(nullptr);
+        }
+        {
+            ChannelModel editChannels;
+            phone.setChannels(&editChannels);
+            QCOMPARE(get("/edit/groups", token).first, 409);                // not offered
+            phone.setOfferEdit(true);
+            QVERIFY(get("/state", token).second.contains("\"offerEdit\":true"));
+            QCOMPARE(get("/edit/groups", {}).first, 403);
+            QCOMPARE(get("/edit/groups", token).first, 200);
+            phone.setOfferEdit(false);
+            QCOMPARE(get("/edit/groups", token).first, 409);
+            phone.setChannels(nullptr);
         }
         // The problem report, the same way.
         phone.setReportMaker([] { return QByteArray("a report"); }, [] { return QStringLiteral("https://github.com/x/y/issues/new?body=z"); });

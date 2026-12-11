@@ -66,7 +66,8 @@ FocusScope {
     signal closeRequested()
     signal pinRequested(string mode, string reason, var onOk)
     signal backupRequested()   // the backup offer (Main shows it)
-    signal tourRequested()     // the set-up tour (Main shows it)
+    signal tourRequested()
+    signal editorRequested()     // the set-up tour (Main shows it)
     signal reportRequested()   // Report a problem (Main shows it)
     // Profiles (Main shows these): who's watching, a profile's PIN ("profile"
     // to check it, "profileset" for a new one), what a kids profile shows, a name.
@@ -866,6 +867,10 @@ FocusScope {
                 ActionButton {
                     text: qsTr("Tidy my channels…")
                     onClicked: root.tourRequested()
+                }
+                ActionButton {
+                    text: qsTr("Edit channels on a phone…")
+                    onClicked: root.editorRequested()
                 }
             }
 

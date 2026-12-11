@@ -11,7 +11,7 @@ Window {
     property bool showSetup: !Settings.hasSource && !Session.ready
     property string playbackError: ""
     // A dialog over everything has the keyboard (the PIN, the backup offer).
-    readonly property bool dialogOpen: pinDialog.opened || setupTour.opened || backupOffer.opened || reportOffer.opened || stillWatching.opened
+    readonly property bool dialogOpen: pinDialog.opened || setupTour.opened || channelEditor.opened || backupOffer.opened || reportOffer.opened || stillWatching.opened
                                        || profileName.opened || profileContent.opened   // opened from Settings: its guard waits
                                        || profilePicker.opened || profileContent.opened || profileName.opened
     // The first playlist is in: once its channels have loaded, offer a backup.
@@ -1911,6 +1911,7 @@ Window {
         function onCloseRequested() { win.showSetup = false; win.returnFocus() }
         function onBackupRequested() { backupOffer.open(Backup.reminderDue, true) }
         function onTourRequested() { setupTour.open() }
+        function onEditorRequested() { channelEditor.open() }
         function onReportRequested() { reportOffer.open() }
         function onPinRequested(mode, reason, onOk) { pinDialog.open(mode, reason, onOk) }
         function onProfilesRequested() { profilePicker.open(true) }
@@ -1959,6 +1960,11 @@ Window {
             win.restoreFocusAfterPin()
             if (!Backup.saved) Qt.callLater(() => backupOffer.open(false))
         }
+    }
+    ChannelEditorOffer {
+        id: channelEditor
+        z: 49
+        onFinished: win.restoreFocusAfterPin()
     }
     BackupOffer {
         id: backupOffer

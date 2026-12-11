@@ -153,6 +153,45 @@
       <div class="error" id="rErr"></div>
       <button type="button" class="accent hidden" id="rGo">Restore and start again</button>
     </section>
+    <section class="card hidden" id="editor">
+      <h1>Edit channels</h1>
+      <p>Pick channels, choose what to do, and nothing changes in Relay until you tap Send to Relay. Channels the set-up tour hid are here too: tick “Hidden only” to bring any back.</p>
+      <div class="fields">
+        <label>Group<select class="field" id="eGroup"></select></label>
+        <label>Search<input class="field" id="eQ" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+      </div>
+      <label><input type="checkbox" id="eHiddenOnly"> Hidden only</label>
+      <div id="eTotal"></div>
+      <div id="eRows"></div>
+      <button type="button" id="eMore" class="hidden">Show more</button>
+      <div>
+        <button type="button" id="eAll">Select all shown</button>
+        <button type="button" id="eNone">Select none</button>
+        <b id="eSel"></b>
+      </div>
+      <h2>Do this to the selected channels</h2>
+      <div>
+        <button type="button" id="eHide">Hide</button>
+        <button type="button" id="eShow">Show again</button>
+      </div>
+      <div class="fields">
+        <label>Find in names<input class="field" id="eFind" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <label>Replace with<input class="field" id="eRepl" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+      </div>
+      <button type="button" id="eRename">Rename</button>
+      <div class="fields">
+        <label>Add to a list<select class="field" id="eList"></select></label>
+        <label id="eNewLabel">New list's name<input class="field" id="eNew"></label>
+      </div>
+      <button type="button" id="eAdd">Add to the list</button>
+      <div><button type="button" id="eSort">Sort this group A–Z</button></div>
+      <h2>Waiting to be sent</h2>
+      <p id="ePending">Nothing yet.</p>
+      <div class="error" id="eErr"></div>
+      <div id="eDone"></div>
+      <button type="button" class="accent" id="eSend">Send to Relay</button>
+      <button type="button" id="eClear">Discard these</button>
+    </section>
     <section class="card hidden" id="tour">
       <h1>Tidy your channels</h1>
       <p>Nothing changes until you tap Apply. Relay is waiting on the screen too: answer here or there.</p>
@@ -481,6 +520,127 @@
     } catch (e) { $("rErr").textContent = "Can't reach Relay."; $("rGo").disabled = false; }
   });
 
+  // The channel editor: changes are gathered here and sent to Relay in one go.
+  const ed = { hide: new Set(), unhide: new Set(), rename: new Map(), listAdd: new Set(), sort: new Set(),
+               picked: new Set(), rows: new Map(), offset: 0, total: 0, loaded: false, lists: [] };
+  function edPost(path, obj) {
+    return fetch(path, { method: "POST", headers: { "X-Relay-Token": token, "Content-Type": "application/json" }, body: JSON.stringify(obj) });
+  }
+  function edShownName(r) { return ed.rename.has(r.i) ? ed.rename.get(r.i) : r.name; }
+  function edIsHidden(r) { return ed.hide.has(r.i) || (r.hidden && !ed.unhide.has(r.i)); }
+  function edDraw() {
+    const box = $("eRows");
+    box.textContent = "";
+    for (const r of ed.rows.values()) {
+      const row = document.createElement("label");
+      row.style.display = "block";
+      if (edIsHidden(r)) row.style.opacity = "0.55";
+      const cb = document.createElement("input");
+      cb.type = "checkbox"; cb.checked = ed.picked.has(r.i);
+      cb.addEventListener("change", () => { cb.checked ? ed.picked.add(r.i) : ed.picked.delete(r.i); edSummary(); });
+      row.append(cb, " " + edShownName(r) + (edIsHidden(r) ? " (hidden)" : "") + (ed.rename.has(r.i) ? " ← " + r.name : ""));
+      box.appendChild(row);
+    }
+    $("eTotal").textContent = ed.total.toLocaleString() + " channels";
+    $("eMore").classList.toggle("hidden", ed.rows.size >= ed.total);
+    edSummary();
+  }
+  function edSummary() {
+    $("eSel").textContent = ed.picked.size ? ed.picked.size.toLocaleString() + " picked" : "";
+    const bits = [];
+    if (ed.hide.size) bits.push("hide " + ed.hide.size);
+    if (ed.unhide.size) bits.push("show " + ed.unhide.size);
+    if (ed.rename.size) bits.push("rename " + ed.rename.size);
+    if (ed.listAdd.size) bits.push("add " + ed.listAdd.size + " to a list");
+    if (ed.sort.size) bits.push("sort " + ed.sort.size + (ed.sort.size === 1 ? " group" : " groups"));
+    $("ePending").textContent = bits.length ? bits.join(", ") + "." : "Nothing yet.";
+    $("eSend").disabled = !bits.length;
+  }
+  async function edLoad(more) {
+    if (!more) { ed.rows.clear(); ed.offset = 0; }
+    try {
+      const r = await edPost("/edit/channels", { group: $("eGroup").value, q: $("eQ").value, hidden: $("eHiddenOnly").checked, offset: ed.offset, limit: 100 });
+      if (!r.ok) { $("eErr").textContent = await r.text(); return; }
+      const d = await r.json();
+      for (const row of d.rows) ed.rows.set(row.i, row);
+      ed.offset += d.rows.length; ed.total = d.total;
+      edDraw();
+    } catch (e) { $("eErr").textContent = "Can't reach Relay."; }
+  }
+  async function edStart() {
+    if (ed.loaded) return;
+    ed.loaded = true;
+    try {
+      const r = await fetch("/edit/groups", { headers: { "X-Relay-Token": token } });
+      if (!r.ok) { ed.loaded = false; return; }
+      const d = await r.json();
+      const g = $("eGroup");
+      g.textContent = "";
+      g.appendChild(new Option("All channels (" + d.channelCount.toLocaleString() + ")", ""));
+      for (const x of d.groups) g.appendChild(new Option(x.name + " (" + x.count + ")" + (x.hidden ? " · hidden" : ""), x.name));
+      const l = $("eList");
+      l.textContent = "";
+      l.appendChild(new Option("A new list…", ""));
+      for (const x of d.lists) l.appendChild(new Option(x.name + " (" + x.count + ")", x.id));
+      $("eNewLabel").classList.toggle("hidden", false);
+      edLoad(false);
+    } catch (e) { ed.loaded = false; }
+  }
+  const edPicked = () => [...ed.picked];
+  $("eGroup").addEventListener("change", () => edLoad(false));
+  $("eHiddenOnly").addEventListener("change", () => edLoad(false));
+  let edTimer = 0;
+  $("eQ").addEventListener("input", () => { clearTimeout(edTimer); edTimer = setTimeout(() => edLoad(false), 400); });
+  $("eMore").addEventListener("click", () => edLoad(true));
+  $("eAll").addEventListener("click", () => { for (const k of ed.rows.keys()) ed.picked.add(k); edDraw(); });
+  $("eNone").addEventListener("click", () => { ed.picked.clear(); edDraw(); });
+  $("eList").addEventListener("change", () => $("eNewLabel").classList.toggle("hidden", $("eList").value !== ""));
+  $("eHide").addEventListener("click", () => { for (const i of edPicked()) { ed.unhide.delete(i); ed.hide.add(i); } ed.picked.clear(); edDraw(); });
+  $("eShow").addEventListener("click", () => { for (const i of edPicked()) { ed.hide.delete(i); ed.unhide.add(i); } ed.picked.clear(); edDraw(); });
+  $("eRename").addEventListener("click", () => {
+    const find = $("eFind").value, repl = $("eRepl").value;
+    if (!find) { $("eErr").textContent = "Type the words to find in the names first."; return; }
+    $("eErr").textContent = "";
+    for (const i of edPicked()) {
+      const r = ed.rows.get(i), cur = edShownName(r), at = cur.toLowerCase().indexOf(find.toLowerCase());
+      if (at < 0) continue;
+      const n = (cur.slice(0, at) + repl + cur.slice(at + find.length)).replace(/\s+/g, " ").trim();
+      if (n && n !== cur) ed.rename.set(i, n);
+    }
+    ed.picked.clear(); edDraw();
+  });
+  $("eAdd").addEventListener("click", () => {
+    if ($("eList").value === "" && !$("eNew").value.trim()) { $("eErr").textContent = "Name the new list, or pick one."; return; }
+    $("eErr").textContent = "";
+    for (const i of edPicked()) ed.listAdd.add(i);
+    ed.listId = $("eList").value; ed.listNew = $("eNew").value.trim();
+    ed.picked.clear(); edDraw();
+  });
+  $("eSort").addEventListener("click", () => { if ($("eGroup").value) { ed.sort.add($("eGroup").value); edSummary(); } else $("eErr").textContent = "Choose a group to sort."; });
+  $("eClear").addEventListener("click", () => {
+    ed.hide.clear(); ed.unhide.clear(); ed.rename.clear(); ed.listAdd.clear(); ed.sort.clear(); ed.picked.clear(); edDraw();
+  });
+  $("eSend").addEventListener("click", async () => {
+    $("eSend").disabled = true; $("eErr").textContent = "";
+    const body = { hide: [...ed.hide], unhide: [...ed.unhide], sort: [...ed.sort],
+                   rename: [...ed.rename].map(([i, name]) => ({ i, name })) };
+    if (ed.listAdd.size) body.list = { id: ed.listId, newName: ed.listNew, add: [...ed.listAdd] };
+    try {
+      const r = await edPost("/edit/apply", body);
+      if (!r.ok) { $("eErr").textContent = await r.text(); edSummary(); return; }
+      const d = await r.json();
+      const bits = [];
+      if (d.hidden) bits.push(d.hidden + " hidden");
+      if (d.shown) bits.push(d.shown + " shown again");
+      if (d.renamed) bits.push(d.renamed + " renamed");
+      if (d.added) bits.push(d.added + " added to the list");
+      if (d.sorted) bits.push(d.sorted + " sorted");
+      $("eDone").textContent = "✓ Relay has the changes: " + (bits.join(", ") || "nothing to change") + ".";
+      ed.hide.clear(); ed.unhide.clear(); ed.rename.clear(); ed.listAdd.clear(); ed.sort.clear(); ed.picked.clear();
+      ed.loaded = false; edStart();
+    } catch (e) { $("eErr").textContent = "Can't reach Relay."; edSummary(); }
+  });
+
   // The set-up tour: the phone answers the questions Relay shows on its screen.
   let tourText = "", tourBusy = false;
   const tourHeaders = { "X-Relay-Token": token, "Content-Type": "application/json" };
@@ -598,6 +758,9 @@
     // From Relay's Settings: another playlist, or a change to the one it names.
     const goal = (s && s.setupGoal) || "";
     $("pTitle").textContent = goal === "add" ? "Add a playlist to Relay" : goal && goal !== "restore" ? "Change \u201c" + goal + "\u201d" : "Add a provider";
+    const editOn = !!(s && s.paired && s.offerEdit);
+    $("editor").classList.toggle("hidden", !editOn);
+    if (editOn) edStart(); else ed.loaded = false;
     const tourOn = !!(s && s.paired && s.offerTour);
     if (tourOn || $("tDone").textContent === "") $("tour").classList.toggle("hidden", !tourOn);
     if (tourOn) loadTour();

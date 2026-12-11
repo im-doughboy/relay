@@ -543,6 +543,7 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Backup", backup);
     auto *tour = new SetupTour(channels, settings, &app);
     phone->setTour(tour);
+    phone->setChannels(channels);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Tour", tour);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Activity", new Activity(&app));
     phone->setBackupHandlers([backup](const QString &f) { return backup->describe(f); },

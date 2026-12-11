@@ -1,4 +1,5 @@
 #include "ChannelModel.h"
+#include <QJsonArray>
 #include "Parallel.h"
 
 #include "sources/ChannelNames.h"
@@ -743,6 +744,114 @@ void ChannelModel::hideChannels(const QVariantList &list)
         m_library->setChannelHidden(m_keys[i], true, QStringLiteral("%1 · %2").arg(m_all[i].name, m_all[i].group));
     }
     rebuild();
+}
+
+// ---- the channel editor ------------------------------------------------------------------
+
+QJsonObject ChannelModel::editorGroups() const
+{
+    QJsonArray groups, lists;
+    QStringList names = m_byGroup.keys();
+    std::sort(names.begin(), names.end(), [](const QString &a, const QString &b) { return QString::localeAwareCompare(a, b) < 0; });
+    for (const QString &g : names) {
+        const QVector<int> &members = m_byGroup[g];
+        if (members.isEmpty() || groupBarred(members.first())) continue;
+        groups.append(QJsonObject{{"name", g}, {"count", int(members.size())},
+                                  {"hidden", m_library && m_library->isGroupHidden(g)}});
+    }
+    if (m_library)
+        for (const UserLibrary::List &l : m_library->lists())
+            lists.append(QJsonObject{{"id", l.id}, {"name", l.name}, {"count", int(l.keys.size())}});
+    return QJsonObject{{"groups", groups}, {"lists", lists},
+                       {"hiddenCount", m_library ? int(m_library->hiddenChannels().size()) : 0},
+                       {"channelCount", int(m_all.size())}};
+}
+
+QJsonObject ChannelModel::editorChannels(const QString &group, const QString &query, bool hiddenOnly, int offset, int limit) const
+{
+    QJsonArray rows;
+    const QStringList words = fold(query).split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    const QVector<int> *source = nullptr;
+    QVector<int> everything;
+    if (group.isEmpty()) {
+        everything.resize(m_all.size());
+        for (int i = 0; i < everything.size(); ++i) everything[i] = i;
+        source = &everything;
+    } else {
+        auto it = m_byGroup.constFind(group);
+        if (it == m_byGroup.constEnd()) return QJsonObject{{"total", 0}, {"rows", rows}};
+        source = &it.value();
+    }
+    int total = 0;
+    for (int i : *source) {
+        if (groupBarred(i)) continue;
+        const bool hidden = m_library && m_library->isChannelHidden(m_keys[i]);
+        if (hiddenOnly && !hidden) continue;
+        bool match = true;
+        for (const QString &w : words)
+            if (!m_foldedSearch[i].contains(w)) { match = false; break; }
+        if (!match) continue;
+        if (total >= offset && rows.size() < limit)
+            rows.append(QJsonObject{{"i", i}, {"name", m_all[i].name}, {"original", m_original[i].name},
+                                    {"group", m_all[i].group}, {"hidden", hidden}});
+        ++total;
+    }
+    return QJsonObject{{"total", total}, {"rows", rows}};
+}
+
+QJsonObject ChannelModel::editorApply(const QJsonObject &c)
+{
+    int hid = 0, shown = 0, renamed = 0, added = 0, sorted = 0;
+    if (!m_library) return {};
+    auto indexes = [&](const QString &key) {
+        QVector<int> out;
+        for (const QJsonValue &v : c.value(key).toArray()) {
+            const int i = v.toInt(-1);
+            if (i >= 0 && i < m_keys.size() && !groupBarred(i)) out.append(i);
+        }
+        return out;
+    };
+    for (int i : indexes("hide")) {
+        m_library->setChannelHidden(m_keys[i], true, QStringLiteral("%1 · %2").arg(m_all[i].name, m_all[i].group));
+        ++hid;
+    }
+    for (int i : indexes("unhide")) {
+        m_library->setChannelHidden(m_keys[i], false);
+        ++shown;
+    }
+    for (const QJsonValue &v : c.value("rename").toArray()) {
+        const QJsonObject r = v.toObject();
+        const int i = r.value("i").toInt(-1);
+        if (i < 0 || i >= m_keys.size() || groupBarred(i)) continue;
+        const QString n = r.value("name").toString().simplified();
+        m_library->setChannelName(m_keys[i], (n == m_original[i].name || n == defaultName(i)) ? QString() : n);
+        ++renamed;
+    }
+    const QJsonObject list = c.value("list").toObject();
+    if (!list.isEmpty()) {
+        QString id = list.value("id").toString();
+        const QString fresh = list.value("newName").toString().trimmed();
+        if (id.isEmpty() && !fresh.isEmpty()) id = m_library->createList(fresh);
+        if (!id.isEmpty())
+            for (const QJsonValue &v : list.value("add").toArray()) {
+                const int i = v.toInt(-1);
+                if (i < 0 || i >= m_keys.size() || groupBarred(i)) continue;
+                m_library->setInList(id, m_keys[i], true);
+                ++added;
+            }
+    }
+    rebuild();
+    if (renamed > 0) {
+        applyNames();
+        const int n = rowCount();
+        if (n > 0) emit dataChanged(index(0), index(n - 1), {NameRole});
+    }
+    for (const QJsonValue &v : c.value("sort").toArray()) {
+        const int g = groupIndex(v.toString());
+        if (g >= 0 && canEditGroup(g) && !isListGroup(g)) { sortGroup(g); ++sorted; }
+    }
+    emit hiddenChanged();
+    return QJsonObject{{"hidden", hid}, {"shown", shown}, {"renamed", renamed}, {"added", added}, {"sorted", sorted}};
 }
 
 void ChannelModel::healthChanged()

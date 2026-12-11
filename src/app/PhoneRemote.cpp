@@ -1,5 +1,6 @@
 #include "PhoneRemote.h"
 #include "SetupTour.h"
+#include "models/ChannelModel.h"
 
 #include "RemoteInput.h"
 #include "BackupLock.h"
@@ -69,6 +70,16 @@ void PhoneRemote::setOfferBackup(bool on)
     const bool was = keyed();
     m_offerBackup = on;
     qInfo().noquote() << "Phone remote: backup to the phone is" << (on ? "offered" : "off");
+    keyedChanged(was);
+    emit changed();
+}
+
+void PhoneRemote::setOfferEdit(bool on)
+{
+    if (on == m_offerEdit) return;
+    const bool was = keyed();
+    m_offerEdit = on;
+    qInfo().noquote() << "Phone remote: the channel editor is" << (on ? "offered" : "off");
     keyedChanged(was);
     emit changed();
 }
@@ -485,6 +496,7 @@ void PhoneRemote::onRequest(QTcpSocket *socket, const QByteArray &method, const 
             o.insert(QStringLiteral("setup"), m_setup);
             if (m_offerBackup) o.insert(QStringLiteral("offerBackup"), true);
             if (m_offerTour) o.insert(QStringLiteral("offerTour"), true);
+            if (m_offerEdit) o.insert(QStringLiteral("offerEdit"), true);
             if (m_offerReport) {
                 o.insert(QStringLiteral("offerReport"), true);
                 o.insert(QStringLiteral("issueUrl"), m_issueUrl ? m_issueUrl() : QString());
@@ -592,6 +604,25 @@ void PhoneRemote::onRequest(QTcpSocket *socket, const QByteArray &method, const 
         qInfo().noquote() << "Phone remote: restoring the backup from the phone; Relay starts again";
         reply(socket, 202, QByteArray(), QByteArray());
         if (m_restart) QTimer::singleShot(1500, this, m_restart);   // the phone hears it first
+        return;
+    }
+    // The channel editor: many channels hidden, renamed, listed and sorted at once.
+    if (path.startsWith(QLatin1String("/edit/"))) {
+        if (!tokenValid(token)) { refused(socket, token); return; }
+        if (!m_offerEdit || !m_channels) { reply(socket, 409, "text/plain", "Relay isn't offering the channel editor now."); return; }
+        const QJsonObject in = QJsonDocument::fromJson(body).object();
+        QJsonObject out;
+        if (method == "GET" && path == QLatin1String("/edit/groups")) out = m_channels->editorGroups();
+        else if (method == "POST" && path == QLatin1String("/edit/channels"))
+            out = m_channels->editorChannels(in.value(QLatin1String("group")).toString(), in.value(QLatin1String("q")).toString(),
+                                             in.value(QLatin1String("hidden")).toBool(), qMax(0, in.value(QLatin1String("offset")).toInt()),
+                                             qBound(1, in.value(QLatin1String("limit")).toInt(100), 500));
+        else if (method == "POST" && path == QLatin1String("/edit/apply")) {
+            out = m_channels->editorApply(in);
+            qInfo().noquote() << "Phone remote: channel changes from the phone ·" << out.value(QLatin1String("hidden")).toInt() << "hidden,"
+                              << out.value(QLatin1String("renamed")).toInt() << "renamed";
+        } else { reply(socket, 404, "text/plain", "Not here."); return; }
+        reply(socket, 200, "application/json", QJsonDocument(out).toJson(QJsonDocument::Compact));
         return;
     }
     // The set-up tour, answered from the phone while it is open on the screen.

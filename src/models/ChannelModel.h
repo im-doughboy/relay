@@ -9,6 +9,7 @@
 #include <QFutureWatcher>
 #include <functional>
 #include <QHash>
+#include <QJsonObject>
 #include <QTimer>
 #include <QVariantList>
 
@@ -137,6 +138,12 @@ public:
     Q_INVOKABLE int groupOfChannel(int globalIndex) const;   // its own group, or All channels
 
     // ---- user choices (persisted through UserLibrary) ----
+    // The channel editor (phone page or computer): the playlist's groups and lists, a page of
+    // channels (hidden ones too, so what the set-up tour hid shows), and many changes at once.
+    QJsonObject editorGroups() const;
+    QJsonObject editorChannels(const QString &group, const QString &query, bool hiddenOnly, int offset, int limit) const;
+    QJsonObject editorApply(const QJsonObject &changes);
+
     Q_INVOKABLE bool isFavorite(int globalIndex) const;
     Q_INVOKABLE bool toggleFavorite(int globalIndex);        // returns the new state
     Q_INVOKABLE void hideChannel(int globalIndex);

@@ -229,6 +229,7 @@ set(RELAY_QML_FILES
     qml/VodBrowser.qml
     qml/VodTabs.qml
     qml/SetupTour.qml
+    qml/ChannelEditorOffer.qml
     qml/VodDetails.qml
     qml/VodOsd.qml
     qml/TimeshiftBar.qml
