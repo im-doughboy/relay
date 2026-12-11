@@ -272,7 +272,9 @@ bool tvPrepare()
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS) != 0) { early("SDL didn't start", SDL_GetError()); return false; }
 
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
+    // OpenGL ES 3 lets Qt keep the graphics programs it builds, so the TV
+    // doesn't build them again (a second or more of a still screen) next time.
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
     SDL_GL_SetAttribute(SDL_GL_RED_SIZE, 8);
     SDL_GL_SetAttribute(SDL_GL_GREEN_SIZE, 8);
@@ -289,6 +291,10 @@ bool tvPrepare()
                                           SDL_WINDOW_FULLSCREEN | SDL_WINDOW_OPENGL);
     if (!window) { early("no window", SDL_GetError()); return false; }
     SDL_GLContext context = SDL_GL_CreateContext(window);
+    if (!context) {   // an older TV
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
+        context = SDL_GL_CreateContext(window);
+    }
     if (!context) { early("no OpenGL ES context", SDL_GetError()); return false; }
     SDL_GL_MakeCurrent(window, context);
     SDL_GL_SetSwapInterval(1);
