@@ -98,7 +98,7 @@ bool supported(const Channel &c, const Account &account)
     if (t == QLatin1String("xc")) return account.valid() && !streamIdFromUrl(c.url).isEmpty();
     if (t == QLatin1String("default") || t == QLatin1String("append"))
         return !c.catchupSource.isEmpty() || (account.valid() && !streamIdFromUrl(c.url).isEmpty());
-    return t == QLatin1String("shift") || t == QLatin1String("timeshift")
+    return t == QLatin1String("shift") || t == QLatin1String("timeshift") || t == QLatin1String("archive")
         || t == QLatin1String("flussonic") || t == QLatin1String("flussonic-hls")
         || t == QLatin1String("flussonic-ts") || t == QLatin1String("fs");
 }
@@ -127,13 +127,23 @@ QString url(const Channel &c, qint64 start, qint64 stop, qint64 now, const Accou
             .arg(QUrl(c.url).host(), QUrl(c.url).path()).arg(start).arg(stop);
     }
     if (t == QLatin1String("xc")) return xtream();
-    if (t == QLatin1String("default"))
-        return c.catchupSource.isEmpty() ? xtream() : expand(c.catchupSource, start, stop, now);
-    if (t == QLatin1String("append")) {
-        if (c.catchupSource.isEmpty()) return xtream();
-        return c.url + expand(c.catchupSource, start, stop, now);
+    // A playlist's own catchup-source is the template for these types, as other players read it: a whole
+    // address is the template; one that starts with "?" or "&" (or isn't an address) goes on the
+    // end of the channel's address ("append" always does).
+    if (!c.catchupSource.isEmpty() && (t == QLatin1String("default") || t == QLatin1String("append")
+                                       || t == QLatin1String("timeshift") || t == QLatin1String("archive"))) {
+        const QString built = expand(c.catchupSource, start, stop, now);
+        const bool whole = built.contains(QLatin1String("://"));
+        if (t == QLatin1String("append") || !whole) {
+            if ((built.startsWith(QLatin1Char('?')) || built.startsWith(QLatin1Char('&'))) && c.url.contains(QLatin1Char('?')) && built.startsWith(QLatin1Char('?')))
+                return c.url + QLatin1Char('&') + built.mid(1);
+            return c.url + built;
+        }
+        return built;
     }
-    if (t == QLatin1String("shift") || t == QLatin1String("timeshift")) {
+    if (t == QLatin1String("default") || t == QLatin1String("append")) return xtream();
+    if (t == QLatin1String("shift") || t == QLatin1String("timeshift") || t == QLatin1String("archive")) {
+        // ?utc=<start>&lutc=<now>, on the end of the channel's address.
         const QChar sep = c.url.contains(QLatin1Char('?')) ? QLatin1Char('&') : QLatin1Char('?');
         return c.url + sep + QStringLiteral("utc=%1&lutc=%2").arg(start).arg(now);
     }

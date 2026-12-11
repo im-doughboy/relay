@@ -5,6 +5,9 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 0.9.0
 
+- **Catch-up for more playlists:** channels marked `archive` or `timeshift` now offer catch-up,
+  using the playlist's own address pattern when it has one (or `?utc=…&lutc=…` when it doesn't),
+  beside `default`, `append`, `shift`, `flussonic` and `xc`.
 - **Leave Relay works on the TV:** choosing it from Relay's menu now closes Relay. It did nothing
   before, so the only way out was holding Back.
 - **Edit many channels at once:** in Settings, **Edit channels on a phone…** shows a code to scan

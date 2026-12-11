@@ -2422,6 +2422,22 @@ private slots:
         m.catchupType = QStringLiteral("shift");
         QCOMPARE(Catchup::url(m, 1000, 4600, 9000, Catchup::Account{}),
                  QStringLiteral("http://cdn/ch/index.m3u8?utc=1000&lutc=9000"));
+        // The other names for it, with and without the playlist's own template.
+        for (const char *type : {"timeshift", "archive"}) {
+            m.catchupType = QString::fromLatin1(type);
+            m.catchupSource.clear();
+            QCOMPARE(Catchup::url(m, 1000, 4600, 9000, Catchup::Account{}), QStringLiteral("http://cdn/ch/index.m3u8?utc=1000&lutc=9000"));
+            QVERIFY(Catchup::supported(m, Catchup::Account{}));
+            m.catchupSource = QStringLiteral("http://cdn/ch/archive-{utc}-{duration}.ts");
+            QCOMPARE(Catchup::url(m, 1000, 4600, 9000, Catchup::Account{}), QStringLiteral("http://cdn/ch/archive-1000-3600.ts"));
+            m.catchupSource = QStringLiteral("?start={utc}");
+            QCOMPARE(Catchup::url(m, 1000, 4600, 9000, Catchup::Account{}), QStringLiteral("http://cdn/ch/index.m3u8?start=1000"));
+        }
+        m.url = QStringLiteral("http://cdn/ch/index.m3u8?token=1");
+        QCOMPARE(Catchup::url(m, 1000, 4600, 9000, Catchup::Account{}), QStringLiteral("http://cdn/ch/index.m3u8?token=1&start=1000"));
+        m.url = QStringLiteral("http://cdn/ch/index.m3u8");
+        m.catchupType = QStringLiteral("shift");
+        m.catchupSource.clear();
         m.catchupType = QStringLiteral("flussonic");
         QCOMPARE(Catchup::url(m, 1000, 4600, 9000, Catchup::Account{}),
                  QStringLiteral("http://cdn/ch/index-1000-3600.m3u8"));
