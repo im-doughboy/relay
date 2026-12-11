@@ -449,12 +449,13 @@ int main(int argc, char *argv[])
                     auto ready = [vod] { return vod->combine() && (vod->loaded() || vod->loading()); };
                     if (ready()) { start(); continue; }
                     auto once = std::make_shared<std::pair<QMetaObject::Connection, QMetaObject::Connection>>();
-                    auto when = [start, ready, once] {
-                        if (!once->first || !ready()) return;
+                    auto when = [start, ready, once, gen, extrasGen] {
+                        const bool stale = gen != *extrasGen;   // the playlists were gone through again since
+                        if (!once->first || (!stale && !ready())) return;
                         QObject::disconnect(once->first);
                         QObject::disconnect(once->second);
                         once->first = {};
-                        start();
+                        if (!stale) start();
                     };
                     once->first = QObject::connect(vod, &VodService::stateChanged, vod, when);
                     once->second = QObject::connect(vod, &VodService::combineChanged, vod, when);

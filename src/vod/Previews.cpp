@@ -1,4 +1,5 @@
 #include "Previews.h"
+#include "../models/Parallel.h"
 
 #include "VodService.h"
 #include "app/AppSettings.h"
@@ -48,7 +49,11 @@ Previews::Previews(VodService *vod, AppSettings *settings, Parental *parental, c
     load();
 }
 
-Previews::~Previews() { if (m_saveTimer->isActive()) save(); }
+Previews::~Previews()
+{
+    if (m_saveTimer->isActive()) save();
+    cleanupPool()->waitForDone();   // on disk before Relay is gone
+}
 
 bool Previews::enabled() const { return QSettings().value(QStringLiteral("vod/previews"), true).toBool(); }
 
@@ -530,8 +535,12 @@ void Previews::save()
     for (auto it = m_accounts.cbegin(); it != m_accounts.cend(); ++it)
         if (it->ms > 0 || it->aloneUntil > now()) accounts.insert(hashed(it.key()), QJsonArray{it->ms, double(it->aloneUntil)});
     const QJsonObject o{{QStringLiteral("spots"), spots}, {QStringLiteral("providers"), accounts}};
-    QSaveFile f(m_file);
-    if (!f.open(QIODevice::WriteOnly)) return;
-    f.write(QJsonDocument(o).toJson(QJsonDocument::Compact));
-    f.commit();
+    // Written on another thread: waiting for a TV's storage held its screen.
+    // One thread, so a later save can't be overtaken by an earlier one.
+    (void)QtConcurrent::run(cleanupPool(), [path = m_file, json = QJsonDocument(o).toJson(QJsonDocument::Compact)] {
+        QSaveFile f(path);
+        if (!f.open(QIODevice::WriteOnly)) return;
+        f.write(json);
+        f.commit();
+    });
 }

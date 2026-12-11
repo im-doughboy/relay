@@ -102,7 +102,14 @@ FocusScope {
     // are, since making them again takes a TV a moment.
     property string shelvesKey: ""
     function setShelves(list) {
-        const key = JSON.stringify(list)
+        // What a card shows: comparing everything took as long as it saved.
+        const parts = []
+        for (const s of list) {
+            parts.push(s.id, s.label, s.count)
+            for (const i of s.items) parts.push(i.id, i.title, i.poster, i.subtitle, i.progress, i.watched, i.upNext, i.favorite)
+        }
+        const key = parts.join("
+")
         if (key === shelvesKey) return
         shelvesKey = key
         shelves = list

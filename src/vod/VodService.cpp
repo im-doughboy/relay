@@ -2161,6 +2161,7 @@ QVariantList VodService::shelves(int perRow) const
 QVariantList VodService::forYouShelves(int perRow) const
 {
     perRow = qBound(4, perRow, 60);
+    StepTimes times(QStringLiteral("VOD: the For you rows"));
     QVariantList out;
     // Continue watching has both kinds already.
     QVariantList cont;
@@ -2173,6 +2174,7 @@ QVariantList VodService::forYouShelves(int perRow) const
         out.append(QVariantMap{{QStringLiteral("id"), QStringLiteral("continue")}, {QStringLiteral("label"), tr("Continue watching")},
                                {QStringLiteral("count"), int(cont.size())}, {QStringLiteral("items"), cont}});
 
+    times.done("continue");
     // For you's rows: a movie row and a series row of the same name become one,
     // the two taking turns; series-only rows go before the last (Off your usual path).
     auto picksOf = [&](int section, const PickRow &row) {
@@ -2220,6 +2222,7 @@ QVariantList VodService::forYouShelves(int perRow) const
                                    {QStringLiteral("forYou"), true}});
     }
 
+    times.done("picks");
     // Kinds of things the provider files apart: the best rated not yet watched.
     struct Kind { const char *id; QString label; QRegularExpression names; };
     const Kind kinds[] = {
@@ -2229,17 +2232,38 @@ QVariantList VodService::forYouShelves(int perRow) const
     };
     for (const Kind &k : kinds) {
         // Where they are, not copies: there can be thousands, for 30 cards.
+        // Looked for on all the processor's cores.
         QVector<std::pair<const VodItem *, int>> found;
         for (int section = 0; section < 2; ++section) {
             QSet<QString> catIds;
-            for (const VodParser::Category &c : section == 0 ? m_movieCats : m_seriesCats)
-                if (k.names.match(c.name).hasMatch()) catIds.insert(c.id);
+            for (const VodParser::Category &c : section == 0 ? m_movieCats : m_seriesCats) {
+                if (!k.names.match(c.name).hasMatch()) continue;
+                VodItem one;
+                one.categoryId = c.id;
+                if (!blockedItem(section, one)) catIds.insert(c.id);   // asked here: not for other threads
+            }
             if (catIds.isEmpty()) continue;
-            auto wanted = perCategory([this, section, &catIds](const VodItem &it) {
-                return catIds.contains(it.categoryId) && !blockedItem(section, it);
+            const QVector<VodItem> &items = section == 0 ? m_movies : m_series;
+            const VodItem *in = items.constData();
+            QMutex adding;
+            QVector<std::pair<const VodItem *, int>> here;
+            parallelFor(items.size(), [&](qsizetype from, qsizetype to) {
+                QVector<std::pair<const VodItem *, int>> part;
+                const QString *last = nullptr;
+                bool wanted = false;
+                for (qsizetype i = from; i < to; ++i) {
+                    if (!last || in[i].categoryId != *last) {
+                        last = &in[i].categoryId;
+                        wanted = catIds.contains(*last);
+                    }
+                    if (wanted) part.append({in + i, section});
+                }
+                const QMutexLocker lock(&adding);
+                here += part;
             });
-            for (const VodItem &it : section == 0 ? m_movies : m_series)
-                if (wanted(it)) found.append({&it, section});
+            // Back in the list's own order.
+            std::sort(here.begin(), here.end(), [](const auto &a, const auto &b) { return a.first < b.first; });
+            found += here;
         }
         std::stable_sort(found.begin(), found.end(), [](const auto &a, const auto &b) { return a.first->rating > b.first->rating; });
         QVariantList list;
@@ -2255,6 +2279,7 @@ QVariantList VodService::forYouShelves(int perRow) const
                                    {QStringLiteral("count"), int(list.size())}, {QStringLiteral("items"), list},
                                    {QStringLiteral("forYou"), true}});
     }
+    times.done("kinds");
     return out;
 }
 
