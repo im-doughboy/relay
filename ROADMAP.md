@@ -2,7 +2,8 @@
 
 Five releases close the gaps found by comparing Relay with TiviBro (November 2026), starting with
 setting Relay up from your phone and ending with translations and Relay on LG TVs; 1.1 then adds
-Sports and My area. The LG TV (webOS) port runs alongside every release and ships with 1.0.
+Sports and My area, and 1.2 more ways to find something to watch. The LG TV (webOS) port runs
+alongside every release and ships with 1.0.
 
 This file is the plan both people and Claude sessions work from. Bug fixes can go ahead at any
 time. New features go in the release they belong to, after what they build on, so nothing is built
@@ -168,16 +169,21 @@ Done when (1.0 starts when every box is ticked):
 ## 1.0: Reach
 
 Build order (6 December): **profiles for each person first**, so the theme, the languages and
-the other settings that become a profile's are built once, in the profile. Then themes, launch links
-and **What did they say?**, which uses the profile's subtitle language. **Translations last**, once every 1.0 screen and word is in place, so nothing is translated
-twice. The LG TV list runs alongside.
+the other settings that become a profile's are built once, in the profile. **Beta updates** next,
+so the rest of 1.0 can reach testers first. Then themes, launch links, and **What did they say?**
+and two subtitles at once, which use the profile's subtitle settings. **Translations last**, once
+every 1.0 screen and word is in place, so nothing is translated twice. The LG TV list runs
+alongside. Accent colours, the OLED screen saver, hidden themes, private sessions, two subtitles
+and beta updates joined 1.0 on 10 December, as they build on its themes, profiles and subtitles.
 
 | Feature | What it does |
 | --- | --- |
-| Profiles for each person | The profile decides what Relay shows and how it behaves. First start asks for a profile before anything else; it becomes the main profile, which can't be deleted or made a kids profile. **Who's watching?** opens Relay, and the profile picture in the corner of Movies & series, the guide and the home screen switches it. **Who's watching?** shows the profiles' pictures large in one centred row: the one you're on bigger, with a ring, the others dimmed; **+ Add a profile** at the end of the row and **Manage profiles** under it (a pencil on each picture to change it); a Kids tag under kids profiles and a lock on those with a PIN. Each profile has a name, a picture (Relay's own original set) and an optional PIN, off by default. **Certifications:** each profile has a limit (All, 7+, 13+, 16+, 18+, read from each country's G…NC-17 and TV-Y…TV-MA through TMDB and the provider) and its own blocked titles; titles without one are hidden under a limit unless their category is ticked, and live TV keeps the ticked channel groups. **Kids experience** (simpler screens, no Settings) is its own switch, so a kids profile grows into a teen or a normal one by raising the limit. Per profile: audio, subtitle and display languages, how subtitles look, autoplay of the next episode and of previews, dialogue boost, theme and reminders; playlists, logins, keys, channel edits, the area and the parental PIN stay the household's. A bell beside the profile picture keeps that profile's notices: reminders, a dismissed update and new episodes of what they watch (1.1 adds their teams' games). A profile's settings travel with it to another Relay at home, over the same link as Shared Continue watching. |
-| Themes | A few full themes, true black for OLED, high contrast, an outline focus for viewing across the room. |
+| Profiles for each person | The profile decides what Relay shows and how it behaves. First start asks for a profile before anything else; it becomes the main profile, which can't be deleted or made a kids profile. **Who's watching?** opens Relay, and the profile picture in the corner of Movies & series, the guide and the home screen switches it. **Who's watching?** shows the profiles' pictures large in one centred row: the one you're on bigger, with a ring, the others dimmed; **+ Add a profile** at the end of the row and **Manage profiles** under it (a pencil on each picture to change it); a Kids tag under kids profiles and a lock on those with a PIN. Each profile has a name, a picture (Relay's own original set) and an optional PIN, off by default. **Certifications:** each profile has a limit (All, 7+, 13+, 16+, 18+, read from each country's G…NC-17 and TV-Y…TV-MA through TMDB and the provider) and its own blocked titles; titles without one are hidden under a limit unless their category is ticked, and live TV keeps the ticked channel groups. **Hidden themes:** a profile can also hide whole themes, such as violence, horror or gore, whatever the rating (from TMDB's genres and keywords). A **private session** keeps nothing until Relay closes: no history, Continue watching, For you or Trakt. **Kids experience** (simpler screens, no Settings) is its own switch, so a kids profile grows into a teen or a normal one by raising the limit. Per profile: audio, subtitle and display languages, how subtitles look, autoplay of the next episode and of previews, dialogue boost, theme and reminders; playlists, logins, keys, channel edits, the area and the parental PIN stay the household's. A bell beside the profile picture keeps that profile's notices: reminders, a dismissed update and new episodes of what they watch (1.1 adds their teams' games). A profile's settings travel with it to another Relay at home, over the same link as Shared Continue watching. |
+| Beta updates | Settings → Updates offers **Stable** or **Beta**. Beta gets new versions a few days early, on the computer and the TV: a version tag with a suffix (such as `v1.0.0-beta.1`) makes a pre-release that only Beta installs. |
+| Themes | A few full themes, true black for OLED, high contrast, an outline focus for viewing across the room, and an accent colour to choose. A screen saver for OLED screens when a menu sits still for a few minutes. |
 | Launch links | Open Relay on a channel, the guide or a search from other apps (`relay://` on Windows, launch parameters on the TV). |
 | What did they say? | In the player: back 15 seconds, with subtitles in the profile's subtitle language for just those 15 seconds when none are on, then as before. A video without subtitles gets them from Subtitle search; with none anywhere, Relay says so. For movies, episodes and recordings, and live TV that can be rewound. |
+| Two subtitles at once | For two people watching together: the video's own subtitles and a second set (another language, or one from Subtitle search) at once, one above the other, each in the profile's subtitle look. |
 | Translations | Start with Spanish, Portuguese, French, German, Turkish and Arabic (right to left), in each profile's display language (the system's until changed). |
 | Relay on LG TVs | The webOS port: same screens and settings, the TV's own player, a Homebrew Channel repository, updates from inside Relay. What it still needs, compared with other LG IPTV apps (TiviBro, webOS IPTV Player, Qoder IPTV), is listed below. |
 
@@ -188,6 +194,11 @@ Done when:
 - [ ] Two profiles with different subtitle, language and autoplay settings each get their own, and a profile added from another Relay brings its settings with it.
 - [ ] The bell shows a profile's reminders and notices, and only that profile's.
 - [ ] **What did they say?** goes back 15 seconds with subtitles in the profile's language, and turns them off again afterwards when they were off.
+- [ ] With **Beta** chosen, a pre-release installs on the computer and the TV; with **Stable**, it doesn't.
+- [ ] A chosen accent colour shows on every screen, and a menu left still on an OLED screen gets the screen saver.
+- [ ] A profile that hides a theme (horror, say) shows no title with it, whatever the rating.
+- [ ] Nothing watched in a private session shows afterwards in history, Continue watching, For you or Trakt.
+- [ ] Two subtitles show at once, one above the other, and each turns off on its own.
 
 **Relay on LG TVs, still to do:**
 
@@ -212,12 +223,42 @@ together and share one corner notice over whatever is playing.
 | --- | --- |
 | Sports and My teams | Today's games with live scores, each tied to the channel that has it (from 0.9's event channels and the guide), a page per game, and your teams' scores in a corner while you watch something else. Follow teams, players and competitions; they belong to the profile, its bell says before a followed team plays, and the set-up tour gains a step for them. Record one match or every match of a team, and a spoiler mode that hides scores. |
 | My area | A page for your city next to Sports, for the area given in the set-up tour. Your local stations with what's on; local newscasts on now and next, from the guide; today's weather and a 5-day forecast, with shortcuts to weather channels in the playlist; and severe weather alerts for your county as a corner notice over whatever is playing, with one press to the station covering it (warnings only, never a channel change by itself). Weather services only get that rough location. US first (National Weather Service alerts), forecasts everywhere (Open-Meteo). Later on: breaking-news alerts from the guide, the temperature in the info bar, a morning view and an idle screen. |
+| Matches in depth | Results, Today, Tomorrow and a calendar, with a star when one of your teams plays; a match page with the score and scorers, stats, line-ups and the table, and official highlights where they come as a video Relay can play directly; the official broadcasters in your country, weeks ahead; and opening a match straight in multi-view. |
+| Alerts on your phone | Reminders, the bell's notices, team alerts and severe weather warnings can also go to a phone through ntfy (a free notification app), on its public server or your own. Relay makes a hard-to-guess topic for each profile and sends only the notice itself. |
 
 Done when:
 - [ ] Today's games show with live scores, and each one opens the channel showing it.
 - [ ] A followed team's score shows in a corner over another channel, the profile's bell says before the team plays, and spoiler mode hides every score.
 - [ ] My area shows the local stations the set-up tour found, the newscasts on now and the forecast for the area.
 - [ ] A severe weather warning for the county shows over what's playing, and one press goes to the station covering it; the channel never changes by itself.
+- [ ] Results and a calendar star your teams' matches, a match page shows stats, line-ups and the table, and a match opens in multi-view from its page.
+- [ ] A reminder and a severe weather warning reach a phone through ntfy within a minute.
+
+## 1.2: Find something to watch
+
+Added 10 December, from comparing Relay with APL TV. It comes after 1.0's profiles, because My List,
+the home screen and the calendar belong to a profile.
+
+| Feature | What it does |
+| --- | --- |
+| My List | Movies and series to watch later, per profile, kept in step with the profile's Trakt watchlist when Trakt is connected. On Movies & series, a title's page and the For you page. |
+| Top lists and services | **Top 10 Today**, **Trending** and a **Top 100**; a row for each streaming service (Netflix, Prime Video, Disney+ and others, as each has them in your country, from TMDB's data, credited to JustWatch as TMDB requires); classic movies and series; and **Surprise me**. Only titles your playlists and own media have. |
+| Series calendar | The next episodes of the series a profile watches, by day, and badges on covers for new episodes and 4K. |
+| Richer title pages | A page for each actor with their titles in your catalogue, a film's saga in order, **More like this** from your own catalogue, a grid of each season's episode ratings, ratings on every cover, and filters by quality and sound. |
+| Search | Suggestions before you type, and past programmes you can replay (catch-up) among the results. |
+| Your own home screen | Collections of your own with a cover, rows you choose and order, and landscape or poster cards; per profile. |
+| Player extras | A **You're watching** screen over a movie paused for a while (its title, plot and time left). When the version playing has no sound in the profile's language but another version has, Relay offers to switch at the same moment. |
+| Free films | Public-domain movies from the Internet Archive and Wikimedia Commons, in a list Relay builds and checks itself, playable with no provider. |
+
+Done when:
+- [ ] A title added to My List shows on the profile's Trakt watchlist, and one added on Trakt shows in My List.
+- [ ] Top 10, Trending and the streaming-service rows show only titles the playlists have, with JustWatch credited.
+- [ ] The calendar shows the next episodes of the series a profile watches, and covers carry new-episode and 4K badges.
+- [ ] An actor's page, a saga and **More like this** list only titles in the catalogue, and the episode ratings grid shows every season.
+- [ ] Search suggests before a key is pressed and finds a past programme that plays from catch-up.
+- [ ] A profile's own collection, with its cover, shows on its home screen in the order chosen.
+- [ ] Pausing a movie for a while shows **You're watching**, and a version without the profile's language offers one that has it, at the same moment.
+- [ ] A public-domain movie plays with no playlist added.
 
 ## After 1.0: Relay everywhere
 
@@ -289,5 +330,7 @@ tests passing, and adds tests for what it brings.
 - 1.0: which languages first? Does the TV version ship at 1.0 or as a beta first?
 - 1.1: which source for game schedules and live scores is free, allowed in an app like Relay and
   reliable, and what if it disappears?
+- 1.2: which source gives ratings for covers (IMDb's or another) under terms an app like Relay
+  can use?
 - Later: is a small Relay-run service acceptable, for movie details without a token and for Watch
   together's meeting point?
