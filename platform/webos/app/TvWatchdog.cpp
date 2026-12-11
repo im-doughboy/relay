@@ -7,7 +7,9 @@
 //
 // The same samples make a CPU profile of the main thread, for working on
 // smoothness: while the file <data>/profile-on exists, one every 10 ms goes
-// to <data>/profile.log.
+// to <data>/profile.log. Each sample says when it was taken and how long the
+// main thread's event loop had been held up then. If <data>/profile-start
+// exists at launch, profiling is on from the start.
 
 #include "TvPlatform.h"
 #include "TvStack.h"
@@ -36,6 +38,8 @@ char g_profileFlag[512];            // <data>/profile-on: while it exists, sampl
 char g_profilePath[512];
 TvSafeReader g_stack;               // the main thread's stack, read without running off its end
 std::atomic<bool> g_stop{false};
+std::atomic<long long> g_loop{0};   // while profiling: the event loop's last turn (ms)
+QTimer *g_tick = nullptr;           // turns it, only while profiling
 
 long long nowMs()
 {
@@ -52,9 +56,12 @@ void onSample(int, siginfo_t *, void *context)
 {
     const int fd = g_sampleFd.load();
     const auto *uc = static_cast<const ucontext_t *>(context);
-    char line[160];
+    char line[200];
+    const long long t = nowMs();
+    snprintf(line, sizeof line, "sample: t %lld held %lld ", t, t - g_loop.load());
+    writeTo(fd, line);
     // r7: the system call number, when it was in one (poll = idle, others = waiting).
-    snprintf(line, sizeof line, "sample: pc %08lx lr %08lx r7 %lu stack:", static_cast<unsigned long>(uc->uc_mcontext.arm_pc),
+    snprintf(line, sizeof line, "pc %08lx lr %08lx r7 %lu stack:", static_cast<unsigned long>(uc->uc_mcontext.arm_pc),
              static_cast<unsigned long>(uc->uc_mcontext.arm_lr), static_cast<unsigned long>(uc->uc_mcontext.arm_r7));
     writeTo(fd, line);
     // 64 KB: some calls keep more than 8 KB on the stack themselves (PCRE2's
@@ -96,9 +103,11 @@ bool profile()
         }
         g_sampleFd = fd;
         active = true;
+        QMetaObject::invokeMethod(g_tick, [] { g_loop = nowMs(); g_tick->start(); }, Qt::QueuedConnection);
     } else if (!on && active) {
         g_sampleFd = g_fd;
         active = false;
+        QMetaObject::invokeMethod(g_tick, &QTimer::stop, Qt::QueuedConnection);
     }
     if (active) syscall(SYS_tgkill, getpid(), g_mainTid, SIGUSR2);
     return active;
@@ -149,6 +158,15 @@ void startWatchdog()
     snprintf(g_profileFlag, sizeof g_profileFlag, "%s/profile-on", tvDataBase().constData());
     snprintf(g_profilePath, sizeof g_profilePath, "%s/profile.log", tvDataBase().constData());
     unlink(g_profileFlag);   // never left on from an earlier run
+    // Asked for from the start (once).
+    if (unlink((tvDataBase() + "/profile-start").constData()) == 0) {
+        const int f = open(g_profileFlag, O_WRONLY | O_CREAT | O_CLOEXEC, 0600);
+        if (f >= 0) close(f);
+    }
+    g_tick = new QTimer(QCoreApplication::instance());
+    g_tick->setInterval(10);
+    QObject::connect(g_tick, &QTimer::timeout, [] { g_loop = nowMs(); });
+    g_loop = nowMs();
     g_mainTid = pid_t(syscall(SYS_gettid));   // this runs on the main thread
     g_stack.open();
     {   // backtrace() loads its unwinder on first use: not inside a signal
