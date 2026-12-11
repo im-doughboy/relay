@@ -1,4 +1,5 @@
 #include "ChannelModel.h"
+#include "Parallel.h"
 
 #include "sources/ChannelNames.h"
 
@@ -171,12 +172,21 @@ void ChannelModel::applyNames()
     for (int i = 0; i < m_all.size(); ++i) {
         const QString custom = m_library ? m_library->channelName(m_keys[i]) : QString();
         m_all[i].name = custom.isEmpty() ? defaultName(i) : custom;
-        m_folded[i] = fold(m_all[i].name);
-        // Typing a word of the playlist's own name still finds the channel.
-        m_foldedSearch[i] = m_all[i].name == m_original[i].name
-                                ? m_folded[i]
-                                : m_folded[i] + QLatin1Char(' ') + fold(m_original[i].name);
     }
+    // Folding 19,000 names one after another held a TV's screen.
+    const Channel *all = std::as_const(m_all).data();
+    const Channel *original = std::as_const(m_original).data();
+    auto *folded = m_folded.data();
+    auto *search = m_foldedSearch.data();
+    parallelFor(m_all.size(), [=](qsizetype from, qsizetype to) {
+        for (qsizetype i = from; i < to; ++i) {
+            folded[i] = fold(all[i].name);
+            // Typing a word of the playlist's own name still finds the channel.
+            search[i] = all[i].name == original[i].name
+                            ? folded[i]
+                            : folded[i] + QLatin1Char(' ') + fold(original[i].name);
+        }
+    });
 }
 
 void ChannelModel::setEpgIds(const QVector<QString> &ids)
@@ -253,8 +263,16 @@ void ChannelModel::setPlaylist(const PlaylistResult &result)
             m_byGroup.insert(g, {});
         }
 
+    QVector<QString> keys(m_all.size());
+    {
+        const Channel *all = std::as_const(m_all).data();
+        QString *out = keys.data();
+        parallelFor(keys.size(), [=](qsizetype from, qsizetype to) {
+            for (qsizetype i = from; i < to; ++i) out[i] = channelKey(all[i]);
+        });
+    }
     for (int i = 0; i < m_all.size(); ++i) {
-        const QString key = channelKey(m_all[i]);
+        const QString key = keys[i];
         m_keys << key;
         if (!listings.isEmpty() && m_all[i].epgId.isEmpty())
             if (const auto had = listings.constFind(key); had != listings.constEnd())

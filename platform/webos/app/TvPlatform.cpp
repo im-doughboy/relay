@@ -299,5 +299,7 @@ bool tvPrepare()
     setenv("QSG_RHI_BACKEND", "opengl", 1);
     setenv("QSG_RENDER_LOOP", "basic", 1);   // Qt Quick draws on the main thread, with SDL
     setenv("QT_QUICK_CONTROLS_STYLE", "Basic", 1);
+    // The TV sets this for its own Qt; Relay's Qt has no such backend.
+    unsetenv("QMLSCENE_DEVICE");
     return true;
 }

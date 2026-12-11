@@ -1,5 +1,6 @@
 #include "app/AppSettings.h"
 #include "VodService.h"
+#include "models/Parallel.h"
 
 #include "app/Servers.h"
 
@@ -1937,8 +1938,14 @@ void VodService::rebuild()
     case 4: std::stable_sort(idx.begin(), idx.end(), [&](int a, int b) { return items[a].year > items[b].year; }); break;
     default: break;
     }
-    rows.reserve(idx.size());
-    for (int i : idx) rows.append(VodModel::Row{items[i], kind, QString(), QString()});
+    // 100,000 rows, built on all the processor's cores.
+    rows.resize(idx.size());
+    VodModel::Row *out = rows.data();
+    const VodItem *in = items.constData();
+    const int *at = idx.constData();
+    parallelFor(idx.size(), [=, &kind](qsizetype from, qsizetype to) {
+        for (qsizetype i = from; i < to; ++i) out[i] = VodModel::Row{in[at[i]], kind, QString(), QString()};
+    });
     m_items->setRows(std::move(rows));
 }
 
