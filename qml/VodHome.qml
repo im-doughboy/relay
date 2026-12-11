@@ -98,6 +98,15 @@ FocusScope {
         }
         return items.length >= 2 ? { id: "fy:live", label: qsTr("On now for you"), count: items.length, items: items, forYou: true } : null
     }
+    // What the rows hold: when nothing in them changed they're left as they
+    // are, since making them again takes a TV a moment.
+    property string shelvesKey: ""
+    function setShelves(list) {
+        const key = JSON.stringify(list)
+        if (key === shelvesKey) return
+        shelvesKey = key
+        shelves = list
+    }
     function reload() {
         const began = Date.now()
         let found = 0
@@ -107,11 +116,11 @@ FocusScope {
             const live = liveRow()
             // After Continue watching and the first two of For you's rows.
             if (live) list.splice(Math.min(list.length, list.length && list[0].id === "continue" ? 3 : 2), 0, live)
-            shelves = list
+            setShelves(list)
         } else {
             const list = Vod.shelves(30)
             found = Date.now()
-            shelves = list
+            setShelves(list)
         }
         // The spotlight: one of the newest (or best rated) titles with a picture, kept while browsing.
         const pool = []

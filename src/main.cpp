@@ -444,13 +444,20 @@ int main(int argc, char *argv[])
                         QObject::connect(loader, &PlaylistService::failed, loader, &QObject::deleteLater);
                         loader->loadM3u(url);
                     };
-                    if (vod->loaded() || vod->loading()) { start(); continue; }
-                    auto once = std::make_shared<QMetaObject::Connection>();
-                    *once = QObject::connect(vod, &VodService::stateChanged, vod, [vod, start, once] {
-                        if (!vod->loaded() && !vod->loading()) return;
-                        QObject::disconnect(*once);
+                    // And only while playlists are combined: otherwise its titles are
+                    // never shown, and a TV downloaded all of them for nothing.
+                    auto ready = [vod] { return vod->combine() && (vod->loaded() || vod->loading()); };
+                    if (ready()) { start(); continue; }
+                    auto once = std::make_shared<std::pair<QMetaObject::Connection, QMetaObject::Connection>>();
+                    auto when = [start, ready, once] {
+                        if (!once->first || !ready()) return;
+                        QObject::disconnect(once->first);
+                        QObject::disconnect(once->second);
+                        once->first = {};
                         start();
-                    });
+                    };
+                    once->first = QObject::connect(vod, &VodService::stateChanged, vod, when);
+                    once->second = QObject::connect(vod, &VodService::combineChanged, vod, when);
                     continue;
                 } else {
                     continue;   // a portal: not combined (yet)

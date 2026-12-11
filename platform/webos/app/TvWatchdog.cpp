@@ -187,7 +187,10 @@ void startWatchdog()
     heartbeat->start(200);
     g_beat = nowMs();
     // Closing takes a moment with no heartbeat: that isn't a freeze.
-    QObject::connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, [] { g_stop = true; });
+    QObject::connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, [] {
+        g_stop = true;
+        g_profiling = false;   // unwinding while everything is being torn down crashed once
+    });
     std::thread(watch).detach();
 }
 } // namespace

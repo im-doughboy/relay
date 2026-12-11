@@ -16,6 +16,7 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QtConcurrent>
+#include <memory>
 
 namespace {
 constexpr int kTimeoutMs = 45000;
@@ -156,7 +157,14 @@ void PlaylistService::loadM3u(const QString &location)
         if (gen == m_generation && got > 0)
             setStatus(QStringLiteral("Downloading playlist… %1 MB").arg(got / 1048576.0, 0, 'f', 1));
     });
-    connect(reply, &QNetworkReply::finished, this, [this, reply, gen, parseAsync, loc, url] {
+    // Taken as it arrives: copying a whole big playlist at the end held a
+    // TV's screen for most of a second.
+    auto body = std::make_shared<QByteArray>();
+    connect(reply, &QNetworkReply::readyRead, this, [reply, body] {
+        if (body->isEmpty()) body->reserve(reply->header(QNetworkRequest::ContentLengthHeader).toLongLong());
+        body->append(reply->readAll());
+    });
+    connect(reply, &QNetworkReply::finished, this, [this, reply, gen, parseAsync, loc, url, body] {
         reply->deleteLater();
         if (gen != m_generation) return;
         if (reply->error() != QNetworkReply::NoError) {
@@ -169,7 +177,8 @@ void PlaylistService::loadM3u(const QString &location)
             });
             return;
         }
-        parseAsync(reply->readAll());
+        body->append(reply->readAll());
+        parseAsync(std::move(*body));
     });
 }
 

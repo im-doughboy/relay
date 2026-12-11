@@ -170,7 +170,7 @@ int Previews::usedHere(const QString &account) const
         if (accountOf(id) == account) ++n;
     if (m_recording)
         for (const QString &id : m_settings->playlistIds())
-            if (accountOf(id) == account && m_recording(id)) ++n;
+            if (m_recording(id) && accountOf(id) == account) ++n;   // its login is only read if so
     return n;
 }
 
