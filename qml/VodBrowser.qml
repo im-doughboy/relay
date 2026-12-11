@@ -466,6 +466,9 @@ FocusScope {
         }
     }
 
+    // The list isn't built while the home page covers it.
+    Binding { target: Vod; property: "gridShown"; value: !root.browsing }
+
     // ---- Posters --------------------------------------------------------------
     GridView {
         id: grid
@@ -477,9 +480,7 @@ FocusScope {
         anchors.right: parent.right
         anchors.rightMargin: 16
         clip: true
-        // Not filled while the home page covers it: on a TV that was a third
-        // of a second of making posters nobody saw.
-        model: root.browsing ? null : Vod.items
+        model: Vod.items
         cellWidth: Math.floor(width / root.columns)
         cellHeight: Math.round((cellWidth - 20) * 1.5) + 66
         keyNavigationEnabled: false
@@ -617,7 +618,7 @@ FocusScope {
     Column {
         anchors.centerIn: grid
         spacing: 14
-        visible: Vod.loading && Vod.items.count === 0
+        visible: !root.browsing && Vod.loading && Vod.items.count === 0
         BusyIndicator {
             anchors.horizontalCenter: parent.horizontalCenter
             running: parent.visible
@@ -634,7 +635,7 @@ FocusScope {
         anchors.centerIn: grid
         width: Math.min(520, grid.width - 40)
         spacing: 16
-        visible: !Vod.loading && Vod.items.count === 0
+        visible: !root.browsing && !Vod.loading && Vod.items.count === 0
         Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
@@ -657,7 +658,7 @@ FocusScope {
     }
     // Background refresh of an already-shown list
     Rectangle {
-        visible: Vod.loading && Vod.items.count > 0
+        visible: Vod.loading && (root.browsing ? Vod.loaded : Vod.items.count > 0)
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 24

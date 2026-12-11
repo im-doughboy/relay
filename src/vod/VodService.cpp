@@ -14,6 +14,7 @@
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
+#include <QMutex>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
@@ -144,10 +145,14 @@ struct StepTimes {
 // only on its category, so it's asked once for each, not for all 100,000.
 template <typename Ask> auto perCategory(Ask ask)
 {
-    return [ask, known = QHash<QString, bool>()](const VodItem &it) mutable {
+    // Titles mostly come a category at a time: the last answer is tried first.
+    return [ask, known = QHash<QString, bool>(), last = QString(), answer = false, any = false](const VodItem &it) mutable {
+        if (any && it.categoryId == last) return answer;
         auto at = known.constFind(it.categoryId);
         if (at == known.constEnd()) at = known.insert(it.categoryId, ask(it));
-        return at.value();
+        any = true;
+        last = it.categoryId;
+        return answer = at.value();
     };
 }
 // A list this long is shown a step at a time (see inTurns).
@@ -157,7 +162,11 @@ constexpr int kBigCatalogue = 20000;
 // Putting 80,000 titles into the grid at once held a TV's screen for most of a
 // second: a big list starts with its first screenfuls, the rest following.
 namespace {
+#ifdef RELAY_WEBOS
+constexpr int kAllAtOnce = 8000, kFirstRows = 1000, kMoreRows = 800;   // each lot under 200 ms on a TV
+#else
 constexpr int kAllAtOnce = 8000, kFirstRows = 1000, kMoreRows = 2000;
+#endif
 }
 
 void VodModel::setRows(QVector<Row> rows)
@@ -1402,11 +1411,34 @@ void VodService::rebuildCategories()
     const QVector<VodItem> &items = movies ? m_movies : m_series;
     const QVector<VodParser::Category> &cats = movies ? m_movieCats : m_seriesCats;
 
+    // 100,000 titles counted on all the processor's cores.
     QHash<QString, int> counts;
+    {
+        QMutex adding;
+        const VodItem *in = items.constData();
+        parallelFor(items.size(), [&](qsizetype from, qsizetype to) {
+            QHash<QString, int> part;
+            const QString *last = nullptr;
+            int *n = nullptr;
+            for (qsizetype i = from; i < to; ++i) {
+                if (!last || in[i].categoryId != *last) {
+                    last = &in[i].categoryId;
+                    n = &part[*last];
+                }
+                ++*n;
+            }
+            const QMutexLocker lock(&adding);
+            for (auto it = part.cbegin(); it != part.cend(); ++it) counts[it.key()] += it.value();
+        });
+    }
     int total = 0;
-    auto barred = perCategory([this](const VodItem &it) { return barredItem(m_section, it); });
-    for (const VodItem &it : items)
-        if (!barred(it)) { ++counts[it.categoryId]; ++total; }
+    for (auto it = counts.begin(); it != counts.end();) {
+        VodItem one;
+        one.categoryId = it.key();
+        if (barredItem(m_section, one)) { it = counts.erase(it); continue; }
+        total += it.value();
+        ++it;
+    }
 
     QVariantList list;
     auto add = [&list](const QString &id, const QString &label, int count) {
@@ -1923,12 +1955,29 @@ void VodService::refresh()
     rebuild();
 }
 
+void VodService::setGridShown(bool shown)
+{
+    if (shown == m_gridShown) return;
+    m_gridShown = shown;
+    emit gridShownChanged();
+    if (shown && m_gridStale) rebuild();
+}
+
 void VodService::rebuild()
 {
     const bool movies = m_section == 0;
     const QString kind = movies ? QStringLiteral("movie") : QStringLiteral("series");
     const QStringList tokens = tokensOf(m_filter);
     QVector<VodModel::Row> rows;
+
+    // A big list nobody can see isn't built until it's shown: on a TV it held
+    // the home page up for half a second.
+    if (!m_gridShown && m_movies.size() + m_series.size() >= kBigCatalogue) {
+        m_gridStale = true;
+        m_items->setRows({});
+        return;
+    }
+    m_gridStale = false;
 
     if (m_category == QLatin1String("continue") || m_category == QLatin1String("favorites")) {
         const QVector<VodModel::Row> all = m_category == QLatin1String("continue") ? continueRows() : favoriteRows();
@@ -2179,20 +2228,24 @@ QVariantList VodService::forYouShelves(int perRow) const
          QRegularExpression(QStringLiteral("stand.?up|special|comedy show|concert"), QRegularExpression::CaseInsensitiveOption)},
     };
     for (const Kind &k : kinds) {
-        QVector<VodModel::Row> rows;
+        // Where they are, not copies: there can be thousands, for 30 cards.
+        QVector<std::pair<const VodItem *, int>> found;
         for (int section = 0; section < 2; ++section) {
             QSet<QString> catIds;
             for (const VodParser::Category &c : section == 0 ? m_movieCats : m_seriesCats)
                 if (k.names.match(c.name).hasMatch()) catIds.insert(c.id);
             if (catIds.isEmpty()) continue;
-            const QString kind = section == 0 ? QStringLiteral("movie") : QStringLiteral("series");
+            auto wanted = perCategory([this, section, &catIds](const VodItem &it) {
+                return catIds.contains(it.categoryId) && !blockedItem(section, it);
+            });
             for (const VodItem &it : section == 0 ? m_movies : m_series)
-                if (catIds.contains(it.categoryId) && !blockedItem(section, it)) rows.append(VodModel::Row{it, kind, QString(), QString()});
+                if (wanted(it)) found.append({&it, section});
         }
-        std::stable_sort(rows.begin(), rows.end(), [](const VodModel::Row &a, const VodModel::Row &b) { return a.item.rating > b.item.rating; });
+        std::stable_sort(found.begin(), found.end(), [](const auto &a, const auto &b) { return a.first->rating > b.first->rating; });
         QVariantList list;
-        for (const VodModel::Row &r : rows) {
-            QVariantMap m = shelfItem(r);
+        for (const auto &[item, section] : std::as_const(found)) {
+            QVariantMap m = shelfItem(VodModel::Row{*item, section == 0 ? QStringLiteral("movie") : QStringLiteral("series"),
+                                                    QString(), QString()});
             if (m.value(QStringLiteral("watched")).toBool()) continue;
             list.append(m);
             if (list.size() >= perRow) break;

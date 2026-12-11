@@ -370,8 +370,13 @@ int EpgStore::programmeCount() const
 {
     const QString kept = meta(QStringLiteral("programmes"));
     if (!kept.isEmpty()) return kept.toInt();
-    // A guide saved by an earlier Relay.
+    // A guide saved by an earlier Relay: counted this once, and kept.
     QSqlQuery q(QSqlDatabase::database(m_connection, false));
-    return (q.exec(QStringLiteral("SELECT COUNT(*) FROM programmes")) && q.next())
-        ? q.value(0).toInt() : 0;
+    if (!q.exec(QStringLiteral("SELECT COUNT(*) FROM programmes")) || !q.next()) return 0;
+    const int count = q.value(0).toInt();
+    // Not waiting if a new guide is being written just now: that one counts itself.
+    q.exec(QStringLiteral("PRAGMA busy_timeout=0"));
+    q.exec(QStringLiteral("INSERT OR REPLACE INTO meta(key, value) VALUES('programmes', '%1')").arg(count));
+    q.exec(QStringLiteral("PRAGMA busy_timeout=5000"));
+    return count;
 }

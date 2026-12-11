@@ -25,6 +25,7 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 - **Movies & series opens with fewer pauses,** and finding an update no longer freezes the screen
   for a moment.
+- **Fixed a rare crash on the TV** that could happen while Relay was already stuck for a moment.
 - **Switching playlists holds the screen for less time,** and on the TV it takes less memory:
   the movie lists wait until you next open Movies & series.
 

@@ -94,6 +94,8 @@ class VodService : public QObject
     Q_PROPERTY(QVariantList categories READ categories NOTIFY categoriesChanged)
     Q_PROPERTY(QString category READ category WRITE setCategory NOTIFY categoryChanged)
     Q_PROPERTY(QString filter READ filter WRITE setFilter NOTIFY filterChanged)
+    // False while the title grid is covered (by the home page).
+    Q_PROPERTY(bool gridShown READ gridShown WRITE setGridShown NOTIFY gridShownChanged)
     // 0 server order, 1 recently added, 2 A–Z, 3 rating, 4 year
     Q_PROPERTY(int sort READ sort WRITE setSort NOTIFY sortChanged)
     Q_PROPERTY(QStringList sortNames READ sortNames CONSTANT)
@@ -325,6 +327,7 @@ signals:
     void stateChanged();
     void sectionChanged();
     void categoriesChanged();
+    void gridShownChanged();
     void categoryChanged();
     void filterChanged();
     void sortChanged();
@@ -501,6 +504,7 @@ private:
     QHash<QString, QVariantMap> m_seriesDetails;   // cache, by series id
 
     int m_section = 0;
+    bool m_gridShown = true, m_gridStale = false;
     int m_watchedAt = 90;
     int m_skipMode = 0;
     QString m_openSubtitlesKey;
@@ -519,6 +523,10 @@ private:
     void putPoster(quint64 gen, const QString &kind, const QString &id, const QString &poster,
                    const QString &year = QString(), double rating = 0, int waited = 0);
     void dropLists();
+public:
+    bool gridShown() const { return m_gridShown; }
+    void setGridShown(bool shown);
+private:
     bool barredItem(int section, const VodItem &item) const {
         return m_catAllowed && !m_catAllowed(section, item.categoryId);
     }
