@@ -418,8 +418,14 @@ int main(int argc, char *argv[])
         vod->setOwnSource(settings->activeId(), settings->activeName());
         vod->clearExtraSources();
         // Switching playlists asks several times over: the others are added
-        // once, after the last.
-        QTimer::singleShot(0, vod, [vod, settings, extrasGen, gen] {
+        // once, after the last, and after the switch has been drawn (together
+        // they held a TV's screen).
+#ifdef RELAY_WEBOS
+        constexpr int kAfter = 300;
+#else
+        constexpr int kAfter = 0;
+#endif
+        QTimer::singleShot(kAfter, vod, [vod, settings, extrasGen, gen] {
             if (gen != *extrasGen) return;
             for (const QString &id : settings->playlistIds()) {
                 if (id == settings->activeId()) continue;

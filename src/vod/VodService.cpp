@@ -777,6 +777,7 @@ void VodService::clear()
     m_sourcesOf.clear();
     m_m3uEpisodeMap.clear();
     m_seriesDetails.clear();
+    m_recentDetails.clear();   // by id: another playlist's title can have the same one
     m_portal.clear();
     m_portalInfo.clear();
     m_loaded = false;
@@ -787,6 +788,9 @@ void VodService::clear()
     rebuildCategories();
     rebuild();
     if (wasAvailable != available()) emit availableChanged();
+#ifdef RELAY_WEBOS
+    trimMemory();   // a few seconds from now, on a worker
+#endif
 }
 
 void VodService::ensureLoaded()

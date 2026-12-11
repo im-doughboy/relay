@@ -276,13 +276,16 @@ void Session::switchStorage(const QString &id)
     m_player->stopVod();
     m_player->reset();
     step("player");
+    // The other playlists' titles go first, so the lists are redrawn once,
+    // without them, not once as each goes.
+    m_vod->clearExtraSources();
+    m_vod->clear();
 #ifdef RELAY_WEBOS
     // The movie lists are read again when Movies & series next opens, not
     // while the new channel list loads: together they took a TV's memory, and
-    // it closed Relay.
+    // it closed Relay. (After clear(), so it has nothing left to redraw.)
     m_vod->release();
 #endif
-    m_vod->clear();
     m_catchup->clear();
     step("movies");
     m_channels->setPlaylist(PlaylistResult{});

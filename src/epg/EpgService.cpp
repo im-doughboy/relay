@@ -10,6 +10,7 @@
 
 #include <QCoreApplication>
 #include <QCryptographicHash>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
 #include <QNetworkAccessManager>
@@ -75,16 +76,25 @@ void EpgService::shutdown()
 void EpgService::setDatabase(const QString &path)
 {
     if (path == m_dbPath && m_store) return;
+    QElapsedTimer all, one;   // where the time goes, said when it's long enough to notice
+    all.start();
+    one.start();
     cancel();
     m_store.reset();                         // closes the old connection first
+    const qint64 closing = one.restart();
     m_dbPath = path;
     m_store = std::make_unique<EpgStore>(path, QStringLiteral("relay-epg-ui"));
     if (!m_store->isOpen())
         qWarning() << "Guide database could not be opened:" << m_store->errorString();
+    const qint64 opening = one.restart();
     m_lastError.clear();
     reloadStats();
+    const qint64 counting = one.restart();
     emit stateChanged();
     emit guideUpdated();
+    if (all.elapsed() > 80)
+        qInfo().noquote() << QStringLiteral("Guide: changing playlists took %1 ms (close %2, open %3, count %4, screens %5)")
+                                 .arg(all.elapsed()).arg(closing).arg(opening).arg(counting).arg(one.elapsed());
 }
 
 void EpgService::cancel()
@@ -484,7 +494,9 @@ QVector<QString> EpgService::resolve(const QVector<Channel> &channels,
                                      const QHash<int, QString> &overrides,
                                      const QHash<int, int> &offsets) const
 {
-    if (m_programmeCount == 0 || !m_store) return QVector<QString>(channels.size());
+    // No channels, as in the moment between two playlists: the guide's names
+    // aren't read just to match nothing.
+    if (channels.isEmpty() || m_programmeCount == 0 || !m_store) return QVector<QString>(channels.size());
     return match(*m_store, channels, overrides, offsets);
 }
 

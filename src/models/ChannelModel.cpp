@@ -384,8 +384,14 @@ void ChannelModel::computeGroups(QStringList *namesOut, QVector<QVector<int>> *m
     }
     // All channels keeps playlist order.
     members[AllGroup].reserve(m_all.size());
+    // Whether a group is hidden or barred is asked once for the group, not for
+    // each of its channels: 19,000 times over held a TV's screen.
+    QVector<bool> out(m_all.size(), false);
+    for (auto it = m_byGroup.constBegin(); it != m_byGroup.constEnd(); ++it)
+        if ((m_groupAllowed && !m_groupAllowed(it.key())) || (m_library && m_library->isGroupHidden(it.key())))
+            for (int i : it.value()) out[i] = true;
     for (int i = 0; i < m_all.size(); ++i)
-        if (!isHidden(i)) members[AllGroup].append(i);
+        if (!out[i] && !(m_library && m_library->isChannelHidden(m_keys[i]))) members[AllGroup].append(i);
 
     *namesOut = names;
     *membersOut = members;

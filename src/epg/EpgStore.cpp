@@ -69,7 +69,8 @@ bool EpgStore::exec(const QString &sql) const
 void EpgStore::createSchema()
 {
     exec(QStringLiteral("CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT)"));
-    if (meta(QStringLiteral("schema")).toInt() != kSchemaVersion) {
+    const bool current = meta(QStringLiteral("schema")).toInt() == kSchemaVersion;
+    if (!current) {
         exec(QStringLiteral("DROP TABLE IF EXISTS programmes"));
         exec(QStringLiteral("DROP TABLE IF EXISTS epg_channels"));
         exec(QStringLiteral("DROP TABLE IF EXISTS epg_names"));
@@ -83,8 +84,11 @@ void EpgStore::createSchema()
                         "channel TEXT NOT NULL, start INTEGER NOT NULL, stop INTEGER NOT NULL,"
                         "title TEXT, subtitle TEXT, descr TEXT, category TEXT, episode TEXT)"));
     exec(QStringLiteral("CREATE INDEX IF NOT EXISTS idx_programmes ON programmes(channel, start)"));
-    exec(QStringLiteral("INSERT OR REPLACE INTO meta(key, value) VALUES('schema', '%1')")
-             .arg(kSchemaVersion));
+    // Only written when it's new: any write has to be saved to disk when the
+    // guide is closed, which held a TV's screen at each playlist switch.
+    if (!current)
+        exec(QStringLiteral("INSERT OR REPLACE INTO meta(key, value) VALUES('schema', '%1')")
+                 .arg(kSchemaVersion));
 }
 
 // ---- import -------------------------------------------------------------------------
@@ -193,6 +197,9 @@ bool EpgStore::commitImport(const QHash<QString, QString> &metaValues)
         db.rollback();
         return false;
     }
+    // Moved into the database file here, on the importing thread, rather than
+    // by whoever closes the guide next (the screen's thread, at a switch).
+    exec(QStringLiteral("PRAGMA wal_checkpoint(TRUNCATE)"));
     return true;
 }
 
