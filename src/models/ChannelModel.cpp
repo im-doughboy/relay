@@ -245,6 +245,8 @@ void ChannelModel::setPlaylist(const PlaylistResult &result)
     QHash<QString, QString> listings;
     for (int i = 0; i < m_all.size() && i < m_keys.size(); ++i)
         if (!m_all[i].epgId.isEmpty()) listings.insert(m_keys[i], m_all[i].epgId);
+    letGo(std::move(m_all), std::move(m_original), std::move(m_keys), std::move(m_folded),
+          std::move(m_foldedSearch), std::move(m_firstByKey));
     m_all = result.channels;
     m_original = result.channels;
     m_keys.clear();

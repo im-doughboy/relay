@@ -1,4 +1,5 @@
 #pragma once
+#include <vector>
 
 #include "VodParser.h"
 
@@ -136,6 +137,7 @@ public:
     // From the loaded playlist. Called by Session.
     void setSource(const struct PlaylistResult &result);
     void clear();
+    ~VodService() override;
 
     // ---- Several playlists as one catalogue ----------------------------------------
     // The other playlists' movies and series join these: a title several
@@ -512,6 +514,11 @@ private:
     QVariantList m_categoryList;
     std::function<bool(int, const QString &)> m_catBlocked, m_catAllowed;
     std::function<QVector<PickRow>(int)> m_picks;
+    void inTurns(std::vector<std::function<void()>> steps);
+    void nextTurn(const std::shared_ptr<std::vector<std::function<void()>>> &steps, size_t at, quint64 generation, quint64 serial);
+    void putPoster(quint64 gen, const QString &kind, const QString &id, const QString &poster,
+                   const QString &year = QString(), double rating = 0, int waited = 0);
+    void dropLists();
     bool barredItem(int section, const VodItem &item) const {
         return m_catAllowed && !m_catAllowed(section, item.categoryId);
     }

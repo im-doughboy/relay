@@ -17,6 +17,7 @@
 #include <QUrl>
 
 namespace {
+bool g_quitting = false;   // Relay is closing
 // Writes "nothing here" (transparent black) over its area without blending,
 // so the TV's video layer under Qt Quick's shows through. Marked opaque, it is
 // drawn before the see-through parts of the screen and hides what's behind
@@ -118,6 +119,7 @@ TvVideo::TvVideo(QQuickItem *parent) : QQuickItem(parent)
     // The TV's home screen, another app or input in front: let go of the
     // TV's video decoder (another app may need it), and pick up the same
     // channel or movie where it was when Relay is back.
+    connect(qGuiApp, &QCoreApplication::aboutToQuit, this, [] { g_quitting = true; });
     connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
         if (state == Qt::ApplicationActive) resume();
         else release();
@@ -129,7 +131,10 @@ TvVideo::~TvVideo()
     if (owns()) TvPlayer::instance()->unload();
 #ifdef RELAY_TV_SOFTVIDEO
     if (m_clip) dropSoft();
-    delete m_soft;   // stops its thread
+    // Not waited for: a decoder stuck on its server held the screen when
+    // Multi-view closed. (As Relay closes there's no later to finish in.)
+    if (m_soft && !QCoreApplication::closingDown() && !g_quitting) m_soft->retire();
+    else delete m_soft;   // stops its thread
     if (!m_softPath.isEmpty()) softRelay()->remove(m_softPath);
 #endif
 }
@@ -149,7 +154,7 @@ void TvVideo::setSoftware(bool on)
     m_openTimer.stop();
     if (on && owns()) TvPlayer::instance()->unload();
 #ifdef RELAY_TV_SOFTVIDEO
-    if (!on && m_soft) m_soft->stop();
+    if (!on && m_soft) { m_soft->retire(); m_soft = nullptr; }
     if (!on && !m_softPath.isEmpty()) { softRelay()->remove(m_softPath); m_softPath.clear(); }
 #endif
     setShowVideo(false);

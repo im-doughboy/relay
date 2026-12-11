@@ -125,14 +125,6 @@ QVariantMap itemMap(const VodItem &it, const QString &kind)
 // ---- VodModel ------------------------------------------------------------------
 
 namespace {
-// Freeing a hundred thousand titles held a TV's screen for a second: what's
-// replaced is handed to another thread to free.
-template <typename... T> void letGo(T &&...old)
-{
-    auto held = std::make_shared<std::tuple<std::decay_t<T>...>>(std::forward<T>(old)...);
-    QtConcurrent::run([held = std::move(held)]() mutable { held.reset(); });
-}
-
 #ifdef RELAY_WEBOS
 // Hands freed memory back to the TV, which judges apps by what they hold (the
 // C library would otherwise keep it for Relay's own later use). On a worker:
@@ -157,6 +149,19 @@ struct StepTimes {
             qInfo().noquote() << QStringLiteral("%1 took %2 ms (%3)").arg(what).arg(all.elapsed()).arg(steps.join(QStringLiteral(", ")));
     }
 };
+
+// For going through a whole list: whether a title is locked or barred depends
+// only on its category, so it's asked once for each, not for all 100,000.
+template <typename Ask> auto perCategory(Ask ask)
+{
+    return [ask, known = QHash<QString, bool>()](const VodItem &it) mutable {
+        auto at = known.constFind(it.categoryId);
+        if (at == known.constEnd()) at = known.insert(it.categoryId, ask(it));
+        return at.value();
+    };
+}
+// A list this long is shown a step at a time (see inTurns).
+constexpr int kBigCatalogue = 20000;
 }
 
 // Putting 80,000 titles into the grid at once held a TV's screen for most of a
@@ -445,17 +450,8 @@ void VodService::askPosters(quint64 gen, const std::shared_ptr<QVector<PosterAsk
         const QString kind = a.kind, id = a.id;
         m_tmdb->lookup(kind, a.title, a.year, this, [this, gen, kind, id](const QVariantMap &info) {
             if (gen != m_generation || info.isEmpty()) return;
-            QVector<VodItem> &list = kind == QLatin1String("movie") ? m_movies : m_series;
-            const auto &index = kind == QLatin1String("movie") ? m_movieIndex : m_seriesIndex;
-            const auto at = index.constFind(id);
-            if (at == index.constEnd()) return;
-            VodItem &item = list[at.value()];
-            const QString poster = info.value(QStringLiteral("poster")).toString();
-            if (poster.isEmpty()) return;
-            item.poster = poster;
-            if (item.year.isEmpty()) item.year = info.value(QStringLiteral("year")).toString();
-            if (item.rating <= 0) item.rating = info.value(QStringLiteral("rating")).toDouble();
-            m_items->updateItem(kind, item);
+            putPoster(gen, kind, id, info.value(QStringLiteral("poster")).toString(), info.value(QStringLiteral("year")).toString(),
+                      info.value(QStringLiteral("rating")).toDouble());
         });
     }
     if (from < list->size())
@@ -472,6 +468,31 @@ QStringList VodService::movieUrls(const QString &id) const
             out << it->url;
     }
     return out;
+}
+
+// A poster found for a title that had none, into its list and the grid. While
+// another thread is still reading a big list, writing to it would copy all
+// 100,000 titles on the screen's thread: it waits a moment instead.
+void VodService::putPoster(quint64 gen, const QString &kind, const QString &id, const QString &poster,
+                           const QString &year, double rating, int waited)
+{
+    if (gen != m_generation || poster.isEmpty()) return;
+    const bool movie = kind == QLatin1String("movie");
+    QVector<VodItem> &list = movie ? m_movies : m_series;
+    const auto &index = movie ? m_movieIndex : m_seriesIndex;
+    const auto at = index.constFind(id);
+    if (at == index.constEnd() || at.value() >= list.size() || !list.at(at.value()).poster.isEmpty()) return;
+    if (list.size() >= kBigCatalogue && !list.isDetached() && waited < 20) {
+        QTimer::singleShot(150, this, [this, gen, kind, id, poster, year, rating, waited] {
+            putPoster(gen, kind, id, poster, year, rating, waited + 1);
+        });
+        return;
+    }
+    VodItem &item = list[at.value()];
+    item.poster = poster;
+    if (item.year.isEmpty()) item.year = year;
+    if (item.rating <= 0) item.rating = rating;
+    m_items->updateItem(kind, item);
 }
 
 void VodService::publish(const QVariantMap &dIn)
@@ -562,16 +583,7 @@ void VodService::publish(const QVariantMap &dIn)
             out.insert(QStringLiteral("episodes"), episodes);
         }
         // The grid gets the poster too.
-        const QString id = out.value(QStringLiteral("id")).toString();
-        const auto &index = kind == QLatin1String("movie") ? m_movieIndex : m_seriesIndex;
-        const auto at = index.constFind(id);
-        if (at != index.constEnd()) {
-            VodItem &item = (kind == QLatin1String("movie") ? m_movies : m_series)[at.value()];
-            if (item.poster.isEmpty() && !out.value(QStringLiteral("poster")).toString().isEmpty()) {
-                item.poster = out.value(QStringLiteral("poster")).toString();
-                m_items->updateItem(kind, item);
-            }
-        }
+        putPoster(gen, kind, out.value(QStringLiteral("id")).toString(), out.value(QStringLiteral("poster")).toString());
         send(out);
     });
 }
@@ -702,6 +714,21 @@ void VodService::setSource(const PlaylistResult &result)
     // several playlists' together) takes 150 MB or more that live TV needs.
 }
 
+// Other playlists' services are deleted when the playlist changes.
+VodService::~VodService() { dropLists(); }
+
+// The lists, freed on another thread and left empty.
+void VodService::dropLists()
+{
+    letGo(std::move(m_movies), std::move(m_series), std::move(m_movieFolded), std::move(m_seriesFolded),
+          std::move(m_movieIndex), std::move(m_seriesIndex), std::move(m_ownMovies), std::move(m_ownSeries),
+          std::move(m_ownMovieIndex), std::move(m_ownSeriesIndex), std::move(m_ownMovieFolded),
+          std::move(m_ownSeriesFolded), std::move(m_sourcesOf), std::move(m_m3uEpisodeMap), std::move(m_match),
+          std::move(m_m3uMovies), std::move(m_m3uEpisodes), std::move(m_seriesDetails));
+    m_match = {};
+    m_matchSerial = 0;
+}
+
 void VodService::clear()
 {
     const bool wasAvailable = available();
@@ -709,9 +736,10 @@ void VodService::clear()
     m_mode = Mode::None;
     m_creds = {};
     m_account.clear();
+    ++m_catalogueSerial;
+    dropLists();
     m_m3uMovies.clear();
     m_m3uEpisodes.clear();
-    ++m_catalogueSerial;
     m_movies.clear();
     m_series.clear();
     m_movieCats.clear();
@@ -1333,17 +1361,47 @@ void VodService::applyCatalogue(Catalogue cat)
                              .arg(cat.fromCache ? QStringLiteral(" (saved copy)") : QString());
     emit stateChanged();
     times.done("screen");
-    rebuildCategories();
-    times.done("categories");
-    bool known = !m_category.startsWith(QLatin1String("c:"));
-    for (const QVariant &c : std::as_const(m_categoryList))
-        if (c.toMap().value(QStringLiteral("id")).toString() == m_category) known = true;
-    if (!known) { m_category = QStringLiteral("all"); emit categoryChanged(); }
-    rebuild();
-    times.done("grid");
-    if (!listsFinal) { m_fillAfterMerge = true; return; }
-    fillPosters();
-    markTraktMovies();
+    if (!listsFinal) m_fillAfterMerge = true;
+    inTurns({[this] { rebuildCategories(); },
+             [this] {
+                 bool known = !m_category.startsWith(QLatin1String("c:"));
+                 for (const QVariant &c : std::as_const(m_categoryList))
+                     if (c.toMap().value(QStringLiteral("id")).toString() == m_category) known = true;
+                 if (!known) { m_category = QStringLiteral("all"); emit categoryChanged(); }
+                 rebuild();
+             },
+             [this, listsFinal] {
+                 if (!listsFinal) return;
+                 fillPosters();
+                 markTraktMovies();
+             }});
+}
+
+// Runs the steps in order. For a big catalogue each gets its own turn of the
+// event loop, so the screen and the remote answer in between; the rest are
+// dropped if the lists are replaced or let go meanwhile.
+void VodService::inTurns(std::vector<std::function<void()>> steps)
+{
+    if (m_movies.size() + m_series.size() < kBigCatalogue) {
+        for (const auto &step : steps) step();
+        return;
+    }
+    nextTurn(std::make_shared<std::vector<std::function<void()>>>(std::move(steps)), 0, m_generation, m_catalogueSerial);
+}
+
+void VodService::nextTurn(const std::shared_ptr<std::vector<std::function<void()>>> &steps, size_t at,
+                          quint64 generation, quint64 serial)
+{
+    if (at >= steps->size()) return;
+    QTimer::singleShot(10, this, [this, steps, at, generation, serial] {
+        if (generation != m_generation || serial != m_catalogueSerial) return;
+        {
+            StepTimes times(QStringLiteral("VOD: showing a list, step %1").arg(at + 1));
+            (*steps)[at]();
+            times.done("it");
+        }
+        nextTurn(steps, at + 1, generation, serial);
+    });
 }
 
 // ---- categories and the grid ------------------------------------------------------
@@ -1356,8 +1414,9 @@ void VodService::rebuildCategories()
 
     QHash<QString, int> counts;
     int total = 0;
+    auto barred = perCategory([this](const VodItem &it) { return barredItem(m_section, it); });
     for (const VodItem &it : items)
-        if (!barredItem(m_section, it)) { ++counts[it.categoryId]; ++total; }
+        if (!barred(it)) { ++counts[it.categoryId]; ++total; }
 
     QVariantList list;
     auto add = [&list](const QString &id, const QString &label, int count) {
@@ -1899,8 +1958,9 @@ void VodService::rebuild()
             const QStringList &fold = section == 0 ? m_movieFolded : m_seriesFolded;
             const QString k = section == 0 ? QStringLiteral("movie") : QStringLiteral("series");
             QVector<int> hit;
+            auto blocked = perCategory([this, section](const VodItem &it) { return blockedItem(section, it); });
             for (int i = 0; i < all.size() && i < fold.size(); ++i)
-                if (!blockedItem(section, all[i]) && matches(fold[i], tokens)) hit.append(i);
+                if (!blocked(all[i]) && matches(fold[i], tokens)) hit.append(i);
             switch (m_sort) {
             case 1: std::stable_sort(hit.begin(), hit.end(), [&](int a, int b) { return all[a].added > all[b].added; }); break;
             case 2: std::stable_sort(hit.begin(), hit.end(), [&](int a, int b) { return fold[a] < fold[b]; }); break;
@@ -1921,16 +1981,19 @@ void VodService::rebuild()
         for (const VodParser::Category &c : movies ? m_movieCats : m_seriesCats) listed.insert(c.id);
     const QString cat = m_category.startsWith(QLatin1String("c:")) ? m_category.mid(2) : QString();
 
+    StepTimes times(QStringLiteral("VOD: the grid"));
+    auto blocked = perCategory([this](const VodItem &it) { return blockedItem(m_section, it); });
     QVector<int> idx;
     idx.reserve(items.size());
     for (int i = 0; i < items.size(); ++i) {
         const VodItem &it = items[i];
         if (!cat.isEmpty() && it.categoryId != cat) continue;
-        if (blockedItem(m_section, it)) continue;   // locked category
+        if (blocked(it)) continue;   // locked category
         if (m_category == QLatin1String("other") && listed.contains(it.categoryId)) continue;
         if (!tokens.isEmpty() && !matches(folded[i], tokens)) continue;
         idx.append(i);
     }
+    times.done("filter");
     switch (m_sort) {
     case 1: std::stable_sort(idx.begin(), idx.end(), [&](int a, int b) { return items[a].added > items[b].added; }); break;
     case 2: std::stable_sort(idx.begin(), idx.end(), [&](int a, int b) { return folded[a] < folded[b]; }); break;
@@ -1938,6 +2001,7 @@ void VodService::rebuild()
     case 4: std::stable_sort(idx.begin(), idx.end(), [&](int a, int b) { return items[a].year > items[b].year; }); break;
     default: break;
     }
+    times.done("sort");
     // 100,000 rows, built on all the processor's cores.
     rows.resize(idx.size());
     VodModel::Row *out = rows.data();
@@ -1946,7 +2010,9 @@ void VodService::rebuild()
     parallelFor(idx.size(), [=, &kind](qsizetype from, qsizetype to) {
         for (qsizetype i = from; i < to; ++i) out[i] = VodModel::Row{in[at[i]], kind, QString(), QString()};
     });
+    times.done("rows");
     m_items->setRows(std::move(rows));
+    times.done("model");
 }
 
 QVariantMap VodService::shelfItem(const VodModel::Row &r) const
@@ -2021,9 +2087,10 @@ QVariantList VodService::shelves(int perRow) const
     }
     shelf(QStringLiteral("favorites"), tr("Favorites"), int(favs.size()), fromRows(favs));
 
+    auto blocked = perCategory([this](const VodItem &it) { return blockedItem(m_section, it); });
     auto topBy = [&](auto better, auto keep) {
         QVector<int> idx;
-        for (int i = 0; i < items.size(); ++i) if (keep(items[i]) && !blockedItem(m_section, items[i])) idx.append(i);
+        for (int i = 0; i < items.size(); ++i) if (keep(items[i]) && !blocked(items[i])) idx.append(i);
         const int n = qMin<int>(perRow, int(idx.size()));
         std::partial_sort(idx.begin(), idx.begin() + n, idx.end(), [&](int a, int b) { return better(items[a], items[b]); });
         QVector<VodModel::Row> rows;
@@ -2045,7 +2112,7 @@ QVariantList VodService::shelves(int perRow) const
         int &n = counts[it.categoryId];
         ++n;
         QVector<VodModel::Row> &rows = byCat[it.categoryId];
-        if (rows.size() < perRow && !blockedItem(m_section, it)) rows.append(VodModel::Row{it, kind, QString(), QString()});
+        if (rows.size() < perRow && !blocked(it)) rows.append(VodModel::Row{it, kind, QString(), QString()});
     }
     for (const VodParser::Category &c : cats)
         if (counts.value(c.id) > 0) shelf(QStringLiteral("c:") + c.id, c.name, counts.value(c.id), fromRows(byCat.value(c.id)));
@@ -3053,18 +3120,17 @@ bool VodService::merge()
         times.done("index");
         emit stateChanged();
         times.done("screen");
-        rebuildCategories();
-        times.done("categories");
-        rebuild();
-        times.done("grid");
-        applyServerMarks();
-        applyShared();
-        times.done("marks");
-        if (std::exchange(m_fillAfterMerge, false)) {
-            fillPosters();
-            times.done("posters");
-            markTraktMovies();
-        }
+        inTurns({[this] { rebuildCategories(); },
+                 [this] { rebuild(); },
+                 [this] {
+                     applyServerMarks();
+                     applyShared();
+                 },
+                 [this] {
+                     if (!std::exchange(m_fillAfterMerge, false)) return;
+                     fillPosters();
+                     markTraktMovies();
+                 }});
     });
     return false;
 }
