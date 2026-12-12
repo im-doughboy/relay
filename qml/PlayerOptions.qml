@@ -17,6 +17,7 @@ FocusScope {
     property string foundSubtitles: ""
     signal findSubtitlesRequested(int dir)
     signal subtitleFileRequested()
+    signal settingsRequested(string words)   // the Settings that belong to these: Main opens them
 
     property var audioTracks: []
     property var subTracks: []
@@ -119,6 +120,8 @@ FocusScope {
                         { id: "subfile", label: qsTr("Subtitle file"), value: qsTr("Open an .srt file…") })
         if (movie)
             list.push({ id: "speed", label: qsTr("Speed"), value: video.speed === 1 ? qsTr("Normal") : video.speed + "×" })
+        list.push({ id: "moresound", label: qsTr("Sound and subtitle settings"), value: qsTr("Open Settings…") })
+        if (movie) list.push({ id: "moreskip", label: qsTr("Skip intro and credits settings"), value: qsTr("Open Settings…") })
         list.push({ id: "sleep", label: qsTr("Sleep timer"),
                     value: sleepMinutesLeft > 0 ? qsTr("Stops in %1 min").arg(sleepMinutesLeft) : qsTr("Off") })
         return list
@@ -133,6 +136,8 @@ FocusScope {
         case "night": Settings.nightMode = !Settings.nightMode; break
         case "sub": nextSub(dir); break
         case "findsub": findSubtitlesRequested(dir); break
+        case "moresound": close(); settingsRequested("sound language"); break
+        case "moreskip": close(); settingsRequested("skip intro"); break
         case "subfile": close(); subtitleFileRequested(); break
         case "deint": Settings.deinterlace = step(deinterlaceModes, Settings.deinterlace, dir, "value").value; break
         case "speed": video.speed = step(speeds, video.speed, dir); break

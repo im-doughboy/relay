@@ -7,7 +7,8 @@ FocusScope {
     id: root
     property bool opened: false
     property var next: null           // the episode waiting to play (none: a movie or live TV)
-    signal answered(string choice)    // "later", "always", "done", or "timeout" (nobody answered)
+    signal settingsRequested(string words)   // the setting that belongs to this: Settings opens there
+        signal answered(string choice)    // "later", "always", "done", or "timeout" (nobody answered)
     // Counting down to what Settings says happens when nobody answers.
     property int secondsLeft: 0
     readonly property string whatHappens: Settings.whenNobody === "close" ? qsTr("Relay closes")
@@ -20,7 +21,12 @@ FocusScope {
         opened = true
         Qt.callLater(() => laterButton.forceActiveFocus())
     }
-    function answer(choice) {
+    function openSettings(words) {
+        if (!opened) return
+        opened = false
+        settingsRequested(words)
+    }
+        function answer(choice) {
         if (!opened) return
         opened = false
         answered(choice)
@@ -107,7 +113,15 @@ FocusScope {
                 width: parent.width
                 text: qsTr("I'm done")
                 KeyNavigation.up: alwaysButton
+                KeyNavigation.down: nextSettingButton
                 onClicked: root.answer("done")
+            }
+            ActionButton {
+                id: nextSettingButton
+                width: parent.width
+                text: qsTr("What happens next, and the TV's permission…")
+                KeyNavigation.up: doneButton
+                onClicked: root.openSettings("turn off the tv")
             }
         }
     }

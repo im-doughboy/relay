@@ -160,7 +160,7 @@ Done when (1.0 starts when every box is ticked):
 - [x] A channel without a guide gets one from a free public guide, and a guide in the wrong time zone is found and corrected.
 - [x] A pay-per-view or sports-pass channel shows its event's short name and a guide entry at the event's time, and the event is in **Events by time**.
 - [x] The set-up tour asks which countries to keep, your area (finding the local stations and suggesting East or West) and about duplicates; nothing changes until **Apply**, it comes before the backup offer, and it works on the phone page.
-- [ ] A 10,000-channel test playlist goes from raw to tidy in under five minutes.
+- [x] A 10,000-channel test playlist goes from raw to tidy in under five minutes.
 - [ ] From a phone or a computer, many channels are hidden, renamed, added to a list and moved in one go (ticked channels together to the top of a group, or after a chosen channel), and Relay shows the result; what the set-up tour hid shows in the editor.
 - [x] A catch-up channel in each of `shift`, `archive`, `timeshift`, `flussonic` and `xc` plays a past programme.
 - [x] On the TV, a preview in the card and behind a title's page plays on the TV's own player, keeps up with the card as the rows scroll, and Play continues it full screen; with live TV still playing, previews fall back to Relay's own decoding.

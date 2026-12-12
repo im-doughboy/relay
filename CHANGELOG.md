@@ -9,6 +9,8 @@ under **What's new** when it offers the update. Write it for the people using Re
   Movies & series, Your own media, TV and remote, Privacy and AI, and Backups. **Search settings**
   (at the top of the list) finds any setting by words from its name or its description, and
   takes you to it.
+  The player's **Picture and sound** list opens the sound, subtitle and skip settings, and
+  "Are you still watching?" opens what happens next and the TV's permission.
 - **Previews on the TV's own player:** in Movies & series on the TV, previews in the cards and
   behind a title's page now play on the TV's own player, cropped to fill the card, from a larger copy,
   instead of being decoded by Relay. When live TV still holds the player, previews play on

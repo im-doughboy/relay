@@ -1695,6 +1695,37 @@ private slots:
     }
 
     // The channel editor: many changes at once, hidden channels listed, sent as one.
+    // A 10,000-channel playlist, raw (messy names, many countries, copies in other qualities), goes
+    // from loading to tidy (countries dropped, copies hidden, the editor listing the rest) in moments.
+    void ten_thousand_channels_raw_to_tidy()
+    {
+        QByteArray m3u = "#EXTM3U\n";
+        const char *codes[] = {"US", "DE", "FR", "UK", "ES"};
+        for (int i = 0; i < 10000; ++i) {
+            m3u += QStringLiteral("#EXTINF:-1 tvg-id=\"c%1\" group-title=\"%2 | Group %3\",%2 | Channel %4 %5\nhttp://x.invalid/%1.ts\n")
+                       .arg(i).arg(QLatin1String(codes[(i / 2) % 5])).arg(i % 25).arg(i / 2).arg(i % 2 ? "FHD" : "HD").toUtf8();
+        }
+        QElapsedTimer clock;
+        clock.start();
+        QTemporaryDir dir;
+        UserLibrary library(dir.filePath(QStringLiteral("library.json")));
+        ChannelModel model;
+        model.setLibrary(&library);
+        model.setPlaylist(M3uParser::parse(m3u));
+        AppSettings settings;
+        SetupTour tour(&model, &settings);
+        tour.begin();
+        QTRY_VERIFY_WITH_TIMEOUT(tour.ready(), 60000);
+        for (const QString code : {QStringLiteral("de"), QStringLiteral("fr"), QStringLiteral("es")}) tour.setKeep(code, false);
+        tour.setHideDuplicates(true);
+        const int hidden = tour.apply();
+        const qint64 ms = clock.elapsed();
+        qInfo() << "Tour: 10000 channels from raw to tidy in" << ms << "ms; hid" << hidden;
+        QVERIFY(hidden > 6000);                                            // three countries, and the copies in the rest
+        QVERIFY(model.editorGroups().value("channelCount").toInt() == 10000);
+        QVERIFY(ms < 300000);                                              // under five minutes (it takes seconds)
+    }
+
     void channel_editor_changes_many()
     {
         QTemporaryDir dir;

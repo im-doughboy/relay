@@ -211,6 +211,14 @@ FocusScope {
         return out
     }
     function openSearch() { settingsSearch.open(buildSearchIndex()) }
+    // Something being done offers the setting that belongs to it (the player's options, "Are you
+    // still watching?"): Main sets the words, and the first setting that has them is opened.
+    property string jumpWords: ""
+    function jumpToWords(words) {
+        const ws = words.toLowerCase().split(" ")
+        const hit = buildSearchIndex().find(e => ws.every(w => (e.text + " " + e.extra).toLowerCase().indexOf(w) >= 0))
+        if (hit) jumpTo(hit)
+    }
     // Opens the section and puts the keyboard on the setting (or the first thing after its words).
     function jumpTo(entry) {
         settingsSearch.close()
@@ -339,7 +347,11 @@ FocusScope {
     // Leaving Settings ends a search too, so it isn't still there (taking the keys) next time.
     onVisibleChanged: {
         if (!visible) settingsSearch.opened = false
-        else { firstRun = !Settings.hasSource; prepare() }
+        else {
+            firstRun = !Settings.hasSource
+            prepare()
+            if (jumpWords !== "") Qt.callLater(() => Qt.callLater(() => { const w = jumpWords; jumpWords = ""; jumpToWords(w) }))
+        }
     }
     Component.onCompleted: { firstRun = visible && !Settings.hasSource; if (visible) prepare() }
 

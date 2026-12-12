@@ -73,6 +73,7 @@ Window {
             requestPin(qsTr("Settings are locked"), () => win.openSetup())
         else openSetup()
     }
+    function openSetupAt(words) { setupScreen.jumpWords = words; openSetup() }
     function openSetup() { channelPanel.close(); guide.close(); search.close(); vodBrowser.close(); recordings.close(); showSetup = true }
     function openRecordings(section) {
         channelPanel.close()
@@ -1666,6 +1667,7 @@ Window {
         onSleepRequested: (minutes) => win.setSleepTimer(minutes)
         foundSubtitles: extSubs.status
         onFindSubtitlesRequested: (dir) => extSubs.find(dir)
+        onSettingsRequested: (words) => win.openSetupAt(words)
         onSubtitleFileRequested: subtitleFileDialog.open()
     }
     FileDialog {
@@ -1947,6 +1949,7 @@ Window {
     StillWatching {
         id: stillWatching
         z: 49
+        onSettingsRequested: (words) => { win.restoreFocusAfterPin(); win.autoEpisodes = 0; win.openSetupAt(words) }
         onAnswered: (choice) => {
             const next = stillWatching.next
             win.restoreFocusAfterPin()
