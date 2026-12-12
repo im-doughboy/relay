@@ -336,7 +336,11 @@ FocusScope {
         confirmRestore = ""
         Qt.callLater(focusStart)
     }
-    onVisibleChanged: if (visible) { firstRun = !Settings.hasSource; prepare() }
+    // Leaving Settings ends a search too, so it isn't still there (taking the keys) next time.
+    onVisibleChanged: {
+        if (!visible) settingsSearch.opened = false
+        else { firstRun = !Settings.hasSource; prepare() }
+    }
     Component.onCompleted: { firstRun = visible && !Settings.hasSource; if (visible) prepare() }
 
     property bool showHidden: false
@@ -344,7 +348,8 @@ FocusScope {
     // playlist to go back to). Main.qml calls this from a window-wide
     // shortcut so it works whatever has keyboard focus.
     function goBack() {
-        if (keysDialog.opened) keysDialog.back()
+        if (settingsSearch.opened) settingsSearch.close()      // Back from a search: the search closes, not Settings
+        else if (keysDialog.opened) keysDialog.back()
         else if (showHidden) { showHidden = false; focusStart() }
         else if (sidebar && !sectionList.activeFocus) sectionList.forceActiveFocus()   // a section: back to the list
         else if (newPlaylist && Settings.hasSource) cancelNewPlaylist()
