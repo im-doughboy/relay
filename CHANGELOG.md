@@ -21,7 +21,8 @@ under **What's new** when it offers the update. Write it for the people using Re
 - **Edit many channels at once:** in Settings, **Edit channels on a phone…** shows a code to scan
   (or an address to open on a computer on the same network). The page lists your channels by
   group or search, and you tick many and hide them, show them again, rename them (find and
-  replace in the names), add them to a list, or sort a group A–Z. Nothing changes until you tap
+  replace in the names), add them to a list, sort a group A–Z, or move them together to the top
+  of their group or list, or after a channel you pick. Nothing changes until you tap
   **Send to Relay**. Channels the set-up tour hid are listed there too.
 - **Set-up tour:** when a playlist's channels have loaded, Relay offers to tidy them, before it
   offers a backup, so the backup has the tidied list. It asks which countries to keep, your area (a

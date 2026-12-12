@@ -1729,6 +1729,34 @@ private slots:
         QVERIFY(model.editorChannels({}, QStringLiteral("renamed here"), false, 0, 50).value("total").toInt() == 0);
         QVERIFY(!first.isEmpty());
         QVERIFY(model.editorApply(QJsonObject{{"hide", QJsonArray{-5, 99999}}}).value("hidden").toInt() == 0);   // nonsense is ignored
+
+        // Move: the ticked channels together to the top of their group, or after a chosen channel.
+        const QString group = model.editorChannels({}, {}, false, 0, 1).value("rows").toArray().first().toObject().value("group").toString();
+        auto order = [&](const QString &g) {
+            QStringList names;
+            for (const QJsonValue &v : model.editorChannels(g, {}, false, 0, 500).value("rows").toArray()) names << v.toObject().value("name").toString();
+            return names;
+        };
+        const QStringList before = order(group);
+        if (before.size() >= 3) {
+            const auto rows = model.editorChannels(group, {}, false, 0, 500).value("rows").toArray();
+            const int last = rows.last().toObject().value("i").toInt();
+            const auto r = model.editorApply(QJsonObject{{"move", QJsonObject{{"group", group}, {"channels", QJsonArray{last}}, {"after", -1}}}});
+            QCOMPARE(r.value("moved").toInt(), 1);
+            QCOMPARE(order(group).first(), before.last());                              // to the top
+            QCOMPARE(order(group).size(), before.size());
+            const int first = model.editorChannels(group, {}, false, 0, 500).value("rows").toArray().at(1).toObject().value("i").toInt();
+            model.editorApply(QJsonObject{{"moves", QJsonArray{QJsonObject{{"group", group}, {"channels", QJsonArray{last}}, {"after", first}}}}});
+            QCOMPARE(order(group).at(2), before.last());                                // after the chosen channel
+        }
+        // In a list, in the list's own order.
+        const QString listId = model.editorGroups().value("lists").toArray().first().toObject().value("id").toString();
+        QVERIFY(!listId.isEmpty());
+        const QStringList inList = order(listId);
+        QCOMPARE(inList.size(), 2);
+        const int second = model.editorChannels(listId, {}, false, 0, 10).value("rows").toArray().at(1).toObject().value("i").toInt();
+        QCOMPARE(model.editorApply(QJsonObject{{"move", QJsonObject{{"group", listId}, {"channels", QJsonArray{second}}, {"after", -1}}}}).value("moved").toInt(), 1);
+        QCOMPARE(order(listId).first(), inList.last());
     }
 
     // Two profiles keep their own favourites; a kids profile sees only its groups.

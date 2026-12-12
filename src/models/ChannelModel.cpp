@@ -773,14 +773,24 @@ QJsonObject ChannelModel::editorChannels(const QString &group, const QString &qu
     const QStringList words = fold(query).split(QLatin1Char(' '), Qt::SkipEmptyParts);
     const QVector<int> *source = nullptr;
     QVector<int> everything;
-    if (group.isEmpty()) {
+    if (isListId(group)) {
+        // One of the user's lists, in its own order.
+        const UserLibrary::List *l = m_library ? m_library->list(group) : nullptr;
+        if (!l) return QJsonObject{{"total", 0}, {"rows", rows}};
+        for (const QString &k : l->keys) {
+            const auto at = m_firstByKey.constFind(k);
+            if (at != m_firstByKey.constEnd()) everything.append(at.value());
+        }
+        source = &everything;
+    } else if (group.isEmpty()) {
         everything.resize(m_all.size());
         for (int i = 0; i < everything.size(); ++i) everything[i] = i;
         source = &everything;
     } else {
         auto it = m_byGroup.constFind(group);
         if (it == m_byGroup.constEnd()) return QJsonObject{{"total", 0}, {"rows", rows}};
-        source = &it.value();
+        everything = orderedMembers(group);   // the order the channel list shows (Move changes it)
+        source = &everything;
     }
     int total = 0;
     for (int i : *source) {
@@ -840,6 +850,36 @@ QJsonObject ChannelModel::editorApply(const QJsonObject &c)
                 ++added;
             }
     }
+    // Move: the ticked channels together to the top of a group or list, or after a chosen channel.
+    int moved = 0;
+    QJsonArray moves = c.value("moves").toArray();
+    if (c.contains("move")) moves.append(c.value("move"));
+    for (const QJsonValue &mvv : std::as_const(moves)) {
+        const QJsonObject mv = mvv.toObject();
+        const QString group = mv.value("group").toString();
+        QSet<QString> picked;
+        for (const QJsonValue &v : mv.value("channels").toArray()) {
+            const int i = v.toInt(-1);
+            if (i >= 0 && i < m_keys.size() && !groupBarred(i)) picked.insert(m_keys[i]);
+        }
+        const int afterIndex = mv.value("after").toInt(-1);
+        QString afterKey = afterIndex >= 0 && afterIndex < m_keys.size() ? m_keys[afterIndex] : QString();
+        if (picked.contains(afterKey)) afterKey.clear();
+        QStringList order;
+        const UserLibrary::List *list = isListId(group) ? m_library->list(group) : nullptr;
+        if (list) order = list->keys;
+        else if (m_byGroup.contains(group)) for (int i : orderedMembers(group)) order << m_keys[i];
+        order.removeDuplicates();
+        QStringList together, rest;
+        for (const QString &k : std::as_const(order)) (picked.contains(k) ? together : rest) << k;
+        if (!together.isEmpty()) {
+            const int at = afterKey.isEmpty() ? 0 : rest.indexOf(afterKey) + 1;
+            for (int n = 0; n < together.size(); ++n) rest.insert(at + n, together[n]);
+            if (list) m_library->setListOrder(group, rest);
+            else m_library->setChannelOrder(group, rest);
+            moved += int(together.size());
+        }
+    }
     rebuild();
     if (renamed > 0) {
         applyNames();
@@ -851,7 +891,7 @@ QJsonObject ChannelModel::editorApply(const QJsonObject &c)
         if (g >= 0 && canEditGroup(g) && !isListGroup(g)) { sortGroup(g); ++sorted; }
     }
     emit hiddenChanged();
-    return QJsonObject{{"hidden", hid}, {"shown", shown}, {"renamed", renamed}, {"added", added}, {"sorted", sorted}};
+    return QJsonObject{{"hidden", hid}, {"shown", shown}, {"renamed", renamed}, {"added", added}, {"sorted", sorted}, {"moved", moved}};
 }
 
 void ChannelModel::healthChanged()

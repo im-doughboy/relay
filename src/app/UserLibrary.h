@@ -60,6 +60,7 @@ public:
     void moveList(const QString &id, int delta);
     void setInList(const QString &id, const QString &key, bool in);
     void moveInList(const QString &id, int from, int to);
+    void setListOrder(const QString &id, const QStringList &keys);   // the same keys, in this order
 
     // Custom names. An empty name removes the override.
     QString channelName(const QString &key) const { return m_channelNames.value(key); }

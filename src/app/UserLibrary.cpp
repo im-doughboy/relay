@@ -323,6 +323,14 @@ void UserLibrary::moveInList(const QString &id, int from, int to)
     scheduleSave();
 }
 
+void UserLibrary::setListOrder(const QString &id, const QStringList &keys)
+{
+    List *l = listRef(id);
+    if (!l || keys.size() != l->keys.size()) return;
+    l->keys = keys;
+    scheduleSave();
+}
+
 void UserLibrary::moveFavorite(int from, int to)
 {
     if (from < 0 || from >= m_favorites.size() || to < 0 || to >= m_favorites.size() || from == to)
