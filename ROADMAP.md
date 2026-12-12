@@ -162,7 +162,7 @@ Done when (1.0 starts when every box is ticked):
 - [x] The set-up tour asks which countries to keep, your area (finding the local stations and suggesting East or West) and about duplicates; nothing changes until **Apply**, it comes before the backup offer, and it works on the phone page.
 - [ ] A 10,000-channel test playlist goes from raw to tidy in under five minutes.
 - [ ] From a phone or a computer, many channels are hidden, renamed and moved in one go and Relay shows the result; what the set-up tour hid shows in the editor.
-- [ ] A catch-up channel in each of `shift`, `archive`, `timeshift`, `flussonic` and `xc` plays a past programme.
+- [x] A catch-up channel in each of `shift`, `archive`, `timeshift`, `flussonic` and `xc` plays a past programme.
 - [ ] On the TV, a preview in the card and behind a title's page plays on the TV's own player, keeps up with the card as the rows scroll, and Play continues it full screen; with live TV still playing, previews fall back to Relay's own decoding.
 - [ ] Any setting named in CHANGELOG.md is found by typing a word of it in Settings' search, and reached from the TV remote in four presses or fewer.
 
