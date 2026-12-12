@@ -67,6 +67,16 @@ TvVideo::TvVideo(QQuickItem *parent) : QQuickItem(parent)
     connect(&m_openTimer, &QTimer::timeout, this, &TvVideo::open);
 
     TvPlayer *p = TvPlayer::instance();
+    // Another item took the TV's player (a preview, then a title's page): this one's picture is gone.
+    connect(p, &TvPlayer::ownerLost, this, [this](QObject *previous) {
+        if (previous != this || m_software) return;
+        setShowVideo(false);
+        setBuffering(false);
+        if (m_playing) {
+            setPlaying(false);
+            if (m_clip) emit finished();
+        }
+    });
     connect(p, &TvPlayer::loaded, this, [this] { if (owns()) setShowVideo(true); });
     connect(p, &TvPlayer::playing, this, [this] { if (owns()) onPlaying(); });
     connect(p, &TvPlayer::paused, this, [this] { if (owns()) setPaused(true); });
@@ -548,10 +558,27 @@ void TvVideo::itemChange(ItemChange change, const ItemChangeData &data)
 void TvVideo::trackGeometry()
 {
     if (m_software || !owns() || width() <= 0 || height() <= 0) return;
-    const QRect rect = mapRectToScene(QRectF(0, 0, width(), height())).toAlignedRect() & QRect(0, 0, 1920, 1080);
-    if (rect == m_lastRect || rect.isEmpty()) return;
+    const QRect screen(0, 0, 1920, 1080);
+    const QRect whole = mapRectToScene(QRectF(0, 0, width(), height())).toAlignedRect();
+    const QRect rect = whole & screen;
+    QRect source = screen;
+    if (m_clip && m_shape == QLatin1String("fill") && !rect.isEmpty()) {
+        // A card the picture fills: the middle of the 16:9 picture, cropped to the card's shape,
+        // and the part of that which is on the screen when the card is partly off it.
+        const qreal card = qreal(whole.width()) / qMax(1, whole.height());
+        const qreal wide = 1920.0 / 1080.0;
+        const QSizeF part = card < wide ? QSizeF(1080.0 * card, 1080.0) : QSizeF(1920.0, 1920.0 / card);
+        const QRectF full((1920.0 - part.width()) / 2, (1080.0 - part.height()) / 2, part.width(), part.height());
+        const qreal fx = qreal(rect.x() - whole.x()) / whole.width(), fy = qreal(rect.y() - whole.y()) / whole.height();
+        const qreal fw = qreal(rect.width()) / whole.width(), fh = qreal(rect.height()) / whole.height();
+        source = QRectF(full.x() + fx * full.width(), full.y() + fy * full.height(), fw * full.width(), fh * full.height()).toAlignedRect() & screen;
+        if (source.isEmpty()) source = screen;
+    }
+    if (rect == m_lastRect && source == m_lastSource) return;
+    if (rect.isEmpty()) return;
     m_lastRect = rect;
-    TvPlayer::instance()->setVideoRect(rect);
+    m_lastSource = source;
+    TvPlayer::instance()->setVideoRect(rect, source);
 }
 
 void TvVideo::setShowVideo(bool on)

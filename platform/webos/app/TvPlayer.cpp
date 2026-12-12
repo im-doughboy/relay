@@ -86,11 +86,12 @@ bool TvPlayer::ensureWindow()
     return true;
 }
 
-void TvPlayer::setVideoRect(const QRect &rect)
+void TvPlayer::setVideoRect(const QRect &rect, const QRect &source)
 {
     m_videoRect = rect.isValid() ? rect : QRect(0, 0, 1920, 1080);
+    m_sourceRect = source.isValid() ? source : QRect(0, 0, 1920, 1080);
     if (m_windowId.isEmpty()) return;
-    SDL_Rect src{0, 0, 1920, 1080};
+    SDL_Rect src{m_sourceRect.x(), m_sourceRect.y(), m_sourceRect.width(), m_sourceRect.height()};
     SDL_Rect dst{m_videoRect.x(), m_videoRect.y(), m_videoRect.width(), m_videoRect.height()};
     SDL_webOSSetExportedWindow(m_windowId.toLatin1().constData(), &src, &dst);
 }
@@ -111,7 +112,9 @@ void TvPlayer::call(const char *method, const QJsonObject &args)
 
 void TvPlayer::load(QObject *owner, const QString &url, const QString &userAgent, bool vod, bool direct, double paceLength)
 {
+    QObject *previous = m_owner;
     unload();
+    if (previous && previous != owner) emit ownerLost(previous);
     m_owner = owner;
     m_vod = vod;
     m_seenEvents.clear();   // each video's own messages in the log (once per kind)

@@ -2965,6 +2965,8 @@ private slots:
         auto src = [](int quality, int free) { return QVariantMap{{"quality", quality}, {"free", free}}; };
         QCOMPARE(Previews::choose({src(4, 1), src(2, 0), src(3, 1)}), 2);      // the smallest with one free
         QCOMPARE(Previews::choose({src(3, 1), src(0, 1), src(1, 2)}), 2);
+        QCOMPARE(Previews::choose({src(3, 1), src(0, 1), src(1, 2)}, true), 0);   // the TV's player: the larger copy
+        QCOMPARE(Previews::choose({src(4, 1), src(2, 1), src(3, 1)}, true), 2);   // 4K still last
         QCOMPARE(Previews::choose({src(1, 0), src(2, -1)}), -1);
         // Faster first, then smaller; 4K last whatever it is.
         auto fast = [](int quality, int ms) { return QVariantMap{{"quality", quality}, {"free", 1}, {"ms", ms}}; };

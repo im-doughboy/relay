@@ -41,6 +41,9 @@ class Previews : public QObject
     Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY enabledChanged)
     // The playlists something is playing from now, one entry per connection.
     Q_PROPERTY(QStringList playing READ playing WRITE setPlaying NOTIFY playingChanged)
+    // The TV's own player is free for a preview (live TV has let go of it, nothing else uses it):
+    // a larger copy is worth asking for, and the preview plays on it instead of Relay's decoding.
+    Q_PROPERTY(bool tvPlayerFree READ tvPlayerFree WRITE setTvPlayerFree NOTIFY tvPlayerFreeChanged)
 
 public:
     Previews(VodService *vod, AppSettings *settings, Parental *parental, const QString &dataDir, QObject *parent = nullptr);
@@ -49,6 +52,8 @@ public:
     bool enabled() const;
     void setEnabled(bool on);
     QStringList playing() const { return m_playing; }
+    bool tvPlayerFree() const { return m_tvFree; }
+    void setTvPlayerFree(bool on) { if (on != m_tvFree) { m_tvFree = on; emit tvPlayerFreeChanged(); } }
     void setPlaying(const QStringList &playlistIds);
     // A playlist that's recording (one more connection).
     void setRecordingCheck(std::function<bool(const QString &)> check) { m_recording = std::move(check); }
@@ -87,13 +92,15 @@ public:
     // Index into `sources` ([{quality (0..4), free, ms}]): with a free
     // connection, the one that's been opening faster (`ms`, 0: not known),
     // then the smaller copy, 4K last (`maybe`, a try, after all others); -1: none.
-    static int choose(const QVariantList &sources);
+    // `larger`: the TV's own player plays it, so the best copy below 4K, not the smallest.
+    static int choose(const QVariantList &sources, bool larger = false);
     // Tests: how long an account's numbers hold, and a closed connection may stay counted.
     void setAccountTimes(int every, int linger) { m_accountMs = every; m_lingerMs = linger; }
 
 signals:
     void enabledChanged();
     void playingChanged();
+    void tvPlayerFreeChanged();
     // {url, userAgent, from, length, duration, episode}
     void ready(int token, const QVariantMap &preview);
     void none(int token, const QString &why);
@@ -123,6 +130,7 @@ private:
     QTimer *m_saveTimer;
     std::function<bool(const QString &)> m_recording;
     QStringList m_playing;
+    bool m_tvFree = false;
 
     int m_token = 0;                    // the one asked for last, 0 = none
     int m_lastToken = 0;

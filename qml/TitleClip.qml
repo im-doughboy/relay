@@ -27,9 +27,17 @@ Item {
 
     function has(d) { return !!d && ((!!d.trailer && Trailers.canPlay(d.trailer)) || Previews.allowed(d)) }
     function seen(d) { return last === d.kind + ":" + d.id }
+    // On the TV: Relay's own decoding unless the TV's player is free when the clip starts (it can
+    // lose it later, and then the clip ends; one that won't open there is tried again on Relay's).
+    property bool onTvPlayer: false
+    property var lastPreview: null
+    property bool triedSoftware: false
     function start(d, since) {   // `since`: when the title was selected (ms), for the log
         stop()
         if (!has(d)) return
+        onTvPlayer = Settings.tv && Previews.tvPlayerFree
+        triedSoftware = false
+        player.software = Settings.tv && !onTvPlayer
         info = d
         last = d.kind + ":" + d.id
         selectedAt = since || 0
@@ -86,6 +94,7 @@ Item {
             root.asking = false
             patience.interval = 4000
             patience.restart()
+            root.lastPreview = p
             root.player.playPreview(p)
         }
         function onNone(t, why) {
@@ -97,6 +106,10 @@ Item {
         function onStopNow(t) { if (root.active && t === root.token) { root.stop(); root.ended("", "") } }
         // Switched off while one plays.
         function onEnabledChanged() { if (!Previews.enabled && root.active && root.preview) { root.stop(); root.ended("", "") } }
+        // Live TV wants the TV's player back: a preview on it ends.
+        function onTvPlayerFreeChanged() {
+            if (!Previews.tvPlayerFree && root.active && root.onTvPlayer) { root.stop(); root.ended("", "") }
+        }
     }
     // Nothing on screen yet: another provider's copy, or a little longer.
     Timer {
@@ -133,6 +146,15 @@ Item {
         function onPlaybackError(message) {
             if (!root.active) return
             if (!root.preview) { root.trailerFailed(qsTr("The trailer didn't play")); return }
+            // The TV's player wouldn't open it: once more on Relay's own decoding.
+            if (root.onTvPlayer && !root.triedSoftware && root.lastPreview) {
+                root.triedSoftware = true
+                root.onTvPlayer = false
+                root.player.stop()
+                root.player.software = true
+                root.player.playPreview(root.lastPreview)
+                return
+            }
             if (!root.another("didn't open")) root.previewFailed()
         }
         function onPlayingChanged() { if (root.active && root.preview && root.player.playing) Previews.opened(root.token) }

@@ -235,7 +235,7 @@ void Previews::refreshAccounts(const QSet<QString> &ids, std::function<void()> t
     finished();
 }
 
-int Previews::choose(const QVariantList &sources)
+int Previews::choose(const QVariantList &sources, bool larger)
 {
     int best = -1;
     std::tuple<bool, bool, int, int, int> score;
@@ -246,7 +246,7 @@ int Previews::choose(const QVariantList &sources)
         const int ms = s.value(QStringLiteral("ms")).toInt();
         // Within a second and a half of one another they're as fast; not
         // saying a quality: about HD.
-        const std::tuple<bool, bool, int, int, int> here{s.value(QStringLiteral("maybe")).toBool(), q == 4, (ms > 0 ? ms : 2500) / 1500, q > 0 ? q : 2, -free};
+        const std::tuple<bool, bool, int, int, int> here{s.value(QStringLiteral("maybe")).toBool(), q == 4, (ms > 0 ? ms : 2500) / 1500, larger ? -(q > 0 ? q : 2) : (q > 0 ? q : 2), -free};
         if (best < 0 || here < score) { best = i; score = here; }
     }
     return best;
@@ -338,7 +338,7 @@ int Previews::pick(QVariantList *out, QStringList *why) const
         sources.append(s);
     }
     *out = sources;
-    return choose(sources);
+    return choose(sources, m_tvFree);
 }
 
 // The best copy not tried yet; false when there's none.

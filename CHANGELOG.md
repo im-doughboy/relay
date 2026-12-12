@@ -5,6 +5,10 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 0.9.0
 
+- **Previews on the TV's own player:** in Movies & series on the TV, previews in the cards and
+  behind a title's page now play on the TV's own player, cropped to fill the card, from a larger copy,
+  instead of being decoded by Relay. When live TV still holds the player, previews play on
+  Relay's own decoding as before.
 - **Catch-up for more playlists:** channels marked `archive` or `timeshift` now offer catch-up,
   using the playlist's own address pattern when it has one (or `?utc=…&lutc=…` when it doesn't),
   beside `default`, `append`, `shift`, `flussonic` and `xc`.

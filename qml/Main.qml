@@ -380,6 +380,15 @@ Window {
     }
     // A moment later: a movie chosen there starts instead.
     Timer { id: liveBack; interval: 250; onTriggered: if (!win.liveAway && !Player.vodActive) video.pickUp() }
+    // The TV's own player is free for previews while Movies & series is open and live TV has let
+    // go of it (nothing playing, no cast, no trailer full screen): they play on it, bigger. With
+    // live TV still playing, previews stay on Relay's own decoding.
+    Binding {
+        target: Previews
+        property: "tvPlayerFree"
+        value: Settings.tv && vodBrowser.opened && !Player.vodActive && !Cast.active && !vodBrowser.trailerOpen
+               && (win.liveAway || !Player.hasChannel)
+    }
     // The connections in use, which previews keep away from.
     Binding {
         target: Previews

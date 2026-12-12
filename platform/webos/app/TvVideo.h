@@ -217,6 +217,7 @@ private:
     QTimer m_reconnectTimer;
     QTimer m_openTimer;             // quick channel changes: start the last one only
     QElapsedTimer m_lastStart;
+    QRect m_lastSource;
     QRect m_lastRect;
 };
 

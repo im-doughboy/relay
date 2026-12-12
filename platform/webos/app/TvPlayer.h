@@ -37,7 +37,8 @@ public:
     void seek(double seconds);
     void setVolume(int percent);     // 0-100; 0 mutes
     // Where the picture goes, in Relay's 1920x1080 screen.
-    void setVideoRect(const QRect &rect);
+    // `source` is the part of the 1920x1080 picture shown (all of it, or a crop that fills a card).
+    void setVideoRect(const QRect &rect, const QRect &source = QRect(0, 0, 1920, 1080));
 
 signals:
     // All for the owner (check owner() == this in the receiver).
@@ -48,6 +49,7 @@ signals:
     void ended();
     void failed(const QString &message);
     void streamDropped();                 // the provider cut the channel off
+    void ownerLost(QObject *previous);    // another item took the player: the old one's picture is gone
     void providerRefused(int status);   // the provider's HTTP error
     void positionChanged(double seconds);
     void durationChanged(double seconds);
@@ -67,6 +69,7 @@ private:
     QString m_relayPath;
     QString m_windowId;
     QRect m_videoRect{0, 0, 1920, 1080};
+    QRect m_sourceRect{0, 0, 1920, 1080};
     QString m_mediaId;
     unsigned long m_subscription = 0;
     int m_generation = 0;
