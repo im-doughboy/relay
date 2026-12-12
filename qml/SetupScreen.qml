@@ -83,19 +83,26 @@ FocusScope {
     // Once there's a playlist, Settings is a list of sections on the left and
     // the chosen one on the right. Before that (and while adding a playlist)
     // it's just the playlist form.
+    // Fewer sections, in the order people look. Each holds one or more blocks (the screens below, with
+    // their own titles): Playlists has the playlist and its TV guide; Profiles has Parental controls;
+    // Movies & series has Trakt; Privacy and AI has AI; Backups has updates and help.
     readonly property var sections: [
-        { id: "playlist", title: qsTr("Playlist"), icon: Icons.playlists },
-        { id: "guide", title: qsTr("TV guide"), icon: Icons.guide },
-        { id: "playback", title: qsTr("Playback & recording"), icon: Icons.play },
+        { id: "playlist", title: qsTr("Playlists"), icon: Icons.playlists },
+        { id: "profiles", title: qsTr("Profiles"), icon: Icons.settings },
+        { id: "playback", title: qsTr("Watching"), icon: Icons.play },
         { id: "vod", title: qsTr("Movies & series"), icon: Icons.movies },
         { id: "media", title: qsTr("Your own media"), icon: Icons.movies },
-        { id: "trakt", title: qsTr("Trakt"), icon: Icons.recordings },
-        { id: "ai", title: qsTr("AI"), icon: Icons.settings },
-        { id: "controls", title: qsTr("Controls"), icon: Icons.keyboard },
-        { id: "profiles", title: qsTr("Profiles"), icon: Icons.settings },
-        { id: "parental", title: qsTr("Parental controls"), icon: Icons.settings },
-        { id: "about", title: qsTr("Updates, backup & help"), icon: Icons.download },
+        { id: "controls", title: qsTr("TV and remote"), icon: Icons.keyboard },
+        { id: "ai", title: qsTr("Privacy and AI"), icon: Icons.settings },
+        { id: "about", title: qsTr("Backups"), icon: Icons.download },
     ]
+    // Which section each block belongs to.
+    readonly property var sectionOfBlock: ({
+        playlist: "playlist", guide: "playlist", profiles: "profiles", parental: "profiles",
+        playback: "playback", vod: "vod", trakt: "vod", media: "media", controls: "controls",
+        ai: "ai", about: "about"
+    })
+    function blockShown(block) { return sidebar ? sectionOfBlock[block] === section : block === "playlist" }
     property string section: "playlist"
     readonly property bool sidebar: Settings.hasSource && !newPlaylist
     // Before the first playlist: set up from a phone (ROADMAP 0.6). The phone's
@@ -165,8 +172,64 @@ FocusScope {
             root.submit()
         }
     }
-    readonly property string shown: sidebar ? section : "playlist"
+    // ---- Search ------------------------------------------------------------------------
+    // What each section holds, read from the screen itself (so it can't drift from it): each
+    // section is shown in turn within this one step, before anything is drawn, and what it shows
+    // (titles, captions, buttons, field names) is kept with the item, to find it again.
+    property var searchItems: []
+    // Other words people look for a setting by (the TV's own names for it).
+    function searchAliases(text) {
+        const t = text.toLowerCase()
+        let words = ""
+        if (t.indexOf("turn off the tv") >= 0 || t.indexOf("still watching") >= 0) words += " standby power sleep permission shutdown"
+        if (t.indexOf("subtitle") >= 0) words += " captions"
+        if (t.indexOf("phone remote") >= 0) words += " pairing app"
+        return words
+    }
+    function buildSearchIndex() {
+        const keep = section
+        const out = []
+        const seen = {}
+        const titleOf = {}
+        for (const s of sections) titleOf[s.id] = s.title
+        const walk = (it, sec) => {
+            if (!it.visible) return
+            let t = ""
+            if (it.field !== undefined) t = typeof it.label === "string" ? it.label : ""    // a field: its name, never what was typed
+            else if (it.cursorPosition === undefined && typeof it.text === "string") t = it.text
+            t = t.replace(/\s+/g, " ").trim()
+            const ofChoice = it.parent && it.parent.parent && it.parent.parent.choices !== undefined   // Off, 1 GB…: the caption has them
+            if (t.length >= 3 && t.length <= 240 && !ofChoice && !seen[sec + "|" + t]) {
+                seen[sec + "|" + t] = true
+                out.push({ section: sec, sectionTitle: titleOf[sec], text: t, item: it, extra: searchAliases(t) })
+            }
+            for (let i = 0; i < it.children.length; ++i) walk(it.children[i], sec)
+        }
+        for (const s of sections) { section = s.id; walk(card, s.id) }
+        section = keep
+        searchItems = out
+        return out
+    }
+    function openSearch() { settingsSearch.open(buildSearchIndex()) }
+    // Opens the section and puts the keyboard on the setting (or the first thing after its words).
+    function jumpTo(entry) {
+        settingsSearch.close()
+        showSection(entry.section)
+        Qt.callLater(() => {
+            const it = entry.item
+            if (!it || !it.visible) { sectionList.forceActiveFocus(); return }
+            const inside = (x) => { for (let p = x; p; p = p.parent) if (p === scroller.contentItem) return true; return false }
+            const p = it.mapToItem(scroller.contentItem, 0, 0)
+            scroller.contentY = Math.max(0, Math.min(p.y - 80, scroller.contentHeight - scroller.height))
+            let f = it
+            for (let guard = 0; f && guard < 60 && !(f.activeFocusOnTab && f.visible && f.enabled && inside(f)); ++guard)
+                f = f.nextItemInFocusChain(true)
+            if (f && inside(f)) f.forceActiveFocus(Qt.TabFocusReason)
+            else sectionList.forceActiveFocus()
+        })
+    }
     function showSection(id) {
+        id = sectionOfBlock[id] || id     // a block's name (guide, trakt…) opens the section it is in
         if (section === id) return
         section = id
         scroller.contentY = 0
@@ -477,14 +540,14 @@ FocusScope {
 
         // Set up from the phone, above the form when the window is narrow (or in Settings).
         PhoneSetup {
-            visible: root.phoneSetup && !root.phoneBeside && (root.phoneRestore ? root.shown === "about" : root.shown === "playlist")
+            visible: root.phoneSetup && !root.phoneBeside && (root.phoneRestore ? root.blockShown("about") : root.blockShown("playlist"))
             width: card.width
             title: root.phoneTitle
             restoring: root.phoneRestore
         }
         ActionButton {
             id: hideRestoreButton
-            visible: root.phoneRestore && root.shown === "about"
+            visible: root.phoneRestore && root.blockShown("about")
             text: qsTr("Hide the phone's code")
             onClicked: root.phoneOpen = false
         }
@@ -519,7 +582,7 @@ FocusScope {
 
         // ---- Playlist ----
         Column {
-            visible: root.shown === "playlist"
+            visible: root.blockShown("playlist")
             width: card.width
             spacing: card.spacing
             Text {
@@ -889,7 +952,7 @@ FocusScope {
 
         // ---- TV guide ----
         Column {
-            visible: root.shown === "guide"
+            visible: root.blockShown("guide")
             width: card.width
             spacing: card.spacing
             Text {
@@ -1011,7 +1074,7 @@ FocusScope {
 
         // ---- Playback & recording ----
         Column {
-            visible: root.shown === "playback"
+            visible: root.blockShown("playback")
             width: card.width
             spacing: card.spacing
             Text {
@@ -1110,7 +1173,7 @@ FocusScope {
 
         // ---- Movies & series ----
         Column {
-            visible: root.shown === "vod"
+            visible: root.blockShown("vod")
             width: card.width
             spacing: card.spacing
             Text {
@@ -1432,7 +1495,7 @@ FocusScope {
         // ---- Your own media: Plex, Jellyfin, Emby, WebDAV, SMB, DLNA ----
         Column {
             id: mediaBox
-            visible: root.shown === "media"
+            visible: root.blockShown("media")
             width: card.width
             spacing: card.spacing
             property string adding: ""        // "jellyfin", "emby", "webdav" or "smb" while its address is typed
@@ -1594,7 +1657,7 @@ FocusScope {
         // ---- AI with your own key ----
         Column {
             id: aiBox
-            visible: root.shown === "ai"
+            visible: root.blockShown("ai")
             width: card.width
             spacing: card.spacing
             property bool showSent: false
@@ -1752,7 +1815,7 @@ FocusScope {
 
         // ---- Trakt ----
         Column {
-            visible: root.shown === "trakt"
+            visible: root.blockShown("trakt")
             width: card.width
             spacing: card.spacing
             Text {
@@ -1895,7 +1958,7 @@ FocusScope {
 
         // ---- Controls ----
         Column {
-            visible: root.shown === "controls"
+            visible: root.blockShown("controls")
             width: card.width
             spacing: card.spacing
             Text {
@@ -2019,7 +2082,7 @@ FocusScope {
 
         // ---- Profiles ----
         Column {
-            visible: root.shown === "profiles"
+            visible: root.blockShown("profiles")
             width: card.width
             spacing: card.spacing
             Text {
@@ -2145,7 +2208,7 @@ FocusScope {
 
         // ---- Parental controls ----
         Column {
-            visible: root.shown === "parental"
+            visible: root.blockShown("parental")
             width: card.width
             spacing: card.spacing
             Text {
@@ -2205,7 +2268,7 @@ FocusScope {
 
         // ---- Updates & backup ----
         Column {
-            visible: root.shown === "about"
+            visible: root.blockShown("about")
             width: card.width
             spacing: card.spacing
             Text {
@@ -2464,6 +2527,13 @@ FocusScope {
     }
     }   // Flickable
 
+    SettingsSearch {
+        id: settingsSearch
+        z: 30
+        onPicked: (entry) => root.jumpTo(entry)
+        onClosed: root.focusStart()
+    }
+
     // ---- The section list ------------------------------------------------------------
     Rectangle {
         id: sidePanel
@@ -2492,10 +2562,20 @@ FocusScope {
             }
         }
 
+        ActionButton {
+            id: searchButton
+            anchors.top: brand.bottom
+            anchors.topMargin: 16
+            x: 12
+            width: parent.width - 24
+            text: qsTr("Search settings")
+            onClicked: root.openSearch()
+            Keys.onDownPressed: sectionList.forceActiveFocus()
+        }
         ListView {
             id: sectionList
-            anchors.top: brand.bottom
-            anchors.topMargin: 20
+            anchors.top: searchButton.bottom
+            anchors.topMargin: 12
             anchors.bottom: hint.top
             x: 12
             width: parent.width - 24
@@ -2504,7 +2584,7 @@ FocusScope {
             currentIndex: Math.max(0, root.sections.findIndex(s => s.id === root.section))
             keyNavigationEnabled: false
             boundsBehavior: Flickable.StopAtBounds
-            Keys.onUpPressed: if (currentIndex > 0) root.showSection(root.sections[currentIndex - 1].id)
+            Keys.onUpPressed: { if (currentIndex > 0) root.showSection(root.sections[currentIndex - 1].id); else searchButton.forceActiveFocus() }
             Keys.onDownPressed: if (currentIndex < count - 1) root.showSection(root.sections[currentIndex + 1].id)
             Keys.onRightPressed: root.enterSection()
             Keys.onReturnPressed: root.enterSection()

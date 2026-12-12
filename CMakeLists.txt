@@ -229,6 +229,7 @@ set(RELAY_QML_FILES
     qml/VodBrowser.qml
     qml/VodTabs.qml
     qml/SetupTour.qml
+    qml/SettingsSearch.qml
     qml/ChannelEditorOffer.qml
     qml/VodDetails.qml
     qml/VodOsd.qml
@@ -322,5 +323,6 @@ if(RELAY_BUILD_TESTS)
     add_test(NAME test_epg COMMAND test_epg)
     add_executable(test_gui tests/test_gui.cpp)
     target_link_libraries(test_gui PRIVATE relay_core Qt6::Test)
+    target_compile_definitions(test_gui PRIVATE RELAY_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
     add_test(NAME test_gui COMMAND test_gui)
 endif()
