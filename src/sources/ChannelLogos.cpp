@@ -46,6 +46,58 @@ void addCandidate(QVector<LogoIndex::Candidate> &list, const QString &country, c
     list.append({country, url});
 }
 
+// The network a US local station belongs to ("TX | Austin | ABC KVUE",
+// "US: NBC 4 New York"), else empty. A station has no logo of its own in the
+// open lists, so the network's does.
+QString usNetwork(const QString &name, const QString &group)
+{
+    static const QRegularExpression network(
+        QStringLiteral("(?<![A-Za-z])(ABC|CBS|NBC|FOX|PBS|CW|Telemundo|Univision)(?![A-Za-z])[^A-Za-z0-9]*([A-Za-z]+|[0-9]+)?"),
+        QRegularExpression::CaseInsensitiveOption);
+    const auto n = network.match(name);
+    if (!n.hasMatch()) return {};
+    const QString next = n.captured(2);
+    // "FOX Sports" and "ABC Kids" are channels of their own, not stations.
+    static const QSet<QString> others = {
+        QStringLiteral("sports"), QStringLiteral("sport"),  QStringLiteral("news"),     QStringLiteral("business"),
+        QStringLiteral("kids"),   QStringLiteral("family"), QStringLiteral("life"),     QStringLiteral("movies"),
+        QStringLiteral("crime"),  QStringLiteral("nation"), QStringLiteral("universe"), QStringLiteral("golf"),
+        QStringLiteral("soccer"), QStringLiteral("deportes"),
+    };
+    if (others.contains(next.toLower())) return {};
+
+    // A US call sign (KVUE, WABC) says it's a station by itself.
+    static const QRegularExpression callSign(QStringLiteral("(?<![A-Za-z0-9])[KW][A-Z]{2,3}(?![A-Za-z0-9])"));
+    static const QSet<QString> words = {
+        QStringLiteral("WEST"), QStringLiteral("WILD"), QStringLiteral("WIDE"), QStringLiteral("WEB"), QStringLiteral("WAR"),
+        QStringLiteral("WWE"),  QStringLiteral("WNBA"), QStringLiteral("WOW"),  QStringLiteral("KIDS"),
+    };
+    for (auto it = callSign.globalMatch(name); it.hasNext();)
+        if (!words.contains(it.next().captured())) return n.captured(1);
+
+    // Without one, it takes both the US and a channel number: "US: NBC 4 New York".
+    static const QRegularExpression us(QStringLiteral("(?<![A-Za-z])(US|USA)(?![A-Za-z])"));
+    if (!next.isEmpty() && next.at(0).isDigit() && (us.match(name).hasMatch() || us.match(group).hasMatch()))
+        return n.captured(1);
+    return {};
+}
+
+// The league a game or team channel is for ("MLB 03", "... :MLS 01",
+// "MLB | Boston Red Sox"), as the index's name for that league's own channel.
+QString leagueChannel(const QString &name)
+{
+    static const QRegularExpression league(
+        QStringLiteral("(?<![A-Za-z])(MLB|NBA|WNBA|MLS|NFL|NHL)(?:\\s*[0-9]{1,3}(?![0-9A-Za-z])|\\s*[|:])"));
+    const QString code = league.match(name).captured(1);
+    if (code.isEmpty()) return {};
+    static const QHash<QString, QString> keys = {
+        {QStringLiteral("MLB"), QStringLiteral("mlbnetwork")}, {QStringLiteral("NBA"), QStringLiteral("nba")},
+        {QStringLiteral("WNBA"), QStringLiteral("wnbaleaguepass")}, {QStringLiteral("MLS"), QStringLiteral("mlslogo")},
+        {QStringLiteral("NFL"), QStringLiteral("nflnetwork")}, {QStringLiteral("NHL"), QStringLiteral("nhlnetwork")},
+    };
+    return keys.value(code);
+}
+
 // The file paths in GitHub's tree listing of the logo repository.
 QStringList pathsFromTree(const QByteArray &json)
 {
@@ -217,6 +269,12 @@ QString LogoIndex::find(const QString &tvgId, const QString &epgId, const QStrin
         if (!intl.isEmpty()) return intl;
         reason = QStringLiteral("ambiguous");
     }
+
+    // Failing its own name: a US station's network, a game or team channel's league.
+    const QString network = usNetwork(name, group);
+    for (const QString &key : {network.isEmpty() ? QString() : EpgMatcher::normalize(network), leagueChannel(name)})
+        for (const Candidate &c : m_byName.value(key))
+            if (c.country == QLatin1String("US")) return c.url;
     if (why) *why = reason;
     return {};
 }

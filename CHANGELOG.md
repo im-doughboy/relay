@@ -103,6 +103,8 @@ under **What's new** when it offers the update. Write it for the people using Re
 - **Logos for every channel:** a channel whose playlist gives no logo, or one that doesn't load,
   gets one from the open iptv-org and tv-logos projects. Relay downloads their public lists about
   once a week and matches your channels on your own device: no channel names are sent anywhere.
+  A US local station ("ABC 12 KBMT") with no logo of its own gets its network's, and a game or
+  team channel ("MLB 03", "WNBA 02") its league's.
   The logo your playlist provides is never replaced, and a name that could be several countries'
   (a plain "CNN") is left without one rather than given the wrong one. Turn it off in Settings →
   Logos from open logo projects.

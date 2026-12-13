@@ -492,6 +492,13 @@ LogoIndex logoFixture()
         QStringLiteral("countries/united-states/readme.txt"),
         QStringLiteral("countries/international/euronews-int.png"),
         QStringLiteral("countries/france/euronews-fr.png"),
+        QStringLiteral("countries/australia/abc-au.png"),
+        QStringLiteral("countries/united-states/abc-us.png"),
+        QStringLiteral("countries/united-states/fox-us.png"),
+        QStringLiteral("countries/united-states/mlb-network-us.png"),
+        QStringLiteral("countries/united-states/nba-tv-us.png"),
+        QStringLiteral("countries/united-states/wnba-league-pass-us.png"),
+        QStringLiteral("countries/united-states/mls-logo-us.png"),
     });
     idx.addIptvOrg(channels, logos);
     return idx;
@@ -1292,6 +1299,38 @@ private slots:
         QCOMPARE(idx.find({}, {}, QStringLiteral("FR | Euronews"), {}), QStringLiteral("https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/france/euronews-fr.png"));
         // Still none for two countries' CNN with an unknown tag.
         QCOMPARE(idx.find({}, {}, QStringLiteral("Carib-AMP | CNN"), {}), QString());
+    }
+
+    void logos_for_us_local_stations_come_from_their_network()
+    {
+        const LogoIndex idx = logoFixture();
+        const QString abc = QStringLiteral("https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-states/abc-us.png");
+        for (const char *name : {"TX | Austin | ABC KVUE", "TX | Beaumont | ABC 12 KBMT", "TX | EL PASO | USA ABC 7 KVIA",
+                                 "US: ABC 7 New York", "SC | COLUMBIA | ABC25 WOLO"})
+            QCOMPARE(idx.find({}, {}, QString::fromLatin1(name), {}), abc);
+        QCOMPARE(idx.find({}, {}, QStringLiteral("ABC 13 Houston"), QStringLiteral("USA Locals")), abc);
+        QVERIFY(!idx.find({}, {}, QStringLiteral("NY | FOX 5 WNYW"), {}).isEmpty());
+        // Not stations: a network's other channels, another country's ABC, a number with no country.
+        for (const char *name : {"US: FOX SPORTS WEST", "AU: ABC KIDS", "AU: ABC ME", "ABC 7", "US: ABC NEWS LIVE"})
+            QCOMPARE(idx.find({}, {}, QString::fromLatin1(name), {}), QString());
+    }
+
+    void logos_for_game_and_team_channels_come_from_their_league()
+    {
+        const LogoIndex idx = logoFixture();
+        const QString base = QStringLiteral("https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-states/");
+        const std::pair<const char *, const char *> cases[] = {
+            {"MLB 03", "mlb-network-us.png"},
+            {"Brewers vs Rays @ Oct 28 8:00 PM :MLB 01", "mlb-network-us.png"},
+            {"MLB | Boston Red Sox", "mlb-network-us.png"},
+            {"NBA 51", "nba-tv-us.png"},
+            {"WNBA 02", "wnba-league-pass-us.png"},
+            {"Revolution vs Charlotte FC @ Dec 12 6:30 PM :MLS 02", "mls-logo-us.png"},
+        };
+        for (const auto &c : cases)
+            QCOMPARE(idx.find({}, {}, QString::fromLatin1(c.first), {}), base + QString::fromLatin1(c.second));
+        // Only a slot or team channel: not a programme that mentions the league.
+        QCOMPARE(idx.find({}, {}, QStringLiteral("Best of the NBA"), {}), QString());
     }
 
     void logos_index_keeps_through_a_file()
