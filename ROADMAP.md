@@ -164,7 +164,7 @@ Done when (1.0 starts when every box is ticked):
 - [x] From a phone or a computer, many channels are hidden, renamed, added to a list and moved in one go (ticked channels together to the top of a group, or after a chosen channel), and Relay shows the result; what the set-up tour hid shows in the editor.
 - [x] A catch-up channel in each of `shift`, `archive`, `timeshift`, `flussonic` and `xc` plays a past programme.
 - [x] On the TV, a preview in the card and behind a title's page plays on the TV's own player, keeps up with the card as the rows scroll, and Play continues it full screen; with live TV still playing, previews fall back to Relay's own decoding.
-- [ ] Any setting named in CHANGELOG.md is found by typing a word of it in **Search settings**, and on the TV remote, with no typing, is at most four choices from Settings' first screen (OK presses count, arrow presses don't).
+- [x] Any setting named in CHANGELOG.md is found by typing a word of it in **Search settings**, and on the TV remote, with no typing, is at most four choices from Settings' first screen (OK presses count, arrow presses don't).
 
 ## 1.0: Reach
 
