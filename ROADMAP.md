@@ -156,7 +156,7 @@ in the form My area needs (1.1), and later releases add their steps to it instea
 Done when (1.0 starts when every box is ticked):
 - [x] Channel names show without country or quality tags, symbols, emoji or your own text to remove, while the guide, favourites and other copies still work from the playlist's own names, and two different channels are never merged.
 - [x] A playlist of 200,000 channels, movies and episodes loads and search answers as you type in under 100 ms on a PC; on the TV it loads within the TV's memory.
-- [ ] Channels with a missing or broken logo get one from tv-logos or iptv-org.
+- [x] Channels with a missing or broken logo get one from tv-logos or iptv-org.
 - [x] A channel without a guide gets one from a free public guide, and a guide in the wrong time zone is found and corrected.
 - [x] A pay-per-view or sports-pass channel shows its event's short name and a guide entry at the event's time, and the event is in **Events by time**.
 - [x] The set-up tour asks which countries to keep, your area (finding the local stations and suggesting East or West) and about duplicates; nothing changes until **Apply**, it comes before the backup offer, and it works on the phone page.
