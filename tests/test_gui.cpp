@@ -3,6 +3,8 @@
 #include <QQmlComponent>
 #include <QRegularExpression>
 #include <QQmlEngine>
+#include <QQuickItem>
+#include <QTemporaryDir>
 #include <QQuickWindow>
 #include <QtTest>
 
@@ -57,6 +59,47 @@ private slots:
         QVERIFY(found >= 3);
     }
 
+
+    // A link's password is dots until Show, which the arrows of a remote reach.
+    void password_in_a_link_shows_from_the_remote()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "ActionButton.qml", "FieldInput.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("singleton Theme 1.0 Theme.qml\nActionButton 1.0 ActionButton.qml\nFieldInput 1.0 FieldInput.qml\n");
+        qmldir.close();
+
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { width: 600; height: 120; visible: true\n"
+                  "  property alias masked: box.masked; property alias hiding: box.hiding; property alias box: box.field; property alias elsewhere: other\n"
+                  "  Item { id: other }\n"
+                  "  FieldInput { id: box; width: 600; secretLink: true; text: \"http://h/get.php?username=u&password=abc&type=m3u\" } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QVERIFY(!w->property("masked").toString().contains(QStringLiteral("abc")));
+        QVERIFY(w->property("hiding").toBool());
+
+        auto *field = w->property("box").value<QQuickItem *>();
+        field->forceActiveFocus();
+        QTest::keyClick(window, Qt::Key_Right);
+        QVERIFY(!field->hasActiveFocus()); // on the button
+        QTest::keyClick(window, Qt::Key_Return);
+        QTRY_VERIFY(!w->property("hiding").toBool());
+        field->forceActiveFocus(); // back to the box: still shown
+        QCoreApplication::processEvents();
+        QVERIFY(!w->property("hiding").toBool());
+        w->property("elsewhere").value<QQuickItem *>()->forceActiveFocus(); // away from both
+        QTRY_VERIFY(w->property("hiding").toBool());
+    }
 
     // A controller's or the phone's Back reaches shortcuts, as a keyboard's
     // does, even when what has the keys takes every key (a notice closes).

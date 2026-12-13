@@ -7,6 +7,8 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 - **Fixed:** on the TV, the QR codes (phone remote, channel editor and the rest) could be a blank
   white square.
+- **Passwords in links are hidden:** Settings shows a password inside a playlist, guide or server
+  link as dots until you choose **Show** beside the box.
 - **Settings is tidier:** eight sections in the order people look: Playlists, Profiles, Watching,
   Movies & series, Your own media, TV and remote, Privacy and AI, and Backups. **Search settings**
   (at the top of the list) finds any setting by words from its name or its description, and

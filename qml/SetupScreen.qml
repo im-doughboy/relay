@@ -738,6 +738,7 @@ FocusScope {
 
                 FieldInput {
                     id: m3uField
+                    secretLink: true
                     width: card.width
                     label: qsTr("Playlist URL or file")
                     placeholder: "http://provider.example/get.php?…"
@@ -790,6 +791,7 @@ FocusScope {
 
                 FieldInput {
                     id: serverField
+                    secretLink: true
                     label: qsTr("Server address · or paste the provider's whole get.php link")
                     placeholder: "http://provider.example:8080"
                     onAccepted: userField.field.forceActiveFocus()
@@ -857,6 +859,7 @@ FocusScope {
 
             FieldInput {
                 id: epgField
+                secretLink: true
                 width: card.width
                 label: qsTr("Guide (EPG) address — optional; separate several with commas")
                 placeholder: qsTr("Leave empty to use the playlist's own guide")
@@ -876,6 +879,7 @@ FocusScope {
             }
             FieldInput {
                 id: backupField
+                secretLink: true
                 visible: root.mode !== 2
                 width: card.width
                 label: qsTr("Backup server addresses — optional, separated by commas")
