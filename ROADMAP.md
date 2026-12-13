@@ -153,6 +153,7 @@ in the form My area needs (1.1), and later releases add their steps to it instea
 | Previews on the TV's own player | In the card and behind a title's page, previews and trailers play on the TV's own player when it's free (live TV lets go of it while Movies & series is open), placed and cropped to the card, instead of Relay decoding them itself: a better picture from a larger copy, smoother rows, and Play carrying on full screen. Relay's own decoding stays for when the TV's player is busy. |
 | Tidy Settings and menus | Settings grows with every release and things get hard to find (the TV's standby permission took searching). Regroup it into fewer, clearly named sections in the order people look (Playlists, Profiles, Watching, Movies & series, Your own media, TV and remote, Privacy and AI, Backups), with a search box that finds any setting by its words. A setting that belongs to something you're doing is also offered there: the player's options open the sound, subtitle and skip settings; "Are you still watching?" links to what happens next and the TV's permission. Menus and their order the same on the computer and the TV. The settings 1.0 makes a profile's stay in these sections, marked as the profile's, so Settings is regrouped only once. |
 | Readable from the couch | On a TV, Interface size starts at 150% and QR codes are drawn big enough to scan from a sofa (added 13 December, from a viewer's feedback). |
+| TV quick menu | On the TV, Back while watching opens a quick menu low over the playing picture: what's on, then one row of big tiles in three groups (Watch, This channel, Relay) that the remote's arrows move along, each with its name and its state (Captions Off, Sound is on). It takes the place of today's text menu and keeps all of it, so the remote reaches what only the mouse could. The design is in `design/quick-menu/` (added 13 December). |
 
 Done when (1.0 starts when every box is ticked):
 - [x] Channel names show without country or quality tags, symbols, emoji or your own text to remove, while the guide, favourites and other copies still work from the playlist's own names, and two different channels are never merged.
@@ -167,6 +168,7 @@ Done when (1.0 starts when every box is ticked):
 - [x] On the TV, a preview in the card and behind a title's page plays on the TV's own player, keeps up with the card as the rows scroll, and Play continues it full screen; with live TV still playing, previews fall back to Relay's own decoding.
 - [x] Any setting named in CHANGELOG.md is found by typing a word of it in **Search settings**, and on the TV remote, with no typing, is at most four choices from Settings' first screen (OK presses count, arrow presses don't).
 - [ ] On a TV where no Interface size was chosen, it is 150%, every screen fits, the picture fills the screen, and a QR code scans from the sofa.
+- [ ] On the TV, Back opens the quick menu over the playing picture, every tile works with the arrows and OK, tiles show their state, and everything the old Back menu had is still there.
 
 ## 1.0: Reach
 
@@ -214,6 +216,7 @@ Done when:
 - [ ] Works in Developer Mode without root (the mode lapses unless renewed), as well as on rooted TVs.
 - [ ] Recording on rooted TVs to a USB drive; otherwise through the home server (after 1.0).
 - [ ] Two pictures at once (multi-view and picture-in-picture) kept working: web-app players can't do this on webOS.
+- [ ] The quick menu tuned after a few weeks of use on the TV: its tiles, their order and its timing.
 
 ## 1.1: Sports and My area
 

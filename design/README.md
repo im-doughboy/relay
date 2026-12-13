@@ -11,6 +11,8 @@ screens match the ones already built. Take ideas from them, never a company's co
 None of them is a TV app, so check anything taken from them with a remote: every control reachable
 with the arrow keys, focus always visible, text readable from the sofa.
 
+`quick-menu/` is Relay's own: the design for the TV quick menu (0.9), pictures and what it does.
+
 To update the copy, then change the commit above:
 
 ```
