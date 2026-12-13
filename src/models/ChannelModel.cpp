@@ -751,10 +751,8 @@ void ChannelModel::hideChannels(const QVariantList &list)
 QJsonObject ChannelModel::editorGroups() const
 {
     QJsonArray groups, lists;
-    QStringList names = m_byGroup.keys();
-    std::sort(names.begin(), names.end(), [](const QString &a, const QString &b) { return QString::localeAwareCompare(a, b) < 0; });
-    for (const QString &g : names) {
-        const QVector<int> &members = m_byGroup[g];
+    for (const QString &g : orderedGroupIds()) {   // the order the group list shows
+        const QVector<int> members = m_byGroup.value(g);
         if (members.isEmpty() || groupBarred(members.first())) continue;
         groups.append(QJsonObject{{"name", g}, {"count", int(members.size())},
                                   {"hidden", m_library && m_library->isGroupHidden(g)}});
@@ -880,6 +878,26 @@ QJsonObject ChannelModel::editorApply(const QJsonObject &c)
             moved += int(together.size());
         }
     }
+    // Groups: unticked ones hidden, ticked ones shown, and the order the phone left them in.
+    int groupsHidden = 0, groupsShown = 0, groupsOrdered = 0;
+    auto known = [&](const QString &g) { return m_byGroup.contains(g) && !m_byGroup.value(g).isEmpty() && !groupBarred(m_byGroup.value(g).first()); };
+    for (const QJsonValue &v : c.value("hideGroups").toArray())
+        if (known(v.toString())) { m_library->setGroupHidden(v.toString(), true); ++groupsHidden; }
+    for (const QJsonValue &v : c.value("showGroups").toArray())
+        if (known(v.toString())) { m_library->setGroupHidden(v.toString(), false); ++groupsShown; }
+    if (!c.value("groupOrder").toArray().isEmpty()) {
+        QStringList wanted;
+        for (const QJsonValue &v : c.value("groupOrder").toArray())
+            if (known(v.toString()) && !wanted.contains(v.toString())) wanted << v.toString();
+        // The phone orders the groups it can see; a locked profile's barred ones keep their places.
+        QStringList order = orderedGroupIds();
+        const QSet<QString> mine(wanted.cbegin(), wanted.cend());
+        int next = 0;
+        for (QString &g : order)
+            if (mine.contains(g)) g = wanted[next++];
+        m_library->setGroupOrder(order);
+        groupsOrdered = 1;
+    }
     rebuild();
     if (renamed > 0) {
         applyNames();
@@ -891,7 +909,8 @@ QJsonObject ChannelModel::editorApply(const QJsonObject &c)
         if (g >= 0 && canEditGroup(g) && !isListGroup(g)) { sortGroup(g); ++sorted; }
     }
     emit hiddenChanged();
-    return QJsonObject{{"hidden", hid}, {"shown", shown}, {"renamed", renamed}, {"added", added}, {"sorted", sorted}, {"moved", moved}};
+    return QJsonObject{{"hidden", hid}, {"shown", shown}, {"renamed", renamed}, {"added", added}, {"sorted", sorted}, {"moved", moved},
+                       {"groupsHidden", groupsHidden}, {"groupsShown", groupsShown}, {"groupsOrdered", groupsOrdered}};
 }
 
 void ChannelModel::healthChanged()

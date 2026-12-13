@@ -1695,6 +1695,34 @@ private slots:
     }
 
     // The channel editor: many changes at once, hidden channels listed, sent as one.
+    // The phone editor's groups: unticked ones hidden, ticked again, and put in another order.
+    void channel_editor_groups()
+    {
+        QTemporaryDir dir;
+        UserLibrary library(dir.filePath(QStringLiteral("library.json")));
+        ChannelModel model;
+        model.setLibrary(&library);
+        model.setPlaylist(M3uParser::parse(sample()));
+        auto names = [&] {
+            QStringList out;
+            for (const QJsonValue &v : model.editorGroups().value("groups").toArray()) out << v.toObject().value("name").toString();
+            return out;
+        };
+        const QStringList before = names();
+        QVERIFY(before.size() >= 2);
+        QStringList turned = before;
+        turned.move(turned.size() - 1, 0);
+        const auto done = model.editorApply(QJsonObject{{"hideGroups", QJsonArray{before.first(), "no such group"}},
+                                                        {"groupOrder", QJsonArray::fromStringList(turned)}});
+        QCOMPARE(done.value("groupsHidden").toInt(), 1);
+        QCOMPARE(names(), turned);
+        QVERIFY(library.isGroupHidden(before.first()));
+        QCOMPARE(model.groupIndex(before.first()), -1);       // gone from the group list
+        model.editorApply(QJsonObject{{"showGroups", QJsonArray{before.first()}}});
+        QVERIFY(!library.isGroupHidden(before.first()));
+        QVERIFY(model.groupIndex(turned.first()) < model.groupIndex(turned.last()));   // the list shows the new order
+    }
+
     // A 10,000-channel playlist, raw (messy names, many countries, copies in other qualities), goes
     // from loading to tidy (countries dropped, copies hidden, the editor listing the rest) in moments.
     void ten_thousand_channels_raw_to_tidy()

@@ -24,7 +24,8 @@ under **What's new** when it offers the update. Write it for the people using Re
   (or an address to open on a computer on the same network). Open a group or one of your lists,
   tick channels, then hide them, show them, rename them, add them to a list or move them. Drag a
   channel by its handle to put it where you want it; drag a ticked one and all the ticked ones
-  come along. **⋯** sorts a group A–Z. **Undo** steps back, and nothing changes until you tap
+  come along. **⋯** sorts a group A–Z. On the list of groups, untick a group to hide it and drag
+  groups into the order you want. **Undo** steps back, and nothing changes until you tap
   **Send to Relay**. Channels the set-up tour hid are listed there too.
 - **Set-up tour:** when a playlist's channels have loaded, Relay offers to tidy them, before it
   offers a backup, so the backup has the tidied list. It asks which countries to keep, your area (a

@@ -109,6 +109,14 @@
     border-radius: 0; background: transparent; min-height: 52px; text-align: left; }
   #editor .eGroup.on { background: var(--raised); color: var(--accent); }
   .eGroup span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .eG { display: flex; align-items: center; border-bottom: 1px solid var(--border); background: var(--bg); }
+  #editor .eG .eGroup { flex: 1; min-width: 0; border-bottom: 0; padding: 0 6px; }
+  #editor .eG .eShown { flex: none; min-width: 48px; min-height: 52px; padding: 0; background: transparent; border: 0; }
+  .eG.on .eShown .eTick { background: var(--accent); border-color: var(--accent); }
+  .eG.off .eGroup { opacity: .45; }
+  .eG.drop-before { box-shadow: inset 0 3px 0 var(--accent); }
+  .eG.drop-after { box-shadow: inset 0 -3px 0 var(--accent); }
+  .eG.dragging { opacity: .4; }
   .eGroup small, .eName small { color: var(--muted); font-size: 12px; }
   .eRow { content-visibility: auto; contain-intrinsic-size: auto 59px; display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 0 4px 0 12px; border-bottom: 1px solid var(--border);
     background: var(--bg); cursor: pointer; }
@@ -217,7 +225,7 @@
       <div class="eTop">
         <button type="button" class="icon" id="eBack" aria-label="Back">‹</button>
         <h1 id="eTitle">Edit channels</h1>
-        <button type="button" class="icon" id="eMenu" aria-label="View options">⋯</button>
+        <button type="button" class="icon" id="eMenu" aria-label="Options">⋯</button>
       </div>
       <div class="eFind"><input type="search" id="eQ" placeholder="Search channels" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
       <div class="eBody">
@@ -601,7 +609,36 @@
     }
     return rows;
   }
+  // The groups as Relay has them, with the waiting steps applied.
+  function edGroupView() {
+    let groups = ed.groups.map(g => Object.assign({}, g));
+    for (const op of ed.ops) {
+      if (op.t === "ghide" || op.t === "gshow")
+        for (const g of groups) { if (op.groups.includes(g.name)) g.hidden = op.t === "ghide"; }
+      else if (op.t === "gorder") {
+        const at = new Map(op.order.map((n, i) => [n, i]));
+        groups.sort((a, b) => at.get(a.name) - at.get(b.name));
+      }
+    }
+    return groups;
+  }
+  function edGroupMove(name, after) {   // after: the group above it, or null for the top
+    const names = edGroupView().map(g => g.name).filter(n => n !== name);
+    names.splice(after === null ? 0 : names.indexOf(after) + 1, 0, name);
+    edStep({ t: "gorder", order: names });
+  }
+  function edShowGroups(names, shown) { if (names.length) edStep({ t: shown ? "gshow" : "ghide", groups: names }); }
+  function edGroupSheet(g) {
+    const names = edGroupView().map(x => x.name);
+    edSheet(g.name, [
+      { label: "Open", run: () => edOpen(g.name) },
+      { label: g.hidden ? "Show this group" : "Hide this group", run: () => edShowGroups([g.name], g.hidden) },
+      { label: "Move to the top", run: () => edGroupMove(g.name, null) },
+      { label: "Move to the bottom", run: () => edGroupMove(g.name, names.filter(n => n !== g.name).pop() ?? null) },
+    ]);
+  }
   function edDraw() {
+    edGroups();
     const box = $("eRows"), rows = edView(), order = edCanOrder();
     box.textContent = "";
     for (const r of rows) {
@@ -624,7 +661,13 @@
       row.append(logo, name, more);
       if (order) {
         const grip = edEl("span", "eGrip", "≡");
-        grip.addEventListener("pointerdown", (e) => edDragStart(e, r.i));
+        grip.addEventListener("pointerdown", (e) => {
+          const ids = ed.picked.has(r.i) ? edView().filter(x => ed.picked.has(x.i)).map(x => String(x.i)) : [String(r.i)];
+          edDrag(e, $("eRows"), $("eRowsPane"), ".eRow", "i", ids, (after) => {
+            ed.ops.push({ t: "move", group: ed.group, channels: ids.map(Number), after: after === null ? -1 : +after });
+            ed.note = "";
+          });
+        });
         grip.addEventListener("click", (e) => e.stopPropagation());
         row.append(grip);
       }
@@ -650,7 +693,7 @@
   }
   function edCount() {
     let n = 0;
-    for (const op of ed.ops) n += op.ids ? op.ids.length : op.channels ? op.channels.length : op.names ? op.names.length : 1;
+    for (const op of ed.ops) n += op.ids ? op.ids.length : op.channels ? op.channels.length : op.names ? op.names.length : op.groups ? op.groups.length : 1;
     return n;
   }
   function edSummary() {
@@ -664,18 +707,22 @@
     $("eSend").disabled = !ed.ops.length || ed.busy;
   }
   function edStep(op) { ed.note = ""; ed.ops.push(op); ed.picked.clear(); edCloseSheet(); edDraw(); }
-  // ---- Dragging by the handle: the dragged channel, or all the picked ones when it is one of them.
-  function edDragStart(e, i) {
+  // ---- Dragging by a handle, for channels and for groups. keys: what is being moved; done(after) gets
+  // the row it was dropped under, or null for the top.
+  function edDrag(e, list, pane, sel, key, keys, done) {
     e.preventDefault(); e.stopPropagation();
-    const pane = $("eRowsPane"), ids = ed.picked.has(i) ? edView().filter(r => ed.picked.has(r.i)).map(r => r.i) : [i];
-    const rows = () => [...$("eRows").children];
-    for (const el of rows()) if (ids.includes(+el.dataset.i)) el.classList.add("dragging");
+    const rows = () => [...list.querySelectorAll(sel)];
+    for (const el of rows()) if (keys.includes(el.dataset[key])) el.classList.add("dragging");
     let y = e.clientY, target = null, after = false, scroll = 0;
     const mark = () => {
       if (target) target.classList.remove("drop-before", "drop-after");
       const area = pane.getBoundingClientRect();
-      const under = document.elementFromPoint(area.left + 20, Math.max(area.top + 1, Math.min(area.bottom - 1, y)));
-      target = under && under.closest(".eRow") || $("eRows").lastElementChild;
+      const under = document.elementFromPoint(area.left + 60, Math.max(area.top + 1, Math.min(area.bottom - 1, y)));
+      target = under && under.closest(sel);
+      if (!target) {
+        const all = rows();
+        target = all.length && y < all[0].getBoundingClientRect().top ? all[0] : all[all.length - 1];
+      }
       if (!target) return;
       const box = target.getBoundingClientRect();
       after = y > box.top + box.height / 2;
@@ -694,11 +741,10 @@
       window.removeEventListener("pointerup", end);
       window.removeEventListener("pointercancel", end);
       if (ev.type === "pointerup" && target) {
-        const shown = rows().map(el => +el.dataset.i);
-        let at = shown.indexOf(+target.dataset.i) + (after ? 1 : 0) - 1;
-        while (at >= 0 && ids.includes(shown[at])) --at;
-        ed.ops.push({ t: "move", group: ed.group, channels: ids, after: at < 0 ? -1 : shown[at] });
-        ed.note = "";
+        const shown = rows().map(el => el.dataset[key]);
+        let at = shown.indexOf(target.dataset[key]) + (after ? 1 : 0) - 1;
+        while (at >= 0 && keys.includes(shown[at])) --at;
+        done(at < 0 ? null : shown[at]);
       }
       edDraw();
     };
@@ -802,10 +848,10 @@
     ed.group = group; ed.hiddenOnly = !!hiddenOnly; ed.picked.clear(); ed.pick = null; ed.note = "";
     $("eQ").value = "";
     $("editor").dataset.view = "rows";
-    edTitle(); edGroups(); edLoad(false);
+    edTitle(); edLoad(false);
   }
   function edGroups() {
-    const box = $("eGroups");
+    const box = $("eGroups"), keep = box.scrollTop;
     box.textContent = "";
     const add = (label, count, group, hiddenOnly) => {
       const b = edEl("button", "eGroup" + (ed.group === group && ed.hiddenOnly === !!hiddenOnly ? " on" : ""));
@@ -814,11 +860,37 @@
       b.addEventListener("click", () => edOpen(group, hiddenOnly));
       box.appendChild(b);
     };
+    const groups = edGroupView();
     add("All channels", ed.total, "");
     if (ed.hiddenCount) add("Hidden channels", ed.hiddenCount, "", true);
     if (ed.lists.length) { box.append(edEl("div", "eHead", "My lists")); for (const l of ed.lists) add(l.name, l.count, l.id); }
     box.append(edEl("div", "eHead", "Groups"));
-    for (const g of ed.groups) add(g.name + (g.hidden ? " (hidden)" : ""), g.count, g.name);
+    for (const g of groups) {
+      // A ticked group is shown in Relay; the handle drags it to another place.
+      const row = edEl("div", "eG" + (g.hidden ? " off" : " on"));
+      row.dataset.g = g.name;
+      const shown = edEl("button", "eShown");
+      shown.type = "button"; shown.setAttribute("aria-label", (g.hidden ? "Show " : "Hide ") + g.name);
+      shown.setAttribute("aria-pressed", g.hidden ? "false" : "true");
+      shown.append(edEl("span", "eTick", g.hidden ? "" : "✓"));
+      shown.addEventListener("click", () => edShowGroups([g.name], g.hidden));
+      const open = edEl("button", "eGroup" + (ed.group === g.name && !ed.hiddenOnly ? " on" : ""));
+      open.type = "button";
+      open.append(edEl("span", "", g.name), edEl("small", "", edNum(g.count)));
+      open.addEventListener("click", () => edOpen(g.name));
+      const more = edEl("button", "icon", "⋯");
+      more.type = "button"; more.setAttribute("aria-label", "Actions for " + g.name);
+      more.addEventListener("click", () => edGroupSheet(g));
+      const grip = edEl("span", "eGrip", "≡");
+      grip.addEventListener("pointerdown", (e) => edDrag(e, box, box, ".eG", "g", [g.name], (after) => {
+        const at = box.scrollTop;
+        edGroupMove(g.name, after);
+        box.scrollTop = at;
+      }));
+      row.append(shown, open, more, grip);
+      box.appendChild(row);
+    }
+    box.scrollTop = keep;
   }
   async function edRefreshGroups() {
     const r = await fetch("/edit/groups", { headers: { "X-Relay-Token": token } });
@@ -835,16 +907,20 @@
   // The steps as Relay takes them: one request for hiding, names, order, and one more for each list.
   function edRequests() {
     const hidden = new Map(), names = new Map(), sorts = new Set(), lists = [];
-    let moves = [];
+    const shown = new Map();
+    let moves = [], groupOrder = [];
     for (const op of ed.ops) {
       if (op.t === "hide" || op.t === "show") for (const i of op.ids) hidden.set(i, op.t === "hide");
       else if (op.t === "rename") for (const [i, n] of op.names) names.set(i, n);
       else if (op.t === "sort") { sorts.add(op.group); moves = moves.filter(m => m.group !== op.group); }
       else if (op.t === "move") moves.push({ group: op.group, channels: op.channels, after: op.after });
+      else if (op.t === "ghide" || op.t === "gshow") for (const g of op.groups) shown.set(g, op.t === "gshow");
+      else if (op.t === "gorder") groupOrder = op.order;
       else lists.push(op);
     }
     const first = { hide: [...hidden].filter(x => x[1]).map(x => x[0]), unhide: [...hidden].filter(x => !x[1]).map(x => x[0]),
-                    rename: [...names].map(([i, name]) => ({ i, name })), sort: [...sorts], moves };
+                    rename: [...names].map(([i, name]) => ({ i, name })), sort: [...sorts], moves, groupOrder,
+                    showGroups: [...shown].filter(x => x[1]).map(x => x[0]), hideGroups: [...shown].filter(x => !x[1]).map(x => x[0]) };
     const out = [first];
     const made = new Map();   // two steps for one new list: one list
     for (const l of lists) {
@@ -886,7 +962,11 @@
   });
   $("eMenu").addEventListener("click", () => {
     const rows = $("editor").dataset.view === "rows" || window.matchMedia("(min-width: 800px)").matches;
+    const phoneGroups = !rows;
     edSheet("Options", [
+      ...(phoneGroups || window.matchMedia("(min-width: 800px)").matches ? [
+          { label: "Show every group", run: () => edShowGroups(edGroupView().filter(g => g.hidden).map(g => g.name), true) },
+          { label: "Hide every group", run: () => edShowGroups(edGroupView().filter(g => !g.hidden).map(g => g.name), false) }] : []),
       ...(rows ? [{ label: "Select all loaded", run: () => { for (const r of edView()) ed.picked.add(r.i); edDraw(); } }] : []),
       ...(rows && edCanOrder() && !ed.group.startsWith("list:") && ed.groups.some(g => g.name === ed.group)
           ? [{ label: "Sort this group A–Z", run: () => edStep({ t: "sort", group: ed.group }) }] : []),
