@@ -1925,7 +1925,7 @@ FocusScope {
                         anchors.right: parent.right
                         anchors.rightMargin: 16
                         y: 14
-                        width: visible ? 132 : 0; height: width
+                        width: visible ? (Settings.tv ? 280 : 132) : 0
                         text: Trakt.verifyUrl
                     }
                     Column {

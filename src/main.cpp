@@ -193,7 +193,7 @@ int main(int argc, char *argv[])
     // it has to be known before the application object exists.
     if (!qEnvironmentVariableIsSet("QT_SCALE_FACTOR")) {
         const int percent = QSettings(QStringLiteral("Relay"), QStringLiteral("Relay"))
-                                .value(QStringLiteral("ui/scale"), 100).toInt();
+                                .value(QStringLiteral("ui/scale"), AppSettings::defaultUiScale()).toInt();
         if (percent != 100 && percent >= 75 && percent <= 200)
             qputenv("QT_SCALE_FACTOR", QByteArray::number(percent / 100.0, 'f', 2));
     }

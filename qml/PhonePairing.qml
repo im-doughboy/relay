@@ -12,12 +12,13 @@ Row {
 
     // Scan with the phone's camera.
     QrCode {
+        id: qr
         visible: Phone.url.length > 0
         text: Phone.url
     }
     Column {
         spacing: 6
-        width: root.width - 172
+        width: root.width - qr.width - root.spacing
         anchors.verticalCenter: parent.verticalCenter
         Text {
             width: parent.width

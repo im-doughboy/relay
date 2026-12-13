@@ -130,7 +130,7 @@ FocusScope {
             QrCode {
                 visible: root.onPhone && Phone.setupUrl.length > 0
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: 200; height: width
+                size: 200
                 text: Phone.setupUrl
             }
             ActionButton {

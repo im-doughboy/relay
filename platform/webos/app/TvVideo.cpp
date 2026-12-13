@@ -559,7 +559,10 @@ void TvVideo::trackGeometry()
 {
     if (m_software || !owns() || width() <= 0 || height() <= 0) return;
     const QRect screen(0, 0, 1920, 1080);
-    const QRect whole = mapRectToScene(QRectF(0, 0, width(), height())).toAlignedRect();
+    // The TV places its video in screen pixels; at another Interface size Qt's are bigger or smaller.
+    const qreal dpr = window() ? window()->effectiveDevicePixelRatio() : 1.0;
+    const QRectF at = mapRectToScene(QRectF(0, 0, width(), height()));
+    const QRect whole = QRectF(at.topLeft() * dpr, at.size() * dpr).toAlignedRect();
     const QRect rect = whole & screen;
     QRect source = screen;
     if (m_clip && m_shape == QLatin1String("fill") && !rect.isEmpty()) {

@@ -53,7 +53,7 @@ Column {
     }
     QrCode {
         visible: Phone.setupUrl.length > 0
-        width: Math.min(root.width, 220); height: width
+        width: Math.min(root.width, Settings.tv ? 280 : 220)
         text: Phone.setupUrl
     }
     Text {

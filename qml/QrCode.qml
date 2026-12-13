@@ -6,7 +6,9 @@ import Relay.Core
 Rectangle {
     id: root
     property string text
-    width: 152; height: 152
+    property int size: 152        // on a computer
+    width: Settings.tv ? 280 : size   // on a TV it's scanned from the sofa
+    height: width
     radius: 8
     color: "white"
     Item {

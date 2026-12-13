@@ -486,7 +486,7 @@ void AppSettings::setGuideFillCountries(const QStringList &countries)
     m_s.setValue(key("guideFillCountries"), countries);
 }
 RELAY_OPTION(int, playlistRefreshHours, setPlaylistRefreshHours, "playlists/refreshHours", 24, toInt, qBound(0, v, 168))
-RELAY_OPTION(int, uiScale, setUiScale, "ui/scale", 100, toInt, qBound(75, v, 200))
+RELAY_OPTION(int, uiScale, setUiScale, "ui/scale", defaultUiScale(), toInt, qBound(75, v, 200))
 RELAY_OPTION(OptString, externalPlayer, setExternalPlayer, "player/external", QString(), toString,
              (v.startsWith(QLatin1String("file:")) ? QUrl(v).toLocalFile() : v.trimmed()))
 

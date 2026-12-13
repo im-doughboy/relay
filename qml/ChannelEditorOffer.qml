@@ -70,7 +70,7 @@ FocusScope {
             QrCode {
                 visible: Phone.setupUrl.length > 0
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: 180; height: width
+                size: 180
                 text: Phone.setupUrl
             }
             Text {

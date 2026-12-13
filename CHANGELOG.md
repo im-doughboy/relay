@@ -7,6 +7,11 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 - **Fixed:** on the TV, the QR codes (phone remote, channel editor and the rest) could be a blank
   white square.
+- **Fixed:** on the TV, an **Interface size** other than 100% put the picture in the wrong size:
+  too small to fill the screen when larger, cut off when smaller.
+- **Easier to read from the couch:** on the TV, text, lists and buttons are half as big again
+  (**Interface size** now starts at 150%; change it in Settings → TV and remote), and QR codes
+  are much bigger.
 - **Passwords in links are hidden:** Settings shows a password inside a playlist, guide or server
   link as dots until you choose **Show** beside the box.
 - **Settings is tidier:** eight sections in the order people look: Playlists, Profiles, Watching,

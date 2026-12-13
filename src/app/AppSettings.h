@@ -206,6 +206,8 @@ public:
     void setGuideDaysAhead(int v);
     int playlistRefreshHours() const;
     int uiScale() const;
+    // What Interface size is until one is chosen: a TV is read from further away.
+    static constexpr int defaultUiScale() { return tv() ? 150 : 100; }
     void setUiScale(int percent);
     QString externalPlayer() const;
     void setExternalPlayer(QString path);
