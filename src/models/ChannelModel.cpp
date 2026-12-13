@@ -803,7 +803,7 @@ QJsonObject ChannelModel::editorChannels(const QString &group, const QString &qu
         if (!match) continue;
         if (total >= offset && rows.size() < limit)
             rows.append(QJsonObject{{"i", i}, {"name", m_all[i].name}, {"original", m_original[i].name},
-                                    {"group", m_all[i].group}, {"hidden", hidden}});
+                                    {"group", m_all[i].group}, {"hidden", hidden}, {"logo", logoAt(i)}, {"logo2", logoFallbackAt(i)}});
         ++total;
     }
     return QJsonObject{{"total", total}, {"rows", rows}};

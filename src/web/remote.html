@@ -56,6 +56,7 @@
   input { font: 600 28px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 12px; text-align: center;
     width: 100%; padding: 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
   input:focus { outline: 2px solid var(--accent); }
+  input[type=checkbox] { width: 22px; height: 22px; padding: 0; margin: 0 10px 0 0; vertical-align: middle; accent-color: var(--accent); }
   #typing { gap: 10px; padding: 16px; }
   #typing label { font-size: 13px; color: var(--muted); }
   #typing input { font: 18px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: normal;
@@ -84,6 +85,65 @@
   .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .seg button { min-height: 44px; font-size: 14px; padding: 0 6px; }
   .seg button.on { background: var(--accent); color: var(--accent-text); border-color: transparent; font-weight: 650; }
+  /* The channel editor: a full screen of its own. One pane at a time on a phone, two side by side on a computer. */
+  #editor { position: fixed; inset: 0; z-index: 20; background: var(--bg); display: flex; flex-direction: column; }
+  #editor button { min-height: 44px; border-radius: 10px; font-size: 15px; padding: 0 14px; }
+  #editor button.icon { min-width: 44px; padding: 0; background: transparent; border-color: transparent; font-size: 22px; }
+  #editor button:disabled { opacity: .4; }
+  #editor input[type=text], #editor input[type=search], #editor select { font: 16px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    letter-spacing: normal; text-align: left; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel); color: var(--text); user-select: text; -webkit-user-select: text; }
+  .eTop { display: flex; align-items: center; gap: 6px; padding: calc(6px + env(safe-area-inset-top)) 8px 6px; }
+  .eTop h1 { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 4px; }
+  .eFind { padding: 0 12px 8px; }
+  .eBody { flex: 1; min-height: 0; display: flex; }
+  :root { color-scheme: dark; }
+  :root:has(#editor:not(.hidden)) { overflow: hidden; }
+  .ePane { overflow-x: hidden; }
+  .ePane { flex: 1; min-width: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  #editor[data-view=groups] #eRowsPane { display: none; }
+  #editor[data-view=groups] #eBack { visibility: hidden; }
+  #editor[data-view=rows] #eGroups { display: none; }
+  .eHead { padding: 14px 16px 4px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  #editor .eGroup { width: 100%; justify-content: space-between; border: 0; border-bottom: 1px solid var(--border);
+    border-radius: 0; background: transparent; min-height: 52px; text-align: left; }
+  #editor .eGroup.on { background: var(--raised); color: var(--accent); }
+  .eGroup span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .eGroup small, .eName small { color: var(--muted); font-size: 12px; }
+  .eRow { content-visibility: auto; contain-intrinsic-size: auto 59px; display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 0 4px 0 12px; border-bottom: 1px solid var(--border);
+    background: var(--bg); cursor: pointer; }
+  .eRow.on { background: #2A2416; }
+  .eRow.off .eName, .eRow.off .eLogo { opacity: .45; }
+  .eRow.drop-before { box-shadow: inset 0 3px 0 var(--accent); }
+  .eRow.drop-after { box-shadow: inset 0 -3px 0 var(--accent); }
+  .eRow.dragging { opacity: .4; }
+  .eTick { flex: none; width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--border); display: grid; place-items: center;
+    color: var(--accent-text); font-weight: 800; }
+  .eRow.on .eTick { background: var(--accent); border-color: var(--accent); }
+  .eLogo { flex: none; width: 40px; height: 30px; object-fit: contain; border-radius: 6px; background: var(--panel); }
+  .eName { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .eName span, .eName small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .eGrip { flex: none; width: 40px; align-self: stretch; display: grid; place-items: center; color: var(--muted); font-size: 20px;
+    touch-action: none; cursor: grab; }
+  .eNote { padding: 16px; color: var(--muted); text-align: center; }
+  .eBar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--panel); border-top: 1px solid var(--border); }
+  .eBar:last-child { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .eBar b, .eBar .grow { flex: 1; min-width: 0; font-size: 14px; }
+  #eActions { flex-wrap: wrap; }
+  #eActions b { flex: 1 0 100%; display: flex; justify-content: space-between; align-items: center; }
+  #editor #eActions > button { flex: 1; padding: 0 6px; }
+  #eSheet { position: absolute; inset: 0; background: #000A; display: flex; align-items: flex-end; justify-content: center; }
+  #eSheetBox { width: 100%; max-width: 480px; max-height: 80%; overflow-y: auto; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 18px 18px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; }
+  #eSheetBox h2 { margin: 0 0 4px; font-size: 16px; }
+  @media (min-width: 800px) {
+    #editor[data-view] #eGroups { display: block; flex: none; width: 320px; border-right: 1px solid var(--border); }
+    #editor[data-view] #eRowsPane { display: block; }
+    #editor #eBack { display: none; }
+    #eActions b { flex: 1; }
+    #eSheet { align-items: center; }
+    #eSheetBox { border-radius: 18px; }
+  }
 </style>
 </head>
 <body>
@@ -153,50 +213,34 @@
       <div class="error" id="rErr"></div>
       <button type="button" class="accent hidden" id="rGo">Restore and start again</button>
     </section>
-    <section class="card hidden" id="editor">
-      <h1>Edit channels</h1>
-      <p>Pick channels, choose what to do, and nothing changes in Relay until you tap Send to Relay. Channels the set-up tour hid are here too: tick “Hidden only” to bring any back.</p>
-      <div class="fields">
-        <label>Group<select class="field" id="eGroup"></select></label>
-        <label>Search<input class="field" id="eQ" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <section class="hidden" id="editor" data-view="groups">
+      <div class="eTop">
+        <button type="button" class="icon" id="eBack" aria-label="Back">‹</button>
+        <h1 id="eTitle">Edit channels</h1>
+        <button type="button" class="icon" id="eMenu" aria-label="View options">⋯</button>
       </div>
-      <label><input type="checkbox" id="eHiddenOnly"> Hidden only</label>
-      <div id="eTotal"></div>
-      <div id="eRows"></div>
-      <button type="button" id="eMore" class="hidden">Show more</button>
-      <div>
-        <button type="button" id="eAll">Select all shown</button>
-        <button type="button" id="eNone">Select none</button>
-        <b id="eSel"></b>
+      <div class="eFind"><input type="search" id="eQ" placeholder="Search channels" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+      <div class="eBody">
+        <div class="ePane" id="eGroups"></div>
+        <div class="ePane" id="eRowsPane"><div id="eRows"></div><div class="eNote" id="eNote"></div></div>
       </div>
-      <h2>Do this to the selected channels</h2>
-      <div>
+      <div class="eBar hidden" id="eActions">
+        <b><span id="eSel"></span><button type="button" id="eNone">Clear</button></b>
+        <button type="button" id="eMove">Move</button>
         <button type="button" id="eHide">Hide</button>
-        <button type="button" id="eShow">Show again</button>
+        <button type="button" id="eShow">Show</button>
+        <button type="button" id="eList">Add to list</button>
+        <button type="button" id="eRename">Rename</button>
       </div>
-      <div class="fields">
-        <label>Find in names<input class="field" id="eFind" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-        <label>Replace with<input class="field" id="eRepl" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+      <div class="eBar hidden" id="ePick"><span class="grow">Tap the channel to put them after.</span><button type="button" id="ePickCancel">Cancel</button></div>
+      <div class="eBar">
+        <span class="grow" id="ePending"></span>
+        <button type="button" id="eUndo">Undo</button>
+        <button type="button" class="accent" id="eSend">Send to Relay</button>
       </div>
-      <button type="button" id="eRename">Rename</button>
-      <div class="fields">
-        <label>Add to a list<select class="field" id="eList"></select></label>
-        <label id="eNewLabel">New list's name<input class="field" id="eNew"></label>
-      </div>
-      <button type="button" id="eAdd">Add to the list</button>
-      <div><button type="button" id="eSort">Sort this group A–Z</button></div>
-      <div>
-        <button type="button" id="eTop">Move to the top</button>
-        <button type="button" id="eAfter">Move after a channel…</button>
-      </div>
-      <p id="eAfterHint" class="hidden">Tap the channel to put the picked ones after.</p>
-      <h2>Waiting to be sent</h2>
-      <p id="ePending">Nothing yet.</p>
-      <div class="error" id="eErr"></div>
-      <div id="eDone"></div>
-      <button type="button" class="accent" id="eSend">Send to Relay</button>
-      <button type="button" id="eClear">Discard these</button>
+      <div id="eSheet" class="hidden"><div id="eSheetBox"></div></div>
     </section>
+    <button type="button" class="accent hidden" id="eReopen">Edit channels</button>
     <section class="card hidden" id="tour">
       <h1>Tidy your channels</h1>
       <p>Nothing changes until you tap Apply. Relay is waiting on the screen too: answer here or there.</p>
@@ -525,148 +569,343 @@
     } catch (e) { $("rErr").textContent = "Can't reach Relay."; $("rGo").disabled = false; }
   });
 
-  // The channel editor: changes are gathered here and sent to Relay in one go.
-  const ed = { hide: new Set(), unhide: new Set(), rename: new Map(), listAdd: new Set(), sort: new Set(), moves: [], choosing: null,
-               picked: new Set(), rows: new Map(), offset: 0, total: 0, loaded: false, lists: [] };
+  // The channel editor: groups, then their channels. Changes are kept here as a list of steps (so each
+  // can be undone), shown at once, and reach Relay only with Send.
+  const ed = { loaded: false, groups: [], lists: [], total: 0, group: "", base: [], offset: 0, found: 0, ops: [], picked: new Set(),
+               pick: null, hiddenOnly: false, busy: false, seq: 0, note: "" };
+  const edEl = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const edNum = (n) => n.toLocaleString();
   function edPost(path, obj) {
     return fetch(path, { method: "POST", headers: { "X-Relay-Token": token, "Content-Type": "application/json" }, body: JSON.stringify(obj) });
   }
-  function edShownName(r) { return ed.rename.has(r.i) ? ed.rename.get(r.i) : r.name; }
-  function edIsHidden(r) { return ed.hide.has(r.i) || (r.hidden && !ed.unhide.has(r.i)); }
+  const edQuery = () => $("eQ").value.trim();
+  const edCanOrder = () => !!ed.group && !edQuery() && !ed.hiddenOnly;   // channels move within one group or list
+  const edSay = (text) => { ed.note = text; edSummary(); };
+  // The channels on the screen: as Relay has them, with the waiting steps applied.
+  function edView() {
+    let rows = ed.base.map(r => Object.assign({}, r));
+    const byId = new Map(rows.map(r => [r.i, r]));
+    for (const op of ed.ops) {
+      if (op.t === "hide" || op.t === "show") for (const i of op.ids) { const r = byId.get(i); if (r) r.hidden = op.t === "hide"; }
+      else if (op.t === "rename") for (const [i, name] of op.names) { const r = byId.get(i); if (r) r.name = name; }
+      else if (op.group !== ed.group || !edCanOrder()) continue;
+      else if (op.t === "sort") rows.sort((a, b) => a.name.localeCompare(b.name));
+      else if (op.t === "move") {
+        const ids = new Set(op.channels);
+        const moving = rows.filter(r => ids.has(r.i));
+        const rest = rows.filter(r => !ids.has(r.i));
+        const at = op.after < 0 ? 0 : rest.findIndex(r => r.i === op.after) + 1;
+        rest.splice(at, 0, ...moving);
+        rows = rest;
+      }
+    }
+    return rows;
+  }
   function edDraw() {
-    const box = $("eRows");
+    const box = $("eRows"), rows = edView(), order = edCanOrder();
     box.textContent = "";
-    for (const r of ed.rows.values()) {
-      const row = document.createElement("label");
-      row.style.display = "block";
-      if (edIsHidden(r)) row.style.opacity = "0.55";
-      const cb = document.createElement("input");
-      cb.type = "checkbox"; cb.checked = ed.picked.has(r.i);
-      cb.addEventListener("change", () => {
-        if (ed.choosing) {   // the channel the picked ones go after
-          const ch = ed.choosing; ed.choosing = null; $("eAfterHint").classList.add("hidden");
-          if (!ch.channels.includes(r.i)) { ed.moves.push({ group: $("eGroup").value, channels: ch.channels, after: r.i }); ed.picked.clear(); }
-          edDraw(); return;
-        }
-        cb.checked ? ed.picked.add(r.i) : ed.picked.delete(r.i); edSummary();
-      });
-      row.append(cb, " " + edShownName(r) + (edIsHidden(r) ? " (hidden)" : "") + (ed.rename.has(r.i) ? " ← " + r.name : ""));
+    for (const r of rows) {
+      const row = edEl("div", "eRow" + (ed.picked.has(r.i) ? " on" : "") + (r.hidden ? " off" : ""));
+      row.dataset.i = r.i;
+      row.append(edEl("span", "eTick", ed.picked.has(r.i) ? "✓" : ""));
+      const logo = edEl("img", "eLogo");
+      logo.loading = "lazy"; logo.referrerPolicy = "no-referrer"; logo.alt = "";
+      const logos = [r.logo, r.logo2].filter(u => /^https?:/.test(u || ""));
+      const nextLogo = () => { if (logos.length) logo.src = logos.shift(); else logo.style.visibility = "hidden"; };
+      logo.addEventListener("error", nextLogo);
+      nextLogo();
+      const name = edEl("span", "eName");
+      name.append(edEl("span", "", r.name));
+      const sub = [r.hidden ? "Hidden" : "", r.name !== r.original ? "was " + r.original : "", ed.group === r.group ? "" : r.group].filter(Boolean);
+      if (sub.length) name.append(edEl("small", "", sub.join(" · ")));
+      const more = edEl("button", "icon", "⋯");
+      more.type = "button"; more.setAttribute("aria-label", "Actions for " + r.name);
+      more.addEventListener("click", (e) => { e.stopPropagation(); edRowSheet(r); });
+      row.append(logo, name, more);
+      if (order) {
+        const grip = edEl("span", "eGrip", "≡");
+        grip.addEventListener("pointerdown", (e) => edDragStart(e, r.i));
+        grip.addEventListener("click", (e) => e.stopPropagation());
+        row.append(grip);
+      }
+      row.addEventListener("click", () => edTap(r.i));
       box.appendChild(row);
     }
-    $("eTotal").textContent = ed.total.toLocaleString() + " channels";
-    $("eMore").classList.toggle("hidden", ed.rows.size >= ed.total);
+    $("eNote").textContent = ed.busy ? "Loading…" : !rows.length ? "No channels here." : ed.base.length < ed.found ? "Scroll for more…" : "";
     edSummary();
   }
-  function edSummary() {
-    $("eSel").textContent = ed.picked.size ? ed.picked.size.toLocaleString() + " picked" : "";
-    const bits = [];
-    if (ed.hide.size) bits.push("hide " + ed.hide.size);
-    if (ed.unhide.size) bits.push("show " + ed.unhide.size);
-    if (ed.rename.size) bits.push("rename " + ed.rename.size);
-    if (ed.listAdd.size) bits.push("add " + ed.listAdd.size + " to a list");
-    if (ed.sort.size) bits.push("sort " + ed.sort.size + (ed.sort.size === 1 ? " group" : " groups"));
-    if (ed.moves.length) bits.push("move " + ed.moves.reduce((n, m) => n + m.channels.length, 0));
-    $("ePending").textContent = bits.length ? bits.join(", ") + "." : "Nothing yet.";
-    $("eSend").disabled = !bits.length;
+  function edTap(i) {
+    if (ed.pick) {
+      if (ed.pick.includes(i)) return;
+      ed.ops.push({ t: "move", group: ed.group, channels: ed.pick, after: i });
+      ed.pick = null; ed.picked.clear();
+    } else {
+      if (!ed.picked.delete(i)) ed.picked.add(i);
+      const row = $("eRows").querySelector('[data-i="' + i + '"]'), on = ed.picked.has(i);
+      if (row) { row.classList.toggle("on", on); row.firstChild.textContent = on ? "✓" : ""; }
+      edSummary();
+      return;
+    }
+    edDraw();
   }
-  async function edLoad(more) {
-    if (!more) { ed.rows.clear(); ed.offset = 0; }
-    try {
-      const r = await edPost("/edit/channels", { group: $("eGroup").value, q: $("eQ").value, hidden: $("eHiddenOnly").checked, offset: ed.offset, limit: 100 });
-      if (!r.ok) { $("eErr").textContent = await r.text(); return; }
-      const d = await r.json();
-      for (const row of d.rows) ed.rows.set(row.i, row);
-      ed.offset += d.rows.length; ed.total = d.total;
+  function edCount() {
+    let n = 0;
+    for (const op of ed.ops) n += op.ids ? op.ids.length : op.channels ? op.channels.length : op.names ? op.names.length : 1;
+    return n;
+  }
+  function edSummary() {
+    const picked = ed.picked.size;
+    $("eSel").textContent = edNum(picked) + " selected";
+    $("eActions").classList.toggle("hidden", !picked || !!ed.pick);
+    $("ePick").classList.toggle("hidden", !ed.pick);
+    const n = edCount();
+    $("ePending").textContent = ed.note || (n ? edNum(n) + (n === 1 ? " change" : " changes") + " not sent yet" : "No changes yet");
+    $("eUndo").disabled = !ed.ops.length;
+    $("eSend").disabled = !ed.ops.length || ed.busy;
+  }
+  function edStep(op) { ed.note = ""; ed.ops.push(op); ed.picked.clear(); edCloseSheet(); edDraw(); }
+  // ---- Dragging by the handle: the dragged channel, or all the picked ones when it is one of them.
+  function edDragStart(e, i) {
+    e.preventDefault(); e.stopPropagation();
+    const pane = $("eRowsPane"), ids = ed.picked.has(i) ? edView().filter(r => ed.picked.has(r.i)).map(r => r.i) : [i];
+    const rows = () => [...$("eRows").children];
+    for (const el of rows()) if (ids.includes(+el.dataset.i)) el.classList.add("dragging");
+    let y = e.clientY, target = null, after = false, scroll = 0;
+    const mark = () => {
+      if (target) target.classList.remove("drop-before", "drop-after");
+      const area = pane.getBoundingClientRect();
+      const under = document.elementFromPoint(area.left + 20, Math.max(area.top + 1, Math.min(area.bottom - 1, y)));
+      target = under && under.closest(".eRow") || $("eRows").lastElementChild;
+      if (!target) return;
+      const box = target.getBoundingClientRect();
+      after = y > box.top + box.height / 2;
+      target.classList.add(after ? "drop-after" : "drop-before");
+    };
+    const tick = () => {
+      const box = pane.getBoundingClientRect();
+      const by = y < box.top + 50 ? -12 : y > box.bottom - 50 ? 12 : 0;
+      if (by) { pane.scrollTop += by; mark(); }
+      scroll = requestAnimationFrame(tick);
+    };
+    const move = (ev) => { y = ev.clientY; mark(); };
+    const end = (ev) => {
+      cancelAnimationFrame(scroll);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+      if (ev.type === "pointerup" && target) {
+        const shown = rows().map(el => +el.dataset.i);
+        let at = shown.indexOf(+target.dataset.i) + (after ? 1 : 0) - 1;
+        while (at >= 0 && ids.includes(shown[at])) --at;
+        ed.ops.push({ t: "move", group: ed.group, channels: ids, after: at < 0 ? -1 : shown[at] });
+        ed.note = "";
+      }
       edDraw();
-    } catch (e) { $("eErr").textContent = "Can't reach Relay."; }
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+    scroll = requestAnimationFrame(tick);
+  }
+  // ---- Sheets: a short list of choices, or a question with a box to type in.
+  function edCloseSheet() { $("eSheet").classList.add("hidden"); }
+  function edSheet(title, items) {
+    const box = $("eSheetBox");
+    box.textContent = "";
+    box.append(edEl("h2", "", title));
+    for (const it of items) {
+      if (it instanceof Node) { box.append(it); continue; }
+      const b = edEl("button", it.main ? "accent" : "", it.label);
+      b.type = "button";
+      b.addEventListener("click", () => { edCloseSheet(); it.run(); });
+      box.append(b);
+    }
+    const no = edEl("button", "", "Cancel");
+    no.type = "button"; no.addEventListener("click", edCloseSheet);
+    box.append(no);
+    $("eSheet").classList.remove("hidden");
+  }
+  function edInput(placeholder, value) {
+    const i = edEl("input");
+    i.type = "text"; i.placeholder = placeholder; i.value = value || "";
+    i.autocapitalize = "off"; i.spellcheck = false; i.setAttribute("autocorrect", "off");
+    return i;
+  }
+  function edMoveSheet(ids) {
+    if (!edCanOrder()) { edSay("Open one group or list to move channels (clear the search first)."); return; }
+    edSheet("Move " + (ids.length === 1 ? "1 channel" : edNum(ids.length) + " channels"), [
+      { label: "To the top", run: () => edStep({ t: "move", group: ed.group, channels: ids, after: -1 }) },
+      { label: "After a channel…", run: () => { ed.pick = ids; edDraw(); } },
+    ]);
+  }
+  function edRenameOne(r) {
+    const input = edInput("Name", r.name);
+    edSheet("Rename channel", [input, { label: "Rename", main: true, run: () => {
+      const n = input.value.replace(/\s+/g, " ").trim();
+      if (n && n !== r.name) edStep({ t: "rename", names: [[r.i, n]] });
+    } }]);
+    input.focus(); input.select();
+  }
+  function edRenameMany(rows) {
+    const find = edInput("Words to find in the names"), repl = edInput("Replace with (empty removes them)");
+    edSheet("Rename " + edNum(rows.length) + " channels", [find, repl, { label: "Replace", main: true, run: () => {
+      const f = find.value.toLowerCase();
+      if (!f) return;
+      const names = [];
+      for (const r of rows) {
+        const at = r.name.toLowerCase().indexOf(f);
+        if (at < 0) continue;
+        const n = (r.name.slice(0, at) + repl.value + r.name.slice(at + f.length)).replace(/\s+/g, " ").trim();
+        if (n && n !== r.name) names.push([r.i, n]);
+      }
+      if (names.length) edStep({ t: "rename", names }); else edSay("No selected name has those words.");
+    } }]);
+  }
+  function edListSheet(ids) {
+    const name = edInput("New list's name");
+    edSheet("Add to a list", ed.lists.map(l => ({ label: l.name, run: () => edStep({ t: "list", ids, listId: l.id, newName: "" }) }))
+      .concat([name, { label: "Make this list", main: true, run: () => {
+        if (name.value.trim()) edStep({ t: "list", ids, listId: "", newName: name.value.trim() });
+      } }]));
+  }
+  function edRowSheet(r) {
+    edSheet(r.name, [
+      ...(edCanOrder() ? [{ label: "Move to the top", run: () => edStep({ t: "move", group: ed.group, channels: [r.i], after: -1 }) },
+                          { label: "Move after a channel…", run: () => { ed.pick = [r.i]; edDraw(); } }] : []),
+      { label: r.hidden ? "Show again" : "Hide", run: () => edStep({ t: r.hidden ? "show" : "hide", ids: [r.i] }) },
+      { label: "Rename…", run: () => edRenameOne(r) },
+      { label: "Add to a list…", run: () => edListSheet([r.i]) },
+    ]);
+  }
+  // ---- Loading
+  async function edLoad(more) {
+    if (more && (ed.busy || ed.base.length >= ed.found)) return;
+    const seq = more ? ed.seq : ++ed.seq;   // a newer search or group: older answers are dropped
+    if (!more) { ed.base = []; ed.offset = 0; ed.found = 0; $("eRowsPane").scrollTop = 0; }
+    ed.busy = true; edDraw();
+    try {
+      const r = await edPost("/edit/channels", { group: edQuery() ? "" : ed.group, q: edQuery(), hidden: ed.hiddenOnly, offset: ed.offset, limit: 150 });
+      if (seq !== ed.seq) return;
+      ed.busy = false;
+      if (!r.ok) { edSay(await r.text()); return; }
+      const d = await r.json();
+      ed.base.push(...d.rows); ed.offset += d.rows.length; ed.found = d.total;
+    } catch (e) { if (seq !== ed.seq) return; ed.busy = false; ed.note = "Can't reach Relay."; }
+    edDraw();
+  }
+  function edTitle() {
+    const list = ed.lists.find(l => l.id === ed.group);
+    $("eTitle").textContent = $("editor").dataset.view === "groups" ? "Edit channels"
+      : edQuery() ? "Search" : ed.hiddenOnly ? "Hidden channels" : list ? list.name : ed.group || "All channels";
+  }
+  function edOpen(group, hiddenOnly) {
+    ed.group = group; ed.hiddenOnly = !!hiddenOnly; ed.picked.clear(); ed.pick = null; ed.note = "";
+    $("eQ").value = "";
+    $("editor").dataset.view = "rows";
+    edTitle(); edGroups(); edLoad(false);
+  }
+  function edGroups() {
+    const box = $("eGroups");
+    box.textContent = "";
+    const add = (label, count, group, hiddenOnly) => {
+      const b = edEl("button", "eGroup" + (ed.group === group && ed.hiddenOnly === !!hiddenOnly ? " on" : ""));
+      b.type = "button";
+      b.append(edEl("span", "", label), edEl("small", "", edNum(count) + "  ›"));
+      b.addEventListener("click", () => edOpen(group, hiddenOnly));
+      box.appendChild(b);
+    };
+    add("All channels", ed.total, "");
+    if (ed.hiddenCount) add("Hidden channels", ed.hiddenCount, "", true);
+    if (ed.lists.length) { box.append(edEl("div", "eHead", "My lists")); for (const l of ed.lists) add(l.name, l.count, l.id); }
+    box.append(edEl("div", "eHead", "Groups"));
+    for (const g of ed.groups) add(g.name + (g.hidden ? " (hidden)" : ""), g.count, g.name);
+  }
+  async function edRefreshGroups() {
+    const r = await fetch("/edit/groups", { headers: { "X-Relay-Token": token } });
+    if (!r.ok) throw new Error();
+    const d = await r.json();
+    ed.groups = d.groups; ed.lists = d.lists; ed.total = d.channelCount; ed.hiddenCount = d.hiddenCount;
+    edGroups();
   }
   async function edStart() {
     if (ed.loaded) return;
     ed.loaded = true;
-    try {
-      const r = await fetch("/edit/groups", { headers: { "X-Relay-Token": token } });
-      if (!r.ok) { ed.loaded = false; return; }
-      const d = await r.json();
-      const g = $("eGroup");
-      g.textContent = "";
-      g.appendChild(new Option("All channels (" + d.channelCount.toLocaleString() + ")", ""));
-      for (const x of d.groups) g.appendChild(new Option(x.name + " (" + x.count + ")" + (x.hidden ? " · hidden" : ""), x.name));
-      for (const x of d.lists) g.appendChild(new Option("List: " + x.name + " (" + x.count + ")", x.id));
-      const l = $("eList");
-      l.textContent = "";
-      l.appendChild(new Option("A new list…", ""));
-      for (const x of d.lists) l.appendChild(new Option(x.name + " (" + x.count + ")", x.id));
-      $("eNewLabel").classList.toggle("hidden", false);
-      edLoad(false);
-    } catch (e) { ed.loaded = false; }
+    try { await edRefreshGroups(); edLoad(false); } catch (e) { ed.loaded = false; }
   }
-  const edPicked = () => [...ed.picked];
-  $("eGroup").addEventListener("change", () => edLoad(false));
-  $("eHiddenOnly").addEventListener("change", () => edLoad(false));
-  let edTimer = 0;
-  $("eQ").addEventListener("input", () => { clearTimeout(edTimer); edTimer = setTimeout(() => edLoad(false), 400); });
-  $("eMore").addEventListener("click", () => edLoad(true));
-  $("eAll").addEventListener("click", () => { for (const k of ed.rows.keys()) ed.picked.add(k); edDraw(); });
-  $("eNone").addEventListener("click", () => { ed.picked.clear(); edDraw(); });
-  $("eList").addEventListener("change", () => $("eNewLabel").classList.toggle("hidden", $("eList").value !== ""));
-  $("eHide").addEventListener("click", () => { for (const i of edPicked()) { ed.unhide.delete(i); ed.hide.add(i); } ed.picked.clear(); edDraw(); });
-  $("eShow").addEventListener("click", () => { for (const i of edPicked()) { ed.hide.delete(i); ed.unhide.add(i); } ed.picked.clear(); edDraw(); });
-  $("eRename").addEventListener("click", () => {
-    const find = $("eFind").value, repl = $("eRepl").value;
-    if (!find) { $("eErr").textContent = "Type the words to find in the names first."; return; }
-    $("eErr").textContent = "";
-    for (const i of edPicked()) {
-      const r = ed.rows.get(i), cur = edShownName(r), at = cur.toLowerCase().indexOf(find.toLowerCase());
-      if (at < 0) continue;
-      const n = (cur.slice(0, at) + repl + cur.slice(at + find.length)).replace(/\s+/g, " ").trim();
-      if (n && n !== cur) ed.rename.set(i, n);
+  // The steps as Relay takes them: one request for hiding, names, order, and one more for each list.
+  function edRequests() {
+    const hidden = new Map(), names = new Map(), sorts = new Set(), lists = [];
+    let moves = [];
+    for (const op of ed.ops) {
+      if (op.t === "hide" || op.t === "show") for (const i of op.ids) hidden.set(i, op.t === "hide");
+      else if (op.t === "rename") for (const [i, n] of op.names) names.set(i, n);
+      else if (op.t === "sort") { sorts.add(op.group); moves = moves.filter(m => m.group !== op.group); }
+      else if (op.t === "move") moves.push({ group: op.group, channels: op.channels, after: op.after });
+      else lists.push(op);
     }
-    ed.picked.clear(); edDraw();
-  });
-  $("eAdd").addEventListener("click", () => {
-    if ($("eList").value === "" && !$("eNew").value.trim()) { $("eErr").textContent = "Name the new list, or pick one."; return; }
-    $("eErr").textContent = "";
-    for (const i of edPicked()) ed.listAdd.add(i);
-    ed.listId = $("eList").value; ed.listNew = $("eNew").value.trim();
-    ed.picked.clear(); edDraw();
-  });
-  $("eSort").addEventListener("click", () => { if ($("eGroup").value) { ed.sort.add($("eGroup").value); edSummary(); } else $("eErr").textContent = "Choose a group to sort."; });
-  function edMove(after) {
-    if (!$("eGroup").value) { $("eErr").textContent = "Choose a group or list first: channels move within one."; return; }
-    if (!ed.picked.size) { $("eErr").textContent = "Tick the channels to move first."; return; }
-    $("eErr").textContent = "";
-    const channels = edPicked();
-    if (after) { ed.choosing = { channels }; $("eAfterHint").classList.remove("hidden"); return; }
-    ed.moves.push({ group: $("eGroup").value, channels, after: -1 });
-    ed.picked.clear(); edDraw();
+    const first = { hide: [...hidden].filter(x => x[1]).map(x => x[0]), unhide: [...hidden].filter(x => !x[1]).map(x => x[0]),
+                    rename: [...names].map(([i, name]) => ({ i, name })), sort: [...sorts], moves };
+    const out = [first];
+    const made = new Map();   // two steps for one new list: one list
+    for (const l of lists) {
+      const key = l.listId || "new:" + l.newName;
+      const have = made.get(key);
+      if (have) have.add.push(...l.ids);
+      else made.set(key, { id: l.listId, newName: l.newName, add: [...l.ids] });
+    }
+    for (const list of made.values()) out.push({ list });
+    return out;
   }
-  $("eTop").addEventListener("click", () => edMove(false));
-  $("eAfter").addEventListener("click", () => edMove(true));
-  $("eClear").addEventListener("click", () => {
-    ed.moves = []; ed.choosing = null; $("eAfterHint").classList.add("hidden");
-    ed.hide.clear(); ed.unhide.clear(); ed.rename.clear(); ed.listAdd.clear(); ed.sort.clear(); ed.picked.clear(); edDraw();
-  });
-  $("eSend").addEventListener("click", async () => {
-    $("eSend").disabled = true; $("eErr").textContent = "";
-    const body = { hide: [...ed.hide], unhide: [...ed.unhide], sort: [...ed.sort], moves: ed.moves,
-                   rename: [...ed.rename].map(([i, name]) => ({ i, name })) };
-    if (ed.listAdd.size) body.list = { id: ed.listId, newName: ed.listNew, add: [...ed.listAdd] };
+  async function edSend() {
+    ed.busy = true; ed.note = "Sending…"; edSummary();
     try {
-      const r = await edPost("/edit/apply", body);
-      if (!r.ok) { $("eErr").textContent = await r.text(); edSummary(); return; }
-      const d = await r.json();
-      const bits = [];
-      if (d.hidden) bits.push(d.hidden + " hidden");
-      if (d.shown) bits.push(d.shown + " shown again");
-      if (d.renamed) bits.push(d.renamed + " renamed");
-      if (d.added) bits.push(d.added + " added to the list");
-      if (d.sorted) bits.push(d.sorted + " sorted");
-      if (d.moved) bits.push(d.moved + " moved");
-      $("eDone").textContent = "✓ Relay has the changes: " + (bits.join(", ") || "nothing to change") + ".";
-      ed.hide.clear(); ed.unhide.clear(); ed.rename.clear(); ed.listAdd.clear(); ed.sort.clear(); ed.picked.clear(); ed.moves = [];
-      ed.loaded = false; edStart();
-    } catch (e) { $("eErr").textContent = "Can't reach Relay."; edSummary(); }
+      for (const body of edRequests()) {
+        const r = await edPost("/edit/apply", body);
+        if (!r.ok) throw new Error(await r.text());
+      }
+      ed.ops = []; ed.picked.clear(); ed.pick = null; ed.busy = false;
+      await edRefreshGroups();
+      await edLoad(false);
+      edSay("✓ Sent. Relay has the changes.");
+    } catch (e) { ed.busy = false; edSay(e.message || "Can't reach Relay."); }
+  }
+  const edPickedRows = () => edView().filter(r => ed.picked.has(r.i));
+  const edPickedIds = () => edPickedRows().map(r => r.i);
+  $("eBack").addEventListener("click", () => {
+    $("editor").dataset.view = "groups"; ed.picked.clear(); ed.pick = null; $("eQ").value = ""; ed.hiddenOnly = false;
+    edTitle(); edGroups(); edSummary();
   });
+  let edTimer = 0;
+  $("eQ").addEventListener("input", () => {
+    clearTimeout(edTimer);
+    edTimer = setTimeout(() => { if (edQuery()) $("editor").dataset.view = "rows"; ed.picked.clear(); ed.pick = null; edTitle(); edLoad(false); }, 350);
+  });
+  $("eRowsPane").addEventListener("scroll", () => {
+    const p = $("eRowsPane");
+    if (p.scrollTop + p.clientHeight > p.scrollHeight - 600) edLoad(true);
+  });
+  $("eMenu").addEventListener("click", () => {
+    const rows = $("editor").dataset.view === "rows" || window.matchMedia("(min-width: 800px)").matches;
+    edSheet("Options", [
+      ...(rows ? [{ label: "Select all loaded", run: () => { for (const r of edView()) ed.picked.add(r.i); edDraw(); } }] : []),
+      ...(rows && edCanOrder() && !ed.group.startsWith("list:") && ed.groups.some(g => g.name === ed.group)
+          ? [{ label: "Sort this group A–Z", run: () => edStep({ t: "sort", group: ed.group }) }] : []),
+      ...(ed.ops.length ? [{ label: "Discard all changes", run: () => { ed.ops = []; ed.note = ""; edDraw(); } }] : []),
+      { label: "Close the editor", run: () => { ed.closed = true; $("editor").classList.add("hidden"); $("eReopen").classList.remove("hidden"); } },
+    ]);
+  });
+  $("eReopen").addEventListener("click", () => { ed.closed = false; $("editor").classList.remove("hidden"); $("eReopen").classList.add("hidden"); });
+  $("eNone").addEventListener("click", () => { ed.picked.clear(); edDraw(); });
+  $("eMove").addEventListener("click", () => edMoveSheet(edPickedIds()));
+  $("eHide").addEventListener("click", () => edStep({ t: "hide", ids: edPickedIds() }));
+  $("eShow").addEventListener("click", () => edStep({ t: "show", ids: edPickedIds() }));
+  $("eList").addEventListener("click", () => edListSheet(edPickedIds()));
+  $("eRename").addEventListener("click", () => { const rows = edPickedRows(); if (rows.length === 1) edRenameOne(rows[0]); else edRenameMany(rows); });
+  $("ePickCancel").addEventListener("click", () => { ed.pick = null; edDraw(); });
+  $("eSheet").addEventListener("click", (e) => { if (e.target === $("eSheet")) edCloseSheet(); });
+  $("eUndo").addEventListener("click", () => { ed.ops.pop(); ed.note = ""; edDraw(); });
+  $("eSend").addEventListener("click", edSend);
+  window.addEventListener("beforeunload", (e) => { if (ed.ops.length) e.preventDefault(); });
 
   // The set-up tour: the phone answers the questions Relay shows on its screen.
   let tourText = "", tourBusy = false;
@@ -786,7 +1025,8 @@
     const goal = (s && s.setupGoal) || "";
     $("pTitle").textContent = goal === "add" ? "Add a playlist to Relay" : goal && goal !== "restore" ? "Change \u201c" + goal + "\u201d" : "Add a provider";
     const editOn = !!(s && s.paired && s.offerEdit);
-    $("editor").classList.toggle("hidden", !editOn);
+    $("editor").classList.toggle("hidden", !editOn || !!ed.closed);
+    $("eReopen").classList.toggle("hidden", !editOn || !ed.closed);
     if (editOn) edStart(); else ed.loaded = false;
     const tourOn = !!(s && s.paired && s.offerTour);
     if (tourOn || $("tDone").textContent === "") $("tour").classList.toggle("hidden", !tourOn);
