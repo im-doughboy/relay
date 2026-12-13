@@ -24,6 +24,10 @@ QtObject {
     readonly property color accentSoft: "#33F2A33A"
     readonly property color danger: "#FF7A6B"
 
+    // The TV remote's colour buttons
+    readonly property color remoteBlue: "#2F7BE8"
+    readonly property color remoteYellow: "#F2C230"
+
     // Type scale (pixels)
     readonly property int fontSmall: 13
     readonly property int fontBody: 16

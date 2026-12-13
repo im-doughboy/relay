@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import Relay.Core
 
 // Every keyboard shortcut, by screen (H, ?, F1, or the ? button in the menu
 // bar). Esc, H, a click outside or the ✕ closes it.
@@ -42,7 +43,7 @@ FocusScope {
         { title: qsTr("Watching live TV"), rows: [
             ["↑  ↓", qsTr("Previous / next channel")],
             ["0–9", qsTr("Go to a channel number")],
-            ["Enter  ←", qsTr("Channel list")],
+            [Settings.tv ? "←" : "Enter  ←", qsTr("Channel list")],
             ["Backspace  " + Keymap.label("last"), qsTr("Last channel watched")],
             [Keymap.label("info") + "  →", qsTr("What's on (again: more details)")],
             [Keymap.label("pause"), qsTr("Pause / play")],
@@ -61,7 +62,7 @@ FocusScope {
             [Keymap.label("retry"), qsTr("Reconnect the channel")],
         ]},
         { title: qsTr("Go to"), rows: [
-            [Keymap.label("guide"), qsTr("TV guide")],
+            [Settings.tv ? "OK" : Keymap.label("guide"), qsTr("TV guide")],
             [Keymap.label("movies"), qsTr("Movies, series and recordings")],
             [Keymap.label("search") + "  Ctrl+F", qsTr("Search channels and shows")],
             [Keymap.label("multiview"), qsTr("Multi-view (up to four channels)")],

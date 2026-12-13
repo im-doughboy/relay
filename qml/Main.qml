@@ -65,6 +65,7 @@ Window {
         else if (channelPanel.opened) channelPanel.forceActiveFocus()
         else if (search.opened) search.forceActiveFocus()
         else if (playerOptions.opened) playerOptions.forceActiveFocus()
+        else if (quickMenu.opened) quickMenu.forceActiveFocus()
         else keyHandler.forceActiveFocus()
     }
     function openSetupGuarded() {
@@ -793,6 +794,7 @@ Window {
                 if (Player.vodActive) { if (e.button === Qt.RightButton || vodOsd.shown) video.togglePause(); vodOsd.show(); return }
                 if (e.button === Qt.RightButton) liveMenu.popup()
                 else if (channelPanel.opened) channelPanel.close()
+                else if (Settings.tv) win.openGuide()   // the pointer's OK: as the button's
                 else channelPanel.open()
             }
             onDoubleClicked: win.toggleFullscreen()
@@ -964,6 +966,8 @@ Window {
             case Qt.Key_Return:
             case Qt.Key_Enter:
                 if (Player.pendingNumber.length) Player.commitNumber()
+                // A TV's OK is the guide (Left is the channel list).
+                else if (Settings.tv) win.openGuide()
                 else channelPanel.open()
                 break
             case Qt.Key_Left:
@@ -1060,7 +1064,7 @@ Window {
     }
 
     // ---- Overlays -----------------------------------------------------------
-    InfoBar { id: infoBar; video: video; visible: !Player.vodActive }
+    InfoBar { id: infoBar; video: video; visible: !Player.vodActive && !quickMenu.opened }
 
     PipView {
         id: pip
@@ -1334,9 +1338,10 @@ Window {
         video: video
         z: 6
         mouseActive: mouse.containsMouse && cursorTimer.running
-        allowed: !guide.opened && !channelPanel.opened && !vodBrowser.opened && !recordings.opened && !win.showSetup
+        allowed: !Settings.tv   // live TV can't pause there yet; its buttons are the pointer's only
+                 && !guide.opened && !channelPanel.opened && !vodBrowser.opened && !recordings.opened && !win.showSetup
                  && !multiView.opened && !search.opened && !shortcuts.opened && !playlistPicker.opened && !win.dialogOpen
-                 && !playerOptions.opened
+                 && !playerOptions.opened && !quickMenu.opened
         bottomInset: infoBar.shown ? infoBar.height + 40 : 0
         onMessage: (text) => toast.show(text)
     }
@@ -1346,9 +1351,10 @@ Window {
         id: controlBar
         z: 7
         wanted: mouse.containsMouse && cursorTimer.running
-        allowed: !Player.vodActive && !guide.opened && !vodBrowser.opened && !recordings.opened && !multiView.opened
+        allowed: !Settings.tv   // a TV has the quick menu
+                 && !Player.vodActive && !guide.opened && !vodBrowser.opened && !recordings.opened && !multiView.opened
                  && !search.opened && !win.showSetup && !shortcuts.opened && !playlistPicker.opened && !win.dialogOpen
-                 && !channelPanel.opened && !playerOptions.opened
+                 && !channelPanel.opened && !playerOptions.opened && !quickMenu.opened
         fullscreen: win.visibility === Window.FullScreen
         muted: video.muted
         pipOn: pip.active
@@ -1440,7 +1446,7 @@ Window {
             if (!setupScreen.canClose) return       // no playlist yet: nowhere to go
             win.showSetup = false
         }
-        liveMenu.close()
+        liveMenu.close(); quickMenu.close()
         if (name === "settings") { win.openSetupGuarded(); return }
         if (name === "home") { win.goHome(); return }
         if (name === "search" && vodBrowser.opened) { vodBrowser.focusSearch(); return }
@@ -1469,6 +1475,7 @@ Window {
     }
     // Menu: opens it, and closes it again.
     function toggleMenu() {
+        if (quickMenu.opened) { quickMenu.close(); return }
         if (liveMenu.opened) { liveMenu.close(); return }
         if (playerOptions.opened) { playerOptions.close(); return }
         if (win.showSetup) {
@@ -1481,6 +1488,7 @@ Window {
     function goHome() {
         if (win.dialogOpen || win.showSetup) return
         castPicker.close(); playerOptions.close(); search.close(); shortcuts.opened = false
+        quickMenu.close()
         guide.close(); channelPanel.close(); recordings.close()
         if (multiView.opened) multiView.close()
         // A movie on the TV keeps playing there: Home is its casting screen.
@@ -1492,20 +1500,151 @@ Window {
     function openMenu() {
         if (Player.vodActive && !win.vodOnTv) { vodOsd.show(); openPlayerOptions(); return }
         if (win.showSetup || win.dialogOpen) return
+        // On a TV's plain picture: the quick menu.
+        if (Settings.tv && !multiView.opened && !guide.opened && !channelPanel.opened && !search.opened
+                && !vodBrowser.opened && !recordings.opened && !shortcuts.opened && !playerOptions.opened) {
+            infoBar.hide()
+            quickMenu.open()
+            return
+        }
         // Anywhere else: the menu (it's how a controller gets to Movies and Settings).
         liveMenu.popup(win.width / 2 - 130, win.height / 2 - 170)
     }
+    // A menu closed: the keys go back to the picture, unless what was chosen has them now.
+    function focusAfterMenu() {
+        if (!quickMenu.opened && !multiView.opened && !guide.opened && !channelPanel.opened && !castPicker.opened && !pip.active
+                && !copyPicker.opened && !vodBrowser.opened && !recordings.opened && !win.showSetup
+                && !playerOptions.opened && !search.opened && !shortcuts.opened)
+            win.returnFocus()
+    }
+    function toggleFavoriteNow() {
+        const fav = Channels.toggleFavorite(Player.currentIndex)
+        toast.show(fav ? qsTr("Added to Favorites") : qsTr("Removed from Favorites"))
+    }
+    function toggleHealthCheck() {
+        if (Health.running) Health.stop()
+        else Health.check(Channels.groupOfChannel(Player.currentIndex))
+    }
+    function hideDeadChannels() {
+        toast.show(qsTr("%1 channels hidden · unhide them in Playlist settings").arg(Health.hideDead(Channels.groupOfChannel(Player.currentIndex))))
+    }
+
+    // ---- The TV's quick menu ------------------------------------------------
+    property int quickRevision: 0       // for what isn't a property: favourites, caption tracks
+    property double quickNow: Date.now()
+    function quickTiles() {
+        const revision = quickRevision
+        const watch = qsTr("Watch"), here = qsTr("This channel"), relay = qsTr("Relay")
+        const on = Player.hasChannel
+        const list = [
+            { id: "movies", group: watch, name: qsTr("Movies & series"), icon: Icons.movies },
+            { id: "guide", group: watch, name: qsTr("Guide"), icon: Icons.guide },
+            { id: "channels", group: watch, name: qsTr("Channels"), icon: Icons.channels },
+            { id: "recordings", group: watch, name: qsTr("Recordings"), icon: Icons.recordings },
+        ]
+        if (Settings.twoPictures && on) list.push({ id: "multiview", group: watch, name: qsTr("Multi-view"), icon: Icons.multiview, dot: "blue" })
+        list.push({ id: "search", group: watch, name: qsTr("Search"), icon: Icons.search })
+        if (on) {
+            const subs = video.tracks("sub")
+            const sub = subs.find(t => t.selected)
+            list.push({ id: "captions", group: here, name: qsTr("Captions"), icon: Icons.captions, ok: qsTr("Turn on"),
+                        state: sub ? sub.label : subs.length ? qsTr("Off") : qsTr("None on this channel"),
+                        choices: subs.length ? [{ label: qsTr("Off"), value: -1, current: !sub }]
+                                               .concat(subs.map(t => ({ label: t.label, value: t.id, current: !!t.selected }))) : [] })
+            list.push({ id: "picture", group: here, name: qsTr("Picture & sound"), icon: Icons.tv })
+            if (Settings.twoPictures) list.push({ id: "pip", group: here, name: qsTr("Picture-in-picture"), icon: Icons.pip, dot: "yellow",
+                                                  state: pip.active ? qsTr("On") : qsTr("Off") })
+            list.push({ id: "mute", group: here, name: qsTr("Mute"), icon: video.muted ? Icons.muted : Icons.volume,
+                        state: video.muted ? qsTr("Muted") : qsTr("Sound is on") })
+            const fav = Player.currentIndex >= 0 && Channels.isFavorite(Player.currentIndex)
+            list.push({ id: "favorite", group: here, icon: Icons.heart, filled: fav,
+                        name: fav ? qsTr("Remove from Favorites") : qsTr("Add to Favorites") })
+            const p = Player.nowProgram
+            const recording = (Schedule.revision, p.valid === true && Schedule.markFor(Player.currentIndex, p.start) === "recording")
+            list.push({ id: "record", group: here, name: recording ? qsTr("Stop recording") : qsTr("Record"),
+                        icon: Icons.record, filled: recording })
+            list.push({ id: "versions", group: here, name: qsTr("Other versions"), icon: Icons.swap })
+        }
+        if (on || Health.running)
+            list.push({ id: "check", group: here, name: Health.running ? qsTr("Stop checking") : qsTr("Check channels"), icon: Icons.info })
+        const dead = (Health.revision, on && !Health.running ? Health.deadIn(Channels.groupOfChannel(Player.currentIndex)) : 0)
+        if (dead > 0) list.push({ id: "dead", group: here, name: qsTr("Hide dead channels"), icon: Icons.remove, state: "" + dead })
+        if (on) {
+            const chosen = win.sleepMinutesLeft > 0 ? win.sleepChoice : 0
+            list.push({ id: "sleep", group: here, name: qsTr("Sleep timer"), icon: Icons.now, ok: qsTr("Set"),
+                        state: win.sleepMinutesLeft > 0 ? qsTr("%1 min left").arg(win.sleepMinutesLeft) : qsTr("Off"),
+                        choices: [0, 15, 30, 45, 60, 90, 120].map(m => ({ label: m ? qsTr("%1 min").arg(m) : qsTr("Off"), value: m, current: m === chosen })) })
+        }
+        list.push({ id: "settings", group: relay, name: qsTr("Settings"), icon: Icons.settings },
+                  { id: "help", group: relay, name: qsTr("Remote help"), icon: Icons.help },
+                  { id: "leave", group: relay, name: qsTr("Leave Relay"), icon: Icons.power, danger: true })
+        return list
+    }
+    function quickChosen(id) {
+        // These change and stay: their tile shows the new state.
+        if (id === "mute") { video.toggleMute(); return }
+        if (id === "record") { win.toggleRecordNow(); win.quickRevision++; return }
+        if (id === "favorite") { win.toggleFavoriteNow(); win.quickRevision++; return }
+        if (id === "captions") {   // no list: nothing to choose from
+            toast.show(Settings.tv ? qsTr("Captions aren't on the TV's player yet") : qsTr("No captions on this channel"))
+            return
+        }
+        quickMenu.close()
+        switch (id) {
+        case "movies": win.openVod(0); break
+        case "guide": win.openGuide(); break
+        case "channels": channelPanel.open(); break
+        case "recordings": win.openRecordings(0); break
+        case "multiview": win.openMultiView(); break
+        case "search": win.openSearch(); break
+        case "picture": win.openPlayerOptions(); break
+        case "pip": win.togglePip(); break
+        case "versions": copyPicker.open(Player.currentIndex, Player.currentName); break
+        case "check": win.toggleHealthCheck(); break
+        case "dead": win.hideDeadChannels(); break
+        case "settings": win.openSetupGuarded(); break
+        case "help": shortcuts.open(); break
+        case "leave": Qt.quit(); break
+        }
+    }
+    function quickPicked(id, value) {
+        if (id === "captions") { video.setTrack("sub", value); quickRefresh.restart() }
+        else if (id === "sleep") win.setSleepTimer(value)
+    }
+    // The tracks take a moment to change, and can appear after a channel starts.
+    Timer { id: quickRefresh; interval: 250; onTriggered: win.quickRevision++ }
+    Timer {
+        interval: 1000; repeat: true; running: quickMenu.opened; triggeredOnStart: true
+        onTriggered: { win.quickNow = Date.now(); win.quickRevision++ }
+    }
+    QuickMenu {
+        id: quickMenu
+        z: 23
+        readonly property var now: Player.nowProgram
+        readonly property bool guided: opened && now.valid === true
+        tiles: opened ? win.quickTiles() : []
+        number: opened && Player.hasChannel ? "" + Player.currentNumber : ""
+        title: opened && Player.hasChannel ? Player.currentName : ""
+        line: guided ? [now.title, infoBar.timeText(now.start) + " – " + infoBar.timeText(now.stop)].join(" · ")
+                     : opened && Player.hasChannel ? qsTr("No guide listings") : ""
+        clock: opened ? infoBar.timeText(win.quickNow) : ""
+        timeLeft: {
+            if (!guided) return ""
+            const m = Math.max(0, Math.round((now.stop - win.quickNow) / 60000))
+            return m >= 60 ? qsTr("%1 h %2 min left").arg(Math.floor(m / 60)).arg(m % 60) : qsTr("%1 min left").arg(m)
+        }
+        progress: guided ? (win.quickNow - now.start) / (now.stop - now.start) : -1
+        onChosen: (id) => win.quickChosen(id)
+        onPicked: (id, value) => win.quickPicked(id, value)
+        onClosed: Qt.callLater(win.focusAfterMenu)
+    }
+    onSleepWarningChanged: if (sleepWarning) quickMenu.close()
 
     // Right-click on the live picture.
     RelayMenu {
         id: liveMenu
         // Back to the picture's keys, unless the choice opened something that has them now.
-        onClosed: Qt.callLater(() => {
-            if (!multiView.opened && !guide.opened && !channelPanel.opened && !castPicker.opened && !pip.active
-                    && !copyPicker.opened && !vodBrowser.opened && !recordings.opened && !win.showSetup
-                    && !playerOptions.opened && !search.opened)
-                win.returnFocus()
-        })
+        onClosed: Qt.callLater(win.focusAfterMenu)
         RelayMenuItem { text: qsTr("Movies & series"); onTriggered: win.openVod(0) }
         RelayMenuItem { text: qsTr("Recordings"); onTriggered: win.openRecordings(0) }
         RelayMenuItem { text: qsTr("Settings"); onTriggered: win.openSetupGuarded() }
@@ -1517,13 +1656,13 @@ Window {
         RelayMenuItem {
             text: Health.running ? qsTr("Stop checking channels") : qsTr("Check this group's channels")
             enabled: Health.running || Player.hasChannel
-            onTriggered: Health.running ? Health.stop() : Health.check(Channels.groupOfChannel(Player.currentIndex))
+            onTriggered: win.toggleHealthCheck()
         }
         RelayMenuItem {
             readonly property int dead: (Health.revision, Player.hasChannel ? Health.deadIn(Channels.groupOfChannel(Player.currentIndex)) : 0)
             visible: dead > 0 && !Health.running
             text: qsTr("Hide dead channels (%1)").arg(dead)
-            onTriggered: toast.show(qsTr("%1 channels hidden · unhide them in Playlist settings").arg(Health.hideDead(Channels.groupOfChannel(Player.currentIndex))))
+            onTriggered: win.hideDeadChannels()
         }
         RelayMenuItem { text: qsTr("Search"); visible: Settings.tv; enabled: visible; onTriggered: win.openSearch() }
         // The keyboard's O: the TV's remote has no key for it.
@@ -1540,10 +1679,7 @@ Window {
         RelayMenuItem {
             text: Player.currentIndex >= 0 && Channels.isFavorite(Player.currentIndex) ? qsTr("Remove from Favorites") : qsTr("Add to Favorites")
             enabled: Player.hasChannel
-            onTriggered: {
-                const fav = Channels.toggleFavorite(Player.currentIndex)
-                toast.show(fav ? qsTr("Added to Favorites") : qsTr("Removed from Favorites"))
-            }
+            onTriggered: win.toggleFavoriteNow()
         }
         MenuSeparator { visible: Settings.tv; height: visible ? implicitHeight : 0; contentItem: Rectangle { implicitHeight: 1; color: Theme.border } }
         RelayMenuItem { text: qsTr("Leave Relay"); visible: Settings.tv; enabled: visible; onTriggered: Qt.quit() }
@@ -1813,7 +1949,7 @@ Window {
     // with the channel's details.
     Rectangle {
         visible: Settings.tv && infoBar.shown && !win.showSetup && !channelPanel.opened && !guide.opened
-                 && !vodBrowser.opened && !liveMenu.opened
+                 && !vodBrowser.opened && !liveMenu.opened && !quickMenu.opened
         z: 21
         anchors.horizontalCenter: parent.horizontalCenter
         y: 28
@@ -1824,7 +1960,7 @@ Window {
         Text {
             id: tvHints
             anchors.centerIn: parent
-            text: qsTr("OK  channel list  (hold: guide)   ·   ∧ ∨  channels   ·   →  what's on   ·   Back  menu")
+            text: qsTr("OK  TV guide   ·   ←  channel list   ·   ∧ ∨  channels   ·   →  what's on   ·   Back  quick menu")
             color: Theme.text
             font.pixelSize: Theme.fontBody
         }

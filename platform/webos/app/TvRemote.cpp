@@ -3,8 +3,9 @@
 //
 //   hold OK -> TV guide
 //
-// A short press still does what OK (Return) always does; it reaches Relay when
-// the button comes up. The long press becomes the remote's Guide key, which
+// A short press still does what OK (Return) does where you are (on the live
+// picture, the guide too; the hold is for elsewhere); it reaches Relay when the
+// button comes up. The long press becomes the remote's Guide key, which
 // Relay already knows (src/app/RemoteInput.cpp). Back can't do the same:
 // holding it is the TV's own "leave this app".
 

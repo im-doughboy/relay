@@ -168,7 +168,7 @@ Done when (1.0 starts when every box is ticked):
 - [x] On the TV, a preview in the card and behind a title's page plays on the TV's own player, keeps up with the card as the rows scroll, and Play continues it full screen; with live TV still playing, previews fall back to Relay's own decoding.
 - [x] Any setting named in CHANGELOG.md is found by typing a word of it in **Search settings**, and on the TV remote, with no typing, is at most four choices from Settings' first screen (OK presses count, arrow presses don't).
 - [ ] On a TV where no Interface size was chosen, it is 150%, every screen fits, the picture fills the screen, and a QR code scans from the sofa.
-- [ ] On the TV, Back opens the quick menu over the playing picture, every tile works with the arrows and OK, tiles show their state, and everything the old Back menu had is still there.
+- [x] On the TV, Back opens the quick menu over the playing picture, every tile works with the arrows and OK, tiles show their state, and everything the old Back menu had is still there.
 
 ## 1.0: Reach
 

@@ -101,6 +101,80 @@ private slots:
         QTRY_VERIFY(w->property("hiding").toBool());
     }
 
+    // The TV's quick menu with a remote's keys alone.
+    void quick_menu_by_remote()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "Icons.qml", "KeyCap.qml", "QuickMenu.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        auto write = [&](const char *name, const char *text) {
+            QFile f(dir.filePath(QLatin1String(name)));
+            return f.open(QIODevice::WriteOnly) && f.write(text) > 0;
+        };
+        // The drawn icon needs Relay's settings; its look isn't under test.
+        QVERIFY(write("Icon.qml", "import QtQuick\nItem { property string path; property color color; property bool filled }\n"));
+        QVERIFY(write("qmldir", "singleton Theme 1.0 Theme.qml\nsingleton Icons 1.0 Icons.qml\nIcon 1.0 Icon.qml\n"
+                                "KeyCap 1.0 KeyCap.qml\nQuickMenu 1.0 QuickMenu.qml\n"));
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError")));
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { width: 640; height: 720; visible: true\n"
+                  "  property alias menu: m; property string got; property int closes\n"
+                  "  readonly property var all: [ { id: 'a', group: 'One', name: 'A', icon: '' }, { id: 'b', group: 'One', name: 'B', icon: '' },\n"
+                  "    { id: 'c', group: 'Two', name: 'C', icon: '', choices: [ { label: 'Off', value: -1, current: true }, { label: 'English', value: 3 } ] },\n"
+                  "    { id: 'd', group: 'Two', name: 'D', icon: '' }, { id: 'e', group: 'Three', name: 'E', icon: '' } ]\n"
+                  "  QuickMenu { id: m; tiles: opened ? all : []\n"
+                  "    onChosen: (id) => got = id; onPicked: (id, v) => got = id + ':' + v; onClosed: closes++ } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QObject *menu = w->property("menu").value<QObject *>();
+        auto at = [menu] { return menu->property("currentId").toString(); };
+        auto key = [window](Qt::Key k) { QTest::keyClick(window, k); };
+
+        QVERIFY(QMetaObject::invokeMethod(menu, "open"));
+        QCOMPARE(at(), QStringLiteral("a"));
+        key(Qt::Key_Left);                       // no further
+        key(Qt::Key_Up);
+        QCOMPARE(at(), QStringLiteral("a"));
+        key(Qt::Key_Right);
+        key(Qt::Key_Return);
+        QCOMPARE(w->property("got").toString(), QStringLiteral("b"));
+
+        key(Qt::Key_Right);                      // the tile with choices
+        key(Qt::Key_Return);
+        QVERIFY(menu->property("listing").toBool());
+        key(Qt::Key_Down);
+        key(Qt::Key_Right);                      // the row stays where it is
+        QCOMPARE(at(), QStringLiteral("c"));
+        key(Qt::Key_Return);
+        QCOMPARE(w->property("got").toString(), QStringLiteral("c:3"));
+        QVERIFY(!menu->property("listing").toBool());
+        key(Qt::Key_Return);
+        key(Qt::Key_Escape);                     // back to the row, not out
+        QVERIFY(!menu->property("listing").toBool());
+        QVERIFY(menu->property("opened").toBool());
+
+        for (int i = 0; i < 5; ++i) key(Qt::Key_Right);
+        QCOMPARE(at(), QStringLiteral("e"));
+        QVERIFY(menu->property("offset").toReal() > 0);   // the row moved along
+        key(Qt::Key_Escape);
+        QVERIFY(!menu->property("opened").toBool());
+        QCOMPARE(w->property("closes").toInt(), 1);
+
+        QVERIFY(QMetaObject::invokeMethod(menu, "open"));
+        QCOMPARE(at(), QStringLiteral("c"));     // the tile used last
+        menu->property("idle").value<QObject *>()->setProperty("interval", 100);
+        key(Qt::Key_Right);                      // a press starts the wait again
+        QTRY_VERIFY(!menu->property("opened").toBool());
+    }
+
     // A controller's or the phone's Back reaches shortcuts, as a keyboard's
     // does, even when what has the keys takes every key (a notice closes).
     void remote_back_reaches_shortcuts()

@@ -9,6 +9,13 @@ under **What's new** when it offers the update. Write it for the people using Re
   white square.
 - **Fixed:** on the TV, an **Interface size** other than 100% put the picture in the wrong size:
   too small to fill the screen when larger, cut off when smaller.
+- **A quick menu on the TV:** **Back** while watching opens a row of big tiles low over the
+  picture, which keeps playing: what's on, then Movies & series, Guide, Channels, captions, mute,
+  favorites, recording, the sleep timer, Settings and everything else the old menu had. Left and right move,
+  **OK** chooses, **Back** closes.
+- **OK opens the TV guide** on the TV's live picture; **Left** is still the channel list. The
+  on-screen buttons the remote's arrows couldn't reach are gone, the guide's Watch, Record, Now
+  and Search among them.
 - **Easier to read from the couch:** on the TV, text, lists and buttons are half as big again
   (**Interface size** now starts at 150%; change it in Settings → TV and remote), and QR codes
   are much bigger.

@@ -339,7 +339,7 @@ FocusScope {
                 icon: Icons.play; iconFilled: true
                 label: guide.selectedCatchup === "past" ? qsTr("Watch catch-up") : qsTr("Watch")
                 shortcut: "Enter"
-                visible: !!list.currentItem
+                visible: !Settings.tv && !!list.currentItem   // a TV's OK
                 onClicked: guide.tuneCurrent()
             }
             BarButton {
@@ -358,7 +358,7 @@ FocusScope {
                 label: actions.mark === "recording" ? qsTr("Cancel recording") : qsTr("Record")
                 shortcut: "R"
                 active: actions.mark === "recording"
-                visible: !!actions.p && !actions.ended
+                visible: !Settings.tv && !!actions.p && !actions.ended   // a TV's quick menu
                 onClicked: guide.toggleRecording()
             }
             BarButton {
@@ -388,9 +388,9 @@ FocusScope {
             anchors.rightMargin: 32
             y: actions.y
             spacing: 8
-            BarButton { id: nowButton; showShortcut: header.squeeze === 0; showLabel: header.squeeze < 2
+            BarButton { id: nowButton; visible: !Settings.tv; showShortcut: header.squeeze === 0; showLabel: header.squeeze < 2
                         icon: Icons.now; label: qsTr("Now"); shortcut: "Home"; onClicked: guide.jumpToNow() }
-            BarButton { id: searchButton; showShortcut: header.squeeze === 0; showLabel: header.squeeze < 2
+            BarButton { id: searchButton; visible: !Settings.tv; showShortcut: header.squeeze === 0; showLabel: header.squeeze < 2
                         icon: Icons.search; label: qsTr("Search"); shortcut: "/"; onClicked: guide.searchRequested() }
             CloseButton { size: 40; onClicked: guide.close() }
         }
