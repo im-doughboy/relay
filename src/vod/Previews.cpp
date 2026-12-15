@@ -27,6 +27,7 @@
 
 namespace {
 constexpr int kLength = 30;                       // seconds
+constexpr qint64 kCarryOnMs = 5000;               // a card's preview, then its title's page
 constexpr qint64 kLeftoverMs = 30 * 60 * 1000;    // closed connections may stay counted this long
 constexpr qint64 kNoTryMs = 10 * 60 * 1000;
 constexpr qint64 kStaleMs = 5 * 60 * 1000;        // …and waited for after this
@@ -368,7 +369,8 @@ bool Previews::start(int token)
         // A portal's address is asked for only when it's played.
         if (!QUrl(url).scheme().startsWith(QLatin1String("http"))) { nothing(QStringLiteral("no address for it")); return; }
         double from = scene.value(QStringLiteral("from")).toDouble();
-        if (from < 0) {
+        if (m_key == m_leftKey && now() - m_leftWhen < kCarryOnMs) from = m_leftSeconds;
+        else if (from < 0) {
             const auto spot = m_spots.find(m_key);
             if (spot != m_spots.end()) {
                 from = spot->first;
@@ -418,12 +420,13 @@ bool Previews::hasNext(int token) const
     return token > 0 && token == m_token && !m_opened && pick(&sources) >= 0;
 }
 
-bool Previews::next(int token, const QString &why)
+bool Previews::next(int token, const QString &why, bool refused)
 {
     if (token <= 0 || token != m_token || m_opened) return false;
     const QString account = accountOf(m_source), source = m_source;
     const qint64 began = m_startedAt;
-    tryEnded(false);
+    if (refused) tryEnded(false);
+    else m_try = false;   // only slow: nothing learnt about the account
     if (began) {
         Known &k = m_accounts[account];
         const int ms = int(qMin<qint64>(30000, qMax<qint64>(8000, now() - began)));
@@ -453,6 +456,14 @@ void Previews::streamDropped()
         release(token);
         emit stopNow(token);
     }
+}
+
+void Previews::leftAt(int token, double seconds)
+{
+    if (token <= 0 || token != m_token || !m_opened) return;
+    m_leftKey = m_key;
+    m_leftSeconds = seconds;
+    m_leftWhen = now();
 }
 
 void Previews::release(int token)

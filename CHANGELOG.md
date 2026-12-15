@@ -15,6 +15,12 @@ under **What's new** when it offers the update. Write it for the people using Re
   preview or trailer has the same arrow, and so does a movie's or series' own page. On the TV, the preview on that page plays with
   sound once it fills the screen.
 - **Fixed:** on the TV, **Watch a preview** played full screen without sound.
+- **Fixed:** on the TV, previews in Movies & series often began with the studio logos and opening
+  credits. They now stay hidden until they're at their scene, and a title's page carries on from
+  where the preview on its card had got to.
+- **Fixed:** on the TV, previews often didn't appear at all. Relay no longer gives up on one that is
+  still opening, no longer skips a title for ten minutes because it was only slow, and lets go of
+  the provider's connection as soon as a preview stops.
 
 ## 0.9.0
 

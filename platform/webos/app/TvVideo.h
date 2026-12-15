@@ -57,6 +57,8 @@ class TvVideo : public QQuickItem
     // Decoded on the TV's processor and drawn by Relay, not on the TV's player
     // (multi-view's other tiles: the TV gives an app one player). Without
     // sound. Needs a build with FFmpeg's decoders (RELAY_TV_SOFTVIDEO).
+    // The last error was the player or provider saying no (not only slow).
+    Q_PROPERTY(bool refused READ refused CONSTANT)
     Q_PROPERTY(bool software READ software WRITE setSoftware NOTIFY softwareChanged)
 
 public:
@@ -121,8 +123,10 @@ public:
     void setPreferredSubtitles(const QString &code);
     bool software() const { return m_software; }
     void setSoftware(bool on);
+    bool refused() const { return m_refused; }
 
 signals:
+    void previewOpening();   // the player starts on a preview (any scene search is over)
     void softwareChanged();
     void bufferingChanged();
     void reconnectingChanged();
@@ -170,11 +174,16 @@ private:
 
     // From the TV's player.
     void onPlaying();
+    void reveal();           // the picture is where it should be
     void onFailed(const QString &message);
     void onEnded();
 
     bool m_showVideo = false;
     bool m_software = false;
+    // A preview on the TV's player: hidden, and not "playing", until it's at its spot.
+    bool m_waitingForSpot = false;
+    bool m_refused = true;
+    QTimer m_spotTimer;
     bool m_clip = false;            // a trailer or preview: never tried again, let go of for good in the background
     double m_clipFrom = 0, m_clipLength = 0, m_clipHint = 0;   // a preview's (length 0: a trailer)
     bool m_clipEpisode = false;

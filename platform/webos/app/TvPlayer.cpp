@@ -110,13 +110,14 @@ void TvPlayer::call(const char *method, const QJsonObject &args)
     }
 }
 
-void TvPlayer::load(QObject *owner, const QString &url, const QString &userAgent, bool vod, bool direct, double paceLength)
+void TvPlayer::load(QObject *owner, const QString &url, const QString &userAgent, bool vod, bool direct, double paceLength, double startAt)
 {
     QObject *previous = m_owner;
     unload();
     if (previous && previous != owner) emit ownerLost(previous);
     m_owner = owner;
     m_vod = vod;
+    m_startAt = startAt;
     m_seenEvents.clear();   // each video's own messages in the log (once per kind)
     LSHandle *ls = tvLuna();
     if (!ls) { emit failed(tr("Relay couldn't reach the TV's player.")); return; }
@@ -162,6 +163,9 @@ void TvPlayer::load(QObject *owner, const QString &url, const QString &userAgent
             connect(m_relay, &CastRelay::providerRefused, this, [this](const QString &token, int status) {
                 if (!m_relayPath.isEmpty() && m_relayPath.contains(token)) emit providerRefused(status);
             });
+            connect(m_relay, &CastRelay::noAnswerFrom, this, [this](const QString &token) {
+                if (!m_relayPath.isEmpty() && m_relayPath.contains(token)) emit providerSilent();
+            });
             connect(m_relay, &CastRelay::listenerDropped, this, [this](const QString &token) {
                 if (m_vod || m_relayPath.isEmpty() || !m_relayPath.contains(token)) return;
                 emit failed(tr("The channel stopped sending."));
@@ -181,6 +185,12 @@ void TvPlayer::load(QObject *owner, const QString &url, const QString &userAgent
         uri = QStringLiteral("http://127.0.0.1:%1%2").arg(m_relay->port()).arg(m_relayPath);
     }
 
+    if (startAt > 0) {
+        // Where to begin, for a TV that takes it when loading (sought otherwise, at the first position).
+        QJsonObject transmission = option.value(QStringLiteral("transmission")).toObject();
+        transmission.insert(QStringLiteral("playTime"), QJsonObject{{QStringLiteral("start"), qint64(startAt * 1000)}});
+        option.insert(QStringLiteral("transmission"), transmission);
+    }
     QJsonObject inner{{QStringLiteral("option"), option}};
     if (hls) inner.insert(QStringLiteral("mediaTransportType"), QStringLiteral("HLS"));
     const QJsonObject args{{QStringLiteral("uri"), uri}, {QStringLiteral("type"), QStringLiteral("media")},
@@ -202,10 +212,15 @@ void TvPlayer::load(QObject *owner, const QString &url, const QString &userAgent
     }
     // Some firmware never tells a late subscriber the load completed: play anyway.
     QTimer::singleShot(3000, this, [this, generation] {
-        if (generation != m_generation || m_mediaId.isEmpty() || m_playSent) return;
-        m_playSent = true;
-        call("play", {{QStringLiteral("mediaId"), m_mediaId}});
+        if (generation == m_generation) begin();
     });
+}
+
+void TvPlayer::begin()
+{
+    if (m_mediaId.isEmpty() || m_playSent) return;
+    m_playSent = true;
+    call("play", {{QStringLiteral("mediaId"), m_mediaId}});
 }
 
 void TvPlayer::handleLoadReply(int generation, const QByteArray &payload)
@@ -250,10 +265,7 @@ void TvPlayer::handleEvent(int generation, const QByteArray &payload)
 
     if (e.contains(QStringLiteral("loadCompleted"))) {
         emit loaded();
-        if (!m_playSent) {
-            m_playSent = true;
-            call("play", {{QStringLiteral("mediaId"), m_mediaId}});
-        }
+        begin();
     }
     if (e.contains(QStringLiteral("playing"))) {
         if (m_loadClock.isValid()) {
@@ -271,6 +283,13 @@ void TvPlayer::handleEvent(int generation, const QByteArray &payload)
         // Read as a plain number it was 0, and movies stayed at 0:00.
         const QJsonValue t = e.value(QStringLiteral("currentTime"));
         const double ms = t.isObject() ? t.toObject().value(QStringLiteral("currentTime")).toDouble() : t.toDouble();
+        // Playing from the beginning: this TV didn't take the start time
+        // given at load (asking twice would fetch the spot twice).
+        if (m_startAt > 0 && ms > 500) {
+            const double at = m_startAt;
+            m_startAt = 0;
+            if (ms / 1000.0 < at - 12) seek(at);
+        }
         emit positionChanged(ms / 1000.0);
     }
     if (e.contains(QStringLiteral("error"))) {

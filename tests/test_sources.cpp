@@ -4467,6 +4467,57 @@ private slots:
         QVERIFY(path.contains(dropped.first().first().toString()));
     }
 
+    // A stopped stream takes its provider connection with it, and a refusal right
+    // after a file's last connection closed is asked once more before the player hears.
+    void cast_relay_closes_and_asks_again()
+    {
+        QTcpServer provider;
+        QVERIFY(provider.listen(QHostAddress::LocalHost));
+        int requests = 0, closed = 0;
+        connect(&provider, &QTcpServer::newConnection, this, [&] {
+            QTcpSocket *s = provider.nextPendingConnection();
+            connect(s, &QTcpSocket::disconnected, s, [&] { ++closed; });
+            connect(s, &QTcpSocket::readyRead, s, [s, &requests] {
+                if (!s->readAll().contains("\r\n\r\n")) return;
+                if (++requests == 2) {   // the one just after closing: "too many connections"
+                    s->write("HTTP/1.1 509 Limit\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                    s->disconnectFromHost();
+                    return;
+                }
+                // A file that isn't finished while the player is there.
+                s->write("HTTP/1.1 200 OK\r\nContent-Type: video/mp4\r\nContent-Length: 1000000\r\nConnection: close\r\n\r\n");
+                s->write(QByteArray(1000, 'x'));
+            });
+        });
+        CastRelay relay;
+        CastRelay::Source movie;
+        movie.url = QStringLiteral("http://127.0.0.1:%1/movie/u/p/1.mp4").arg(provider.serverPort());
+        auto ask = [&relay](QTcpSocket &player, const QString &path) {
+            player.connectToHost(QHostAddress::LocalHost, relay.port());
+            if (!player.waitForConnected(3000)) return false;
+            player.write("GET " + path.toLatin1() + " HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n");
+            return true;
+        };
+        const QString first = relay.add(movie);
+        QTcpSocket a;
+        QByteArray gotA;
+        connect(&a, &QTcpSocket::readyRead, &a, [&] { gotA += a.readAll(); });
+        QVERIFY(ask(a, first));
+        QTRY_VERIFY_WITH_TIMEOUT(gotA.contains("200"), 5000);
+        relay.remove(first);
+        QTRY_COMPARE_WITH_TIMEOUT(closed, 1, 3000);            // the provider's connection went too
+
+        const QString second = relay.add(movie);
+        QTcpSocket b;
+        QByteArray gotB;
+        connect(&b, &QTcpSocket::readyRead, &b, [&] { gotB += b.readAll(); });
+        QVERIFY(ask(b, second));
+        QTRY_VERIFY_WITH_TIMEOUT(gotB.contains("\r\n\r\n"), 8000);
+        QVERIFY2(gotB.startsWith("HTTP/1.1 200"), gotB.left(40).constData());
+        QCOMPARE(requests, 3);
+        relay.remove(second);
+    }
+
     void cast_shared_live()
     {
         // A live channel for a TV: one provider connection however many times

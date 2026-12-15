@@ -71,10 +71,12 @@ public:
     // with another copy, or false when there's none.
     Q_INVOKABLE void opened(int token);
     Q_INVOKABLE bool hasNext(int token) const;
-    Q_INVOKABLE bool next(int token, const QString &why);
+    Q_INVOKABLE bool next(int token, const QString &why, bool refused = true);
     // What's being watched was cut off by its provider.
     Q_INVOKABLE void streamDropped();
     // It's over (or isn't wanted after all): its connection is free.
+    // Where a preview that was showing had got to: asked for again at once, it goes on from there.
+    Q_INVOKABLE void leftAt(int token, double seconds);
     Q_INVOKABLE void release(int token);
     // Where the scene was found, for the next time. And: it didn't play.
     Q_INVOKABLE void remember(int token, double seconds);
@@ -151,4 +153,7 @@ private:
     QHash<QString, qint64> m_closedAt;  // when Relay last let a connection go: the provider may still count it
     QHash<QString, qint64> m_bad;       // "playlist|title": didn't play lately
     QHash<QString, QPair<double, qint64>> m_spots;   // title -> seconds, when used
+    QString m_leftKey;
+    double m_leftSeconds = 0;
+    qint64 m_leftWhen = 0;
 };

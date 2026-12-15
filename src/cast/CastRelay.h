@@ -84,6 +84,8 @@ public:
 signals:
     // An MKV check (MkvFrontInfo) has its answer: requests holding their start resume.
     void mkvResolved(const QString &token);
+    // A request got no answer at all (rather than a "no" from the provider).
+    void noAnswerFrom(const QString &token);
     // The provider refused a live channel (HTTP 400 and up).
     void providerRefused(const QString &token, int status);   // 0: it answers again
     // A shared live stream let a request go that stopped reading: the
@@ -99,6 +101,7 @@ private:
         QPointer<QNetworkReply> feed;            // the one provider connection (HLS output, shared live)
         int feedFailures = 0;
         QList<QPointer<QTcpSocket>> listeners;   // shared live: the TV's open requests
+        QList<QPointer<QTcpSocket>> piped;       // other requests being answered: closed with the stream
         int logged = 0;                          // requests written to the log
         // Remux: what's been made, how far the receiver has asked, whether it's done.
         std::shared_ptr<Remuxer> remuxer;
@@ -113,6 +116,7 @@ private:
         QByteArray mkvPatch;
         QList<std::function<void()>> mkvWaiting;   // requests that came during the check
     };
+    QHash<QString, qint64> m_fileClosed;     // address -> when its last connection closed
     struct Waiting { QPointer<QTcpSocket> socket; QString token; qint64 since; };
 
     bool ensureListening();

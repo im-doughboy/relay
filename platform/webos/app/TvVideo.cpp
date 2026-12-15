@@ -65,6 +65,19 @@ TvVideo::TvVideo(QQuickItem *parent) : QQuickItem(parent)
     m_openTimer.setSingleShot(true);
     m_openTimer.setInterval(400);
     connect(&m_openTimer, &QTimer::timeout, this, &TvVideo::open);
+    m_spotTimer.setSingleShot(true);
+    m_spotTimer.setInterval(6000);
+    connect(&m_spotTimer, &QTimer::timeout, this, [this] {
+        if (!m_waitingForSpot || !owns()) return;
+        // Never the opening instead: this copy isn't shown.
+        qInfo().noquote() << "TV player: never got to the scene at" << int(m_clipFrom) << "s (at" << int(m_position) << "s)";
+        m_waitingForSpot = false;
+        m_refused = false;
+        m_gaveUp = true;
+        TvPlayer::instance()->unload();
+        setBuffering(false);
+        emit playbackError(tr("The preview didn't get to its scene."));
+    });
 
     TvPlayer *p = TvPlayer::instance();
     // Another item took the TV's player (a preview, then a title's page): this one's picture is gone.
@@ -77,16 +90,25 @@ TvVideo::TvVideo(QQuickItem *parent) : QQuickItem(parent)
             if (m_clip) emit finished();
         }
     });
-    connect(p, &TvPlayer::loaded, this, [this] { if (owns()) setShowVideo(true); });
+    connect(p, &TvPlayer::loaded, this, [this] { if (owns() && !m_waitingForSpot) setShowVideo(true); });
     connect(p, &TvPlayer::playing, this, [this] { if (owns()) onPlaying(); });
     connect(p, &TvPlayer::paused, this, [this] { if (owns()) setPaused(true); });
     connect(p, &TvPlayer::buffering, this, [this](bool on) { if (owns()) setBuffering(on); });
     connect(p, &TvPlayer::ended, this, [this] { if (owns()) onEnded(); });
     connect(p, &TvPlayer::streamDropped, this, [this] { if (owns()) emit streamDropped(); });
     connect(p, &TvPlayer::providerRefused, this, [this](int status) { if (owns()) m_httpStatus = status; });
+    // A preview that failed because nothing answered: not this copy's fault.
+    connect(p, &TvPlayer::providerSilent, this, [this] { if (owns() && m_clip) m_refused = false; });
     connect(p, &TvPlayer::failed, this, [this](const QString &m) { if (owns()) onFailed(m); });
     connect(p, &TvPlayer::positionChanged, this, [this](double s) {
-        if (!owns() || !m_vod || qAbs(s - m_position) < 0.25) return;
+        if (!owns() || !m_vod) return;
+        if (m_waitingForSpot) {
+            m_position = s;
+            // A file starts at its nearest key frame: up to some seconds early.
+            if (s >= m_clipFrom - 12 && s <= m_clipFrom + m_clipLength) reveal();
+            return;
+        }
+        if (qAbs(s - m_position) < 0.25) return;
         m_position = s;
         emit positionChanged();
         if (m_clip && m_clipLength > 0 && m_playing && s >= m_clipFrom + m_clipLength) {
@@ -204,9 +226,16 @@ void TvVideo::playPreview(const QVariantMap &p)
     stop();
     const QString url = p.value(QStringLiteral("url")).toString();
     const QString agent = p.value(QStringLiteral("userAgent")).toString();
-    const double from = p.value(QStringLiteral("from")).toDouble(), hint = p.value(QStringLiteral("duration")).toDouble();
+    double from = p.value(QStringLiteral("from")).toDouble();
+    const double hint = p.value(QStringLiteral("duration")).toDouble();
     const double length = qMax(5.0, p.value(QStringLiteral("length")).toDouble());
     const bool episode = p.value(QStringLiteral("episode")).toBool();
+    // On the TV's player no scene is looked for first (another connection, and
+    // slow): the first likely one, unless the length isn't known.
+    if (!m_software && from < 0 && hint > 0) {
+        const QVector<double> spots = SceneFinder::candidates(hint, episode);
+        if (!spots.isEmpty()) from = spots.first();
+    }
     auto begin = [=](double at) {
         m_userAgent = agent.isEmpty() ? m_defaultUserAgent : agent;
         start(url, true, qMax(0.0, at));
@@ -215,6 +244,7 @@ void TvVideo::playPreview(const QVariantMap &p)
         m_clipLength = length;
         m_clipHint = hint;
         m_clipEpisode = episode;
+        emit previewOpening();
     };
     // Relay's decoder looks for the scene itself, on the one connection.
     if (m_software || from >= 0) { begin(from); return; }
@@ -251,6 +281,9 @@ void TvVideo::dropSoft()
 void TvVideo::start(const QString &url, bool vod, double startSeconds)
 {
     m_reconnectTimer.stop();
+    m_spotTimer.stop();
+    m_waitingForSpot = false;
+    m_refused = true;
     stopFinding();
     dropSoft();
     m_clip = false;
@@ -363,7 +396,10 @@ void TvVideo::open()
     // movie the relay doesn't get going plays once more, directly.
     const bool direct = m_vod && m_attempt > 0;
     // A preview: not more than is shown, though the TV's player would like to.
-    TvPlayer::instance()->load(this, m_url, m_userAgent, m_vod, direct, m_clip && m_clipLength > 0 ? m_clipHint > 60 ? m_clipHint : 5400 : 0);
+    const bool clipAt = m_clip && m_clipLength > 0 && m_clipFrom > 1;
+    m_waitingForSpot = clipAt;
+    TvPlayer::instance()->load(this, m_url, m_userAgent, m_vod, direct, m_clip && m_clipLength > 0 ? m_clipHint > 60 ? m_clipHint : 5400 : 0,
+                               clipAt ? m_clipFrom : 0);
     trackGeometry();
     applyVolume();
 }
@@ -372,6 +408,8 @@ void TvVideo::stop()
 {
     m_reconnectTimer.stop();
     m_openTimer.stop();
+    m_spotTimer.stop();
+    m_waitingForSpot = false;
     stopFinding();
     m_url.clear();
     m_released = false;
@@ -425,6 +463,12 @@ void TvVideo::goLive() {}
 
 void TvVideo::onPlaying()
 {
+    if (m_waitingForSpot) {   // playing, but not shown until it's at the scene
+        // The jump there can take as long again as opening did: its own wait,
+        // and the page's wait for this copy starts over (emit previewOpening).
+        if (!m_spotTimer.isActive()) { m_spotTimer.start(); emit previewOpening(); }
+        return;
+    }
     setShowVideo(true);
     setBuffering(false);
     setPaused(false);
@@ -436,8 +480,18 @@ void TvVideo::onPlaying()
     if (!m_everStarted) {
         m_everStarted = true;
         emit playbackStarted();
-        if (m_vod && m_startSeconds > 1 && owns()) TvPlayer::instance()->seek(m_startSeconds);   // Continue watching
+        if (m_vod && !m_clip && m_startSeconds > 1 && owns()) TvPlayer::instance()->seek(m_startSeconds);   // Continue watching
     }
+}
+
+void TvVideo::reveal()
+{
+    m_waitingForSpot = false;
+    m_spotTimer.stop();
+    qInfo().noquote() << "TV player: at the scene," << int(m_position) << "s";
+    emit positionChanged();
+    applyVolume();
+    onPlaying();
 }
 
 void TvVideo::onEnded()
@@ -674,7 +728,7 @@ void TvVideo::resetInfo()
 
 void TvVideo::applyVolume()
 {
-    if (owns()) TvPlayer::instance()->setVolume(m_muted ? 0 : m_volume);
+    if (owns()) TvPlayer::instance()->setVolume(m_muted || m_waitingForSpot ? 0 : m_volume);
 }
 
 void TvVideo::setMuted(bool m)

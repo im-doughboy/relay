@@ -65,6 +65,8 @@ Item {
         token = Previews.request(info, selectedAt > 0 ? Date.now() - selectedAt : -1)
     }
     function clear() {
+        // A card's preview that was showing: its title's page carries on from there.
+        if (token && preview && player.playing && player.position > 1) Previews.leftAt(token, player.position)
         info = null
         asking = false
         trailer = ""
@@ -94,7 +96,8 @@ Item {
         function onReady(t, p) {
             if (!root.active || t !== root.token) return
             root.asking = false
-            patience.interval = 4000
+            // The TV's player: longer while a scene may still be looked for.
+            patience.interval = root.onTvPlayer ? 14000 : 4000
             patience.restart()
             root.lastPreview = p
             root.player.playPreview(p)
@@ -113,27 +116,37 @@ Item {
             if (!Previews.tvPlayerFree && root.active && root.onTvPlayer && !root.fullScreen) { root.stop(); root.ended("", "") }
         }
     }
+    // The TV's player has started on it: its time counts from here.
+    Connections {
+        target: root.player
+        ignoreUnknownSignals: true   // a computer's player hasn't this one
+        function onPreviewOpening() {
+            if (root.active && root.preview && root.onTvPlayer) { patience.interval = 8000; patience.restart() }
+        }
+    }
     // Nothing on screen yet: another provider's copy, or a little longer.
     Timer {
         id: patience
         onTriggered: {
             if (!root.active || !root.preview || root.asking || root.player.playing) return
-            if (root.another("slow to open")) return
+            if (root.another("slow to open", false)) return
             if (interval < 10000) { interval = 14000; restart(); return }
-            root.previewFailed()
+            root.previewFailed(false)
         }
     }
     // Another provider's copy, the first one's connection closed before it.
-    function another(why) {
+    function another(why, refused) {
         if (!Previews.hasNext(token)) return false
         player.stop()
         asking = true
-        return Previews.next(token, why)
+        return Previews.next(token, why, refused !== false)
     }
-    function previewFailed() {
+    // Only a copy the player or provider refused is marked as not playing; a slow one isn't.
+    function previewFailed(refused) {
         const t = token
         token = 0
-        Previews.failed(t)
+        if (refused !== false) Previews.failed(t)
+        else Previews.release(t)
         player.stop()
         finish(qsTr("The preview didn't play"))
     }
@@ -157,7 +170,8 @@ Item {
                 root.player.playPreview(root.lastPreview)
                 return
             }
-            if (!root.another("didn't open")) root.previewFailed()
+            const refused = root.player.refused !== false
+            if (!root.another("didn't open", refused)) root.previewFailed(refused)
         }
         function onPlayingChanged() { if (root.active && root.preview && root.player.playing) Previews.opened(root.token) }
     }

@@ -28,8 +28,9 @@ public:
     // `direct`: the TV's player fetches it itself (a movie or episode file,
     // read as it plays); otherwise through Relay's stream relay (live TV,
     // where one shared connection to the provider is what works).
-    void load(QObject *owner, const QString &url, const QString &userAgent, bool vod, bool direct, double paceLength = 0);
+    void load(QObject *owner, const QString &url, const QString &userAgent, bool vod, bool direct, double paceLength = 0, double startAt = 0);
     void unload();
+    void begin();   // loaded: play
     QObject *owner() const { return m_owner; }
 
     void play();
@@ -43,6 +44,7 @@ public:
 signals:
     // All for the owner (check owner() == this in the receiver).
     void loaded();
+    void providerSilent();   // the provider didn't answer a request at all
     void playing();
     void paused();
     void buffering(bool on);
@@ -74,6 +76,7 @@ private:
     unsigned long m_subscription = 0;
     int m_generation = 0;
     bool m_playSent = false;
+    double m_startAt = 0;            // where to begin (seconds), until the first position shows whether it was taken
     bool m_vod = false;
     int m_volume = 100;
     QStringList m_seenEvents;   // each kind of event in the log once

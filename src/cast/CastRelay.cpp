@@ -139,7 +139,10 @@ void CastRelay::remove(const QString &path)
     if (it == m_entries.end()) return;
     closeListeners(*it);
     if (QNetworkReply *f = it->feed) { it->feed = nullptr; f->abort(); }   // stopped, not dropped
+    const QList<QPointer<QTcpSocket>> piped = it->piped;
     m_entries.erase(it);
+    for (const QPointer<QTcpSocket> &s : piped)
+        if (s) s->abort();   // and the provider's connection goes with it
 }
 
 void CastRelay::closeListeners(Entry &e)
@@ -361,11 +364,22 @@ void CastRelay::pipe(QTcpSocket *socket, const QString &token, const QString &ur
     // then read the whole movie ahead of the player (25 MB a second on the
     // TV, until its memory ran out and it restarted).
     req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
+    const qint64 closedBefore = m_fileClosed.value(origin, 0);
     QNetworkReply *up = method == "HEAD" ? m_net->head(req) : m_net->get(req);
+    if (auto e = m_entries.find(token); e != m_entries.end()) {
+        e->piped.removeIf([socket](const QPointer<QTcpSocket> &s) { return !s || s == socket; });
+        e->piped.append(QPointer<QTcpSocket>(socket));
+    }
+    // When it ends, however it ends: a provider may count it open a moment longer.
+    connect(up, &QNetworkReply::finished, this, [this, origin] {
+        const qint64 now = QDateTime::currentMSecsSinceEpoch();
+        m_fileClosed.removeIf([now](const auto &it) { return now - it.value() > 3000; });   // only the last moments matter
+        m_fileClosed.insert(origin, now);
+    });
     up->setReadBufferSize(source.paceLength > 0 ? 256 * 1024 : 2 * 1024 * 1024);
     QPointer<QTcpSocket> sock(socket);
 
-    auto state = std::make_shared<int>(0);   // 0 waiting for headers, 1 streaming, 2 collecting a playlist
+    auto state = std::make_shared<int>(0);   // 0 waiting for headers, 1 streaming, 2 collecting a playlist, 3 asking again
     // A provider that doesn't answer at all (seen 47 minutes into a movie,
     // on the TV player's 45th request): ask again from the first address
     // before the player gives up (the TV's waits 40 s).
@@ -449,6 +463,18 @@ void CastRelay::pipe(QTcpSocket *socket, const QString &token, const QString &ur
         if (!sock || *state != 0) return;
         const int status = up->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         if (status >= 300 && status < 400) return;               // following a redirect
+        // "Too many connections" right after this file's last one closed: the
+        // provider hasn't let go of it yet. Asked once more before the player hears.
+        if ((status == 403 || status == 429 || status == 458 || status == 509) && retries == 0 && hops <= 1
+            && QDateTime::currentMSecsSinceEpoch() - closedBefore < 3000) {
+            *state = 3;   // left for the second request
+            up->abort();
+            qInfo().noquote() << "Cast: the provider answered" << status << "just after closing; asking again";
+            QTimer::singleShot(1500, socket, [=, this] {
+                pipe(socket, token, origin, method, headers, 0, retries + 1, origin, continueAt, checkHere);
+            });
+            return;
+        }
         if (source.paceLength > 0 && !pace->clock.isValid()) {
             const QByteArray range = up->rawHeader("Content-Range");
             const double total = range.contains('/') ? range.mid(range.indexOf('/') + 1).toDouble() : up->rawHeader("Content-Length").toDouble();
@@ -502,7 +528,7 @@ void CastRelay::pipe(QTcpSocket *socket, const QString &token, const QString &ur
             return;
         }
         up->deleteLater();
-        if (!sock) return;
+        if (!sock || *state == 3) return;
         if (*state == 2) {
             playlistBody->append(up->readAll());
             auto it = m_entries.find(token);
@@ -525,6 +551,7 @@ void CastRelay::pipe(QTcpSocket *socket, const QString &token, const QString &ur
                     return;
                 }
                 qWarning().noquote() << "Cast: the provider didn't answer";
+                emit noAnswerFrom(token);
                 reply(sock, 502, "text/plain", "provider error");
                 return;
             }
@@ -543,6 +570,7 @@ void CastRelay::pipe(QTcpSocket *socket, const QString &token, const QString &ur
                 return;
             }
             qWarning().noquote() << "Cast: the provider answered" << (status ? QString::number(status) : up->errorString());
+            if (!status) emit noAnswerFrom(token);
             reply(sock, 502, "text/plain", "provider error");
             return;
         }
