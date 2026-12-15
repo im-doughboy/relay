@@ -229,6 +229,9 @@ Done when:
 - [ ] Buttons press and spring back, the tab highlight slides, screens slide in from the side they lead to, and any animation gives way at once to the next press.
 - [ ] Loading shows skeletons that fade into the content, an error shakes once and says what's wrong, and a deleted item leaves and comes back to its place with Undo.
 - [ ] On a webOS 5 TV every animation keeps the full frame rate or is left out, and **Reduce motion** turns them all off.
+- [ ] Two languages are complete and checked by native speakers.
+- [ ] The TV version passes a week of daily use on the owner's LG TV and a friend's setup.
+- [ ] Installing and updating on the TV works from the Homebrew Channel.
 - [ ] The release check passes on the computer and the TV, with nothing known to be broken left open.
 
 **Relay on LG TVs, still to do:**
