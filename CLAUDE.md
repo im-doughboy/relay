@@ -6,8 +6,8 @@ Read this before starting any work in this repository.
 
 - **ROADMAP.md is the plan.** Check it before starting anything.
 - **Bug fixes** (something broken now) can go ahead.
-- **Features** go in the release the roadmap puts them in, in order: 0.9 is next, built in the
-  order its section gives, and 1.0 doesn't start until every 0.9 box is ticked.
+- **Features** go in the release the roadmap puts them in, in order: 1.0 is next, built in the
+  order its section gives, and 1.1 doesn't start until every 1.0 box is ticked.
 - **Anything not on the roadmap** is proposed to the owner first (what it is and why it matters),
   and added to ROADMAP.md once agreed. Don't start it before that.
 - When a roadmap item is done, tick its "Done when" boxes in ROADMAP.md in the same commit.
@@ -27,6 +27,10 @@ Read this before starting any work in this repository.
   match them.
 - New screens take every colour and size from `qml/Theme.qml` and wrap their words in `qsTr()`,
   so 1.0's themes and translations reach them without another pass.
+- On the TV, every control works with the remote alone (the arrows and OK), the focus always shows,
+  and hints name the remote's buttons (OK, Back, the colour buttons), never keyboard keys.
+- Animations use Theme's timings, never make a press wait (the next press takes over at once), and
+  turn off with Reduce motion.
 - `design/awesome-design-md/` holds other companies' DESIGN.md style guides, to look up how others
   lay out a screen. Use them for ideas, never to copy a company's colours, logo or look; see
   `design/README.md`.

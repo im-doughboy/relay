@@ -133,7 +133,7 @@ Done when (0.9 starts when every box is ticked):
 - [x] A Plex, a Jellyfin and an Emby library play beside the provider's, and watched marks match the server's both ways.
 - [x] A ClearKey channel plays on the PC and the TV.
 
-## 0.9: Tidy big playlists
+## 0.9: Tidy big playlists (released 13 December)
 
 Built in this order (6 December). **Very large playlists** comes second, so logos, guides, events
 and the set-up tour are built for 200,000 items from the start, not sped up afterwards. **Tidy
@@ -172,22 +172,36 @@ Done when (1.0 starts when every box is ticked):
 
 ## 1.0: Reach
 
-Build order (6 December): **profiles for each person first**, so the theme, the languages and
-the other settings that become a profile's are built once, in the profile. **Beta updates** next,
-so the rest of 1.0 can reach testers first. Then themes, launch links, and **What did they say?**
-and two subtitles at once, which use the profile's subtitle settings. **Translations last**, once
-every 1.0 screen and word is in place, so nothing is translated twice. The LG TV list runs
-alongside. Accent colours, the OLED screen saver, hidden themes, private sessions, two subtitles
-and beta updates joined 1.0 on 10 December, as they build on its themes, profiles and subtitles.
+1.0 is the release Relay can be recommended from (15 December): everything works, every screen is
+polished and works with the remote alone, and the most-wanted features of 1.2 come forward.
+
+Build order: **the Movies & series player's buttons on the remote first**, as they're broken now.
+Then **profiles for each person**, so the theme, the languages and the other settings that become a
+profile's are built once, in the profile, and **beta updates**, so the rest of 1.0 reaches testers
+as it lands. Then **motion and feel**, built once as shared pieces before the new screens, so they
+are born with it, and **remote everywhere** over every screen. Then themes (their reveal uses the
+motion), launch links, **What did they say?** and two subtitles, then the features from 1.2 and
+radio channels. **Everything works**, the release check, comes before **translations, last**, once
+every 1.0 screen and word is in place. The LG TV list runs alongside.
 
 | Feature | What it does |
 | --- | --- |
+| Remote everywhere | Every screen checked on the TV with the remote alone: every button reachable with the arrows and OK, the focus always visible, Back always one step back, and nothing that needs a pointer or a keyboard. Hints, help and Remote help name the remote's buttons (OK, Back, the colour and number buttons), never keyboard keys. First fix, broken now: in the Movies & series player the buttons under the seek bar (Audio, Subtitles, Picture & sound, Source, Next) can't be reached, as the arrows only seek. Down moves to them, left and right move along them, OK presses, Up returns to seeking. The Cast button there hides on the TV, as on live TV. |
 | Profiles for each person | The profile decides what Relay shows and how it behaves. First start asks for a profile before anything else; it becomes the main profile, which can't be deleted or made a kids profile. **Who's watching?** opens Relay, and the profile picture in the corner of Movies & series, the guide and the home screen switches it. **Who's watching?** shows the profiles' pictures large in one centred row: the one you're on bigger, with a ring, the others dimmed; **+ Add a profile** at the end of the row and **Manage profiles** under it (a pencil on each picture to change it); a Kids tag under kids profiles and a lock on those with a PIN. Each profile has a name, a picture (Relay's own original set) and an optional PIN, off by default. **Certifications:** each profile has a limit (All, 7+, 13+, 16+, 18+, read from each country's G…NC-17 and TV-Y…TV-MA through TMDB and the provider) and its own blocked titles; titles without one are hidden under a limit unless their category is ticked, and live TV keeps the ticked channel groups. **Hidden themes:** a profile can also hide whole themes, such as violence, horror or gore, whatever the rating (from TMDB's genres and keywords). A **private session** keeps nothing until Relay closes: no history, Continue watching, For you or Trakt. **Kids experience** (simpler screens, no Settings) is its own switch, so a kids profile grows into a teen or a normal one by raising the limit. Per profile: audio, subtitle and display languages, how subtitles look, autoplay of the next episode and of previews, dialogue boost, theme and reminders; playlists, logins, keys, channel edits, the area and the parental PIN stay the household's. A bell beside the profile picture keeps that profile's notices: reminders, a dismissed update and new episodes of what they watch (1.1 adds their teams' games). A profile's settings travel with it to another Relay at home, over the same link as Shared Continue watching. |
 | Beta updates | Settings → Updates offers **Stable** or **Beta**. Beta gets new versions a few days early, on the computer and the TV: a version tag with a suffix (such as `v1.0.0-beta.1`) makes a pre-release that only Beta installs. |
+| Motion and feel | The same screens and features with a different feel, built once as shared pieces with Theme's timings so every screen gets them. Buttons shrink a little when pressed and spring back; the highlight slides to the new tab and focus glides between items; screens slide in from the right going forward and from the left going back; a poster grows into its title page from where it is; skeletons fade into the real content; numbers count up to new values; icons change shape into the next (play into pause, sound into mute); buttons show their label when focused or pointed at. Rows move to their new places when sorted, and others make room while one is dragged; a deleted item leaves, and Undo brings it back to the same spot; the last item gives way to the empty state. An error shakes once beside a clear message, and fields (a playlist link, a backup password, a PIN) show their checks passing as they're typed. Steps that follow each other (adding a playlist, the set-up tour) share one progress line. Holding OK or the mouse button confirms a deletion as the button fills, and letting go too soon cancels it. A list's end gives a little and springs back; a new theme spreads from where it was chosen; finishing the set-up tour gets a small burst. With a mouse or the Magic Remote's pointer, buttons lean toward it and the spot under it lights up; on the phone page, swiping a channel reveals its action and several ticked channels dragged together gather into one stack. Every animation can be interrupted by the next press, never makes it wait, keeps the TV's full frame rate or is left out there, and **Reduce motion** turns it off. |
 | Themes | A few full themes, true black for OLED, high contrast, an outline focus for viewing across the room, and an accent colour to choose. A screen saver for OLED screens when a menu sits still for a few minutes. |
 | Launch links | Open Relay on a channel, the guide or a search from other apps (`relay://` on Windows, launch parameters on the TV). |
 | What did they say? | In the player: back 15 seconds, with subtitles in the profile's subtitle language for just those 15 seconds when none are on, then as before. A video without subtitles gets them from Subtitle search; with none anywhere, Relay says so. For movies, episodes and recordings, and live TV that can be rewound. |
 | Two subtitles at once | For two people watching together: the video's own subtitles and a second set (another language, or one from Subtitle search) at once, one above the other, each in the profile's subtitle look. |
+| My List | Movies and series to watch later, per profile, kept in step with the profile's Trakt watchlist when Trakt is connected. On Movies & series, a title's page and the For you page. |
+| Top lists and services | **Top 10 Today**, **Trending** and a **Top 100**; a row for each streaming service (Netflix, Prime Video, Disney+ and others, as each has them in your country, from TMDB's data, credited to JustWatch as TMDB requires); classic movies and series; and **Surprise me**. Only titles your playlists and own media have. |
+| Series calendar | The next episodes of the series a profile watches, by day, and badges on covers for new episodes and 4K. |
+| Search | Suggestions before you type, and past programmes you can replay (catch-up) among the results. |
+| Player extras | A **You're watching** screen over a movie paused for a while (its title, plot and time left). When the version playing has no sound in the profile's language but another version has, Relay offers to switch at the same moment. |
+| Free films | Public-domain movies from the Internet Archive and Wikimedia Commons, in a list Relay builds and checks itself, playable with no provider. |
+| Radio channels | Audio-only channels show a station screen (logo, name, what's on) instead of a black picture. |
+| Everything works | A release check (`docs/release-check.md`) run on the computer and the TV before 1.0 ships: every feature named in CHANGELOG.md; every kind of playlist (M3U, Xtream Codes, portals) and guide (XMLTV, compressed or not) people bring in; backups from 0.6 onward; Plex, Jellyfin, Emby and Trakt. Anything that fails is fixed before release. |
 | Translations | Start with Spanish, Portuguese, French, German, Turkish and Arabic (right to left), in each profile's display language (the system's until changed). |
 | Relay on LG TVs | The webOS port: same screens and settings, the TV's own player, a Homebrew Channel repository, updates from inside Relay. What it still needs, compared with other LG IPTV apps (TiviBro, webOS IPTV Player, Qoder IPTV), is listed below. |
 
@@ -203,6 +217,19 @@ Done when:
 - [ ] A profile that hides a theme (horror, say) shows no title with it, whatever the rating.
 - [ ] Nothing watched in a private session shows afterwards in history, Continue watching, For you or Trakt.
 - [ ] Two subtitles show at once, one above the other, and each turns off on its own.
+- [ ] A title added to My List shows on the profile's Trakt watchlist, and one added on Trakt shows in My List.
+- [ ] Top 10, Trending and the streaming-service rows show only titles the playlists have, with JustWatch credited.
+- [ ] The calendar shows the next episodes of the series a profile watches, and covers carry new-episode and 4K badges.
+- [ ] Search suggests before a key is pressed and finds a past programme that plays from catch-up.
+- [ ] Pausing a movie for a while shows **You're watching**, and a version without the profile's language offers one that has it, at the same moment.
+- [ ] A public-domain movie plays with no playlist added.
+- [ ] An audio-only channel shows its station screen, not a black picture.
+- [ ] In the Movies & series player on the TV, Down reaches the buttons under the seek bar, OK presses them and Up returns to seeking.
+- [ ] Every screen was walked through on the TV with an LG standard remote and a Magic Remote: every button is reachable with the arrows, the focus always shows, Back always goes back, and no hint or help names a keyboard key.
+- [ ] Buttons press and spring back, the tab highlight slides, screens slide in from the side they lead to, and any animation gives way at once to the next press.
+- [ ] Loading shows skeletons that fade into the content, an error shakes once and says what's wrong, and a deleted item leaves and comes back to its place with Undo.
+- [ ] On a webOS 5 TV every animation keeps the full frame rate or is left out, and **Reduce motion** turns them all off.
+- [ ] The release check passes on the computer and the TV, with nothing known to be broken left open.
 
 **Relay on LG TVs, still to do:**
 
@@ -241,29 +268,17 @@ Done when:
 
 ## 1.2: Find something to watch
 
-Added 10 December, from comparing Relay with APL TV. It comes after 1.0's profiles, because My List,
-the home screen and the calendar belong to a profile.
+Added 10 December, from comparing Relay with APL TV. My List, the top lists, the series calendar,
+search, the player extras and free films moved to 1.0 on 15 December; what stays builds on them.
 
 | Feature | What it does |
 | --- | --- |
-| My List | Movies and series to watch later, per profile, kept in step with the profile's Trakt watchlist when Trakt is connected. On Movies & series, a title's page and the For you page. |
-| Top lists and services | **Top 10 Today**, **Trending** and a **Top 100**; a row for each streaming service (Netflix, Prime Video, Disney+ and others, as each has them in your country, from TMDB's data, credited to JustWatch as TMDB requires); classic movies and series; and **Surprise me**. Only titles your playlists and own media have. |
-| Series calendar | The next episodes of the series a profile watches, by day, and badges on covers for new episodes and 4K. |
 | Richer title pages | A page for each actor with their titles in your catalogue, a film's saga in order, **More like this** from your own catalogue, a grid of each season's episode ratings, ratings on every cover, and filters by quality and sound. |
-| Search | Suggestions before you type, and past programmes you can replay (catch-up) among the results. |
 | Your own home screen | Collections of your own with a cover, rows you choose and order, and landscape or poster cards; per profile. |
-| Player extras | A **You're watching** screen over a movie paused for a while (its title, plot and time left). When the version playing has no sound in the profile's language but another version has, Relay offers to switch at the same moment. |
-| Free films | Public-domain movies from the Internet Archive and Wikimedia Commons, in a list Relay builds and checks itself, playable with no provider. |
 
 Done when:
-- [ ] A title added to My List shows on the profile's Trakt watchlist, and one added on Trakt shows in My List.
-- [ ] Top 10, Trending and the streaming-service rows show only titles the playlists have, with JustWatch credited.
-- [ ] The calendar shows the next episodes of the series a profile watches, and covers carry new-episode and 4K badges.
 - [ ] An actor's page, a saga and **More like this** list only titles in the catalogue, and the episode ratings grid shows every season.
-- [ ] Search suggests before a key is pressed and finds a past programme that plays from catch-up.
 - [ ] A profile's own collection, with its cover, shows on its home screen in the order chosen.
-- [ ] Pausing a movie for a while shows **You're watching**, and a version without the profile's language offers one that has it, at the same moment.
-- [ ] A public-domain movie plays with no playlist added.
 
 ## After 1.0: Relay everywhere
 
@@ -308,10 +323,10 @@ happen for everyone. Friends in other homes need a meeting point on the internet
 the same decision as movie details without a token (see Open questions); between Relays in one home
 it could work the way Shared Continue watching does.
 
-Other ideas: SIMKL beside Trakt, radio channels, waking the PC for recordings, matching the
-screen's frame rate, subtitles when casting, and movie details without a TMDB token (needs a
-decision about running a service). Your own media, profiles, protected channels and the AI extras
-moved to 0.8 (2 December); Sports, My teams and My area moved to 1.1 (6 December).
+Other ideas: SIMKL beside Trakt, waking the PC for recordings, matching the screen's frame rate,
+subtitles when casting, and movie details without a TMDB token (needs a decision about running a
+service). Your own media, profiles, protected channels and the AI extras moved to 0.8 (2 December);
+Sports, My teams and My area moved to 1.1 (6 December); radio channels moved to 1.0 (15 December).
 
 ## Keep our lead
 
