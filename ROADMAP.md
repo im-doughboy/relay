@@ -224,7 +224,7 @@ Done when:
 - [ ] Pausing a movie for a while shows **You're watching**, and a version without the profile's language offers one that has it, at the same moment.
 - [ ] A public-domain movie plays with no playlist added.
 - [ ] An audio-only channel shows its station screen, not a black picture.
-- [ ] In the Movies & series player on the TV, Down reaches the buttons under the seek bar, OK presses them and Up returns to seeking.
+- [x] In the Movies & series player on the TV, Down reaches the buttons under the seek bar, OK presses them and Up returns to seeking.
 - [ ] Every screen was walked through on the TV with an LG standard remote and a Magic Remote: every button is reachable with the arrows, the focus always shows, Back always goes back, and no hint or help names a keyboard key.
 - [ ] Buttons press and spring back, the tab highlight slides, screens slide in from the side they lead to, and any animation gives way at once to the next press.
 - [ ] Loading shows skeletons that fade into the content, an error shakes once and says what's wrong, and a deleted item leaves and comes back to its place with Undo.

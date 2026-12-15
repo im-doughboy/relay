@@ -16,6 +16,11 @@ Item {
     property bool fullscreen: false   // the window is full screen (set by Main)
     property string seekHint      // "+1 min 20 s" while seeking
     property int seekTotal: 0
+    // The TV's remote: Down from seeking moves onto the buttons under the bar,
+    // Left and Right along them, OK presses, Up or Back returns to seeking.
+    property bool controlsFocused: false
+    property bool backFocused: false     // the arrow at the top left (a TV has no X)
+    property int focusIndex: 1
     signal nextRequested()
     signal liveRequested()
     signal backRequested()
@@ -39,8 +44,59 @@ Item {
     anchors.fill: parent
     visible: Player.vodActive
 
+    // A long source name would push the play button off the middle.
+    function shortName(name) { name = name || "?"; return name.length > 16 ? name.slice(0, 15) + "…" : name }
     function show() { shown = true; hideTimer.restart() }
     function hide() { shown = false }
+    // The buttons the arrows can reach, left to right.
+    function controls() {
+        const list = [rewindButton, playButton, forwardButton]
+        for (let i = 0; i < buttonsRepeater.count; ++i) list.push(buttonsRepeater.itemAt(i))
+        // (not by `visible`: the whole bar is hidden, and fading in, when the arrows first come)
+        if (Settings.twoPictures) list.push(multiViewButton)
+        if (!Settings.tv) list.push(castButton, fullscreenButton)
+        return list.filter(b => b)
+    }
+    readonly property var focusedItem: controlsFocused ? controls()[Math.min(focusIndex, controls().length - 1)] : null
+    function focusControls() { focusIndex = 1; controlsFocused = true; backFocused = false; show() }
+    function focusBack() { backFocused = true; controlsFocused = false; show() }
+    function leaveControls() { controlsFocused = false; backFocused = false; show() }
+    // A key while the buttons have the focus; false when it isn't one for them.
+    function controlKey(key) {
+        if (backFocused) {
+            switch (key) {
+            case Qt.Key_Return:
+            case Qt.Key_Enter: root.backRequested(); break
+            case Qt.Key_Left:
+            case Qt.Key_Right:
+            case Qt.Key_Up: break
+            case Qt.Key_Down:
+            case Qt.Key_Escape:
+            case Qt.Key_Back:
+            case Qt.Key_Backspace: backFocused = false; break
+            default: return false
+            }
+            show()
+            return true
+        }
+        switch (key) {
+        case Qt.Key_Left: focusIndex = Math.max(0, Math.min(focusIndex, controls().length - 1) - 1); break
+        case Qt.Key_Right: focusIndex = Math.min(controls().length - 1, focusIndex + 1); break
+        case Qt.Key_Return:
+        case Qt.Key_Enter: {
+            const b = focusedItem
+            if (b) b.clicked(); break
+        }
+        case Qt.Key_Down: break
+        case Qt.Key_Up:
+        case Qt.Key_Escape:
+        case Qt.Key_Back:
+        case Qt.Key_Backspace: controlsFocused = false; break
+        default: return false
+        }
+        show()
+        return true
+    }
     function toggle() { shown ? hide() : show() }
     function seekTo(target) {
         if (!(dur > 0)) return
@@ -94,7 +150,8 @@ Item {
         trackMenu.popup(anchor, 0, -trackMenu.implicitHeight - 8)
     }
 
-    Timer { id: hideTimer; interval: 4000; onTriggered: if (!root.video.paused && !trackMenu.opened && !panelHover.hovered) root.shown = false }
+    Timer { id: hideTimer; interval: 4000; onTriggered: if (!root.video.paused && !trackMenu.opened && !panelHover.hovered && !root.controlsFocused && !root.backFocused) root.shown = false }
+    onShownChanged: if (!shown) { controlsFocused = false; backFocused = false }
     Timer { id: hintTimer; interval: 900; onTriggered: root.seekHint = "" }
     Timer { id: catchupSeek; interval: 700; onTriggered: Player.seekCatchup(root.pendingPos) }
     Connections {
@@ -105,7 +162,7 @@ Item {
     }
     Connections {
         target: Player
-        function onVodChanged() { if (Player.vodActive) root.show(); else root.pendingPos = -1 }
+        function onVodChanged() { root.controlsFocused = false; root.backFocused = false; if (Player.vodActive) root.show(); else root.pendingPos = -1 }
     }
 
     // Big pause / seek feedback in the middle.
@@ -127,11 +184,25 @@ Item {
     }
 
     // Stop and go back (same as Esc).
+    // A TV has no pointer to click an X: an arrow at the top left, which Up reaches.
+    BarButton {
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.margins: 24
+        visible: Settings.tv && Player.vodActive && panel.visible
+        opacity: panel.opacity
+        focused: root.backFocused
+        size: 48
+        icon: Icons.back
+        label: root.catchup ? qsTr("Back to live") : qsTr("Stop")
+        showLabel: false
+        onClicked: root.backRequested()
+    }
     CloseButton {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.margins: 24
-        visible: Player.vodActive && panel.visible
+        visible: !Settings.tv && Player.vodActive && panel.visible
         opacity: panel.opacity
         label: root.catchup ? qsTr("Back to live") : qsTr("Stop")
         onClicked: root.backRequested()
@@ -271,7 +342,9 @@ Item {
                 readonly property real centredX: (width - transport.implicitWidth) / 2
                 readonly property bool crowded: centredX < timeText.implicitWidth + 16
                                                 || centredX + transport.implicitWidth > width - buttonsRow.width - 16
+                // Short names when the long ones don't fit, or would crowd the play buttons off the middle.
                 readonly property bool shortNames: timeText.implicitWidth + 16 + transport.implicitWidth + 16 + buttonsRow.fullWidth > width
+                                                   || centredX + transport.implicitWidth > width - buttonsRow.fullWidth - 16
                 Text {
                     id: timeText
                     anchors.verticalCenter: parent.verticalCenter
@@ -286,12 +359,16 @@ Item {
                     x: controlsLine.crowded ? timeText.implicitWidth + 16 : controlsLine.centredX
                     spacing: 12
                     BarButton {
+                        id: rewindButton
+                        focused: root.focusedItem === rewindButton
                         anchors.verticalCenter: parent.verticalCenter
                         icon: Icons.rewind; iconFilled: true
                         label: qsTr("Back 10 seconds"); shortcut: "←"; showLabel: false
                         onClicked: { root.seekBy(-10); root.show() }
                     }
                     BarButton {
+                        id: playButton
+                        focused: root.focusedItem === playButton
                         anchors.verticalCenter: parent.verticalCenter
                         size: 52
                         accent: true
@@ -300,6 +377,8 @@ Item {
                         onClicked: { root.video.togglePause(); root.show() }
                     }
                     BarButton {
+                        id: forwardButton
+                        focused: root.focusedItem === forwardButton
                         anchors.verticalCenter: parent.verticalCenter
                         icon: Icons.forward; iconFilled: true
                         label: qsTr("Forward 10 seconds"); shortcut: "→"; showLabel: false
@@ -313,7 +392,7 @@ Item {
                     spacing: 8
                     // Width with the long names (the short ones are used when it doesn't fit).
                     readonly property real fullWidth: {
-                        let w = castButton.width + spacing + (multiViewButton.visible ? multiViewButton.width + spacing : 0)
+                        let w = (castButton.visible ? castButton.width + spacing : 0) + (multiViewButton.visible ? multiViewButton.width + spacing : 0)
                               + (fullscreenButton.visible ? fullscreenButton.width + spacing : 0)
                         for (let i = 0; i < buttonsRepeater.count; ++i) {
                             const b = buttonsRepeater.itemAt(i)
@@ -327,14 +406,19 @@ Item {
                             { label: qsTr("Audio"), short: qsTr("Audio"), type: "audio" },
                             { label: qsTr("Subtitles"), short: qsTr("Subs"), type: "sub" },
                             { label: qsTr("Picture & sound"), short: qsTr("Picture"), type: "options" },
-                        ].concat(Player.vod.sourceCount > 1 ? [{ label: qsTr("Source: %1").arg(Player.vod.sourceName || "?"), short: qsTr("Source"), type: "source" }] : []).concat(Player.vod.kind === "episode" ? [{ label: qsTr("Next ▸"), short: qsTr("Next ▸"), type: "next" }]
+                        ].concat(Player.vod.sourceCount > 1 ? [{ label: qsTr("Source: %1").arg(root.shortName(Player.vod.sourceName)), short: qsTr("Source"), type: "source" }] : []).concat(Player.vod.kind === "episode" ? [{ label: qsTr("Next ▸"), short: qsTr("Next ▸"), type: "next" }]
                                : root.catchup ? [{ label: qsTr("Live ⇥"), short: qsTr("Live ⇥"), type: "live" }] : [])
                         delegate: Rectangle {
+                            id: chip
+                            signal clicked()
+                            readonly property bool focused: root.focusedItem === chip
+                            border.width: focused ? 2 : 0
+                            border.color: Theme.accent
                             readonly property real longWidth: longText.implicitWidth + 28
                             height: 36
                             width: btnText.implicitWidth + (controlsLine.shortNames ? 20 : 28)
                             radius: 18
-                            color: btnMouse.containsMouse ? Theme.focus : "#40FFFFFF"
+                            color: btnMouse.containsMouse || chip.focused ? Theme.focus : "#40FFFFFF"
                             Text { id: longText; visible: false; text: modelData.label; font: btnText.font }
                             Text {
                                 id: btnText
@@ -343,22 +427,24 @@ Item {
                                 color: Theme.text
                                 font.pixelSize: Theme.fontSmall + 1
                             }
+                            onClicked: modelData.type === "next" ? root.nextRequested()
+                                     : modelData.type === "live" ? root.liveRequested()
+                                     : modelData.type === "options" ? root.optionsRequested()
+                                     : modelData.type === "source" ? root.sourceRequested()
+                                     : root.openTrackMenu(modelData.type, chip)
                             MouseArea {
                                 id: btnMouse
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 onPositionChanged: root.show()
-                                onClicked: modelData.type === "next" ? root.nextRequested()
-                                         : modelData.type === "live" ? root.liveRequested()
-                                         : modelData.type === "options" ? root.optionsRequested()
-                                         : modelData.type === "source" ? root.sourceRequested()
-                                         : root.openTrackMenu(modelData.type, parent)
+                                onClicked: chip.clicked()
                             }
                         }
                     }
                     // The same as on live TV: multi-view and cast.
                     BarButton {
                         id: multiViewButton
+                        focused: root.focusedItem === multiViewButton
                         visible: Settings.twoPictures
                         anchors.verticalCenter: parent.verticalCenter
                         icon: Icons.multiview
@@ -367,6 +453,8 @@ Item {
                     }
                     BarButton {
                         id: castButton
+                        focused: root.focusedItem === castButton
+                        visible: !Settings.tv   // as on live TV
                         anchors.verticalCenter: parent.verticalCenter
                         icon: Icons.cast
                         label: Cast.active ? qsTr("Casting · stop or move it") : qsTr("Cast to a TV or Chromecast")
@@ -377,6 +465,7 @@ Item {
                     // And full screen, as on live TV (a TV is always full screen).
                     BarButton {
                         id: fullscreenButton
+                        focused: root.focusedItem === fullscreenButton
                         visible: !Settings.tv
                         anchors.verticalCenter: parent.verticalCenter
                         icon: root.fullscreen ? Icons.exitFullscreen : Icons.fullscreen

@@ -32,10 +32,12 @@ Item {
     property bool onTvPlayer: false
     property var lastPreview: null
     property bool triedSoftware: false
+    // Full screen: the TV's one player is this clip's (Relay's own decoding has no sound).
+    property bool fullScreen: false
     function start(d, since) {   // `since`: when the title was selected (ms), for the log
         stop()
         if (!has(d)) return
-        onTvPlayer = Settings.tv && Previews.tvPlayerFree
+        onTvPlayer = Settings.tv && (fullScreen || Previews.tvPlayerFree)
         triedSoftware = false
         player.software = Settings.tv && !onTvPlayer
         info = d
@@ -108,7 +110,7 @@ Item {
         function onEnabledChanged() { if (!Previews.enabled && root.active && root.preview) { root.stop(); root.ended("", "") } }
         // Live TV wants the TV's player back: a preview on it ends.
         function onTvPlayerFreeChanged() {
-            if (!Previews.tvPlayerFree && root.active && root.onTvPlayer) { root.stop(); root.ended("", "") }
+            if (!Previews.tvPlayerFree && root.active && root.onTvPlayer && !root.fullScreen) { root.stop(); root.ended("", "") }
         }
     }
     // Nothing on screen yet: another provider's copy, or a little longer.

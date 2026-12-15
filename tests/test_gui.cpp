@@ -175,6 +175,92 @@ private slots:
         QTRY_VERIFY(!menu->property("opened").toBool());
     }
 
+    // The Movies & series player on a TV: Down from seeking reaches the buttons under
+    // the seek bar, the arrows move along them, OK presses, Up and Back return to seeking.
+    void movie_controls_by_remote()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString src = QStringLiteral(RELAY_SOURCE_DIR "/qml/");
+        QVERIFY(QDir().mkpath(dir.filePath(QStringLiteral("Relay/Core"))));
+        for (const char *f : {"Theme.qml", "Icons.qml", "KeyCap.qml", "BarButton.qml", "CloseButton.qml", "RelayMenu.qml",
+                              "RelayMenuItem.qml", "VodOsd.qml"})
+            QVERIFY(QFile::copy(src + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        auto write = [&](const QString &name, const char *text) {
+            QFile f(dir.filePath(name));
+            return f.open(QIODevice::WriteOnly) && f.write(text) > 0;
+        };
+        QVERIFY(write(QStringLiteral("Icon.qml"), "import QtQuick\nItem { property string path; property color color; property bool filled }\n"));
+        QVERIFY(write(QStringLiteral("qmldir"), "singleton Theme 1.0 Theme.qml\nsingleton Icons 1.0 Icons.qml\nIcon 1.0 Icon.qml\n"
+                      "KeyCap 1.0 KeyCap.qml\nBarButton 1.0 BarButton.qml\nCloseButton 1.0 CloseButton.qml\n"
+                      "RelayMenu 1.0 RelayMenu.qml\nRelayMenuItem 1.0 RelayMenuItem.qml\nVodOsd 1.0 VodOsd.qml\n"));
+        // Relay's own parts, as far as the player's controls look at them.
+        QVERIFY(write(QStringLiteral("Relay/Core/Player.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool vodActive: true\n"
+                      "  property var vod: ({ title: 'A film', subtitle: '', kind: 'movie', sourceCount: 1 })\n  function seekCatchup(p) {} }\n"));
+        QVERIFY(write(QStringLiteral("Relay/Core/Settings.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool tv: true; property bool twoPictures: false }\n"));
+        QVERIFY(write(QStringLiteral("Relay/Core/Cast.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool active: false }\n"));
+        QVERIFY(write(QStringLiteral("Relay/Core/Keymap.qml"), "pragma Singleton\nimport QtQuick\nQtObject { function label(a) { return a } }\n"));
+        QVERIFY(write(QStringLiteral("Relay/Core/qmldir"), "module Relay.Core\nsingleton Player 1.0 Player.qml\nsingleton Settings 1.0 Settings.qml\n"
+                      "singleton Cast 1.0 Cast.qml\nsingleton Keymap 1.0 Keymap.qml\n"));
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError")));
+        QQmlEngine engine;
+        engine.addImportPath(dir.path());
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { id: win; width: 1280; height: 720; visible: true\n"
+                  "  property real vodLength: 600; property alias osd: o; property int toggles; property int options; property int backs; property var seeks: []\n"
+                  "  QtObject { id: vid; property bool paused: false; property real position: 100; property bool buffering: false\n"
+                  "    signal playbackStarted(); signal playbackError()\n"
+                  "    function togglePause() { paused = !paused; win.toggles++ }\n"
+                  "    function seek(t, rel) { win.seeks = win.seeks.concat([rel ? t : -1]) }\n"
+                  "    function tracks(type) { return [] }\n    function setTrack(a, b) {} }\n"
+                  "  VodOsd { id: o; video: vid; onOptionsRequested: win.options++; onBackRequested: win.backs++ }\n"
+                  "  Item { focus: true; Keys.onPressed: (e) => { e.accepted = true\n"
+                  "    if (o.controlsFocused || o.backFocused) { if (!o.controlKey(e.key)) e.accepted = false }\n"
+                  "    else if (e.key === Qt.Key_Down) o.focusControls(); else if (e.key === Qt.Key_Up) o.focusBack(); else e.accepted = false } } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QObject *osd = w->property("osd").value<QObject *>();
+        auto key = [window](Qt::Key k) { QTest::keyClick(window, k); };
+        auto onButtons = [osd] { return osd->property("controlsFocused").toBool(); };
+        auto index = [osd] { return osd->property("focusIndex").toInt(); };
+
+        QVERIFY(QMetaObject::invokeMethod(osd, "show"));
+        QVERIFY(!onButtons());
+        key(Qt::Key_Down);                         // from seeking onto the buttons: play first
+        QVERIFY(onButtons());
+        QCOMPARE(index(), 1);
+        key(Qt::Key_Return);                       // OK presses
+        QCOMPARE(w->property("toggles").toInt(), 1);
+        key(Qt::Key_Left);
+        key(Qt::Key_Left);                         // no further than the first
+        QCOMPARE(index(), 0);
+        key(Qt::Key_Return);
+        QCOMPARE(w->property("seeks").toList().size(), 1);
+        for (int i = 0; i < 8; ++i) key(Qt::Key_Right);
+        QCOMPARE(index(), 5);                      // transport 3, Audio, Subtitles, Picture & sound: no Cast on a TV
+        key(Qt::Key_Return);
+        QCOMPARE(w->property("options").toInt(), 1);
+        key(Qt::Key_Up);                           // back to seeking, the bar stays
+        QVERIFY(!onButtons());
+        QVERIFY(osd->property("shown").toBool());
+        key(Qt::Key_Up);                           // the arrow at the top left
+        QVERIFY(osd->property("backFocused").toBool());
+        key(Qt::Key_Return);
+        QCOMPARE(w->property("backs").toInt(), 1);
+        key(Qt::Key_Down);                         // and back to seeking
+        QVERIFY(!osd->property("backFocused").toBool());
+        key(Qt::Key_Down);
+        key(Qt::Key_Escape);                       // Back returns, it doesn't leave the film
+        QVERIFY(!onButtons());
+        QVERIFY(osd->property("shown").toBool());
+    }
+
     // A controller's or the phone's Back reaches shortcuts, as a keyboard's
     // does, even when what has the keys takes every key (a notice closes).
     void remote_back_reaches_shortcuts()

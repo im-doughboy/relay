@@ -812,11 +812,13 @@ Window {
         // While a movie or episode plays.
         function vodKey(e) {
             const shift = e.modifiers & Qt.ShiftModifier
+            // The TV's remote: while the buttons under the seek bar have the focus, the arrows are theirs.
+            if (Settings.tv && (vodOsd.controlsFocused || vodOsd.backFocused) && vodOsd.controlKey(e.key)) { e.accepted = true; return }
             switch (e.key) {
             case Qt.Key_Left: vodOsd.seekBy(shift ? -60 : -10); break
             case Qt.Key_Right: vodOsd.seekBy(shift ? 60 : 10); break
-            case Qt.Key_Down: vodOsd.seekBy(-60); break
-            case Qt.Key_Up: vodOsd.seekBy(60); break
+            case Qt.Key_Down: if (Settings.tv) vodOsd.focusControls(); else vodOsd.seekBy(-60); break
+            case Qt.Key_Up: if (Settings.tv) vodOsd.focusBack(); else vodOsd.seekBy(60); break
             case Qt.Key_PageDown: vodOsd.seekBy(-600); break
             case Qt.Key_PageUp: vodOsd.seekBy(600); break
             case Qt.Key_AudioRewind: vodOsd.seekBy(-30); break

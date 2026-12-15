@@ -182,6 +182,8 @@ FocusScope {
     // ---- Background trailer, and the text stepping back while it plays ------------------
     TitleClip { id: bgClip; player: bgTrailer; onEnded: root.wake() }
     property bool bgMuted: true
+    // A TV's preview filling the screen has sound; it goes quiet again with the page.
+    readonly property bool bgSilent: bgMuted && !(Settings.tv && resting)
     property bool resting: false           // left alone: just the title over the trailer
     function wake() { resting = false; restTimer.restart() }
     function startBackgroundTrailer() {
@@ -200,6 +202,7 @@ FocusScope {
     TitleClip {
         id: fullClip
         player: trailerVideo
+        fullScreen: true
         previewAfterTrailer: Settings.tv
         onEnded: (problem, trailer) => {
             root.closeTrailer()
@@ -305,7 +308,7 @@ FocusScope {
             anchors.fill: parent
             timeshiftMb: 0
             pictureShape: "fill"      // cropped to the card, no black bars
-            muted: root.bgMuted
+            muted: root.bgSilent
             volume: 70
             software: Settings.tv
             opacity: playing && bgClip.active ? 1 : 0
@@ -339,7 +342,7 @@ FocusScope {
     Column {
         id: about
         x: root.side
-        y: Math.round(root.height * 0.08)
+        y: Math.max(Math.round(root.height * 0.08), Settings.tv ? 84 : 0)   // under a TV's back arrow
         width: Math.min(root.width * 0.44, 820)
         spacing: Math.round(root.font1 * 0.55)
 
@@ -455,7 +458,7 @@ FocusScope {
                 readonly property int rowHeight: Math.round((root.font1 - 1) * 2.5) + actionColumn.spacing
                 readonly property int shown: 4
                 readonly property int first: Math.max(0, Math.min(at - 2, count - shown))
-                property int at: 0                 // -1: the thumbs
+                property int at: 0                 // -1: the thumbs, -2: a TV's back arrow
                 property int thumbAt: 1
                 readonly property int count: root.actionList.length
                 readonly property bool thumbsShown: count > 0 && root.actionList[0].id === "play" && !root.failure
@@ -463,14 +466,18 @@ FocusScope {
                     // Resting (only the title over the trailer): a key brings the page back and does its job.
                     root.wake()
                     switch (e.key) {
-                    case Qt.Key_Up: at = Math.max(thumbsShown ? -1 : 0, at - 1); break
-                    case Qt.Key_Down: at = Math.min(count - 1, at + 1); break
+                    case Qt.Key_Up:
+                        if (Settings.tv && at === (thumbsShown ? -1 : 0)) at = -2
+                        else if (at !== -2) at = Math.max(thumbsShown ? -1 : 0, at - 1)
+                        break
+                    case Qt.Key_Down: at = at === -2 ? (thumbsShown ? -1 : 0) : Math.min(count - 1, at + 1); break
                     case Qt.Key_Left: if (at === -1) thumbAt = Math.max(0, thumbAt - 1); else return; break
                     case Qt.Key_Right: if (at === -1) thumbAt = Math.min(2, thumbAt + 1); else return; break
                     case Qt.Key_Return:
                     case Qt.Key_Enter:
                     case Qt.Key_Select:
-                        if (at === -1) root.setThumb(root.thumbChoices[thumbAt].value)
+                        if (at === -2) root.close()
+                        else if (at === -1) root.setThumb(root.thumbChoices[thumbAt].value)
                         else if (root.actionList[at]) root.run(root.actionList[at].id)
                         break
                     case Qt.Key_P: root.playMain(false); break
@@ -651,7 +658,7 @@ FocusScope {
         anchors.rightMargin: 12
         anchors.verticalCenter: backButton.verticalCenter
         visible: bgTrailer.playing && bgClip.active && !bgTrailer.software && !root.trailerOpen
-        icon: root.bgMuted ? Icons.muted : Icons.volume
+        icon: root.bgSilent ? Icons.muted : Icons.volume
         fontSize: Theme.fontBody
         onClicked: root.bgMuted = !root.bgMuted
     }
@@ -670,8 +677,22 @@ FocusScope {
         anchors.right: parent.right
         anchors.margins: 24
         z: 10
-        visible: !root.trailerOpen && !episodesPage.opened && !credits.opened
+        visible: !Settings.tv && !root.trailerOpen && !episodesPage.opened && !credits.opened
         label: qsTr("Back")
+        onClicked: root.close()
+    }
+    // A TV's: an arrow at the top left, which Up reaches, over the preview too.
+    BarButton {
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.margins: 24
+        z: 10
+        visible: Settings.tv && !root.trailerOpen && !episodesPage.opened && !credits.opened
+        focused: actions.at === -2
+        size: 48
+        icon: Icons.back
+        label: qsTr("Back")
+        showLabel: false
         onClicked: root.close()
     }
     Text {
@@ -941,10 +962,21 @@ FocusScope {
         anchors.fill: parent
         visible: root.trailerOpen
         z: 50
+        // A TV has no pointer to click an X: an arrow at the top left, which Up reaches.
+        property bool backFocused: false
+        onVisibleChanged: backFocused = false
         Keys.onEscapePressed: root.closeTrailer()
         Keys.onBackPressed: root.closeTrailer()
         Keys.onSpacePressed: trailerVideo.togglePause()
-        Keys.onPressed: (e) => { if (e.key === Qt.Key_Backspace || e.key === Qt.Key_MediaTogglePlayPause) { e.key === Qt.Key_Backspace ? root.closeTrailer() : trailerVideo.togglePause(); e.accepted = true } }
+        Keys.onPressed: (e) => {
+            if (Settings.tv && (e.key === Qt.Key_Up || e.key === Qt.Key_Down)) {
+                backFocused = e.key === Qt.Key_Up
+                e.accepted = true
+            } else if (backFocused && (e.key === Qt.Key_Return || e.key === Qt.Key_Enter)) {
+                e.accepted = true
+                root.closeTrailer()
+            } else if (e.key === Qt.Key_Backspace || e.key === Qt.Key_MediaTogglePlayPause) { e.key === Qt.Key_Backspace ? root.closeTrailer() : trailerVideo.togglePause(); e.accepted = true }
+        }
         Rectangle { anchors.fill: parent; color: "black" }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: trailerVideo.togglePause(); onWheel: (w) => w.accepted = true }
         MpvVideo {
@@ -954,8 +986,21 @@ FocusScope {
             volume: 90
         }
         BusyIndicator { anchors.centerIn: parent; running: root.trailerOpen && (fullClip.asking || trailerVideo.buffering) }
+        BarButton {
+            id: trailerBack
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.margins: 24
+            visible: Settings.tv
+            focused: trailerLayer.backFocused
+            size: 48
+            icon: Icons.back
+            label: fullClip.preview ? qsTr("Close the preview") : qsTr("Close the trailer")
+            showLabel: false
+            onClicked: root.closeTrailer()
+        }
         Text {
-            x: 32; y: 28
+            x: Settings.tv ? trailerBack.x + trailerBack.width + 16 : 32; y: 28 + (Settings.tv ? 8 : 0)
             text: (root.info.title || "") + "  ·  " + (fullClip.preview ? qsTr("Preview") : qsTr("Trailer"))
             color: "white"
             font.pixelSize: Theme.fontLarge
@@ -963,6 +1008,7 @@ FocusScope {
             style: Text.Raised; styleColor: "#80000000"
         }
         CloseButton {
+            visible: !Settings.tv
             anchors.top: parent.top
             anchors.right: parent.right
             anchors.margins: 24

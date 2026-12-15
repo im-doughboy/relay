@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import Relay.Core
 
 // A button for the mouse: icon, optional label, and the keyboard shortcut
 // that does the same thing (shown as a key, so the keys can be learned).
@@ -17,23 +18,26 @@ Rectangle {
     property bool showShortcut: true
     property bool active: false          // on (captions on, full screen…)
     property bool accent: false          // the main action of a group
+    property bool focused: false         // the remote's arrows are on it (a TV)
     property int size: 40
     signal clicked()
 
     readonly property bool hovered: mouse.containsMouse
+    // A TV's remote has no keys to learn: no key is shown there.
+    readonly property string keyText: Settings.tv ? "" : shortcut
     // How wide it would be with its label, and with its label and key (for
     // rows that drop the keys, then the labels, when the window is narrow).
     readonly property real labelledWidth: 20 + (icon.length > 0 ? icon_.width : 0)
                                           + (label.length > 0 ? (icon.length > 0 ? 8 : 0) + labelText.implicitWidth : 0)
-    readonly property real fullWidth: labelledWidth + (shortcut.length > 0 && label.length > 0 ? 8 + keyCap.implicitWidth : 0)
+    readonly property real fullWidth: labelledWidth + (keyText.length > 0 && label.length > 0 ? 8 + keyCap.implicitWidth : 0)
 
     implicitHeight: size
     implicitWidth: labelText.visible ? content.implicitWidth + 20 : size
     radius: size / 2
     color: accent ? (mouse.pressed ? Qt.darker(Theme.accent, 1.2) : (hovered ? Qt.lighter(Theme.accent, 1.08) : Theme.accent))
                   : mouse.pressed ? Theme.focus : (hovered ? "#2EFFFFFF" : (active ? "#1FF2A33A" : "transparent"))
-    border.width: !accent && (hovered || active) ? 1 : 0
-    border.color: active ? Theme.accent : "#33FFFFFF"
+    border.width: focused ? 2 : !accent && (hovered || active) ? 1 : 0
+    border.color: focused ? (accent ? Theme.text : Theme.accent) : active ? Theme.accent : "#33FFFFFF"
     Behavior on color { ColorAnimation { duration: Theme.animFast } }
     // Not available right now (e.g. forward while already live).
     opacity: enabled ? 1 : 0.35
@@ -65,7 +69,7 @@ Rectangle {
         KeyCap {
             id: keyCap
             anchors.verticalCenter: parent.verticalCenter
-            visible: root.showLabel && root.showShortcut && root.shortcut.length > 0 && root.label.length > 0
+            visible: root.showLabel && root.showShortcut && root.keyText.length > 0 && root.label.length > 0
             text: root.shortcut
             dark: root.accent
         }
@@ -107,8 +111,8 @@ Rectangle {
             }
             KeyCap {
                 anchors.verticalCenter: parent.verticalCenter
-                visible: root.shortcut.length > 0
-                text: root.shortcut
+                visible: root.keyText.length > 0
+                text: root.keyText
             }
         }
     }

@@ -3,6 +3,19 @@
 Each version's section here becomes the text of its release on GitHub, and Relay shows it
 under **What's new** when it offers the update. Write it for the people using Relay.
 
+## 1.0.0
+
+- **Fixed:** in the Movies & series player on the TV, the buttons under the seek bar (play,
+  back and forward, Audio, Subtitles, Picture & sound, Source, Next) couldn't be reached with the
+  remote. **Down** now moves onto them, **Left** and **Right** move along them, **OK** presses one,
+  and **Up** or **Back** returns to seeking. The bar stays up while you're on them, the Cast
+  button is gone there as on live TV, and button names no longer show keyboard keys. The X in the
+  corner is now an arrow at the top left that **Up** reaches (so **Up** no longer skips a minute
+  ahead), and a long source name no longer pushes the play button off the middle. A full-screen
+  preview or trailer has the same arrow, and so does a movie's or series' own page. On the TV, the preview on that page plays with
+  sound once it fills the screen.
+- **Fixed:** on the TV, **Watch a preview** played full screen without sound.
+
 ## 0.9.0
 
 - **Fixed:** on the TV, the QR codes (phone remote, channel editor and the rest) could be a blank
