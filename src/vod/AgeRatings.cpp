@@ -21,7 +21,7 @@ constexpr int kInline = 2000;       // a list this short is matched up at once
 constexpr int kListWorthIt = 300;   // fewer movies than this are asked one by one
 constexpr int kPages = 500;         // as far as TMDB's lists go
 constexpr int kHomeFirst = 60;      // of Recently added and of Top rated
-constexpr quint32 kFormat = 0x52617401;
+constexpr quint32 kFormat = 0x52617402;   // 2: ids matched up again (titles were misread)
 constexpr qint64 kListsKept = 7 * 24 * 3600;   // TMDB's lists, then asked for anew
 }
 

@@ -248,15 +248,44 @@ void TmdbClient::setKey(const QString &key)
 
 // ---- titles ---------------------------------------------------------------------------------
 
+// "EN", "4K-NF", "EXYU": what providers put before a name. Any other capitals
+// before ":" or "-" are the title's own ("TRON: Legacy").
+static bool providerTag(const QString &word)
+{
+    static const QSet<QString> tags{
+        QStringLiteral("4K"), QStringLiteral("UHD"), QStringLiteral("FHD"), QStringLiteral("VOD"), QStringLiteral("ENG"),
+        QStringLiteral("FRE"), QStringLiteral("GER"), QStringLiteral("ARA"), QStringLiteral("SPA"), QStringLiteral("ITA"),
+        QStringLiteral("POR"), QStringLiteral("LAT"), QStringLiteral("MUL"), QStringLiteral("SIN"), QStringLiteral("SOM"),
+        QStringLiteral("EAR"), QStringLiteral("EXYU"), QStringLiteral("WWE"), QStringLiteral("AMZ"), QStringLiteral("AMZN"),
+        QStringLiteral("DSNP"), QStringLiteral("NETFLIX")};
+    static const QRegularExpression joints(QStringLiteral("[-+]"));
+    const QStringList pieces = word.split(joints, Qt::SkipEmptyParts);
+    return std::all_of(pieces.begin(), pieces.end(), [](const QString &p) {
+        return tags.contains(p) || (p.size() == 2 && p[0].isLetter() && p[1].isLetter());
+    });
+}
+
 TmdbClient::Query TmdbClient::clean(const QString &titleIn, const QString &yearIn)
 {
     QString t = titleIn;
     // Provider prefixes: "EN - ", "|EN| ", "[EN] ", "VOD: ", "4K-NF: ".
     static const QRegularExpression prefix(QStringLiteral(
-        "^\\s*(?:\\[[^\\]]{1,12}\\]|\\|[^|]{1,12}\\||[A-Z0-9][A-Z0-9+-]{1,7}\\s*(?:-|:|\\|)\\s+)"));
+        "^\\s*(?:\\[[^\\]]{1,12}\\]|\\|[^|]{1,12}\\||([A-Z0-9][A-Z0-9+-]{1,7})\\s*(-|:|\\|)\\s+)"));
     for (int i = 0; i < 3; ++i) {
         const QRegularExpressionMatch m = prefix.match(t);
         if (!m.hasMatch()) break;
+        if (!m.captured(1).isEmpty() && m.captured(2) != QLatin1String("|")) {
+            if (!providerTag(m.captured(1))) break;
+            // "UP - 2009" is Up: nothing but its year follows. ("EN - 1917" of
+            // 2019 is 1917.)
+            static const QRegularExpression onlyYear(QStringLiteral(
+                "^\\s*((?:19|20)\\d{2})\\s*(?:[\\(\\[]\\s*((?:19|20)\\d{2})\\s*[\\)\\]])?\\s*$"));
+            const QRegularExpressionMatch rest = onlyYear.match(t.mid(m.capturedLength()));
+            if (rest.hasMatch()) {
+                const QString known = yearIn.isEmpty() ? rest.captured(2) : yearIn.left(4);
+                if (known.isEmpty() || known == rest.captured(1)) break;
+            }
+        }
         t = t.mid(m.capturedLength());
     }
     QString year = yearIn.left(4);

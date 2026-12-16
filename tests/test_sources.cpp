@@ -4676,6 +4676,16 @@ private slots:
         QCOMPARE(clean("EN - The Matrix (1999) [4K]").year, QStringLiteral("1999"));
         QCOMPARE(clean("|EN| Arrival 2016 FHD").title, QStringLiteral("Arrival"));
         QCOMPARE(clean("|EN| Arrival 2016 FHD").year, QStringLiteral("2016"));
+        // A title's own first word isn't a provider's tag: "CODA" was looked up
+        // as a film called "2021", and took that one's age rating.
+        QCOMPARE(clean("CODA - 2021", "2021").title, QStringLiteral("CODA"));
+        QCOMPARE(clean("CODA - 2021").year, QStringLiteral("2021"));
+        QCOMPARE(clean("UP - 2009").title, QStringLiteral("UP"));
+        QCOMPARE(clean("TRON: Legacy (2010)").title, QStringLiteral("TRON: Legacy"));
+        QCOMPARE(clean("EN - CODA - 2021").title, QStringLiteral("CODA"));
+        QCOMPARE(clean("4K-NF: Dune").title, QStringLiteral("Dune"));
+        QCOMPARE(clean("EN - 1917 - 2019").title, QStringLiteral("1917"));
+        QCOMPARE(clean("EXYU - Heat").title, QStringLiteral("Heat"));
         QCOMPARE(clean("[FR] Amélie MULTI HEVC").title, QStringLiteral("Amélie"));
         QCOMPARE(clean("4K-NF: Glass Onion").title, QStringLiteral("Glass Onion"));
         QCOMPARE(clean("The.Dark.Knight.2008.1080p.BluRay.x264").title, QStringLiteral("The Dark Knight"));
