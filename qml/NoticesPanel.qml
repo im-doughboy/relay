@@ -37,7 +37,7 @@ FocusScope {
                                text: qsTr("You chose Later"), action: qsTr("Update") })
             } else if (n.kind === "episodes")
                 out.push({ id: n.id, kind: n.kind, data: d, title: d.title,
-                           text: qsTr("%n new episode(s)", "", d.count), action: qsTr("Open") })
+                           text: d.count === 1 ? qsTr("1 new episode") : qsTr("%1 new episodes").arg(d.count), action: qsTr("Open") })
         }
         if (Notices.items.length) out.push({ id: "", kind: "clear", title: qsTr("Clear all"), text: "", action: "" })
         return out

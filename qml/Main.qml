@@ -13,6 +13,7 @@ Window {
     // A dialog over everything has the keyboard (the PIN, the backup offer).
     readonly property bool dialogOpen: pinDialog.opened || setupTour.opened || channelEditor.opened || backupOffer.opened || reportOffer.opened || stillWatching.opened
                                        || profilePicker.opened || profileEditor.opened || pictureChooser.opened || profileWatching.opened || profileContent.opened
+                                       || noticesPanel.opened
     // The first playlist is in: once its channels have loaded, offer a backup.
     property bool backupAfterSetup: false
     readonly property var setupScreen: setupLoader.item   // null until Settings has been made
