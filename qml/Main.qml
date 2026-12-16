@@ -54,6 +54,11 @@ Window {
     }
     // A kids profile's own colours (Kids experience).
     Binding { target: Theme; property: "kidsLook"; value: Profiles.kidsLook }
+    // A kids profile with channels only: the list, once someone is chosen.
+    function kidsStraight() {
+        if (kidsHome.straight && !profilePicker.opened && !profileEditor.opened && !win.showSetup && !win.dialogOpen)
+            kidsChannels()
+    }
     function kidsChannels() {
         kidsHome.away = true
         if (Player.hasChannel) Player.retry()
@@ -1017,7 +1022,7 @@ Window {
                 if (Player.pendingNumber.length) Player.cancelNumber()
                 else if (shortcuts.opened) shortcuts.opened = false
                 else if (infoBar.shown) infoBar.hide()
-                else if (Profiles.kidsLook) win.goHome()
+                else if (Profiles.kidsLook && !kidsHome.nothing) win.goHome()
                 // A TV is always full screen, and its remote has few buttons:
                 // Back opens Relay's menu (Guide, Movies, Settings, Leave Relay).
                 else if (Settings.tv) win.openMenu()
@@ -1416,10 +1421,14 @@ Window {
         id: kidsHome
         z: 8
         property bool away: false       // gone to the channels
-        visible: Profiles.kidsLook && !away && !Player.vodActive && !win.showSetup
+        // No movies or series to offer: no home, straight to the channels.
+        readonly property bool nothing: !Vod.available || (Vod.loaded && !Vod.loading && !Vod.movieCount && !Vod.seriesCount)
+        readonly property bool straight: Profiles.kidsLook && nothing
+        onStraightChanged: Qt.callLater(win.kidsStraight)
+        visible: Profiles.kidsLook && !nothing && !away && !Player.vodActive && !win.showSetup
         readonly property bool covering: visible && video.playing
         onCoveringChanged: if (covering) Qt.callLater(() => { if (kidsHome.covering) video.stop() })
-        onVisibleChanged: if (visible) Qt.callLater(win.restoreFocusAfterPin)
+        onVisibleChanged: if (visible) { Vod.ensureLoaded(); Qt.callLater(win.restoreFocusAfterPin) }
         onMoviesChosen: win.openVod(0, true)
         onSeriesChosen: win.openVod(1, true)
         onChannelsChosen: win.kidsChannels()
@@ -2014,7 +2023,9 @@ Window {
         Text {
             id: tvHints
             anchors.centerIn: parent
-            text: qsTr("OK  TV guide   ·   ←  channel list   ·   ∧ ∨  channels   ·   →  what's on   ·   Back  quick menu")
+            text: Profiles.kidsLook && !kidsHome.nothing
+                  ? qsTr("OK  TV guide   ·   ←  channel list   ·   ∧ ∨  channels   ·   →  what's on   ·   Back  home")
+                  : qsTr("OK  TV guide   ·   ←  channel list   ·   ∧ ∨  channels   ·   →  what's on   ·   Back  quick menu")
             color: Theme.text
             font.pixelSize: Theme.fontBody
         }
@@ -2196,7 +2207,7 @@ Window {
         z: 48
         onPinRequested: (mode, reason, ok, id) => { pinDialog.profileId = id; pinDialog.open(mode, reason, ok) }
         onEditRequested: (id) => profileEditor.open(id)
-        onFinished: win.restoreFocusAfterPin()
+        onFinished: { win.restoreFocusAfterPin(); Qt.callLater(win.kidsStraight) }
     }
     ProfileEditor {
         id: profileEditor
