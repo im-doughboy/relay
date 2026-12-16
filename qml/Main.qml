@@ -1424,8 +1424,7 @@ Window {
         property bool away: false       // gone to the channels
         // No movies or series to offer: no home, straight to the channels.
         // (Only known once the playlist is in: it isn't the moment Relay starts.)
-        readonly property bool nothing: Session.ready && (!Vod.available
-                                        || (Vod.loaded && !Vod.loading && !Vod.movieCount && !Vod.seriesCount))
+        readonly property bool nothing: Session.ready && (!Vod.available || Vod.none)
         readonly property bool straight: Profiles.kidsLook && nothing
         onStraightChanged: Qt.callLater(win.kidsStraight)
         visible: Profiles.kidsLook && !nothing && !away && !Player.vodActive && !win.showSetup

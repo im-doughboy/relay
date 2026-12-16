@@ -3335,6 +3335,15 @@ void VodService::clearExtraSources()
     m_mergeTimer->start();
 }
 
+bool VodService::none() const
+{
+    if (!m_loaded || m_loading || !m_movies.isEmpty() || !m_series.isEmpty()) return false;
+    for (const Extra &e : m_extras)
+        if (extraShown(e) && (!e.svc->m_loaded || !e.svc->m_ownMovies.isEmpty() || !e.svc->m_ownSeries.isEmpty()))
+            return false;
+    return true;
+}
+
 bool VodService::merge()
 {
     const quint64 gen = ++m_mergeGeneration;

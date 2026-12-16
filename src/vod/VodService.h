@@ -91,6 +91,7 @@ class VodService : public QObject
     Q_PROPERTY(bool loaded READ loaded NOTIFY stateChanged)
     Q_PROPERTY(QString status READ status NOTIFY stateChanged)
     Q_PROPERTY(QString error READ error NOTIFY stateChanged)
+    Q_PROPERTY(bool none READ none NOTIFY stateChanged)
     Q_PROPERTY(int movieCount READ movieCount NOTIFY stateChanged)
     Q_PROPERTY(int seriesCount READ seriesCount NOTIFY stateChanged)
     // 0 = Movies, 1 = Series
@@ -118,6 +119,8 @@ public:
     bool loaded() const { return m_loaded; }
     QString status() const { return m_status; }
     QString error() const { return m_error; }
+    // Everything that's shown is in, and there's not one movie or series.
+    bool none() const;
     int movieCount() const { return int(m_movies.size()); }
     int seriesCount() const { return int(m_series.size()); }
     int section() const { return m_section; }
