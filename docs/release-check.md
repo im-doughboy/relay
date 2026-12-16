@@ -69,3 +69,10 @@ ROADMAP.md), and what has been noticed on the way.
   turning a long list of titles or categories into script values (with memory being collected), not
   in the ratings lookups themselves. Not fixed: the same screens, walked again and left open for
   12 minutes while lookups went on, did not freeze.
+
+- **Each profile's own settings on the TV** (16 December): one profile set to Spanish sound, no
+  subtitles, next episode and previews off kept them, the others stayed as they were, and its film
+  page played no preview in 18 seconds. Not checked: a profile arriving from another Relay with its
+  settings (needs Relay open on a computer), and a restart followed by a switch.
+- Fixed on the way: **Who's watching?** could open with the first profiles off the screen, and an
+  adult profile with no age limit chosen read "Ticked categories only" though it showed everything.

@@ -25,14 +25,19 @@ FocusScope {
     readonly property bool main: first || profileId === "main"
     property int revision: 0           // Profiles changed: look again
     readonly property bool hasPin: (revision, !creating && Profiles.hasPin(profileId))
-    readonly property int limit: (revision, creating ? -1 : Profiles.limit(profileId))
+    // Never chosen means everything, but for a kids profile only the ticks.
+    function limitOf(id) {
+        const age = Profiles.limit(id)
+        return age < 0 && !Profiles.isKids(id) ? 0 : age
+    }
+    readonly property int limit: (revision, creating ? -1 : limitOf(profileId))
     function limitName(age) {
         return age < 0 ? qsTr("Ticked categories only") : age === 0 ? qsTr("All") : qsTr("%1+").arg(age)
     }
     // All, 7+, 13+, 16+, 18+ in turn. Showing more asks for the parental PIN.
     function nextLimit(id) {
         const ages = [7, 13, 16, 18, 0]
-        const was = Profiles.limit(id)
+        const was = limitOf(id)
         const to = ages[(ages.indexOf(was) + 1) % ages.length]
         // From no limit chosen (ticks only) any limit shows more.
         const looser = was < 0 || to === 0 || (was > 0 && to > was)
