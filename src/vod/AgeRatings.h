@@ -34,9 +34,13 @@ private:
     static QString key(int section, const QString &title, const QString &year);
     void next();
     void save();
+    void load() const;   // at the first use: nothing to read until there is a limit
+    void tellSoon();
     QString m_file;
     TmdbClient *m_tmdb;
-    QHash<QString, int> m_levels;    // -1: looked up, and it has none
+    mutable QHash<QString, int> m_levels;    // -1: looked up, and it has none
+    mutable bool m_loaded = false;
+    bool m_toldOnce = false;
     QStringList m_wanted;            // the last is looked up first
     QSet<QString> m_asked;
     int m_running = 0;

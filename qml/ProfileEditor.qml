@@ -34,7 +34,8 @@ FocusScope {
         const ages = [7, 13, 16, 18, 0]
         const was = Profiles.limit(id)
         const to = ages[(ages.indexOf(was) + 1) % ages.length]
-        const looser = was < 0 ? to !== 7 : to === 0 || (was > 0 && to > was)
+        // From no limit chosen (ticks only) any limit shows more.
+        const looser = was < 0 || to === 0 || (was > 0 && to > was)
         const apply = () => Profiles.setLimit(id, to)
         if (looser && Parental.hasPin && !Parental.unlocked)
             root.pinRequested("verify", qsTr("Enter the parental PIN to show more."), apply, id)
@@ -119,7 +120,12 @@ FocusScope {
             if (kids && !Profiles.pictureForKids(picture)) picture = Profiles.freePicture(true)
             break
         case "watching": root.watchingRequested(id); break
-        case "content": root.contentRequested(id); break
+        case "content":
+            // Ticking shows more, so it's the parent's to do.
+            if (Parental.hasPin && !Parental.unlocked)
+                root.pinRequested("verify", qsTr("Enter the parental PIN to choose what it shows."), () => root.contentRequested(id), id)
+            else root.contentRequested(id)
+            break
         case "limit": nextLimit(id); break
         case "pin":
             if (hasPin) root.pinRequested("profile", "", () => Profiles.setPin(id, ""), id)

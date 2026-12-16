@@ -33,14 +33,25 @@ AgeRatings::AgeRatings(const QString &dir, TmdbClient *tmdb, QObject *parent)
     : QObject(parent), m_file(dir + QStringLiteral("/ratings.json")), m_tmdb(tmdb)
 {
     QDir().mkpath(dir);
-    QFile f(m_file);
-    if (f.open(QIODevice::ReadOnly)) {
-        const QJsonObject o = QJsonDocument::fromJson(f.readAll()).object();
-        for (auto it = o.begin(); it != o.end(); ++it) m_levels.insert(it.key(), it.value().toInt(-1));
-    }
     m_told.setSingleShot(true);
-    m_told.setInterval(5000);
-    connect(&m_told, &QTimer::timeout, this, [this] { save(); emit changed(); });
+    connect(&m_told, &QTimer::timeout, this, [this] { m_toldOnce = true; save(); emit changed(); });
+}
+
+void AgeRatings::load() const
+{
+    if (m_loaded) return;
+    m_loaded = true;
+    QFile f(m_file);
+    if (!f.open(QIODevice::ReadOnly)) return;
+    const QJsonObject o = QJsonDocument::fromJson(f.readAll()).object();
+    for (auto it = o.begin(); it != o.end(); ++it) m_levels.insert(it.key(), it.value().toInt(-1));
+}
+
+// The first answers show soon; after that once a minute, so the lists aren't
+// redrawn under whoever is browsing while thousands are looked up.
+void AgeRatings::tellSoon()
+{
+    if (!m_told.isActive()) m_told.start(m_toldOnce ? 60000 : 5000);
 }
 
 AgeRatings::~AgeRatings()
@@ -55,6 +66,7 @@ QString AgeRatings::key(int section, const QString &title, const QString &year)
 
 int AgeRatings::of(int section, const QString &title, const QString &year) const
 {
+    load();
     return m_levels.value(key(section, title, year), -1);
 }
 
@@ -62,15 +74,17 @@ void AgeRatings::record(int section, const QString &title, const QString &year, 
 {
     const int age = level(certification);
     const QString k = key(section, title, year);
+    load();
     if (age < 0 || m_levels.value(k, -1) == age) return;
     m_levels.insert(k, age);
-    if (!m_told.isActive()) m_told.start();
+    tellSoon();
 }
 
 void AgeRatings::want(int section, const QString &title, const QString &year)
 {
     if (!m_tmdb || !m_tmdb->active()) return;
     const QString k = key(section, title, year);
+    load();
     if (m_levels.contains(k) || m_asked.contains(k)) return;
     m_asked.insert(k);
     m_wanted.append(k);
@@ -89,7 +103,7 @@ void AgeRatings::next()
         --m_running;
         if (answered) {
             m_levels.insert(k, level(certification));
-            if (!m_told.isActive()) m_told.start();
+            tellSoon();
         } else {
             m_asked.remove(k);   // asked again another time
         }

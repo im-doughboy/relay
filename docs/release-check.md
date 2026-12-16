@@ -19,3 +19,6 @@ ROADMAP.md), and what has been noticed on the way.
   Check them by eye on the computer. A profile added from another Relay at home should bring its
   settings (unit tested, not yet tried between two Relays). Settings → Watching not yet viewed on
   the TV.
+- Age limits: not yet tried on the TV, or with a real catalogue. Not tested: that the grid, search,
+  home rows and For you of a 7+ profile show nothing above it (only the rule itself is), and the
+  provider's rating fields (guessed names, read only when a title's page is opened).
