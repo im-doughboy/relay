@@ -22,7 +22,17 @@ Profiles::Profiles(QObject *parent) : QObject(parent)
     connect(this, &Profiles::currentChanged, this, &Profiles::pictureChanged);
     QSettings settings;
     ProfileSettings::copyFromMain(settings, ids());
+    giveLimits();
     givePictures();
+}
+
+// A kids profile from before age limits (or a restored backup of one) starts
+// where a new one does.
+void Profiles::giveLimits()
+{
+    QSettings s;
+    for (const QString &id : ids())
+        if (isKids(id) && !s.contains(key(id, "limit"))) s.setValue(key(id, "limit"), 7);
 }
 
 // A profile without a picture (from an older Relay, or a restored backup) gets
@@ -186,10 +196,10 @@ int Profiles::addElsewhere()
             setPicture(id, m.value(QStringLiteral("picture")).toString());
             QSettings s;
             ProfileSettings::fromJson(s, id, m.value(QStringLiteral("settings")).toJsonObject());
-            // Its age limit comes with it (a kids one that has none keeps only
-            // what's ticked here, rather than the new kids profile's 7+).
+            // Its age limit comes with it (a kids one that has none has the
+            // new kids profile's 7+).
             const int age = m.value(QStringLiteral("limit"), -1).toInt();
-            if (isKids(id) || age >= 0) setLimit(id, age);
+            if (age >= 0) setLimit(id, age);
             ++added;
         }
     }

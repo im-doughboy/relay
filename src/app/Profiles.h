@@ -113,6 +113,7 @@ signals:
 private:
     QString m_current;
     struct Heard { QString name; bool kids = false; bool main = false; QString picture; QJsonObject settings; int limit = -1; };
+    void giveLimits();
     void givePictures();
     QHash<QString, QVector<Heard>> m_heard;   // another Relay's id -> its profiles
     mutable QHash<QString, bool> m_kidsCache;

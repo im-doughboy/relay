@@ -2111,6 +2111,14 @@ private slots:
         profiles.setLimit(kid, 11);
         QCOMPARE(profiles.limit(kid), 0);
         profiles.switchTo(QStringLiteral("main"));
+        // A kids profile from before age limits starts at 7+; a chosen one stays.
+        QSettings().remove(QStringLiteral("profiles/%1/limit").arg(kid));
+        const QString older = profiles.add(QStringLiteral("Older"), true);
+        profiles.setLimit(older, 16);
+        Profiles again;
+        QCOMPARE(again.limit(kid), 7);
+        QCOMPARE(again.limit(older), 16);
+        QCOMPARE(again.limit(QStringLiteral("main")), -1);
         QSettings().remove(QStringLiteral("profiles"));
     }
 
