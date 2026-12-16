@@ -71,8 +71,13 @@ ROADMAP.md), and what has been noticed on the way.
   12 minutes while lookups went on, did not freeze.
 
 - **Each profile's own settings on the TV** (16 December): one profile set to Spanish sound, no
-  subtitles, next episode and previews off kept them, the others stayed as they were, and its film
-  page played no preview in 18 seconds. Not checked: a profile arriving from another Relay with its
-  settings (needs Relay open on a computer), and a restart followed by a switch.
+  subtitles, next episode and previews off stored them, and the others stayed as they were. Its film
+  page played no preview in 18 seconds, but the same page wasn't tried with previews on, so that
+  shows nothing yet. Not checked: that each setting takes effect in playback, and a profile arriving
+  from another Relay with its settings (needs Relay open on a computer).
 - Fixed on the way: **Who's watching?** could open with the first profiles off the screen, and an
   adult profile with no age limit chosen read "Ticked categories only" though it showed everything.
+
+- **A black screen after switching profiles** (16 December, TV): from Who's watching?, choosing an
+  adult profile while a kids profile was on left nothing on screen until OK opened the guide. Not
+  fixed.
