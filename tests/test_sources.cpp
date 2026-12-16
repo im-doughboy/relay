@@ -1970,6 +1970,28 @@ private slots:
         QSettings().remove(QStringLiteral("profiles"));
     }
 
+    // Kids experience: a kids profile's own switch, on from the start.
+    void kids_experience_switch()
+    {
+        QSettings().remove(QStringLiteral("profiles"));
+        Profiles profiles;
+        const QString kid = profiles.add(QStringLiteral("Mo"), true);
+        const QString grown = profiles.add(QStringLiteral("Sam"), false);
+        QVERIFY(profiles.experience(kid));
+        QVERIFY(!profiles.experience(grown));
+        QVERIFY(!profiles.experience(QStringLiteral("main")));
+        QSignalSpy look(&profiles, &Profiles::lookChanged);
+        profiles.setExperience(grown, true);      // only a kids profile's
+        QVERIFY(!profiles.experience(grown));
+        profiles.switchTo(kid);
+        QVERIFY(profiles.kidsLook());
+        profiles.setExperience(kid, false);
+        QVERIFY(!profiles.kidsLook());
+        QCOMPARE(look.count(), 2);
+        QCOMPARE(profiles.limit(kid), 7);         // the limit is its own
+        QSettings().remove(QStringLiteral("profiles"));
+    }
+
     // The villains are never offered or given to a kids profile.
     void kids_profiles_have_no_villains()
     {

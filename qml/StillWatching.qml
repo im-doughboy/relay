@@ -118,6 +118,7 @@ FocusScope {
             }
             ActionButton {
                 id: nextSettingButton
+                visible: !Profiles.kidsLook
                 width: parent.width
                 text: qsTr("What happens next, and the TV's permission…")
                 KeyNavigation.up: doneButton

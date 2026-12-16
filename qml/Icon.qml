@@ -8,7 +8,8 @@ Item {
     property string path
     property color color: Theme.text
     property bool filled: false
-    property real strokeWidth: 2
+    property real strokeWidth: Theme.iconStroke
+    readonly property bool soft: Theme.kidsLook && !filled && !solid && Icons.fillable.indexOf(path) >= 0
     // Filled and outlined both (a cut-out around another icon drawn over it).
     property bool solid: false
     implicitWidth: 20
@@ -19,7 +20,7 @@ Item {
         width: 24
         height: 24
         anchors.centerIn: parent
-        scale: Math.min(root.width, root.height) / 24
+        scale: Math.min(root.width, root.height) / 24 * Theme.iconScale
         // Drawn into a larger texture with multisampling, then scaled: smooth
         // edges on every Qt 6 version and graphics driver. Not on a TV: its
         // graphics have no multisampling, and an offscreen texture per icon
@@ -35,7 +36,8 @@ Item {
         ShapePath {
             strokeColor: root.filled && !root.solid ? "transparent" : root.color
             strokeWidth: root.strokeWidth
-            fillColor: root.filled || root.solid ? root.color : "transparent"
+            fillColor: root.filled || root.solid ? root.color
+                       : root.soft ? Qt.alpha(root.color, 0.35) : "transparent"
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
             PathSvg { path: root.path }

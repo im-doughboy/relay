@@ -4,29 +4,42 @@ import QtQuick
 // Relay's visual identity: near-black surfaces, high-contrast type sized for
 // viewing from the couch, and a single warm amber accent for focus.
 QtObject {
+    // Kids experience: Main turns it on for a kids profile that has it. The
+    // same names with brighter colours, rounder corners and bigger things.
+    property bool kidsLook: false
+
     // Surfaces
-    readonly property color background: "#0A0C10"
-    readonly property color panel: "#EB10141B"        // translucent over video
-    readonly property color panelSolid: "#12161E"
-    readonly property color raised: "#1B212C"
-    readonly property color focus: "#262E3C"
-    readonly property color border: "#252C38"
-    readonly property color track: "#3A4352"       // unfilled part of progress bars
+    readonly property color background: kidsLook ? "#1C1454" : "#0A0C10"
+    readonly property color panel: kidsLook ? "#EB261C66" : "#EB10141B"        // translucent over video
+    readonly property color panelSolid: kidsLook ? "#261C6A" : "#12161E"
+    readonly property color raised: kidsLook ? "#352A8C" : "#1B212C"
+    readonly property color focus: kidsLook ? "#4838B4" : "#262E3C"
+    readonly property color border: kidsLook ? "#5345C0" : "#252C38"
+    readonly property color track: kidsLook ? "#6B5ECF" : "#3A4352"       // unfilled part of progress bars
 
     // Text
-    readonly property color text: "#F3F5F8"
-    readonly property color textSecondary: "#A3ACBB"
-    readonly property color textMuted: "#6C7686"
+    readonly property color text: kidsLook ? "#FFFFFF" : "#F3F5F8"
+    readonly property color textSecondary: kidsLook ? "#DAD5FF" : "#A3ACBB"
+    readonly property color textMuted: kidsLook ? "#A79EE6" : "#6C7686"
 
     // Accent
-    readonly property color accent: "#F2A33A"
-    readonly property color accentText: "#1E1404"
-    readonly property color accentSoft: "#33F2A33A"
-    readonly property color danger: "#FF7A6B"
+    readonly property color accent: kidsLook ? "#FFD23F" : "#F2A33A"
+    readonly property color accentText: kidsLook ? "#2A1C00" : "#1E1404"
+    readonly property color accentSoft: kidsLook ? "#33FFD23F" : "#33F2A33A"
+    readonly property color danger: kidsLook ? "#FF8FA3" : "#FF7A6B"
 
     // The TV remote's colour buttons
     readonly property color remoteBlue: "#2F7BE8"
     readonly property color remoteYellow: "#F2C230"
+
+    // The kids home's three tiles.
+    readonly property color tileMovies: "#E8487C"
+    readonly property color tileSeries: "#138F7A"
+    readonly property color tileChannels: "#2374C9"
+    // How much bigger posters and icons are, and the icons' line.
+    readonly property real cardScale: kidsLook ? 1.15 : 1
+    readonly property real iconScale: kidsLook ? 1.15 : 1
+    readonly property real iconStroke: kidsLook ? 2.8 : 2
 
     // Profiles: the kids tag, and the pictures' sizes (rounded squares).
     readonly property color kids: "#3FA7F2"
@@ -43,7 +56,7 @@ QtObject {
     readonly property int fontTitle: 28
     readonly property int fontDisplay: 44
 
-    readonly property int radius: 8
+    readonly property int radius: kidsLook ? 16 : 8
     readonly property int rowHeight: 56
     readonly property int animFast: 140
     readonly property int animNormal: 220

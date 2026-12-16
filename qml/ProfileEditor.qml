@@ -45,6 +45,8 @@ FocusScope {
         const out = [{ id: "picture", label: qsTr("Change picture") },
                      { id: "name", label: qsTr("Name"), value: name }]
         if (creating && !first) out.push({ id: "kids", label: qsTr("Kids profile"), value: kids ? qsTr("On") : qsTr("Off") })
+        if (!creating && kids) out.push({ id: "experience", label: qsTr("Kids experience"),
+                                         value: (revision, Profiles.experience(profileId)) ? qsTr("On") : qsTr("Off") })
         if (!creating) out.push({ id: "watching", label: qsTr("Sound, subtitles and autoplay") })
         if (!creating) out.push({ id: "limit", label: qsTr("Age limit"), value: limitName(limit) })
         if (!creating && (kids || limit > 0)) out.push({ id: "content", label: qsTr("What it shows") })
@@ -119,6 +121,15 @@ FocusScope {
             note = ""
             if (kids && !Profiles.pictureForKids(picture)) picture = Profiles.freePicture(true)
             break
+        case "experience": {
+            const on = !Profiles.experience(id)
+            const apply = () => Profiles.setExperience(id, on)
+            // Turning it off brings Settings back: the parent's to do.
+            if (!on && Parental.hasPin && !Parental.unlocked)
+                root.pinRequested("verify", qsTr("Enter the parental PIN to turn Kids experience off."), apply, id)
+            else apply()
+            break
+        }
         case "watching": root.watchingRequested(id); break
         case "content":
             // Ticking shows more, so it's the parent's to do.

@@ -41,7 +41,7 @@ FocusScope {
 
     readonly property real side: Math.round(Math.max(24, Math.min(64, width * 0.035)))
     readonly property real viewH: height - topInset
-    readonly property int cardH: Math.round(Math.max(170, Math.min(430, viewH * 0.42)))
+    readonly property int cardH: Math.round(Math.max(170, Math.min(430, viewH * 0.42)) * Theme.cardScale)
     readonly property int cardW: Math.round(cardH * 2 / 3)
     readonly property int wideW: Math.round(cardH * 16 / 9)
     readonly property int heroH: Math.round(Math.max(230, Math.min(760, viewH * 0.72)))

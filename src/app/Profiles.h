@@ -29,6 +29,9 @@ class Profiles : public QObject
     Q_PROPERTY(QString current READ current NOTIFY currentChanged)
     Q_PROPERTY(QString currentName READ currentName NOTIFY currentChanged)
     Q_PROPERTY(bool kids READ kids NOTIFY currentChanged)
+    // The one watching is a kids profile with Kids experience on: its colours,
+    // the kids home, no Settings.
+    Q_PROPERTY(bool kidsLook READ kidsLook NOTIFY lookChanged)
     // Ask "Who's watching?" when Relay starts: more than one profile.
     Q_PROPERTY(bool ask READ ask NOTIFY listChanged)
     // Profiles on the other Relays at home that this one hasn't got:
@@ -45,6 +48,10 @@ public:
     QString currentName() const { return name(m_current); }
     bool kids() const { return isKids(m_current); }
     bool ask() const { return ids().size() > 1; }
+    bool kidsLook() const { return experience(m_current); }
+    // Kids experience: a switch of its own on a kids profile, on from the start.
+    Q_INVOKABLE bool experience(const QString &id) const;
+    Q_INVOKABLE void setExperience(const QString &id, bool on);
     QString currentPicture() const { return picture(m_current); }
     QVariantList families() const;
     QVariantList pictures() const;
@@ -107,6 +114,7 @@ signals:
     void listChanged();
     void pictureChanged();
     void currentChanged();
+    void lookChanged();
     void allowedChanged();
     void elsewhereChanged();
 

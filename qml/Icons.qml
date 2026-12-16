@@ -49,5 +49,8 @@ QtObject {
     readonly property string options: "M3 5h18v12H3z M8 21h8 M12 17v4"
     readonly property string cast: "M3 8V6h18v12h-6 M3 18h.01 M3 14a4 4 0 0 1 4 4 M3 10.5a7.5 7.5 0 0 1 7.5 7.5"
     readonly property string tv: "M3 6h18v11H3z M8 21h8 M12 17v4"
+    // Closed shapes, which the kids look fills softly under their line.
+    readonly property var fillable: [heart, info, movies, guide, recordings, search, multiview, captions, help, tv,
+                                     lock, bell, options, pip, now, thumbUp, thumbDown, edit]
     readonly property string keyboard: "M3 6h18v12H3z M7 10h0.01 M11 10h0.01 M15 10h0.01 M17 14H7"
 }

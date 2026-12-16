@@ -47,7 +47,18 @@ Window {
     function toggleFullscreen() {
         win.visibility = win.visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen
     }
-    function returnFocus() { if (!showSetup && !win.dialogOpen) keyHandler.forceActiveFocus() }
+    function returnFocus() {
+        if (showSetup || win.dialogOpen) return
+        if (kidsHome.visible) kidsHome.forceActiveFocus()
+        else keyHandler.forceActiveFocus()
+    }
+    // A kids profile's own colours (Kids experience).
+    Binding { target: Theme; property: "kidsLook"; value: Profiles.kidsLook }
+    function kidsChannels() {
+        kidsHome.away = true
+        if (Player.hasChannel) Player.retry()
+        channelPanel.open()
+    }
 
     // ---- Parental PIN ----
     function requestPin(reason, onOk, onCancel) {
@@ -69,9 +80,11 @@ Window {
         else if (search.opened) search.forceActiveFocus()
         else if (playerOptions.opened) playerOptions.forceActiveFocus()
         else if (quickMenu.opened) quickMenu.forceActiveFocus()
+        else if (kidsHome.visible) kidsHome.forceActiveFocus()
         else keyHandler.forceActiveFocus()
     }
     function openSetupGuarded() {
+        if (Profiles.kidsLook) return      // there are no Settings here
         // A kids profile doesn't change settings (nor leave) without the parental PIN.
         if (Parental.hasPin && (Parental.lockSettings || Profiles.kids) && !Parental.unlocked)
             requestPin(qsTr("Settings are locked"), () => win.openSetup())
@@ -683,7 +696,7 @@ Window {
         }
         function onLastErrorChanged() {
             if (!Session.lastError) return
-            if (!Session.ready) win.showSetup = true          // saved playlist failed at startup
+            if (!Session.ready && !Profiles.kidsLook) win.showSetup = true   // saved playlist failed at startup
             else if (!win.showSetup) toast.show(Session.lastError, true)
         }
     }
@@ -1003,6 +1016,7 @@ Window {
                 if (Player.pendingNumber.length) Player.cancelNumber()
                 else if (shortcuts.opened) shortcuts.opened = false
                 else if (infoBar.shown) infoBar.hide()
+                else if (Profiles.kidsLook) win.goHome()
                 // A TV is always full screen, and its remote has few buttons:
                 // Back opens Relay's menu (Guide, Movies, Settings, Leave Relay).
                 else if (Settings.tv) win.openMenu()
@@ -1396,6 +1410,27 @@ Window {
     function refreshCaptions() { captionsOn = video.tracks("sub").some(t => t.selected) }
     Timer { interval: 1500; repeat: true; running: controlBar.shown; triggeredOnStart: true; onTriggered: win.refreshCaptions() }
 
+    // A kids profile's home: under Movies & series, the channel list and the rest.
+    KidsHome {
+        id: kidsHome
+        z: 8
+        property bool away: false       // gone to the channels
+        visible: Profiles.kidsLook && !away && !Player.vodActive && !win.showSetup
+        readonly property bool covering: visible && video.playing
+        onCoveringChanged: if (covering) Qt.callLater(() => { if (kidsHome.covering) video.stop() })
+        onVisibleChanged: if (visible) Qt.callLater(win.restoreFocusAfterPin)
+        onMoviesChosen: win.openVod(0)
+        onSeriesChosen: win.openVod(1)
+        onChannelsChosen: win.kidsChannels()
+        onProfileClicked: profilePicker.open(true)
+    }
+
+    // Anywhere a channel is chosen from: the kids home is out of the way after it.
+    Connections { target: channelPanel; function onOpenedChanged() { if (channelPanel.opened) kidsHome.away = true } }
+    Connections { target: guide; function onOpenedChanged() { if (guide.opened) kidsHome.away = true } }
+    Connections { target: search; function onOpenedChanged() { if (search.opened) kidsHome.away = true } }
+    Connections { target: multiView; function onOpenedChanged() { if (multiView.opened) kidsHome.away = true } }
+
     Guide {
         id: guide
         anchors.fill: parent
@@ -1454,7 +1489,7 @@ Window {
     }
     // Leave Settings and anything open over the picture (not a PIN prompt), then go.
     function jumpTo(name) {
-        if (win.dialogOpen) return
+        if (win.dialogOpen || (name === "settings" && Profiles.kidsLook)) return
         if (win.showSetup) {
             if (!setupScreen.canClose) return       // no playlist yet: nowhere to go
             win.showSetup = false
@@ -1507,6 +1542,7 @@ Window {
         // A movie on the TV keeps playing there: Home is its casting screen.
         if (Player.vodActive && !win.vodOnTv) { saveVodProgress(); Player.stopVod() }
         vodBrowser.close()
+        kidsHome.away = false
         returnFocus()
     }
     // Menu: what right-click offers there.
@@ -1589,7 +1625,7 @@ Window {
                         choices: [0, 15, 30, 45, 60, 90, 120].map(m => ({ label: m ? qsTr("%1 min").arg(m) : qsTr("Off"), value: m, current: m === chosen })) })
         }
         list.push({ id: "profile", group: relay, name: qsTr("Profiles"), icon: "", state: Profiles.currentName, picture: Profiles.currentPicture },
-                  { id: "settings", group: relay, name: qsTr("Settings"), icon: Icons.settings },
+                  ...(Profiles.kidsLook ? [] : [{ id: "settings", group: relay, name: qsTr("Settings"), icon: Icons.settings }]),
                   { id: "help", group: relay, name: qsTr("Remote help"), icon: Icons.help },
                   { id: "leave", group: relay, name: qsTr("Leave Relay"), icon: Icons.power, danger: true })
         return list
@@ -1662,7 +1698,7 @@ Window {
         onClosed: Qt.callLater(win.focusAfterMenu)
         RelayMenuItem { text: qsTr("Movies & series"); onTriggered: win.openVod(0) }
         RelayMenuItem { text: qsTr("Recordings"); onTriggered: win.openRecordings(0) }
-        RelayMenuItem { text: qsTr("Settings"); onTriggered: win.openSetupGuarded() }
+        RelayMenuItem { text: qsTr("Settings"); visible: !Profiles.kidsLook; height: visible ? implicitHeight : 0; onTriggered: win.openSetupGuarded() }
         MenuSeparator { contentItem: Rectangle { implicitHeight: 1; color: Theme.border } }
         RelayMenuItem { text: qsTr("Channel info"); onTriggered: infoBar.toggle() }
         RelayMenuItem { text: qsTr("Channel list"); onTriggered: channelPanel.open() }
@@ -2190,6 +2226,7 @@ Window {
     Connections {
         target: Profiles
         function onCurrentChanged() {
+            kidsHome.away = false
             if (!Profiles.kids) return
             guide.close(); channelPanel.close(); search.close(); vodBrowser.close(); recordings.close()
             win.showSetup = false

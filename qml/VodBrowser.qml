@@ -17,7 +17,7 @@ FocusScope {
     signal recordingsRequested()
     signal pinRequested(string reason, var onOk)
 
-    readonly property int columns: Math.max(3, Math.floor(grid.width / 190))
+    readonly property int columns: Math.max(3, Math.floor(grid.width / (190 * Theme.cardScale)))
     // The browse home (rows and a spotlight) or a category's full grid.
     property bool browsing: true
     // The For you page (movies and series together, live TV on now): where Movies & series opens.

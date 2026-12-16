@@ -222,6 +222,19 @@ bool Profiles::isKids(const QString &id) const
     m_kidsCache.insert(id, kids);
     return kids;
 }
+bool Profiles::experience(const QString &id) const
+{
+    return isKids(id) && QSettings().value(key(id, "experience"), true).toBool();
+}
+
+void Profiles::setExperience(const QString &id, bool on)
+{
+    if (!ids().contains(id) || !isKids(id) || on == experience(id)) return;
+    QSettings().setValue(key(id, "experience"), on);
+    emit listChanged();
+    if (id == m_current) emit lookChanged();
+}
+
 bool Profiles::hasPin(const QString &id) const { return QSettings().contains(key(id, "pin")); }
 
 QString Profiles::add(const QString &nameIn, bool kids)
@@ -308,6 +321,7 @@ void Profiles::switchTo(const QString &id)
     m_current = id;
     QSettings().setValue(QStringLiteral("profiles/last"), id);
     qInfo().noquote() << "Profiles: switched" << (isKids(id) ? "to a kids profile" : "");
+    emit lookChanged();   // first: the screens are dressed before they're shown
     emit currentChanged();
 }
 

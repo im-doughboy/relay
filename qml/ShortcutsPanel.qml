@@ -69,7 +69,7 @@ FocusScope {
             [Keymap.label("pip"), qsTr("Picture-in-picture")],
             [Keymap.label("swap") + "  Shift+W", qsTr("Swap · move picture-in-picture")],
             [Keymap.label("playlist"), qsTr("Switch playlist")],
-            [Keymap.label("settings"), qsTr("Settings (also: change these keys)")],
+            ...(Profiles.kidsLook ? [] : [[Keymap.label("settings"), qsTr("Settings (also: change these keys)")]]),
             [Keymap.label("help") + "  ?", qsTr("This list")],
             ["Esc", qsTr("Close · go back")],
         ]},

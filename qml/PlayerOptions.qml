@@ -120,8 +120,8 @@ FocusScope {
                         { id: "subfile", label: qsTr("Subtitle file"), value: qsTr("Open an .srt file…") })
         if (movie)
             list.push({ id: "speed", label: qsTr("Speed"), value: video.speed === 1 ? qsTr("Normal") : video.speed + "×" })
-        list.push({ id: "moresound", label: qsTr("Sound and subtitle settings"), value: qsTr("Open Settings…") })
-        if (movie) list.push({ id: "moreskip", label: qsTr("Skip intro and credits settings"), value: qsTr("Open Settings…") })
+        if (!Profiles.kidsLook) list.push({ id: "moresound", label: qsTr("Sound and subtitle settings"), value: qsTr("Open Settings…") })
+        if (movie && !Profiles.kidsLook) list.push({ id: "moreskip", label: qsTr("Skip intro and credits settings"), value: qsTr("Open Settings…") })
         list.push({ id: "sleep", label: qsTr("Sleep timer"),
                     value: sleepMinutesLeft > 0 ? qsTr("Stops in %1 min").arg(sleepMinutesLeft) : qsTr("Off") })
         return list
