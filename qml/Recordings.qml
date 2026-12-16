@@ -11,6 +11,7 @@ FocusScope {
     property int section: 0              // 0 recorded, 1 scheduled, 2 series, 3 reminders
     property string confirmId: ""        // Delete pressed once on this item
     signal profileRequested()
+    signal noticesRequested()
     signal closed()
     signal message(string text)
     signal playRequested(var descriptor)
@@ -135,6 +136,7 @@ FocusScope {
             }
             onBackPressed: root.close()
             onProfileRequested: root.profileRequested()
+            onNoticesRequested: root.noticesRequested()
         }
         CloseButton {
             id: closeButton

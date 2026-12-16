@@ -10,6 +10,7 @@ FocusScope {
     property bool opened: false
     readonly property bool trailerOpen: details.trailerOpen
     signal profileRequested()
+    signal noticesRequested()
     signal closed()
     signal message(string text)
     signal playRequested(var descriptor)
@@ -223,6 +224,7 @@ FocusScope {
             }
             onBackPressed: root.close()
             onProfileRequested: root.profileRequested()
+            onNoticesRequested: root.noticesRequested()
         }
 
         CloseButton {

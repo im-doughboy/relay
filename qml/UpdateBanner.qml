@@ -139,7 +139,12 @@ Rectangle {
             ActionButton {
                 id: laterButton
                 text: qsTr("Later")
-                onClicked: { Updates.later(); root.shownError = false }
+                onClicked: {
+                    // The bell keeps it (a kids profile has no Settings to update from).
+                    if (!Profiles.kids) Notices.putOffUpdate(Updates.latestVersion)
+                    Updates.later()
+                    root.shownError = false
+                }
             }
         }
     }

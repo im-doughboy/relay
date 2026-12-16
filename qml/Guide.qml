@@ -17,6 +17,7 @@ FocusScope {
     signal message(string text)
     signal searchRequested()
     signal profileRequested()
+    signal noticesRequested()
 
     // Where Main.qml places the live video while the guide is open.
     readonly property rect previewRect: Qt.rect(preview.x, preview.y, preview.width, preview.height)
@@ -394,6 +395,19 @@ FocusScope {
                         icon: Icons.now; label: qsTr("Now"); shortcut: "Home"; onClicked: guide.jumpToNow() }
             BarButton { id: searchButton; visible: !Settings.tv; showShortcut: header.squeeze === 0; showLabel: header.squeeze < 2
                         icon: Icons.search; label: qsTr("Search"); shortcut: "/"; onClicked: guide.searchRequested() }
+            Bell {
+                id: bellButton
+                width: 40
+                onClicked: guide.noticesRequested()
+                Keys.onPressed: (e) => {
+                    if (e.key === Qt.Key_Down || e.key === Qt.Key_Back || e.key === Qt.Key_Escape || e.key === Qt.Key_Backspace) {
+                        guide.groupFocused = true
+                        groupChip.forceActiveFocus()
+                    } else if (e.key === Qt.Key_Right) profileButton.forceActiveFocus()
+                    else if (e.key !== Qt.Key_Up && e.key !== Qt.Key_Left) return
+                    e.accepted = true
+                }
+            }
             ProfileButton {
                 id: profileButton
                 width: 40
@@ -402,7 +416,8 @@ FocusScope {
                     if (e.key === Qt.Key_Down || e.key === Qt.Key_Back || e.key === Qt.Key_Escape || e.key === Qt.Key_Backspace) {
                         guide.groupFocused = true
                         groupChip.forceActiveFocus()
-                    } else if (e.key !== Qt.Key_Up && e.key !== Qt.Key_Left && e.key !== Qt.Key_Right) return
+                    } else if (e.key === Qt.Key_Left) bellButton.forceActiveFocus()
+                    else if (e.key !== Qt.Key_Up && e.key !== Qt.Key_Right) return
                     e.accepted = true
                 }
             }

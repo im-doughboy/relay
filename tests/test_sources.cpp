@@ -76,6 +76,7 @@ extern "C" {
 #include "record/HlsPlaylist.h"
 #include "record/Recorder.h"
 #include "record/ScheduleService.h"
+#include "app/Notices.h"
 
 #include <QNetworkAccessManager>
 #include <QTcpServer>
@@ -3068,6 +3069,31 @@ private slots:
         schedule.setProfile(QStringLiteral("p2"));
         QCOMPARE(schedule.items().size(), 1);
         QCOMPARE(schedule.markFor(0, later.value("start").toDouble()), QStringLiteral("reminder"));
+    }
+
+    void notices_are_each_profiles_own()
+    {
+        QTemporaryDir dir;
+        Notices notices(dir.path());
+        QSignalSpy added(&notices, &Notices::added);
+        notices.add(QStringLiteral("main"), QStringLiteral("reminder"), QStringLiteral("a"), {{"title", "Mine"}});
+        notices.add(QStringLiteral("p2"), QStringLiteral("reminder"), QStringLiteral("b"), {{"title", "Theirs"}});
+        QCOMPARE(added.count(), 2);
+        QCOMPARE(notices.items().size(), 1);
+        QCOMPARE(notices.unseen(), 1);
+        notices.markSeen();
+        QCOMPARE(notices.unseen(), 0);
+        notices.putOffUpdate(QStringLiteral("9.0"));
+        notices.putOffUpdate(QStringLiteral("9.1"));      // one, the newest
+        QCOMPARE(notices.items().size(), 2);
+        notices.setProfile(QStringLiteral("p2"));
+        QCOMPARE(notices.items().size(), 1);
+        QCOMPARE(notices.items().first().toMap().value("data").toMap().value("title").toString(), QStringLiteral("Theirs"));
+        notices.clear();
+        Notices again(dir.path());                        // kept between starts
+        QCOMPARE(again.items().size(), 2);
+        again.remove(QStringLiteral("a"));
+        QCOMPARE(again.items().size(), 1);
     }
 
     void schedule_reminders_and_recordings()

@@ -67,7 +67,9 @@ bool safeRelative(const QString &rel)
         return false;
     static const QRegularExpression library(QStringLiteral("^playlists/[^/]+/library(\\.p\\d+)?\\.json$"));
     static const QRegularExpression history(QStringLiteral("^history(\\.p\\d+)?\\.json$"));
-    return rel == QLatin1String("schedule.json") || library.match(rel).hasMatch() || history.match(rel).hasMatch();
+    static const QRegularExpression notices(QStringLiteral("^notices(\\.p\\d+)?\\.json$"));
+    return rel == QLatin1String("schedule.json") || library.match(rel).hasMatch() || history.match(rel).hasMatch()
+        || notices.match(rel).hasMatch();
 }
 
 // The recordings folder in a backup is the other device's. It's kept only when
@@ -198,8 +200,8 @@ QByteArray Backup::build()
     QJsonObject files;
     QStringList names{QStringLiteral("schedule.json")};
     const QStringList profiles = QSettings().value(QStringLiteral("profiles/order")).toStringList();
-    names << QStringLiteral("history.json");
-    for (const QString &p : profiles) names << QStringLiteral("history.%1.json").arg(p);
+    names << QStringLiteral("history.json") << QStringLiteral("notices.json");
+    for (const QString &p : profiles) names << QStringLiteral("history.%1.json").arg(p) << QStringLiteral("notices.%1.json").arg(p);
     for (const QString &id : m_settings->playlistIds()) {
         names << QStringLiteral("playlists/%1/library.json").arg(id);
         for (const QString &p : profiles) names << QStringLiteral("playlists/%1/library.%2.json").arg(id, p);
@@ -287,6 +289,7 @@ bool Backup::applyPending(const QString &dataDir)
     QDir(dataDir + QStringLiteral("/playlists")).removeRecursively();
     QFile::remove(dataDir + QStringLiteral("/schedule.json"));
     for (const QString &f : QDir(dataDir).entryList({QStringLiteral("history*.json")}, QDir::Files)) QFile::remove(dataDir + QLatin1Char('/') + f);
+    for (const QString &f : QDir(dataDir).entryList({QStringLiteral("notices*.json")}, QDir::Files)) QFile::remove(dataDir + QLatin1Char('/') + f);
     const QJsonObject files = o.value(QLatin1String("files")).toObject();
     int written = 0;
     for (auto it = files.constBegin(); it != files.constEnd(); ++it) {

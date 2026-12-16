@@ -78,7 +78,8 @@ Window {
     }
     // After the PIN dialog: give the keyboard back to whatever is open.
     function restoreFocusAfterPin() {
-        if (profileContent.opened) profileContent.forceActiveFocus()
+        if (noticesPanel.opened) noticesPanel.forceActiveFocus()
+        else if (profileContent.opened) profileContent.forceActiveFocus()
         else if (pictureChooser.opened) pictureChooser.forceActiveFocus()
         else if (profileWatching.opened) profileWatching.forceActiveFocus()
         else if (profileEditor.opened) profileEditor.forceActiveFocus()
@@ -1419,6 +1420,7 @@ Window {
         }
         onSettingsClicked: win.openSetupGuarded()
         onProfileClicked: profilePicker.open(true)
+        onNoticesClicked: noticesPanel.open()
         onHelpClicked: shortcuts.open()
         onCastClicked: castPicker.open()
         casting: Cast.active
@@ -1446,6 +1448,7 @@ Window {
         onSeriesChosen: win.openVod(1, true)
         onChannelsChosen: win.kidsChannels()
         onProfileClicked: profilePicker.open(true)
+        onNoticesClicked: noticesPanel.open()
     }
 
     // Anywhere a channel is chosen from: the kids home is out of the way after it.
@@ -1462,6 +1465,7 @@ Window {
         onMessage: (text) => toast.show(text)
         onSearchRequested: win.openSearch()
         onProfileRequested: profilePicker.open(true)
+        onNoticesRequested: noticesPanel.open()
     }
 
     Connections {
@@ -1517,7 +1521,7 @@ Window {
             if (!setupScreen.canClose) return       // no playlist yet: nowhere to go
             win.showSetup = false
         }
-        liveMenu.close(); quickMenu.close()
+        liveMenu.close(); quickMenu.close(); noticesPanel.close()
         if (name === "settings") { win.openSetupGuarded(); return }
         if (name === "home") { win.goHome(); return }
         if (name === "search" && vodBrowser.opened) { vodBrowser.focusSearch(); return }
@@ -1648,6 +1652,8 @@ Window {
                         choices: [0, 15, 30, 45, 60, 90, 120].map(m => ({ label: m ? qsTr("%1 min").arg(m) : qsTr("Off"), value: m, current: m === chosen })) })
         }
         list.push({ id: "profile", group: relay, name: qsTr("Profiles"), icon: "", state: Profiles.currentName, picture: Profiles.currentPicture },
+                  { id: "notices", group: relay, name: qsTr("Notices"), icon: Icons.bell,
+                    state: Notices.unseen ? qsTr("%1 new").arg(Notices.unseen) : "" },
                   ...(Profiles.kidsLook ? [] : [{ id: "settings", group: relay, name: qsTr("Settings"), icon: Icons.settings }]),
                   { id: "help", group: relay, name: qsTr("Remote help"), icon: Icons.help },
                   { id: "leave", group: relay, name: qsTr("Leave Relay"), icon: Icons.power, danger: true })
@@ -1677,6 +1683,7 @@ Window {
         case "dead": win.hideDeadChannels(); break
         case "settings": win.openSetupGuarded(); break
         case "profile": profilePicker.open(true); break
+        case "notices": noticesPanel.open(); break
         case "help": shortcuts.open(); break
         case "leave": Qt.quit(); break
         }
@@ -1772,6 +1779,7 @@ Window {
 
     VodBrowser {
         onProfileRequested: profilePicker.open(true)
+        onNoticesRequested: noticesPanel.open()
         id: vodBrowser
         anchors.fill: parent
         z: 15
@@ -1785,6 +1793,7 @@ Window {
 
     Recordings {
         onProfileRequested: profilePicker.open(true)
+        onNoticesRequested: noticesPanel.open()
         id: recordings
         anchors.fill: parent
         z: 15
@@ -2235,6 +2244,14 @@ Window {
         id: profileWatching
         z: 48
         onFinished: win.restoreFocusAfterPin()
+    }
+    NoticesPanel {
+        id: noticesPanel
+        z: 47
+        onFinished: win.restoreFocusAfterPin()
+        onWatchRequested: (item) => reminderPopup.watchRequested(item)
+        onSettingsRequested: (words) => win.openSetupAt(words)
+        onSeriesRequested: (data) => { guide.close(); win.openVod(1, true); vodBrowser.openDetails("series", data.seriesId, data) }
     }
     PictureChooser {
         id: pictureChooser

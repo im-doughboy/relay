@@ -22,6 +22,7 @@
 #include "app/UserLibrary.h"
 #include "app/Parental.h"
 #include "app/ProfilePictures.h"
+#include "app/Notices.h"
 #include "app/Profiles.h"
 #include "app/WatchHistory.h"
 #include "app/Ai.h"
@@ -442,6 +443,27 @@ int main(int argc, char *argv[])
     schedule->setProfile(profiles->current());
     QObject::connect(profiles, &Profiles::currentChanged, schedule, [schedule, profiles] { schedule->setProfile(profiles->current()); });
     QObject::connect(&app, &QCoreApplication::aboutToQuit, schedule, &ScheduleService::shutdown);
+    // The bell: each profile's notices.
+    auto *notices = new Notices(dataDir, &app);
+    notices->setProfile(profiles->current());
+    QObject::connect(profiles, &Profiles::currentChanged, notices, [notices, profiles] { notices->setProfile(profiles->current()); });
+    // A reminder that came due is kept: seen when it popped up, unseen when
+    // someone else was watching.
+    auto keepReminder = [notices](const QString &profile, const QVariantMap &item, bool seen) {
+        notices->add(profile, QStringLiteral("reminder"), item.value(QStringLiteral("id")).toString(),
+                     {{QStringLiteral("title"), item.value(QStringLiteral("title"))},
+                      {QStringLiteral("channelName"), item.value(QStringLiteral("channelName"))},
+                      {QStringLiteral("channelKey"), item.value(QStringLiteral("channelKey"))},
+                      {QStringLiteral("playlistId"), item.value(QStringLiteral("playlistId"))},
+                      {QStringLiteral("start"), item.value(QStringLiteral("start"))},
+                      {QStringLiteral("stop"), item.value(QStringLiteral("stop"))}}, seen);
+    };
+    QObject::connect(schedule, &ScheduleService::reminderDue, notices, [keepReminder](const QVariantMap &item) {
+        keepReminder(item.value(QStringLiteral("profile")).toString(), item, true);
+    });
+    QObject::connect(schedule, &ScheduleService::reminderMissed, notices, [keepReminder](const QVariantMap &item) {
+        keepReminder(item.value(QStringLiteral("profile")).toString(), item, false);
+    });
     player->setCatchup(catchup);
     auto *session = new Session(settings, playlists, channels, player, epg, vod, catchup, &app);
     session->setStorage(library, schedule, dataDir);
@@ -581,6 +603,7 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Cast", cast);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Catchup", catchup);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Schedule", schedule);
+    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Notices", notices);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Parental", parental);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Profiles", profiles);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "History", history);
