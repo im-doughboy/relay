@@ -45,9 +45,10 @@ ROADMAP.md), and what has been noticed on the way.
 - **The bell**, tried on the TV: a reminder that came due while another profile was watching showed
   no popup there, a count on its maker's bell, and its row in the panel; a kids profile's bell was
   empty. Bell in the guide, Movies & series, the kids home and the quick menu. Tests cover the
-  reminder owners, the notices and the episode counting. Not tried on the TV: Watch and Open from a
-  notice, Later on an update, a real new-episode notice (they need a series to gain one), the bell in
-  Recordings, the PC.
+  reminder owners, the notices and the episode counting. Open on a new-episodes notice and Update on an
+  update notice (both put in by hand) went to the series and to Settings. Not tried on the TV: Watch
+  from a reminder, Later on the update banner, a real new-episode notice (it needs a series to gain
+  one), the bell in Recordings, the PC.
   Choices to check: recordings are shared by every profile; a reminder from before profiles is the
   main profile's; new episodes are looked for in Continue watching and Favorites (40 series at most,
   a minute after starting or changing profile, then every six hours), from the second look on; an
