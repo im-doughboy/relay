@@ -63,3 +63,9 @@ ROADMAP.md), and what has been noticed on the way.
   M3U playlist's only once Movies & series has loaded it; OK on a reminder still to come removes it
   with one press; a
   kids profile gets no update notice.
+
+- **A 2.2 s freeze on the TV**, seen once (16 December) on a 7+ profile while tens of thousands of
+  ratings were being looked up again after the matching changed. The stack is in the screen code
+  turning a long list of titles or categories into script values (with memory being collected), not
+  in the ratings lookups themselves. Not fixed: the same screens, walked again and left open for
+  12 minutes while lookups went on, did not freeze.
