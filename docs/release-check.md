@@ -89,3 +89,8 @@ ROADMAP.md), and what has been noticed on the way.
   home being drawn. Not fixed; checking titles a slice at a time made no difference to it.
 - **Also seen there, not fixed**: a 1 s stall switching back from the 7+ profile, and settings
   written to disk on the screen's thread.
+- **Remote everywhere: channel and group options** (16 December, TV). The channel list's menus
+  opened by right-click only. Fixed: Right on a channel, Left on a group, Red on either; Back
+  closes. Tried on the TV: both menus, favorites lists, rename and guide listings open and close.
+  Not tried there: choosing an action that changes something, the PIN to lock, and a Magic
+  Remote. The guide still has no options menu of its own.

@@ -5,6 +5,9 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 1.0.0
 
+- **The TV remote reaches channel and group options.** In the channel list, press **Right** on a
+  channel or **Left** on a group (or **Red** on either) to hide, rename, move, lock, add to a list
+  or choose guide listings, which needed a mouse or keyboard before. **Back** closes the menu.
 - **Who's watching?** has a new look: the profiles' pictures in one row, **+ Add a profile** at
   the end and **Manage profiles** under it, all usable with the TV remote. A new Relay asks for
   your profile first.

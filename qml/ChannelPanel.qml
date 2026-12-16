@@ -6,7 +6,8 @@ import Relay.Core
 // right. Arrow keys move, Left/Right switch columns, Enter tunes, Esc closes.
 // F toggles a favorite, H hides, E renames and Ctrl+↑/↓ moves the selected
 // channel (or group, in the groups column); right-click offers the same as a
-// menu. / opens search.
+// menu. / opens search. With the TV remote alone the menu is Right on a
+// channel, Left on a group, or Red.
 FocusScope {
     id: root
     property bool opened: false
@@ -89,7 +90,8 @@ FocusScope {
         Channels.hideChannel(idx)
         channelList.currentIndex = Math.min(row, channelList.count - 1)
         channelList.positionViewAtIndex(channelList.currentIndex, ListView.Contain)
-        message(qsTr("Channel hidden · unhide it in Playlist settings (S)"))
+        message(Settings.tv ? qsTr("Channel hidden · unhide it in Playlist settings")
+                            : qsTr("Channel hidden · unhide it in Playlist settings (S)"))
     }
     // The user's own favorites lists.
     function listsRow(row) {
@@ -108,17 +110,20 @@ FocusScope {
     }
     function newList() {
         renameTarget = { kind: "newlist" }
-        renameDialog.open(qsTr("New favorites list"), "", qsTr("Sports, Kids, News…"), qsTr("Add channels to it with Shift+F, or right-click a channel."))
+        renameDialog.open(qsTr("New favorites list"), "", qsTr("Sports, Kids, News…"), Settings.tv ? qsTr("Add channels to it from a channel's options.")
+                                      : qsTr("Add channels to it with Shift+F, or right-click a channel."))
     }
     property int deleteArmed: -1
     Timer { id: deleteTimer; interval: 4000; onTriggered: root.deleteArmed = -1 }
     function deleteListAt(index) {
-        if (!Channels.isListGroup(index)) { message(qsTr("Only your own lists can be deleted · H hides a playlist group")); return }
+        if (!Channels.isListGroup(index)) { message(Settings.tv ? qsTr("Only your own lists can be deleted")
+                                                                             : qsTr("Only your own lists can be deleted · H hides a playlist group")); return }
         const label = Channels.groupLabel(index)
         if (deleteArmed !== index) {
             deleteArmed = index
             deleteTimer.restart()
-            message(qsTr("Press Delete again to delete the list \"%1\" (its channels stay in the playlist)").arg(label))
+            message((Settings.tv ? qsTr("Choose Delete list again to delete \"%1\" (its channels stay in the playlist)")
+                                 : qsTr("Press Delete again to delete the list \"%1\" (its channels stay in the playlist)")).arg(label))
             return
         }
         deleteArmed = -1
@@ -127,10 +132,12 @@ FocusScope {
     }
     function hideGroupAt(index) {
         if (index <= Channels.allGroup) return   // Favorites and All channels can't be hidden
-        if (Channels.isListGroup(index)) { message(qsTr("Press Delete to delete one of your lists")); return }
+        if (Channels.isListGroup(index)) { message(Settings.tv ? qsTr("Your own lists are deleted, not hidden")
+                                                                  : qsTr("Press Delete to delete one of your lists")); return }
         const label = Channels.groupLabel(index)
         Channels.hideGroup(Channels.groupName(index))
-        message(qsTr("Group \"%1\" hidden · unhide it in Playlist settings (S)").arg(label))
+        message((Settings.tv ? qsTr("Group \"%1\" hidden · unhide it in Playlist settings")
+                             : qsTr("Group \"%1\" hidden · unhide it in Playlist settings (S)")).arg(label))
     }
     property var renameTarget: null
     function renameRow(row) {
@@ -176,7 +183,8 @@ FocusScope {
     }
     // Parental lock (K): needs a PIN, and the PIN entered to change locks.
     function withUnlocked(fn) {
-        if (!Parental.hasPin) { message(qsTr("Set a parental PIN in Settings (S) first")); return }
+        if (!Parental.hasPin) { message(Settings.tv ? qsTr("Set a parental PIN in Settings first")
+                                                          : qsTr("Set a parental PIN in Settings (S) first")); return }
         if (Parental.unlocked) fn()
         else pinRequested(qsTr("Enter the PIN to change locks"), fn)
     }
@@ -194,6 +202,23 @@ FocusScope {
             const locked = Parental.toggleGroupLock(index)
             message(locked ? qsTr("Group locked · its channels need the PIN to play") : qsTr("Group unlocked"))
         })
+    }
+    // The same menus for the remote: beside the selected row, first item lit.
+    function openChannelMenu() {
+        const at = channelList.currentItem
+        if (!at) return
+        channelMenu.row = -1      // re-evaluate the favorite label
+        channelMenu.row = channelList.currentIndex
+        channelMenu.popup(at, at.width / 2, 0)
+        channelMenu.currentIndex = 0
+    }
+    function openGroupMenu() {
+        applyGroup()
+        const at = groupList.currentItem
+        if (!at) return
+        groupMenu.group = groupList.currentIndex
+        groupMenu.popup(at, at.width / 2, 0)
+        groupMenu.currentIndex = 0
     }
     function pageMove(list, delta) {
         list.currentIndex = Math.max(0, Math.min(list.count - 1, list.currentIndex + delta))
@@ -227,7 +252,9 @@ FocusScope {
             onTriggered: root.listsRow(channelMenu.row)
         }
         RelayMenuItem {
+            // Hidden items are disabled too, so the remote's arrows step over them.
             visible: Channels.isListGroup(Channels.currentGroup)
+            enabled: Channels.isListGroup(Channels.currentGroup)
             height: visible ? implicitHeight : 0
             text: qsTr("Remove from this list")
             onTriggered: root.removeFromListRow(channelMenu.row)
@@ -266,6 +293,8 @@ FocusScope {
         RelayMenuItem {
             text: qsTr("Watch in multi-view")
             visible: Settings.twoPictures
+            enabled: Settings.twoPictures
+            height: visible ? implicitHeight : 0
             onTriggered: root.multiViewRequested(Channels.globalIndexAt(channelMenu.row))
         }
     }
@@ -309,8 +338,11 @@ FocusScope {
         RelayMenuItem {
             readonly property int dead: (Health.revision, Health.deadIn(groupMenu.group))
             visible: dead > 0 && !Health.running
+            enabled: dead > 0 && !Health.running
+            height: visible ? implicitHeight : 0
             text: qsTr("Hide dead channels (%1)").arg(dead)
-            onTriggered: root.message(qsTr("%1 channels hidden · unhide them in Playlist settings (S)").arg(Health.hideDead(groupMenu.group)))
+            onTriggered: root.message((Settings.tv ? qsTr("%1 channels hidden · unhide them in Playlist settings")
+                                                  : qsTr("%1 channels hidden · unhide them in Playlist settings (S)")).arg(Health.hideDead(groupMenu.group)))
         }
         RelayMenuItem {
             enabled: groupMenu.group > Channels.allGroup && !groupMenu.isList
@@ -357,7 +389,7 @@ FocusScope {
             anchors.top: groupsTitle.bottom
             anchors.topMargin: 14
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 16
+            anchors.bottomMargin: Settings.tv ? 40 : 16   // the hint sits under the rows
             width: parent.width
             clip: true
             model: Channels.groups
@@ -375,6 +407,7 @@ FocusScope {
                 else if (!ctrl && e.key === Qt.Key_Up) { root.selectGroup(groupList.currentIndex - 1, true); e.accepted = true }
                 else if (e.key === Qt.Key_PageDown) { root.selectGroup(Math.min(groupList.count - 1, groupList.currentIndex + 8), true); e.accepted = true }
                 else if (e.key === Qt.Key_PageUp) { root.selectGroup(Math.max(0, groupList.currentIndex - 8), true); e.accepted = true }
+                else if (e.key === Qt.Key_Left || e.key === Qt.Key_Red || e.key === Qt.Key_Menu) { root.openGroupMenu(); e.accepted = true }
                 else if (e.key === Qt.Key_Backspace) { root.close(); e.accepted = true }
                 else if (e.key === Qt.Key_H) { root.hideGroupAt(groupList.currentIndex); e.accepted = true }
                 else if (e.key === Qt.Key_Delete) { root.deleteListAt(groupList.currentIndex); e.accepted = true }
@@ -471,7 +504,7 @@ FocusScope {
             anchors.top: channelsTitle.bottom
             anchors.topMargin: 14
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 16
+            anchors.bottomMargin: Settings.tv ? 40 : 16   // the hint sits under the rows
             width: parent.width
             clip: true
             // Only while showing (or sliding away): closed, its rows would
@@ -488,6 +521,7 @@ FocusScope {
             Keys.onPressed: (e) => {
                 if (e.key === Qt.Key_PageDown) { root.pageMove(channelList, 8); e.accepted = true }
                 else if (e.key === Qt.Key_PageUp) { root.pageMove(channelList, -8); e.accepted = true }
+                else if (e.key === Qt.Key_Right || e.key === Qt.Key_Red || e.key === Qt.Key_Menu) { root.openChannelMenu(); e.accepted = true }
                 else if (e.key === Qt.Key_Backspace) { root.close(); e.accepted = true }
                 else if (e.key === Qt.Key_F && (e.modifiers & Qt.ShiftModifier)) { root.listsRow(currentIndex); e.accepted = true }
                 else if (e.key === Qt.Key_F) { root.toggleFavoriteRow(currentIndex); e.accepted = true }
@@ -638,7 +672,8 @@ FocusScope {
                 wrapMode: Text.Wrap
                 visible: channelList.count === 0
                 text: Channels.currentGroup === Channels.favoritesGroup
-                      ? qsTr("No favorites yet.\nSelect a channel and press F, or right-click it.")
+                      ? (Settings.tv ? qsTr("No favorites yet.\nAdd one from a channel's options.")
+                                     : qsTr("No favorites yet.\nSelect a channel and press F, or right-click it."))
                       : Channels.currentGroup === Channels.recentGroup
                       ? qsTr("Channels you watch show up here, most recent first.")
                       : qsTr("No channels in this group")
@@ -647,6 +682,18 @@ FocusScope {
                 lineHeight: 1.3
             }
         }
+    }
+
+    // The remote's way to the menus.
+    Text {
+        visible: Settings.tv && (groupList.activeFocus || channelList.activeFocus)
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: 10
+        anchors.rightMargin: 20
+        text: groupList.activeFocus ? qsTr("◀ or Red: group options") : qsTr("▶ or Red: channel options")
+        color: Theme.textMuted
+        font.pixelSize: Theme.fontSmall
     }
 
     // Shortcut hint (keyboard keys: not on a TV)
@@ -682,7 +729,8 @@ FocusScope {
             if (t.kind === "newlist") {
                 if (!name.length) return
                 const g = Channels.createList(name)
-                if (g >= 0) { root.selectGroup(g); root.message(qsTr("List \"%1\" made · add channels with Shift+F").arg(name)) }
+                if (g >= 0) { root.selectGroup(g); root.message((Settings.tv ? qsTr("List \"%1\" made · add channels from their options")
+                                                      : qsTr("List \"%1\" made · add channels with Shift+F")).arg(name)) }
             } else if (t.kind === "group" && Channels.isListGroup(t.index)) {
                 if (name.length) { Channels.renameGroup(t.index, name); root.message(qsTr("List renamed to \"%1\"").arg(name)) }
             } else if (t.kind === "channel") {

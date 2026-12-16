@@ -184,6 +184,108 @@ private slots:
         QTRY_VERIFY(!menu->property("opened").toBool());
     }
 
+    // The channel list with the TV remote alone: Right on a channel, Left on a
+    // group and Red open the menu a mouse gets with a right-click.
+    void channel_menus_by_remote()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString src = QStringLiteral(RELAY_SOURCE_DIR "/qml/");
+        QVERIFY(QDir().mkpath(dir.filePath(QStringLiteral("Relay/Core"))));
+        for (const char *f : {"Theme.qml", "RelayMenu.qml", "RelayMenuItem.qml", "ChannelPanel.qml"})
+            QVERIFY(QFile::copy(src + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        auto write = [&](const QString &name, const char *text) {
+            QFile f(dir.filePath(name));
+            return f.open(QIODevice::WriteOnly) && f.write(text) > 0;
+        };
+        // The dialogs and the logo aren't under test.
+        QVERIFY(write(QStringLiteral("ChannelLogo.qml"), "import QtQuick\nItem { property string source; property string fallbackSource; property string name }\n"));
+        QVERIFY(write(QStringLiteral("GuidePicker.qml"), "import QtQuick\nItem { signal message(string text); signal finished(); function open(i, n) {} }\n"));
+        QVERIFY(write(QStringLiteral("ListPicker.qml"), "import QtQuick\nItem { signal message(string text); signal finished(); function open(i, n) {} }\n"));
+        QVERIFY(write(QStringLiteral("RenameDialog.qml"), "import QtQuick\nItem { signal saved(string name); signal finished(); function open(a, b, c, d) {} }\n"));
+        QVERIFY(write(QStringLiteral("qmldir"), "singleton Theme 1.0 Theme.qml\nRelayMenu 1.0 RelayMenu.qml\nRelayMenuItem 1.0 RelayMenuItem.qml\n"
+                      "ChannelPanel 1.0 ChannelPanel.qml\nChannelLogo 1.0 ChannelLogo.qml\nGuidePicker 1.0 GuidePicker.qml\n"
+                      "ListPicker 1.0 ListPicker.qml\nRenameDialog 1.0 RenameDialog.qml\n"));
+        QVERIFY(write(QStringLiteral("Relay/Core/Channels.qml"),
+            "pragma Singleton\nimport QtQuick\nListModel {\n"
+            "  readonly property int favoritesGroup: 0; readonly property int allGroup: 2; readonly property int recentGroup: 1\n"
+            "  property int currentGroup: 3\n  property var groups: [ { name: 'Favorites' }, { name: 'Recent' }, { name: 'All channels' }, { name: 'News' } ]\n"
+            "  property var groupCounts: [0, 0, 2, 2]\n  property string did\n"
+            "  Component.onCompleted: { for (let i = 0; i < 2; ++i) append({ globalIndex: i, number: i + 1, name: 'Channel ' + i, logo: '',\n"
+            "      logoFallback: '', locked: false, health: '', nowTitle: '', nowProgress: -1, favorite: false }) }\n"
+            "  function refreshRecent() {} function rowOf(i) { return i } function globalIndexAt(r) { return r }\n"
+            "  function isFavorite(i) { return false } function toggleFavorite(i) { did = 'favorite ' + i; return true }\n"
+            "  function isListGroup(g) { return false } function canEditGroup(g) { return g > 2 } function isGroupLocked(g) { return false }\n"
+            "  function groupLabel(g) { return groups[g].name } function groupName(g) { return groups[g].name }\n"
+            "  function hideGroup(n) { did = 'hide ' + n } function hideChannel(i) {} function createList(n) { return -1 }\n}\n"));
+        QVERIFY(write(QStringLiteral("Relay/Core/Player.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property int currentIndex: 0; function tune(i, g) {} }\n"));
+        QVERIFY(write(QStringLiteral("Relay/Core/Settings.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool tv: true; property bool twoPictures: false }\n"));
+        QVERIFY(write(QStringLiteral("Relay/Core/Parental.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property int revision; property bool hasPin; property bool unlocked\n"
+                      "  function isChannelLocked(i) { return false } }\n"));
+        QVERIFY(write(QStringLiteral("Relay/Core/Health.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property int revision; property bool running; function deadIn(g) { return 0 } }\n"));
+        QVERIFY(write(QStringLiteral("Relay/Core/qmldir"), "module Relay.Core\nsingleton Channels 1.0 Channels.qml\nsingleton Player 1.0 Player.qml\n"
+                      "singleton Settings 1.0 Settings.qml\nsingleton Parental 1.0 Parental.qml\nsingleton Health 1.0 Health.qml\n"));
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError")));
+        QQmlEngine engine;
+        engine.addImportPath(dir.path());
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport QtQuick.Controls.Basic\nimport Relay.Core\nimport \".\"\n"
+                  "ApplicationWindow { width: 1280; height: 720; visible: true\n"
+                  "  property alias panel: p; readonly property string did: Channels.did\n"
+                  "  ChannelPanel { id: p } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QObject *panel = w->property("panel").value<QObject *>();
+        auto key = [window](Qt::Key k) { QTest::keyClick(window, k); };
+        // The text of the lit item of whichever menu is open; empty when none is.
+        auto lit = [panel]() -> QString {
+            for (QObject *m : panel->findChildren<QObject *>()) {
+                if (!m->inherits("QQuickMenu") || !m->property("opened").toBool()) continue;
+                QQuickItem *item = nullptr;
+                QMetaObject::invokeMethod(m, "itemAt", Q_RETURN_ARG(QQuickItem *, item), Q_ARG(int, m->property("currentIndex").toInt()));
+                return item ? item->property("text").toString() : QStringLiteral("?");
+            }
+            return {};
+        };
+
+        QVERIFY(QMetaObject::invokeMethod(panel, "open"));
+        QTRY_COMPARE(panel->property("x").toReal(), 0.0);
+        key(Qt::Key_Right);                             // on a channel
+        QTRY_COMPARE(lit(), QStringLiteral("Add to Favorites"));
+        key(Qt::Key_Down);
+        QCOMPARE(lit(), QStringLiteral("Favorites lists…"));
+        key(Qt::Key_Down);                              // past the hidden "Remove from this list"
+        QCOMPARE(lit(), QStringLiteral("Hide channel"));
+        key(Qt::Key_Back);
+        QTRY_COMPARE(lit(), QString());
+        QVERIFY(panel->property("opened").toBool());    // Back closed the menu only
+        key(Qt::Key_Red);                               // the list has the keys again
+        QTRY_COMPARE(lit(), QStringLiteral("Add to Favorites"));
+        key(Qt::Key_Return);
+        QTRY_COMPARE(w->property("did").toString(), QStringLiteral("favorite 0"));
+        QTRY_COMPARE(lit(), QString());
+
+        key(Qt::Key_Left);                              // to the groups
+        key(Qt::Key_Left);                              // on a group
+        QTRY_COMPARE(lit(), QStringLiteral("New favorites list…"));
+        key(Qt::Key_Down);
+        key(Qt::Key_Return);
+        QTRY_COMPARE(w->property("did").toString(), QStringLiteral("hide News"));
+        QTRY_COMPARE(lit(), QString());
+        key(Qt::Key_Red);
+        QTRY_COMPARE(lit(), QStringLiteral("New favorites list…"));
+        key(Qt::Key_Escape);
+        QTRY_COMPARE(lit(), QString());
+        key(Qt::Key_Right);                             // still into the channels
+        key(Qt::Key_Right);
+        QTRY_COMPARE(lit(), QStringLiteral("Add to Favorites"));
+    }
+
     // The Movies & series player on a TV: Down from seeking reaches the buttons under
     // the seek bar, the arrows move along them, OK presses, Up and Back return to seeking.
     void movie_controls_by_remote()

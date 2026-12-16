@@ -5,6 +5,8 @@ import QtQuick.Controls.Basic
 MenuItem {
     id: item
     implicitHeight: visible ? 40 : 0
+    // The TV remote's Back closes the menu (the menu itself only knows Esc).
+    Keys.onBackPressed: if (menu) menu.close()
     contentItem: Text {
         leftPadding: 12
         text: item.text
