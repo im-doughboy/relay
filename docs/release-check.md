@@ -15,3 +15,7 @@ ROADMAP.md), and what has been noticed on the way.
 - **Reduce motion** doesn't exist yet: the profile pictures' grow-on-focus must follow it.
 - Not yet tried: the profile picture in the computer's menu bar and on Recordings by eye; a
   Magic Remote on the profile screens.
+- Each profile's own settings: subtitle size and box, and dialogue boost, are only unit tested.
+  Check them by eye on the computer. A profile added from another Relay at home should bring its
+  settings (unit tested, not yet tried between two Relays). Settings → Watching not yet viewed on
+  the TV.
