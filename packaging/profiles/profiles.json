@@ -1,0 +1,427 @@
+{
+  "size": 512,
+  "families": [
+    {
+      "id": "crew",
+      "name": "Relay crew"
+    },
+    {
+      "id": "animals",
+      "name": "Animals"
+    },
+    {
+      "id": "space",
+      "name": "Space"
+    },
+    {
+      "id": "fantasy",
+      "name": "Fantasy"
+    },
+    {
+      "id": "monsters",
+      "name": "Friendly monsters"
+    },
+    {
+      "id": "people",
+      "name": "Everyday heroes"
+    },
+    {
+      "id": "sports",
+      "name": "Sports"
+    }
+  ],
+  "pictures": [
+    {
+      "id": "tv-robot",
+      "family": "crew",
+      "file": "tv-robot.jpg",
+      "colour": "#0E5E79",
+      "label": "TV robot"
+    },
+    {
+      "id": "dish-robot",
+      "family": "crew",
+      "file": "dish-robot.jpg",
+      "colour": "#172D5C",
+      "label": "Dish robot"
+    },
+    {
+      "id": "radio-robot",
+      "family": "crew",
+      "file": "radio-robot.jpg",
+      "colour": "#E1B131",
+      "label": "Radio robot"
+    },
+    {
+      "id": "remote",
+      "family": "crew",
+      "file": "remote.jpg",
+      "colour": "#9C94EA",
+      "label": "Remote"
+    },
+    {
+      "id": "popcorn",
+      "family": "crew",
+      "file": "popcorn.jpg",
+      "colour": "#62B9E4",
+      "label": "Popcorn"
+    },
+    {
+      "id": "camera-robot",
+      "family": "crew",
+      "file": "camera-robot.jpg",
+      "colour": "#0B5C78",
+      "label": "Camera robot"
+    },
+    {
+      "id": "robot-puppy",
+      "family": "crew",
+      "file": "robot-puppy.jpg",
+      "colour": "#63A950",
+      "label": "Robot puppy"
+    },
+    {
+      "id": "boombox",
+      "family": "crew",
+      "file": "boombox.jpg",
+      "colour": "#EA2167",
+      "label": "Boombox"
+    },
+    {
+      "id": "fox",
+      "family": "animals",
+      "file": "fox.jpg",
+      "colour": "#5CADDC",
+      "label": "Fox"
+    },
+    {
+      "id": "red-panda",
+      "family": "animals",
+      "file": "red-panda.jpg",
+      "colour": "#0E5F70",
+      "label": "Red panda"
+    },
+    {
+      "id": "owl",
+      "family": "animals",
+      "file": "owl.jpg",
+      "colour": "#3C1F6F",
+      "label": "Owl"
+    },
+    {
+      "id": "penguin",
+      "family": "animals",
+      "file": "penguin.jpg",
+      "colour": "#E0AD30",
+      "label": "Penguin"
+    },
+    {
+      "id": "bear",
+      "family": "animals",
+      "file": "bear.jpg",
+      "colour": "#A28CD5",
+      "label": "Bear"
+    },
+    {
+      "id": "cat",
+      "family": "animals",
+      "file": "cat.jpg",
+      "colour": "#F98226",
+      "label": "Cat"
+    },
+    {
+      "id": "raccoon",
+      "family": "animals",
+      "file": "raccoon.jpg",
+      "colour": "#84DCAD",
+      "label": "Raccoon"
+    },
+    {
+      "id": "bunny",
+      "family": "animals",
+      "file": "bunny.jpg",
+      "colour": "#233A66",
+      "label": "Bunny"
+    },
+    {
+      "id": "astronaut",
+      "family": "space",
+      "file": "astronaut.jpg",
+      "colour": "#342274",
+      "label": "Astronaut"
+    },
+    {
+      "id": "alien",
+      "family": "space",
+      "file": "alien.jpg",
+      "colour": "#66A94C",
+      "label": "Alien"
+    },
+    {
+      "id": "space-cadet",
+      "family": "space",
+      "file": "space-cadet.jpg",
+      "colour": "#F28135",
+      "label": "Space cadet"
+    },
+    {
+      "id": "moon",
+      "family": "space",
+      "file": "moon.jpg",
+      "colour": "#263964",
+      "label": "Moon"
+    },
+    {
+      "id": "planet",
+      "family": "space",
+      "file": "planet.jpg",
+      "colour": "#116781",
+      "label": "Planet"
+    },
+    {
+      "id": "star",
+      "family": "space",
+      "file": "star.jpg",
+      "colour": "#2D1C60",
+      "label": "Star"
+    },
+    {
+      "id": "space-corgi",
+      "family": "space",
+      "file": "space-corgi.jpg",
+      "colour": "#FF654D",
+      "label": "Space corgi"
+    },
+    {
+      "id": "octopus",
+      "family": "space",
+      "file": "octopus.jpg",
+      "colour": "#E1AF28",
+      "label": "Octopus"
+    },
+    {
+      "id": "dragon",
+      "family": "fantasy",
+      "file": "dragon.jpg",
+      "colour": "#FF745D",
+      "label": "Dragon"
+    },
+    {
+      "id": "wizard",
+      "family": "fantasy",
+      "file": "wizard.jpg",
+      "colour": "#E0B129",
+      "label": "Wizard"
+    },
+    {
+      "id": "knight",
+      "family": "fantasy",
+      "file": "knight.jpg",
+      "colour": "#72C4EC",
+      "label": "Knight"
+    },
+    {
+      "id": "unicorn",
+      "family": "fantasy",
+      "file": "unicorn.jpg",
+      "colour": "#9F7BDB",
+      "label": "Unicorn"
+    },
+    {
+      "id": "mermaid",
+      "family": "fantasy",
+      "file": "mermaid.jpg",
+      "colour": "#F76253",
+      "label": "Mermaid"
+    },
+    {
+      "id": "stone-giant",
+      "family": "fantasy",
+      "file": "stone-giant.jpg",
+      "colour": "#F88C29",
+      "label": "Stone giant"
+    },
+    {
+      "id": "fairy",
+      "family": "fantasy",
+      "file": "fairy.jpg",
+      "colour": "#E8267F",
+      "label": "Fairy"
+    },
+    {
+      "id": "ghost",
+      "family": "fantasy",
+      "file": "ghost.jpg",
+      "colour": "#17224F",
+      "label": "Ghost"
+    },
+    {
+      "id": "fuzzy-monster",
+      "family": "monsters",
+      "file": "fuzzy-monster.jpg",
+      "colour": "#3F1674",
+      "label": "Fuzzy monster"
+    },
+    {
+      "id": "polka-blob",
+      "family": "monsters",
+      "file": "polka-blob.jpg",
+      "colour": "#6BEFB3",
+      "label": "Polka-dot blob"
+    },
+    {
+      "id": "snow-monster",
+      "family": "monsters",
+      "file": "snow-monster.jpg",
+      "colour": "#FD6952",
+      "label": "Snow monster"
+    },
+    {
+      "id": "spiky-monster",
+      "family": "monsters",
+      "file": "spiky-monster.jpg",
+      "colour": "#0E224C",
+      "label": "Spiky monster"
+    },
+    {
+      "id": "swamp-monster",
+      "family": "monsters",
+      "file": "swamp-monster.jpg",
+      "colour": "#F98724",
+      "label": "Swamp monster"
+    },
+    {
+      "id": "cloud-monster",
+      "family": "monsters",
+      "file": "cloud-monster.jpg",
+      "colour": "#47C3F9",
+      "label": "Cloud monster"
+    },
+    {
+      "id": "floppy-monster",
+      "family": "monsters",
+      "file": "floppy-monster.jpg",
+      "colour": "#E0B231",
+      "label": "Floppy-eared monster"
+    },
+    {
+      "id": "four-eyes",
+      "family": "monsters",
+      "file": "four-eyes.jpg",
+      "colour": "#095E73",
+      "label": "Four eyes"
+    },
+    {
+      "id": "skater",
+      "family": "people",
+      "file": "skater.jpg",
+      "colour": "#FF7125",
+      "label": "Skater"
+    },
+    {
+      "id": "dj",
+      "family": "people",
+      "file": "dj.jpg",
+      "colour": "#DF3A86",
+      "label": "DJ"
+    },
+    {
+      "id": "grandpa",
+      "family": "people",
+      "file": "grandpa.jpg",
+      "colour": "#E1AF32",
+      "label": "Grandpa"
+    },
+    {
+      "id": "grandma",
+      "family": "people",
+      "file": "grandma.jpg",
+      "colour": "#8EE1B5",
+      "label": "Grandma"
+    },
+    {
+      "id": "chef",
+      "family": "people",
+      "file": "chef.jpg",
+      "colour": "#C72238",
+      "label": "Chef"
+    },
+    {
+      "id": "gamer",
+      "family": "people",
+      "file": "gamer.jpg",
+      "colour": "#46229C",
+      "label": "Gamer"
+    },
+    {
+      "id": "superhero",
+      "family": "people",
+      "file": "superhero.jpg",
+      "colour": "#70BFE8",
+      "label": "Superhero"
+    },
+    {
+      "id": "reader",
+      "family": "people",
+      "file": "reader.jpg",
+      "colour": "#0E5C67",
+      "label": "Reader"
+    },
+    {
+      "id": "soccer",
+      "family": "sports",
+      "file": "soccer.jpg",
+      "colour": "#5F9E3E",
+      "label": "Soccer"
+    },
+    {
+      "id": "basketball",
+      "family": "sports",
+      "file": "basketball.jpg",
+      "colour": "#DDAF35",
+      "label": "Basketball"
+    },
+    {
+      "id": "baseball",
+      "family": "sports",
+      "file": "baseball.jpg",
+      "colour": "#71C6EB",
+      "label": "Baseball"
+    },
+    {
+      "id": "hockey",
+      "family": "sports",
+      "file": "hockey.jpg",
+      "colour": "#152B52",
+      "label": "Hockey"
+    },
+    {
+      "id": "tennis",
+      "family": "sports",
+      "file": "tennis.jpg",
+      "colour": "#87DCB2",
+      "label": "Tennis"
+    },
+    {
+      "id": "football",
+      "family": "sports",
+      "file": "football.jpg",
+      "colour": "#3B2178",
+      "label": "Football"
+    },
+    {
+      "id": "swimmer",
+      "family": "sports",
+      "file": "swimmer.jpg",
+      "colour": "#16687E",
+      "label": "Swimmer"
+    },
+    {
+      "id": "runner",
+      "family": "sports",
+      "file": "runner.jpg",
+      "colour": "#FF654D",
+      "label": "Runner"
+    }
+  ]
+}
