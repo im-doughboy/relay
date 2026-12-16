@@ -79,5 +79,5 @@ ROADMAP.md), and what has been noticed on the way.
   adult profile with no age limit chosen read "Ticked categories only" though it showed everything.
 
 - **A black screen after switching profiles** (16 December, TV): from Who's watching?, choosing an
-  adult profile while a kids profile was on left nothing on screen until OK opened the guide. Not
-  fixed.
+  adult profile while a kids profile was on left nothing on screen until OK opened the guide.
+  Fixed: the kids home stops the picture, and it now comes back when someone else takes over.

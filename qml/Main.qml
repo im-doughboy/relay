@@ -658,6 +658,7 @@ Window {
     Connections {
         target: Player
         function onPlayRequested(url, userAgent, referrer) {
+            kidsHome.silenced = false
             win.playbackError = ""
             stallTimer.again(8000)
             video.play(Servers.route(url), userAgent, referrer)
@@ -1443,7 +1444,13 @@ Window {
         onStraightChanged: Qt.callLater(win.kidsStraight)
         visible: Profiles.kidsLook && !nothing && !away && !Player.vodActive && !win.showSetup
         readonly property bool covering: visible && video.playing
-        onCoveringChanged: if (covering) Qt.callLater(() => { if (kidsHome.covering) video.stop() })
+        property bool silenced: false   // it stopped the picture, nothing has played since
+        onCoveringChanged: if (covering) Qt.callLater(() => { if (kidsHome.covering) { video.stop(); kidsHome.silenced = true } })
+        // Someone without a kids home takes over: what was on comes back, unless
+        // their own last channel already has (else the screen stays black).
+        function uncover() {
+            if (silenced && !Profiles.kidsLook && !Player.vodActive && Player.hasChannel) Player.retry()
+        }
         onVisibleChanged: if (visible) { Vod.ensureLoaded(); Qt.callLater(win.restoreFocusAfterPin) }
         onMoviesChosen: win.openVod(0, true)
         onSeriesChosen: win.openVod(1, true)
@@ -2270,6 +2277,7 @@ Window {
         target: Profiles
         function onCurrentChanged() {
             kidsHome.away = false
+            Qt.callLater(kidsHome.uncover)
             if (!Profiles.kids) return
             guide.close(); channelPanel.close(); search.close(); vodBrowser.close(); recordings.close()
             win.showSetup = false
