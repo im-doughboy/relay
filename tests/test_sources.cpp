@@ -2419,6 +2419,81 @@ private slots:
         QVERIFY(vod.searchAny({{"words", QStringList{}}}, 10).isEmpty());
     }
 
+    // Ratings are looked up in the background (TMDB's lists by rating, then one
+    // by one), and known at once the next start.
+    void age_ratings_background()
+    {
+        QTemporaryDir dir;
+        auto film = [](int id, const char *title, const char *date) {
+            return QJsonObject{{"id", id}, {"title", title}, {"original_title", title}, {"release_date", date}};
+        };
+        int requests = 0;
+        QTcpServer server;
+        server.listen(QHostAddress::LocalHost);
+        connect(&server, &QTcpServer::newConnection, &server, [&] {
+            QTcpSocket *sock = server.nextPendingConnection();
+            connect(sock, &QTcpSocket::disconnected, sock, &QObject::deleteLater);
+            connect(sock, &QTcpSocket::readyRead, sock, [&, sock] {
+                const QByteArray path = sock->readAll().split(' ').value(1);
+                ++requests;
+                QJsonObject reply{{"results", QJsonArray{}}};
+                if (path.startsWith("/certification/movie/list"))
+                    reply = {{"certifications", QJsonObject{{"US", QJsonArray{QJsonObject{{"certification", "R"}},
+                        QJsonObject{{"certification", "NR"}}, QJsonObject{{"certification", "G"}}}}}}};
+                else if (path.startsWith("/discover/movie") && path.contains("certification=G&"))
+                    reply = {{"total_pages", 1}, {"results", QJsonArray{film(1, "Alpha", "2020-01-01"), film(2, "Same", "2001-01-01")}}};
+                else if (path.startsWith("/discover/movie") && path.contains("certification=R&"))
+                    reply = {{"total_pages", 1}, {"results", QJsonArray{film(3, "Same", "2001-05-05")}}};
+                else if (path.startsWith("/search/movie?query=gamma"))
+                    reply = {{"results", QJsonArray{film(7, "Gamma", "2018-01-01")}}};
+                else if (path.startsWith("/search/movie?query=delta"))
+                    reply = {{"results", QJsonArray{film(8, "Delta Force", "2018-01-01")}}};
+                else if (path.startsWith("/movie/7/release_dates") || path.startsWith("/movie/8/release_dates"))
+                    reply = {{"results", QJsonArray{QJsonObject{{"iso_3166_1", "US"},
+                        {"release_dates", QJsonArray{QJsonObject{{"certification", "R"}}}}}}}};
+                const QByteArray body = QJsonDocument(reply).toJson(QJsonDocument::Compact);
+                sock->write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: "
+                            + QByteArray::number(body.size()) + "\r\nConnection: close\r\n\r\n" + body);
+                sock->disconnectFromHost();
+            });
+        });
+        qputenv("RELAY_TMDB_URL", QStringLiteral("http://127.0.0.1:%1").arg(server.serverPort()).toUtf8());
+        auto item = [](const QString &id, const QString &title, const QString &year) {
+            VodItem it;
+            it.id = id; it.title = title; it.year = year; it.categoryId = QStringLiteral("1");
+            return it;
+        };
+        QVector<VodItem> movies{item("a", "EN - Alpha", "2020"), item("s", "Same", "2001"),
+                                item("g", "Gamma", "2018"), item("d", "Delta", "2018")};
+        for (int i = 0; i < 320; ++i) movies.append(item(QStringLiteral("f%1").arg(i), QStringLiteral("Filler %1").arg(i), "1990"));
+        {
+            TmdbClient tmdb(dir.path());
+            tmdb.setKey(QStringLiteral("k"));
+            AgeRatings ages(dir.path(), &tmdb);
+            ages.setPaused(true);
+            ages.prepare(0, movies, 1);
+            QTest::qWait(200);
+            QCOMPARE(requests, 0);   // something plays: nothing is asked
+            QCOMPARE(ages.ageOf(0, movies[0]), -1);
+            ages.setPaused(false);
+            QTRY_VERIFY_WITH_TIMEOUT(!ages.busy(), 30000);
+            QCOMPARE(ages.ageOf(0, movies[0]), 0);    // listed as G
+            QCOMPARE(ages.ageOf(0, movies[1]), 17);   // two of a name: the stricter
+            QCOMPARE(ages.ageOf(0, movies[2]), 17);   // asked by itself
+            QCOMPARE(ages.ageOf(0, movies[3]), -1);   // only another film found
+        }
+        const int asked = requests;
+        TmdbClient tmdb(dir.path());
+        tmdb.setKey(QStringLiteral("k"));
+        AgeRatings again(dir.path(), &tmdb);
+        QCOMPARE(again.ageOf(0, movies[0]), 0);
+        QCOMPARE(again.ageOf(0, movies[1]), 17);
+        QCOMPARE(requests, asked);
+        // The same id for another title (another playlist): not its age.
+        QCOMPARE(again.ageOf(0, item("a", "Omega", "2020")), -1);
+        qunsetenv("RELAY_TMDB_URL");
+    }
+
     // With an age limit a category is listed once it has something to show.
     void vod_age_limit_categories()
     {

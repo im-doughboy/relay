@@ -64,8 +64,10 @@ public:
     // Poster, year, rating and plot for the grid: {id, poster, year,
     // rating, plot} or {} when nothing matched (or no key). `kind` is
     // "movie" or "series".
+    // keep false: the answer isn't saved (a whole catalogue's would push out
+    // the posters').
     void lookup(const QString &kind, const QString &title, const QString &year, QObject *context,
-                std::function<void(const QVariantMap &)> done);
+                std::function<void(const QVariantMap &)> done, bool keep = true);
     // Everything for the info screen: lookup() plus backdrop, genre, cast,
     // director, duration, and for series "episodes": {"<season>:<episode>":
     // {title, plot, still}} for the seasons asked for.
@@ -76,6 +78,9 @@ public:
     // {} when it failed or there's no key.
     void fetch(const QString &path, const QUrlQuery &query, QObject *context,
                std::function<void(const QJsonObject &)> done);
+    // The same, asked anew and not kept (long lists read once: age ratings).
+    void fetchFresh(const QString &path, const QUrlQuery &query, QObject *context,
+                    std::function<void(int http, const QJsonObject &)> done);
     // Tries the key: done(ok, message).
     void check(const QString &key, QObject *context, std::function<void(bool, const QString &)> done);
 

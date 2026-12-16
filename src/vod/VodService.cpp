@@ -587,7 +587,7 @@ void VodService::publish(const QVariantMap &dIn)
         if (m_certified && !certified.isEmpty()) {
             const QString kind = out.value(QStringLiteral("kind")).toString();
             if (const VodItem *item = find(kind, out.value(QStringLiteral("id")).toString()))
-                m_certified(kind == QLatin1String("movie") ? 0 : 1, item->title, item->year, certified);
+                m_certified(kind == QLatin1String("movie") ? 0 : 1, *item, certified);
         }
         if (out.value(QStringLiteral("kind")).toString() == QLatin1String("movie")) {
             const QString server = m_serverTrailers.value(out.value(QStringLiteral("id")).toString());
@@ -1485,6 +1485,11 @@ void VodService::rebuildCategories()
 
     // With an age limit only what may be shown is counted, so a category with
     // nothing to show yet isn't listed.
+    // Both lists (search shows both); main.cpp decides whether anyone needs them.
+    if (m_prepare && !m_isExtra) {
+        m_prepare(0, m_movies, m_catalogueSerial);
+        m_prepare(1, m_series, m_catalogueSerial);
+    }
     const bool limited = m_limited && m_limited() && m_overAge;
     StepTimes times(QStringLiteral("VOD: the categories"));
     QHash<QString, int> counts;

@@ -510,6 +510,9 @@ Window {
         }
     }
 
+    // Looking up age ratings waits while something plays.
+    Binding { target: Vod; property: "lookupsPaused"; value: video.playing }
+
     // Remember how far into a movie we are, every 10 seconds.
     Timer {
         interval: 10000

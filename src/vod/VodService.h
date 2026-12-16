@@ -87,6 +87,7 @@ class VodService : public QObject
     Q_PROPERTY(bool subtitleSearch READ subtitleSearch NOTIFY subtitleSearchChanged)
     Q_PROPERTY(bool loading READ loading NOTIFY stateChanged)
     Q_PROPERTY(bool checkingAges READ checkingAges NOTIFY stateChanged)
+    Q_PROPERTY(bool lookupsPaused READ lookupsPaused WRITE setLookupsPaused NOTIFY lookupsPausedChanged)
     Q_PROPERTY(bool loaded READ loaded NOTIFY stateChanged)
     Q_PROPERTY(QString status READ status NOTIFY stateChanged)
     Q_PROPERTY(QString error READ error NOTIFY stateChanged)
@@ -138,10 +139,13 @@ public:
     void setAllowedCategoryCheck(std::function<bool(int, const QString &)> check) { m_catAllowed = std::move(check); }
     // Is this title over the watcher's age limit? `limited` while there is one.
     // `checking` while ratings are still being looked up; `opened` says which
-    // category is on screen, to look its up first.
+    // category is on screen, to look its up first; `prepare` is told of each
+    // whole list (section, titles, a number that changes with them).
     void setAgeCheck(std::function<bool()> limited, std::function<bool(int, const VodItem &)> over,
-                     std::function<bool()> checking = {}, std::function<void(int, const QString &)> opened = {})
+                     std::function<bool()> checking = {}, std::function<void(int, const QString &)> opened = {},
+                     std::function<void(int, const QVector<VodItem> &, quint64)> prepare = {})
     {
+        m_prepare = std::move(prepare);
         m_limited = std::move(limited);
         m_overAge = std::move(over);
         m_checking = std::move(checking);
@@ -150,8 +154,16 @@ public:
     bool checkingAges() const { return m_limited && m_limited() && m_checking && m_checking(); }
     // More ratings are known: the lists take them in where you are.
     void refreshAges();
+    // Something is playing: the background ratings lookups wait.
+    bool lookupsPaused() const { return m_lookupsPaused; }
+    void setLookupsPaused(bool paused)
+    {
+        if (paused == m_lookupsPaused) return;
+        m_lookupsPaused = paused;
+        emit lookupsPausedChanged();
+    }
     // A certification the provider or TMDB gave.
-    void setCertified(std::function<void(int, const QString &, const QString &, const QString &)> told) { m_certified = std::move(told); }
+    void setCertified(std::function<void(int, const VodItem &, const QString &)> told) { m_certified = std::move(told); }
     // Every category the provider has, [{id, label}] (for choosing a kids profile's).
     Q_INVOKABLE QVariantList allCategories(int section) const;
     Q_INVOKABLE void refresh();   // locks changed
@@ -345,6 +357,7 @@ public:
 signals:
     void availableChanged();
     void stateChanged();
+    void lookupsPausedChanged();
     void sectionChanged();
     void categoriesChanged();
     void gridShownChanged();
@@ -543,12 +556,14 @@ private:
     std::function<void(int, const QString &)> m_opened;
     bool m_updating = false;   // refreshAges(): the grid keeps your place
     bool m_wasChecking = false;
+    bool m_lookupsPaused = false;
     // Which of the page's titles an age limit allows, from counting the
     // categories: the home rows use it rather than ask 100,000 times again.
     QByteArray m_shown;
     const VodItem *m_shownOf = nullptr;
     void showRows(QVector<VodModel::Row> rows);
-    std::function<void(int, const QString &, const QString &, const QString &)> m_certified;
+    std::function<void(int, const VodItem &, const QString &)> m_certified;
+    std::function<void(int, const QVector<VodItem> &, quint64)> m_prepare;
     std::function<QVector<PickRow>(int)> m_picks;
     void inTurns(std::vector<std::function<void()>> steps);
     void nextTurn(const std::shared_ptr<std::vector<std::function<void()>>> &steps, size_t at, quint64 generation, quint64 serial);

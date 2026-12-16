@@ -373,20 +373,46 @@ int main(int argc, char *argv[])
     forYou->setProfile(Profiles::fileSuffix(profiles->current()));
     // Age limits: what each title is certified for, and who may see it.
     auto *ages = new AgeRatings(dataDir + QStringLiteral("/vod"), vod->tmdb(), &app);
-    vod->setCertified([ages](int section, const QString &title, const QString &year, const QString &certification) {
-        ages->record(section, title, year, certification);
+    vod->setCertified([ages](int section, const VodItem &item, const QString &certification) {
+        ages->record(section, item, certification);
     });
+    // Ratings are only needed when some profile has a limit.
+    auto anyLimit = [profiles] {
+        const QStringList ids = profiles->ids();
+        return std::any_of(ids.begin(), ids.end(), [profiles](const QString &id) { return profiles->limit(id) > 0; });
+    };
     vod->setAgeCheck([profiles] { return profiles->limit(profiles->current()) > 0; },
                      [profiles, settings, ages](int section, const VodItem &item) {
         if (profiles->limit(profiles->current()) <= 0) return false;
-        const int age = ages->ask(section, item.title, item.year, item.categoryId);
+        const int age = ages->ageOf(section, item);
+        if (age == AgeRatings::kNotReady) return true;
         return profiles->overLimit(settings->activeId(), section, item.categoryId, age);
     },
                      [ages] { return ages->busy(); },
-                     [ages](int section, const QString &categoryId) { ages->setFirst(section, categoryId); });
+                     [ages](int section, const QString &categoryId) { ages->setFirst(section, categoryId); },
+                     [ages, anyLimit](int section, const QVector<VodItem> &items, quint64 serial) {
+        if (anyLimit()) ages->prepare(section, items, serial);
+    });
+    QObject::connect(vod, &VodService::lookupsPausedChanged, ages, [ages, vod] { ages->setPaused(vod->lookupsPaused()); });
     QObject::connect(ages, &AgeRatings::changed, vod, [profiles, vod] {
         if (profiles->limit(profiles->current()) > 0) vod->refreshAges();
     });
+    // Looked up before a kids profile opens: the list is read in the
+    // background soon after start, a new playlist or a first limit.
+    auto *warm = new QTimer(&app);
+    warm->setSingleShot(true);
+    warm->setInterval(20000);
+    QObject::connect(warm, &QTimer::timeout, vod, [vod, settings, anyLimit] {
+        if (anyLimit() && !settings->tmdbKey().isEmpty()) {
+            vod->ensureLoaded();
+            vod->refreshAges();   // a list already there is gone through now
+        }
+    });
+    auto warmSoon = [warm] { warm->start(); };
+    QObject::connect(settings, &AppSettings::sourceChanged, warm, warmSoon);
+    QObject::connect(profiles, &Profiles::allowedChanged, warm, warmSoon);
+    QObject::connect(profiles, &Profiles::listChanged, warm, warmSoon);
+    warm->start();
     vod->setAllowedCategoryCheck([profiles, settings](int section, const QString &id) {
         return profiles->vodCategoryAllowed(settings->activeId(), section, id);
     });

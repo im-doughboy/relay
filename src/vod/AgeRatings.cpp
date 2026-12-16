@@ -1,14 +1,26 @@
 #include "AgeRatings.h"
 #include "Tmdb.h"
 
+#include <QDataStream>
 #include <QDir>
 #include <QFile>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLocale>
 #include <QSaveFile>
+#include <QUrlQuery>
+#include <QtConcurrent>
+
+#include <algorithm>
 
 namespace {
-constexpr int kAtOnce = 2;   // leaves TMDB room for posters and title pages
+constexpr int kAtOnce = 2;          // leaves TMDB room for posters and title pages
+constexpr int kInline = 2000;       // a list this short is matched up at once
+constexpr int kListWorthIt = 300;   // fewer movies than this are asked one by one
+constexpr int kPages = 500;         // as far as TMDB's lists go
+constexpr int kHomeFirst = 60;      // of Recently added and of Top rated
+constexpr quint32 kFormat = 0x52617401;
 }
 
 int AgeRatings::level(const QString &certification)
@@ -29,78 +41,246 @@ int AgeRatings::level(const QString &certification)
     return number && age >= 0 && age <= 21 ? age : -1;
 }
 
+QString AgeRatings::plain(const QString &title)
+{
+    QString out;
+    for (const QChar c : title.normalized(QString::NormalizationForm_KD))
+        if (c.isLetterOrNumber()) out += c.toLower();
+    return out;
+}
+
+quint32 AgeRatings::hashOf(const QString &title) { return quint32(qHash(title, size_t(1))); }
+
+// "EN - The Matrix (1999) [4K]" and "The Matrix" of 1999 are one title.
+QString AgeRatings::keyOf(int section, const QString &title, const QString &year)
+{
+    const TmdbClient::Query q = TmdbClient::clean(title, year);
+    return QString::number(section) + QLatin1Char('|') + q.title.toCaseFolded() + QLatin1Char('|') + q.year;
+}
+
 AgeRatings::AgeRatings(const QString &dir, TmdbClient *tmdb, QObject *parent)
-    : QObject(parent), m_file(dir + QStringLiteral("/ratings.json")), m_tmdb(tmdb)
+    : QObject(parent), m_dir(dir), m_tmdb(tmdb)
 {
     QDir().mkpath(dir);
     m_told.setSingleShot(true);
     m_retry.setSingleShot(true);
     m_retry.setInterval(10 * 60 * 1000);
     connect(&m_retry, &QTimer::timeout, this, [this] {
-        for (const QString &k : std::as_const(m_failed)) m_asked.remove(k);
+        for (const QString &k : std::as_const(m_failed)) m_waiting.remove(k);
         m_failed.clear();
+        forgetPending();   // queued again with the next look
     });
-    connect(&m_told, &QTimer::timeout, this, [this] { m_wait = qMin(m_wait * 2, 60000); save(); emit changed(); });
+    connect(&m_told, &QTimer::timeout, this, [this] {
+        m_wait = qMin(m_wait * 2, 60000);
+        save(false);
+        emit changed();
+    });
+    // Read away from the screen, ready by the time there is a list.
+    m_loading = QtConcurrent::run([dir] {
+        std::pair<QHash<QString, int>, std::pair<QHash<QString, Known>, QHash<QString, Known>>> out;
+        QFile names(dir + QStringLiteral("/ratings.json"));
+        if (names.open(QIODevice::ReadOnly)) {
+            const QJsonObject o = QJsonDocument::fromJson(names.readAll()).object();
+            for (auto it = o.begin(); it != o.end(); ++it) out.first.insert(it.key(), it.value().toInt(-1));
+        }
+        QFile ids(dir + QStringLiteral("/rated.bin"));
+        if (ids.open(QIODevice::ReadOnly)) {
+            QDataStream in(&ids);
+            quint32 format = 0;
+            in >> format;
+            if (format == kFormat)
+                for (QHash<QString, Known> *map : {&out.second.first, &out.second.second}) {
+                    qint32 n = 0;
+                    in >> n;
+                    for (qint32 i = 0; i < n && in.status() == QDataStream::Ok; ++i) {
+                        QString id;
+                        Known k;
+                        in >> id >> k.title >> k.age;
+                        map->insert(id, k);
+                    }
+                }
+        }
+        return out;
+    });
 }
 
-void AgeRatings::load() const
+AgeRatings::~AgeRatings()
+{
+    if (m_dirty) save(true);
+    m_saving.waitForFinished();
+}
+
+void AgeRatings::load()
 {
     if (m_loaded) return;
     m_loaded = true;
-    QFile f(m_file);
-    if (!f.open(QIODevice::ReadOnly)) return;
-    const QJsonObject o = QJsonDocument::fromJson(f.readAll()).object();
-    for (auto it = o.begin(); it != o.end(); ++it) m_levels.insert(it.key(), it.value().toInt(-1));
+    auto had = m_loading.takeResult();
+    m_levels = std::move(had.first);
+    m_byId[0] = std::move(had.second.first);
+    m_byId[1] = std::move(had.second.second);
+}
+
+void AgeRatings::save(bool wait)
+{
+    if (!m_dirty) return;
+    if (m_saving.isRunning()) {
+        if (!wait) return;   // with the next answers
+        m_saving.waitForFinished();
+    }
+    m_dirty = false;
+    m_saving = QtConcurrent::run([dir = m_dir, levels = m_levels, movies = m_byId[0], series = m_byId[1]] {
+        QSaveFile names(dir + QStringLiteral("/ratings.json"));
+        if (names.open(QIODevice::WriteOnly)) {
+            QJsonObject o;
+            for (auto it = levels.constBegin(); it != levels.constEnd(); ++it) o.insert(it.key(), it.value());
+            names.write(QJsonDocument(o).toJson(QJsonDocument::Compact));
+            names.commit();
+        }
+        QSaveFile ids(dir + QStringLiteral("/rated.bin"));
+        if (!ids.open(QIODevice::WriteOnly)) return;
+        QDataStream out(&ids);
+        out << kFormat;
+        for (const QHash<QString, Known> *map : {&movies, &series}) {
+            qint32 n = 0;
+            for (const Known &k : *map) n += k.age != kPending;
+            out << n;
+            for (auto it = map->constBegin(); it != map->constEnd(); ++it)
+                if (it->age != kPending) out << it.key() << it->title << it->age;
+        }
+        ids.commit();
+    });
+    if (wait) m_saving.waitForFinished();
 }
 
 // The first answers show soon, then less and less often (once a minute at
 // most), so the lists aren't redrawn all the time while thousands are looked up.
 void AgeRatings::tellSoon()
 {
+    m_dirty = true;
     if (!m_told.isActive()) m_told.start(m_wait);
 }
 
-AgeRatings::~AgeRatings()
+bool AgeRatings::busy() const
 {
-    if (m_told.isActive()) save();
+    return m_running > 0 || m_discovering || m_preparing[0] || m_preparing[1] || !m_home.isEmpty() || !m_groups.isEmpty();
 }
 
-QString AgeRatings::key(int section, const QString &title, const QString &year)
-{
-    return QString::number(section) + QLatin1Char('|') + title + QLatin1Char('|') + year;
-}
-
-int AgeRatings::of(int section, const QString &title, const QString &year) const
+int AgeRatings::ageOf(int section, const VodItem &item)
 {
     load();
-    return m_levels.value(key(section, title, year), -1);
+    const auto had = m_byId[section].constFind(item.id);
+    // The name is checked too: another list can give an id to another title.
+    if (had != m_byId[section].constEnd() && had->title == hashOf(item.title)) return qMax(-1, int(had->age));
+    if (m_preparing[section]) return kNotReady;
+    place(section, {item.id, item.title, item.year, item.categoryId, item.rating, item.added},
+          keyOf(section, item.title, item.year));
+    const auto now = m_byId[section].constFind(item.id);
+    return now != m_byId[section].constEnd() && now->title == hashOf(item.title) ? qMax(-1, int(now->age)) : -1;
 }
 
-void AgeRatings::record(int section, const QString &title, const QString &year, const QString &certification)
+// A title of a list: known by name already, or waiting to be looked up.
+void AgeRatings::place(int section, const Entry &entry, const QString &key)
 {
-    const int age = level(certification);
-    const QString k = key(section, title, year);
+    const quint32 title = hashOf(entry.title);
+    const auto known = m_levels.constFind(key);
+    if (known != m_levels.constEnd()) {
+        m_byId[section].insert(entry.id, {title, qint8(*known)});
+        m_dirty = true;
+        return;
+    }
+    m_byId[section].insert(entry.id, {title, kPending});
+    if (!m_tmdb || !m_tmdb->active()) return;
+    QList<Waiting> &waiting = m_waiting[key];
+    for (const Waiting &w : std::as_const(waiting))
+        if (w.id == entry.id) return;
+    const bool queued = !waiting.isEmpty();
+    waiting.append({entry.id, title});
+    if (queued) return;
+    const QString group = QString::number(section) + QLatin1Char('|') + entry.category;
+    QStringList &queue = m_queues[group];
+    if (queue.isEmpty()) m_groups.append(group);
+    queue.append(key);
+    if (m_running < kAtOnce) QMetaObject::invokeMethod(this, &AgeRatings::next, Qt::QueuedConnection);
+}
+
+void AgeRatings::forgetPending()
+{
+    for (QHash<QString, Known> &map : m_byId)
+        map.removeIf([](const QHash<QString, Known>::iterator &it) { return it->age == kPending; });
+    m_prepared[0] = m_prepared[1] = 0;
+}
+
+void AgeRatings::prepare(int section, const QVector<VodItem> &items, quint64 serial)
+{
+    // A TMDB key added (or taken away) since: what waits is queued afresh.
+    if (const bool active = m_tmdb && m_tmdb->active(); active != m_wasActive) {
+        m_wasActive = active;
+        load();
+        forgetPending();
+    }
+    if (m_prepared[section] == serial || m_preparing[section] == serial) return;
     load();
-    if (age < 0 || m_levels.value(k, -1) == age) return;
-    m_levels.insert(k, age);
+    QList<Entry> unknown;
+    for (const VodItem &it : items) {
+        const auto had = m_byId[section].constFind(it.id);
+        if (had == m_byId[section].constEnd() || had->title != hashOf(it.title))
+            unknown.append({it.id, it.title, it.year, it.categoryId, it.rating, it.added});
+    }
+    auto take = [this, section, serial](const QList<Entry> &entries, const QStringList &keys) {
+        // What the home rows would show goes first.
+        for (const bool newest : {true, false}) {
+            QList<int> order(entries.size());
+            for (int i = 0; i < order.size(); ++i) order[i] = i;
+            const int n = qMin<int>(kHomeFirst, int(order.size()));
+            std::partial_sort(order.begin(), order.begin() + n, order.end(), [&](int a, int b) {
+                return newest ? entries[a].added > entries[b].added : entries[a].rating > entries[b].rating;
+            });
+            for (int i = 0; i < n; ++i)
+                if (!m_levels.contains(keys[order[i]]) && m_tmdb && m_tmdb->active()) m_home.append(keys[order[i]]);
+        }
+        for (int i = 0; i < entries.size(); ++i) place(section, entries[i], keys[i]);
+        m_prepared[section] = serial;
+        m_preparing[section] = 0;
+    };
+    auto keys = [section](const QList<Entry> &entries) {
+        QStringList out;
+        out.reserve(entries.size());
+        for (const Entry &e : entries) out.append(keyOf(section, e.title, e.year));
+        return out;
+    };
+    if (unknown.size() <= kInline) {
+        take(unknown, keys(unknown));
+        return;
+    }
+    // Cleaning a hundred thousand names takes a TV a second or two.
+    m_preparing[section] = serial;
+    QtConcurrent::run([unknown, keys] { return keys(unknown); })
+        .then(this, [this, section, serial, unknown, take](const QStringList &made) {
+            if (m_preparing[section] != serial) return;   // another list since
+            take(unknown, made);
+            m_dirty = true;
+            m_told.start(0);
+        });
+}
+
+void AgeRatings::answer(const QString &key, int age)
+{
+    const int section = key.left(1).toInt();
+    m_levels.insert(key, age);
+    for (const Waiting &w : m_waiting.take(key)) m_byId[section].insert(w.id, {w.title, qint8(age)});
     tellSoon();
 }
 
-int AgeRatings::ask(int section, const QString &title, const QString &year, const QString &categoryId)
+void AgeRatings::record(int section, const VodItem &item, const QString &certification)
 {
-    const QString k = key(section, title, year);
+    const int age = level(certification);
+    if (age < 0) return;
     load();
-    const auto known = m_levels.constFind(k);
-    if (known != m_levels.constEnd()) return *known;
-    if (!m_tmdb || !m_tmdb->active() || m_asked.contains(k)) return -1;
-    m_asked.insert(k);
-    const QString group = QString::number(section) + QLatin1Char('|') + categoryId;
-    QStringList &queue = m_queues[group];
-    if (queue.isEmpty()) m_groups.append(group);
-    queue.append(k);
-    ++m_queued;
-    if (m_running < kAtOnce) QMetaObject::invokeMethod(this, &AgeRatings::next, Qt::QueuedConnection);
-    return -1;
+    const QString key = keyOf(section, item.title, item.year);
+    const auto had = m_byId[section].constFind(item.id);
+    if (m_levels.value(key, -1) == age && had != m_byId[section].constEnd() && had->age == age) return;
+    m_byId[section].insert(item.id, {hashOf(item.title), qint8(age)});
+    answer(key, age);
 }
 
 void AgeRatings::setFirst(int section, const QString &categoryId)
@@ -111,53 +291,171 @@ void AgeRatings::setFirst(int section, const QString &categoryId)
     // Its first answers are shown soon, too.
     m_wait = 5000;
     if (m_told.isActive() && m_told.remainingTime() > m_wait) m_told.start(m_wait);
+    QMetaObject::invokeMethod(this, &AgeRatings::next, Qt::QueuedConnection);
+}
+
+void AgeRatings::setPaused(bool paused)
+{
+    if (paused == m_paused) return;
+    m_paused = paused;
+    if (paused) return;
+    if (m_discovering) return;
+    for (int i = 0; i < kAtOnce; ++i) QMetaObject::invokeMethod(this, &AgeRatings::next, Qt::QueuedConnection);
+}
+
+// The next name to look up: the category on screen, then (unless something
+// plays) the home rows' and one from each category in turn.
+bool AgeRatings::takeNext(QString *key)
+{
+    for (;;) {
+        QString group;
+        if (m_queues.contains(m_first)) group = m_first;
+        else if (m_paused) return false;
+        else if (!m_home.isEmpty()) {
+            *key = m_home.takeFirst();
+            if (m_waiting.contains(*key) && !m_levels.contains(*key)) return true;
+            continue;
+        } else if (!m_groups.isEmpty()) {
+            if (m_turn >= m_groups.size()) m_turn = 0;
+            group = m_groups.at(m_turn++);
+        } else {
+            return false;
+        }
+        QStringList &queue = m_queues[group];
+        *key = queue.takeFirst();
+        if (queue.isEmpty()) {
+            const int at = int(m_groups.indexOf(group));
+            m_groups.removeAt(at);
+            if (at < m_turn) --m_turn;
+            m_queues.remove(group);
+        }
+        if (m_waiting.contains(*key) && !m_levels.contains(*key)) return true;   // else answered since
+    }
 }
 
 void AgeRatings::next()
 {
-    if (m_running >= kAtOnce || m_queued <= 0) return;
-    QString group = m_first;
-    if (!m_queues.contains(group)) {
-        if (m_turn >= m_groups.size()) m_turn = 0;
-        group = m_groups.at(m_turn++);
+    if (m_running >= kAtOnce || !m_tmdb || !m_tmdb->active() || m_discovering) return;
+    // A big pile of movies: TMDB's lists answer most of it in far fewer requests.
+    if (!m_discoveredAll && !m_paused && !m_preparing[0]) {
+        int movies = 0;
+        for (auto it = m_queues.cbegin(); it != m_queues.cend() && movies < kListWorthIt; ++it)
+            if (it.key().startsWith(QLatin1String("0|"))) movies += int(it->size());
+        if (movies >= kListWorthIt) {
+            discover();
+            return;
+        }
     }
-    QStringList &queue = m_queues[group];
-    const QString k = queue.takeFirst();
-    --m_queued;
-    if (queue.isEmpty()) {
-        const int at = m_groups.indexOf(group);
-        m_groups.removeAt(at);
-        if (at < m_turn) --m_turn;
-        m_queues.remove(group);
-    }
-    const int section = k.left(1).toInt();
-    const QString title = k.section(QLatin1Char('|'), 1, -2), year = k.section(QLatin1Char('|'), -1);
+    QString key;
+    if (!takeNext(&key)) return;
+    start(key);
+    // The other of the two at once.
+    if (m_running < kAtOnce) QMetaObject::invokeMethod(this, &AgeRatings::next, Qt::QueuedConnection);
+}
+
+void AgeRatings::start(const QString &key)
+{
+    const bool movie = key.startsWith(QLatin1Char('0'));
+    const QString title = key.section(QLatin1Char('|'), 1, -2), year = key.section(QLatin1Char('|'), -1);
     ++m_running;
-    m_tmdb->certificationOf(section == 0 ? QStringLiteral("movie") : QStringLiteral("series"), title, year, this,
-                            [this, k](bool answered, const QString &certification) {
+    m_tmdb->certificationOf(movie ? QStringLiteral("movie") : QStringLiteral("series"), title, year, this,
+                            [this, key](bool answered, const QString &certification) {
         --m_running;
         if (answered) {
-            m_levels.insert(k, level(certification));
-            tellSoon();
+            answer(key, level(certification));
         } else {
             // Not at once: a title TMDB doesn't have would be asked over and over.
-            m_failed.append(k);
+            m_failed.append(key);
             if (!m_retry.isActive()) m_retry.start();
         }
         // All done: said now, so "Checking age ratings" goes.
         if (!busy()) m_told.start(1000);
         QMetaObject::invokeMethod(this, &AgeRatings::next, Qt::QueuedConnection);
     });
-    // The other of the two at once.
-    if (m_running < kAtOnce) QMetaObject::invokeMethod(this, &AgeRatings::next, Qt::QueuedConnection);
 }
 
-void AgeRatings::save()
+// TMDB's movies certified G, PG, PG-13… where the viewer is, most popular
+// first. Each rating is asked for on its own: the lists don't say which of
+// several a title has, and "up to PG" would take in the unrated ("NR").
+void AgeRatings::discover()
 {
-    QJsonObject o;
-    for (auto it = m_levels.constBegin(); it != m_levels.constEnd(); ++it) o.insert(it.key(), it.value());
-    QSaveFile f(m_file);
-    if (!f.open(QIODevice::WriteOnly)) return;
-    f.write(QJsonDocument(o).toJson(QJsonDocument::Compact));
-    f.commit();
+    m_discovering = true;
+    m_listed.clear();
+    m_tmdb->fetchFresh(QStringLiteral("/certification/movie/list"), QUrlQuery(), this, [this](int http, const QJsonObject &body) {
+        const QJsonObject all = body.value(QLatin1String("certifications")).toObject();
+        m_country = QLocale::territoryToCode(QLocale::system().territory());
+        if (!all.contains(m_country)) m_country = QStringLiteral("US");
+        m_certs.clear();
+        for (const QJsonValue &v : all.value(m_country).toArray()) {
+            const QString c = v.toObject().value(QLatin1String("certification")).toString();
+            if (level(c) >= 0) m_certs.append({c, level(c)});
+        }
+        // The youngest first: they're what a profile with a limit can see.
+        std::stable_sort(m_certs.begin(), m_certs.end(), [](const auto &a, const auto &b) { return a.second < b.second; });
+        if (http != 200 || m_certs.isEmpty()) { discovered(); return; }
+        discoverPage(0, 1);
+    });
+}
+
+void AgeRatings::discoverPage(int at, int page)
+{
+    // Something plays: carried on later.
+    if (m_paused) {
+        QTimer::singleShot(5000, this, [this, at, page] { discoverPage(at, page); });
+        return;
+    }
+    QUrlQuery query;
+    query.addQueryItem(QStringLiteral("certification_country"), m_country);
+    query.addQueryItem(QStringLiteral("certification"), m_certs[at].first);
+    query.addQueryItem(QStringLiteral("sort_by"), QStringLiteral("popularity.desc"));
+    query.addQueryItem(QStringLiteral("include_adult"), QStringLiteral("false"));
+    query.addQueryItem(QStringLiteral("page"), QString::number(page));
+    m_tmdb->fetchFresh(QStringLiteral("/discover/movie"), query, this, [this, at, page](int http, const QJsonObject &body) {
+        // Half the lists would leave out the stricter ratings: none of them then.
+        if (http != 200) { m_listed.clear(); discovered(); return; }
+        const int age = m_certs[at].second;
+        for (const QJsonValue &v : body.value(QLatin1String("results")).toArray()) {
+            const QJsonObject o = v.toObject();
+            const QString year = o.value(QLatin1String("release_date")).toString().left(4);
+            if (year.isEmpty()) continue;
+            for (const char *field : {"title", "original_title"}) {
+                const QString name = plain(o.value(QLatin1String(field)).toString());
+                if (name.isEmpty()) continue;
+                int &listed = m_listed[name + QLatin1Char('|') + year];
+                listed = qMax(listed, age);   // two of a name: the stricter
+            }
+        }
+        const int pages = qMin(kPages, body.value(QLatin1String("total_pages")).toInt());
+        if (page < pages) discoverPage(at, page + 1);
+        else if (at + 1 < m_certs.size()) discoverPage(at + 1, 1);
+        else discovered();
+    });
+}
+
+// Only once every rating's list is in: a same-named film rated higher must
+// have had its say.
+void AgeRatings::discovered()
+{
+    int found = 0;
+    if (!m_listed.isEmpty()) {
+        const QStringList asked = m_waiting.keys();
+        for (const QString &key : asked) {
+            if (!key.startsWith(QLatin1Char('0'))) continue;
+            const QString name = plain(key.section(QLatin1Char('|'), 1, -2));
+            const int year = key.section(QLatin1Char('|'), -1).toInt();
+            if (!year || name.isEmpty()) continue;   // no year: asked one by one
+            int age = -1;
+            for (const int y : {year - 1, year, year + 1})
+                age = qMax(age, m_listed.value(name + QLatin1Char('|') + QString::number(y), -1));
+            if (age < 0) continue;   // not listed says nothing
+            answer(key, age);
+            ++found;
+        }
+    }
+    qInfo().noquote() << "Age ratings:" << found << "found in TMDB's lists";
+    m_listed.clear();
+    m_discovering = false;
+    m_discoveredAll = true;   // once a start
+    for (int i = 0; i < kAtOnce; ++i) QMetaObject::invokeMethod(this, &AgeRatings::next, Qt::QueuedConnection);
+    if (!busy()) m_told.start(1000);
 }
