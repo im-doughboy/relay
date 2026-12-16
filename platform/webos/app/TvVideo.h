@@ -49,6 +49,7 @@ class TvVideo : public QQuickItem
     // The TV's own player has no audio filters (its sound settings have their own voice options).
     Q_PROPERTY(bool audioFilters READ audioFilters CONSTANT)
     Q_PROPERTY(int dialogueBoost MEMBER m_dialogueBoost NOTIFY pictureChanged)
+    Q_PROPERTY(QVariantMap subtitleLook MEMBER m_subtitleLook NOTIFY pictureChanged)   // no subtitles on the TV yet
     Q_PROPERTY(bool nightMode MEMBER m_nightMode NOTIFY pictureChanged)
     Q_PROPERTY(double speed READ speed WRITE setSpeed NOTIFY speedChanged)
     Q_PROPERTY(QString preferredAudio READ preferredAudio WRITE setPreferredAudio NOTIFY pictureChanged)
@@ -214,6 +215,7 @@ private:
     QString m_deinterlace = QStringLiteral("auto");
     int m_audioDelayMs = 0;
     int m_dialogueBoost = 0;
+    QVariantMap m_subtitleLook;
     bool m_nightMode = false;
     double m_speed = 1;
     QString m_prefAudio, m_prefSubs;

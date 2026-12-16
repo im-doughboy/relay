@@ -18,6 +18,7 @@ FocusScope {
     signal pinRequested(string mode, string reason, var onOk, string profileId)
     signal contentRequested(string profileId)
     signal pictureRequested(string picture, bool kids)
+    signal watchingRequested(string profileId)
     signal finished()
 
     readonly property bool creating: first || !profileId
@@ -28,6 +29,7 @@ FocusScope {
         const out = [{ id: "picture", label: qsTr("Change picture") },
                      { id: "name", label: qsTr("Name"), value: name }]
         if (creating && !first) out.push({ id: "kids", label: qsTr("Kids profile"), value: kids ? qsTr("On") : qsTr("Off") })
+        if (!creating) out.push({ id: "watching", label: qsTr("Sound, subtitles and autoplay") })
         if (!creating && kids) out.push({ id: "content", label: qsTr("What it shows") })
         if (!creating && !kids) out.push({ id: "pin", label: hasPin ? qsTr("Remove PIN") : qsTr("Set PIN") })
         if (!creating && !main && profileId !== Profiles.current) out.push({ id: "remove", label: qsTr("Remove profile") })
@@ -100,6 +102,7 @@ FocusScope {
             note = ""
             if (kids && !Profiles.pictureForKids(picture)) picture = Profiles.freePicture(true)
             break
+        case "watching": root.watchingRequested(id); break
         case "content": root.contentRequested(id); break
         case "pin":
             if (hasPin) root.pinRequested("profile", "", () => Profiles.setPin(id, ""), id)

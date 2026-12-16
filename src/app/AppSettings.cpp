@@ -1,4 +1,5 @@
 #include "AppSettings.h"
+#include "ProfileSettings.h"
 
 #include "SecretStore.h"
 
@@ -437,11 +438,24 @@ RELAY_OPTION(OptString, pictureShape, setPictureShape, "player/pictureShape", QS
 RELAY_OPTION(OptString, deinterlace, setDeinterlace, "player/deinterlace", QStringLiteral("auto"), toString, v)
 RELAY_OPTION(OptString, whenNobody, setWhenNobody, "player/whenNobody", QStringLiteral("off"), toString,
              (v == QLatin1String("close") || v == QLatin1String("leave")) ? v : QStringLiteral("off"))
-RELAY_OPTION(OptString, audioLanguage, setAudioLanguage, "player/audioLanguage", QString(), toString, v.trimmed().toLower())
-RELAY_OPTION(OptString, subtitleLanguage, setSubtitleLanguage, "player/subtitleLanguage", QString(), toString, v.trimmed().toLower())
+QVariant AppSettings::profileValue(const QString &id, const QString &name) const { return ProfileSettings::value(m_s, id, name); }
+void AppSettings::setProfileValue(const QString &id, const QString &name, const QVariant &value)
+{
+    if (value == profileValue(id, name)) return;
+    ProfileSettings::set(m_s, id, name, value);
+    emit profileOptionsChanged();
+}
+#define RELAY_PROFILE_OPTION(Type, getter, Setter, conv) \
+    Type AppSettings::getter() const { return profileValue(profileId(), QStringLiteral(#getter)).conv(); } \
+    void AppSettings::Setter(Type v) { setProfileValue(profileId(), QStringLiteral(#getter), v); }
+RELAY_PROFILE_OPTION(OptString, audioLanguage, setAudioLanguage, toString)
+RELAY_PROFILE_OPTION(OptString, subtitleLanguage, setSubtitleLanguage, toString)
+RELAY_PROFILE_OPTION(int, dialogueBoost, setDialogueBoost, toInt)
+RELAY_PROFILE_OPTION(int, subtitleSize, setSubtitleSize, toInt)
+RELAY_PROFILE_OPTION(bool, subtitleBox, setSubtitleBox, toBool)
+RELAY_PROFILE_OPTION(bool, autoplayNext, setAutoplayNext, toBool)
 RELAY_OPTION(bool, hardwareDecoding, setHardwareDecoding, "player/hardwareDecoding", true, toBool, v)
 RELAY_OPTION(int, audioDelayMs, setAudioDelayMs, "player/audioDelayMs", 0, toInt, qBound(-2000, v, 2000))
-RELAY_OPTION(int, dialogueBoost, setDialogueBoost, "player/dialogueBoost", 0, toInt, qBound(0, v, 2))
 RELAY_OPTION(bool, nightMode, setNightMode, "player/nightMode", false, toBool, v)
 RELAY_OPTION(int, stillWatchingMinutes, setStillWatchingMinutes, "player/stillWatchingMinutes", 5, toInt, qBound(1, v, 30))
 RELAY_OPTION(int, guideRefreshHours, setGuideRefreshHours, "guide/refreshHours", 12, toInt, qBound(1, v, 168))

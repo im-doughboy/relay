@@ -63,6 +63,8 @@ class MpvItem : public QQuickFramebufferObject
     // Dialogue boost (0 off, 1 low, 2 high) and night mode, through mpv's audio filters.
     Q_PROPERTY(bool audioFilters READ audioFilters CONSTANT)
     Q_PROPERTY(int dialogueBoost READ dialogueBoost WRITE setDialogueBoost NOTIFY pictureChanged)
+    // {size: 0 small … 3 very large, box: bool}: the profile's.
+    Q_PROPERTY(QVariantMap subtitleLook READ subtitleLook WRITE setSubtitleLook NOTIFY pictureChanged)
     Q_PROPERTY(bool nightMode READ nightMode WRITE setNightMode NOTIFY pictureChanged)
     Q_PROPERTY(double speed READ speed WRITE setSpeed NOTIFY speedChanged)
     // Settings: the languages to start in ("" = what the video says; a code
@@ -141,6 +143,10 @@ public:
     void setAudioDelayMs(int ms);
     bool audioFilters() const { return true; }
     int dialogueBoost() const { return m_dialogueBoost; }
+    QVariantMap subtitleLook() const { return m_subtitleLook; }
+    void setSubtitleLook(const QVariantMap &look);
+    // The mpv properties for a look.
+    static QList<QPair<QByteArray, QByteArray>> subtitleOptions(int size, bool box);
     void setDialogueBoost(int level);
     bool nightMode() const { return m_nightMode; }
     void setNightMode(bool on);
@@ -227,6 +233,7 @@ private:
     void hardwareDecoderFailed();
     int m_audioDelayMs = 0;
     int m_dialogueBoost = 0;
+    QVariantMap m_subtitleLook;
     bool m_nightMode = false;
     void applyAudioFilters();
     double m_speed = 1;

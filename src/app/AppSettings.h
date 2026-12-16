@@ -34,12 +34,19 @@ class AppSettings : public QObject
     Q_PROPERTY(QString pictureShape READ pictureShape WRITE setPictureShape NOTIFY optionsChanged)
     Q_PROPERTY(QString deinterlace READ deinterlace WRITE setDeinterlace NOTIFY optionsChanged)
     // Preferred languages ("" = what the video says; subtitles also "off").
-    Q_PROPERTY(QString audioLanguage READ audioLanguage WRITE setAudioLanguage NOTIFY optionsChanged)
-    Q_PROPERTY(QString subtitleLanguage READ subtitleLanguage WRITE setSubtitleLanguage NOTIFY optionsChanged)
+    // These, dialogueBoost and autoplayNext are each profile's own (ProfileSettings).
+    Q_PROPERTY(QString audioLanguage READ audioLanguage WRITE setAudioLanguage NOTIFY profileOptionsChanged)
+    Q_PROPERTY(QString subtitleLanguage READ subtitleLanguage WRITE setSubtitleLanguage NOTIFY profileOptionsChanged)
+    // How subtitles look: size 0 small … 3 very large, and a box behind them.
+    Q_PROPERTY(int subtitleSize READ subtitleSize WRITE setSubtitleSize NOTIFY profileOptionsChanged)
+    Q_PROPERTY(bool subtitleBox READ subtitleBox WRITE setSubtitleBox NOTIFY profileOptionsChanged)
+    Q_PROPERTY(QVariantMap subtitleLook READ subtitleLook NOTIFY profileOptionsChanged)
+    // The next episode plays when one ends.
+    Q_PROPERTY(bool autoplayNext READ autoplayNext WRITE setAutoplayNext NOTIFY profileOptionsChanged)
     Q_PROPERTY(bool hardwareDecoding READ hardwareDecoding WRITE setHardwareDecoding NOTIFY optionsChanged)
     Q_PROPERTY(int audioDelayMs READ audioDelayMs WRITE setAudioDelayMs NOTIFY optionsChanged)
     // Voices over music: 0 off, 1 low, 2 high; night mode evens out loud scenes.
-    Q_PROPERTY(int dialogueBoost READ dialogueBoost WRITE setDialogueBoost NOTIFY optionsChanged)
+    Q_PROPERTY(int dialogueBoost READ dialogueBoost WRITE setDialogueBoost NOTIFY profileOptionsChanged)
     Q_PROPERTY(bool nightMode READ nightMode WRITE setNightMode NOTIFY optionsChanged)
     // Nobody answering "Are you still watching?" within stillWatchingMinutes,
     // or the sleep timer running out: "off" (turn off the TV; on a computer,
@@ -137,7 +144,22 @@ public:
     QString lastChannelUrl() const;              // a channel key (older versions: an address)
     void setLastChannelUrl(const QString &key);
     // Each profile remembers its own channel: "" for the main one, ".<id>" otherwise.
-    void setProfileSuffix(const QString &suffix) { m_profileSuffix = suffix; }
+    void setProfileSuffix(const QString &suffix)
+    {
+        if (suffix == m_profileSuffix) return;
+        m_profileSuffix = suffix;
+        emit profileOptionsChanged();
+    }
+    int subtitleSize() const;
+    void setSubtitleSize(int v);
+    bool subtitleBox() const;
+    void setSubtitleBox(bool v);
+    bool autoplayNext() const;
+    void setAutoplayNext(bool v);
+    QVariantMap subtitleLook() const { return {{QStringLiteral("size"), subtitleSize()}, {QStringLiteral("box"), subtitleBox()}}; }
+    // Another profile's (the profile's own page in Manage profiles).
+    Q_INVOKABLE QVariant profileValue(const QString &id, const QString &name) const;
+    Q_INVOKABLE void setProfileValue(const QString &id, const QString &name, const QVariant &value);
 
     // Saves into the active playlist (creating one if there's none).
     Q_INVOKABLE void saveM3u(const QString &location);
@@ -271,6 +293,7 @@ signals:
     void keysChanged();
     void tmdbKeyChanged();
     void openSubtitlesKeyChanged();
+    void profileOptionsChanged();   // one of the profile's own, or who's watching
     void multiviewKeysChanged();
     void multiviewLayoutChanged();
     void pipCornerChanged();
@@ -292,6 +315,7 @@ private:
     QString ensureActive();
 
     QSettings m_s;
+    QString profileId() const { return m_profileSuffix.isEmpty() ? QStringLiteral("main") : m_profileSuffix.mid(1); }
     QString m_active;
     mutable QHash<QString, QString> m_secretCache;
 };

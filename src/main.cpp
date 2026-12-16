@@ -525,7 +525,10 @@ int main(int argc, char *argv[])
     QObject::connect(phone, &PhoneRemote::testRequested, providerTest, [phone, providerTest](const QVariantMap &p) {
         providerTest->run(p, [phone](const ProviderTest::Result &r) { phone->setTestResult(r.ok, r.message); });
     });
-    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Trailers", new Trailers(&app));
+    auto *trailers = new Trailers(&app);
+    trailers->setProfile(profiles->current());
+    QObject::connect(profiles, &Profiles::currentChanged, trailers, [=] { trailers->setProfile(profiles->current()); });
+    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Trailers", trailers);
     auto *previews = new Previews(vod, settings, parental, dataDir, &app);
     previews->setRecordingCheck([schedule](const QString &playlistId) { return schedule->recordingFrom(playlistId); });
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Previews", previews);

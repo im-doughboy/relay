@@ -2,6 +2,7 @@
 
 #include "Parental.h"
 #include "ProfilePictures.h"
+#include "ProfileSettings.h"
 
 #include <QJsonObject>
 #include <QRandomGenerator>
@@ -19,6 +20,8 @@ Profiles::Profiles(QObject *parent) : QObject(parent)
     m_current = ids().contains(last) ? last : QString::fromLatin1(kMain);
     connect(this, &Profiles::listChanged, this, &Profiles::elsewhereChanged);
     connect(this, &Profiles::currentChanged, this, &Profiles::pictureChanged);
+    QSettings settings;
+    ProfileSettings::copyFromMain(settings, ids());
     givePictures();
 }
 
@@ -52,6 +55,18 @@ QString Profiles::freePicture(bool forKids) const
 }
 bool Profiles::pictureForKids(const QString &pictureId) const { return ProfilePictures::forKids(pictureId); }
 
+QVariantList Profiles::languages() const
+{
+    // Each in its own language, so it's found whatever Relay is shown in.
+    static const char *all[][2] = {{"en", "English"}, {"es", "Español"}, {"fr", "Français"}, {"de", "Deutsch"},
+                                   {"it", "Italiano"}, {"pt", "Português"}, {"nl", "Nederlands"}, {"pl", "Polski"},
+                                   {"tr", "Türkçe"}, {"ru", "Русский"}, {"ar", "العربية"}, {"hi", "हिन्दी"}};
+    QVariantList out;
+    for (const auto &l : all)
+        out.append(QVariantMap{{QStringLiteral("value"), QString::fromLatin1(l[0])},
+                               {QStringLiteral("label"), QString::fromUtf8(l[1])}});
+    return out;
+}
 QVariantList Profiles::families() const { return ProfilePictures::families(); }
 QVariantList Profiles::pictures() const { return ProfilePictures::pictures(); }
 QString Profiles::picture(const QString &id) const { return QSettings().value(key(id, "picture")).toString(); }
@@ -89,10 +104,12 @@ QVariantList Profiles::list() const
 QJsonArray Profiles::shareable() const
 {
     QJsonArray out;
+    const QSettings s;
     for (const QString &id : ids())
         out.append(QJsonObject{{QStringLiteral("name"), name(id)}, {QStringLiteral("kids"), isKids(id)},
                                {QStringLiteral("main"), id == QLatin1String(kMain)},
-                               {QStringLiteral("picture"), picture(id)}});
+                               {QStringLiteral("picture"), picture(id)},
+                               {QStringLiteral("settings"), ProfileSettings::toJson(s, id)}});
     return out;
 }
 
@@ -103,7 +120,8 @@ void Profiles::heard(const QString &relayId, const QJsonArray &profiles)
         const QJsonObject o = v.toObject();
         const QString n = o.value(QLatin1String("name")).toString().trimmed().left(40);
         if (!n.isEmpty()) list.append({n, o.value(QLatin1String("kids")).toBool(), o.value(QLatin1String("main")).toBool(),
-                                         o.value(QLatin1String("picture")).toString().left(40)});
+                                         o.value(QLatin1String("picture")).toString().left(40),
+                                         o.value(QLatin1String("settings")).toObject()});
     }
     const bool was = !elsewhere().isEmpty();
     if (list.isEmpty()) m_heard.remove(relayId); else m_heard.insert(relayId, list);
@@ -128,7 +146,8 @@ QVariantList Profiles::elsewhere() const
             if (asMain) mainTaken = true;
             out.append(QVariantMap{{QStringLiteral("name"), h.name}, {QStringLiteral("kids"), h.kids},
                                    {QStringLiteral("main"), asMain},
-                                   {QStringLiteral("picture"), h.picture}});
+                                   {QStringLiteral("picture"), h.picture},
+                                   {QStringLiteral("settings"), h.settings}});
         }
     // An unnamed main that heard no main stays "Me": drop it from the names.
     if (unnamedMain && !mainTaken) {
@@ -148,12 +167,20 @@ int Profiles::addElsewhere()
         if (m.value(QStringLiteral("main")).toBool()) {
             if (rename(QString::fromLatin1(kMain), n)) {
                 setPicture(QString::fromLatin1(kMain), m.value(QStringLiteral("picture")).toString());
+                // What's been chosen here stays; the rest is the other's.
+                QSettings s;
+                QJsonObject theirs = m.value(QStringLiteral("settings")).toJsonObject();
+                for (const QString &k : ProfileSettings::names())
+                    if (s.contains(ProfileSettings::key(QString::fromLatin1(kMain), k))) theirs.remove(k);
+                ProfileSettings::fromJson(s, QString::fromLatin1(kMain), theirs);
                 ++added;
             }
         } else {
             const QString id = add(n, m.value(QStringLiteral("kids")).toBool());
             if (id.isEmpty()) continue;
             setPicture(id, m.value(QStringLiteral("picture")).toString());
+            QSettings s;
+            ProfileSettings::fromJson(s, id, m.value(QStringLiteral("settings")).toJsonObject());
             ++added;
         }
     }

@@ -99,6 +99,7 @@ add_library(relay_core STATIC
     src/app/Parental.h             src/app/Parental.cpp
     src/app/Profiles.h             src/app/Profiles.cpp
     src/app/ProfilePictures.h      src/app/ProfilePictures.cpp
+    src/app/ProfileSettings.h      src/app/ProfileSettings.cpp
     src/app/WatchHistory.h         src/app/WatchHistory.cpp
     src/app/Ai.h                   src/app/Ai.cpp
     src/vod/ForYou.h               src/vod/ForYou.cpp
@@ -275,6 +276,7 @@ set(RELAY_QML_FILES
     qml/ProfileEditor.qml
     qml/PictureChooser.qml
     qml/ProfileButton.qml
+    qml/ProfileWatching.qml
 )
 set_source_files_properties(qml/Theme.qml qml/Icons.qml qml/Keymap.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 # Place QML files next to the module's qmldir (qrc:/Relay/Main.qml) so the

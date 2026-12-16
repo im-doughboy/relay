@@ -1,4 +1,5 @@
 #include "Report.h"
+#include "ProfileSettings.h"
 
 #include "AppSettings.h"
 #include "Log.h"
@@ -63,7 +64,7 @@ QStringList Report::facts() const
         out << QStringLiteral("Screen: %1×%2 at %3×").arg(screen->size().width()).arg(screen->size().height()).arg(screen->devicePixelRatio());
     out << QStringLiteral("Playlists: %1").arg(playlists.isEmpty() ? QStringLiteral("none") : playlists.join(QStringLiteral(", ")))
         << QStringLiteral("Switch to a working copy: %1").arg(onOff(m_settings->switchCopies()))
-        << QStringLiteral("Trailers: %1, previews: %2").arg(onOff(s.value(QStringLiteral("vod/autoplayTrailers"), true).toBool()),
+        << QStringLiteral("Trailers: %1, previews: %2").arg(onOff(ProfileSettings::value(s, s.value(QStringLiteral("profiles/last")).toString(), QStringLiteral("autoplayPreviews")).toBool()),
                                                            onOff(s.value(QStringLiteral("vod/previews"), true).toBool()))
         << QStringLiteral("Hardware decoding: %1").arg(onOff(m_settings->hardwareDecoding()))
         << QStringLiteral("Pause live TV: %1 MB").arg(m_settings->timeshiftMb())

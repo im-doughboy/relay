@@ -58,11 +58,7 @@ FocusScope {
         return m > 0 ? qsTr("%1 later").arg(t) : qsTr("%1 earlier").arg(t)
     }
     // Each language in its own name, so it's easy to find.
-    readonly property var languageChoices: [
-        { label: "English", value: "en" }, { label: "Español", value: "es" }, { label: "Français", value: "fr" },
-        { label: "Deutsch", value: "de" }, { label: "Italiano", value: "it" }, { label: "Português", value: "pt" },
-        { label: "Nederlands", value: "nl" }, { label: "Polski", value: "pl" }, { label: "Türkçe", value: "tr" },
-        { label: "Русский", value: "ru" }, { label: "العربية", value: "ar" }, { label: "हिन्दी", value: "hi" } ]
+    readonly property var languageChoices: Profiles.languages
     signal closeRequested()
     signal pinRequested(string mode, string reason, var onOk)
     signal backupRequested()   // the backup offer (Main shows it)
@@ -1130,7 +1126,15 @@ FocusScope {
                 }
             }
 
-            // Languages
+            // Languages, subtitles and what plays by itself: the profile's own.
+            Text {
+                visible: Session.ready && Profiles.ask
+                width: parent.width
+                wrapMode: Text.Wrap
+                text: qsTr("Sound and subtitle language, how subtitles look, dialogue boost and what plays by itself are %1's own: each profile has its own.").arg(Profiles.currentName)
+                color: Theme.text
+                font.pixelSize: Theme.fontSmall
+            }
             ChoiceRow {
                 visible: Session.ready
                 caption: qsTr("Sound language: movies, series and channels start in it when they have it. You can still switch while watching.")
@@ -1144,6 +1148,29 @@ FocusScope {
                 choices: [ { label: qsTr("As the video says"), value: "" }, { label: qsTr("Off"), value: "off" } ].concat(root.languageChoices)
                 value: Settings.subtitleLanguage
                 onChosen: (v) => Settings.subtitleLanguage = v
+            }
+            // The TV's own player draws no subtitles yet.
+            ChoiceRow {
+                visible: Session.ready && !Settings.tv
+                caption: qsTr("Subtitle size")
+                choices: [ { label: qsTr("Small"), value: 0 }, { label: qsTr("Normal"), value: 1 },
+                           { label: qsTr("Large"), value: 2 }, { label: qsTr("Very large"), value: 3 } ]
+                value: Settings.subtitleSize
+                onChosen: (v) => Settings.subtitleSize = v
+            }
+            ChoiceRow {
+                visible: Session.ready && !Settings.tv
+                caption: qsTr("Behind the subtitles")
+                choices: [ { label: qsTr("Just an outline"), value: false }, { label: qsTr("A dark box"), value: true } ]
+                value: Settings.subtitleBox
+                onChosen: (v) => Settings.subtitleBox = v
+            }
+            ChoiceRow {
+                visible: Session.ready
+                caption: qsTr("When an episode ends")
+                choices: [ { label: qsTr("Play the next one"), value: true }, { label: qsTr("Stop"), value: false } ]
+                value: Settings.autoplayNext
+                onChosen: (v) => Settings.autoplayNext = v
             }
 
             // Picture

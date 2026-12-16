@@ -4,6 +4,7 @@
 #include <QSet>
 #include <QStringList>
 #include <QJsonArray>
+#include <QJsonObject>
 #include <QVariantList>
 
 // Profiles (QML: Profiles): who's watching. Each has its own favourites,
@@ -23,6 +24,8 @@ class Profiles : public QObject
     // The set to choose from: [{id, name}] and [{id, family, file, colour, label}].
     Q_PROPERTY(QVariantList families READ families CONSTANT)
     Q_PROPERTY(QVariantList pictures READ pictures CONSTANT)
+    // The sound and subtitle languages to choose from: [{label, value}].
+    Q_PROPERTY(QVariantList languages READ languages CONSTANT)
     Q_PROPERTY(QString current READ current NOTIFY currentChanged)
     Q_PROPERTY(QString currentName READ currentName NOTIFY currentChanged)
     Q_PROPERTY(bool kids READ kids NOTIFY currentChanged)
@@ -45,8 +48,9 @@ public:
     QString currentPicture() const { return picture(m_current); }
     QVariantList families() const;
     QVariantList pictures() const;
+    QVariantList languages() const;
     QVariantList elsewhere() const;
-    // What this Relay tells the others: [{name, kids, main, picture}].
+    // What this Relay tells the others: [{name, kids, main, picture, settings}].
     QJsonArray shareable() const;
     // Another Relay's shareable().
     void heard(const QString &relayId, const QJsonArray &profiles);
@@ -98,7 +102,7 @@ signals:
 
 private:
     QString m_current;
-    struct Heard { QString name; bool kids = false; bool main = false; QString picture; };
+    struct Heard { QString name; bool kids = false; bool main = false; QString picture; QJsonObject settings; };
     void givePictures();
     QHash<QString, QVector<Heard>> m_heard;   // another Relay's id -> its profiles
     mutable QHash<QString, bool> m_kidsCache;

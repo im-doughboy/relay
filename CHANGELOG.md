@@ -10,6 +10,10 @@ under **What's new** when it offers the update. Write it for the people using Re
   your profile first.
 - **Profile pictures:** 68 of Relay's own characters in eight families, chosen a row per family.
   The villains aren't offered to kids profiles.
+- **Each profile has its own** sound and subtitle language, dialogue boost, subtitle size and
+  box (on the computer), and choice of whether the next episode and previews play by themselves.
+  Change them under **Manage profiles** by choosing a profile, or in **Settings → Watching** for
+  the one watching. Adding a profile from another Relay at home brings them with it.
 - The picture of who's watching is in the corner of Movies & series, Recordings, the guide and
   the computer's menu bar, and in the TV's quick menu: press it to switch. In the TV's guide,
   hold **OK** to go up to the group chooser, then **Up** for the picture.

@@ -1,4 +1,5 @@
 #include "Trailers.h"
+#include "app/ProfileSettings.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -40,11 +41,21 @@ QString Trailers::findTool()
     return QStandardPaths::findExecutable(QStringLiteral("yt-dlp"));
 }
 
-bool Trailers::autoplay() const { return QSettings().value(QStringLiteral("vod/autoplayTrailers"), true).toBool(); }
+bool Trailers::autoplay() const
+{
+    return ProfileSettings::value(QSettings(), m_profile, QStringLiteral("autoplayPreviews")).toBool();
+}
+void Trailers::setProfile(const QString &id)
+{
+    if (id == m_profile) return;
+    m_profile = id;
+    emit autoplayChanged();
+}
 
 void Trailers::setAutoplay(bool on)
 {
-    QSettings().setValue(QStringLiteral("vod/autoplayTrailers"), on);
+    QSettings s;
+    ProfileSettings::set(s, m_profile, QStringLiteral("autoplayPreviews"), on);
     emit autoplayChanged();
 }
 

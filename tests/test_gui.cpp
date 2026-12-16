@@ -1,3 +1,4 @@
+#include "app/AppSettings.h"
 #include "app/Parental.h"
 #include "app/ProfilePictures.h"
 #include "app/Profiles.h"
@@ -302,11 +303,13 @@ private slots:
         QCoreApplication::setOrganizationName(QStringLiteral("RelayTests"));
         QCoreApplication::setApplicationName(QStringLiteral("test_gui"));
         QSettings().remove(QStringLiteral("profiles"));
+        QSettings().remove(QStringLiteral("player"));
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
         const QString src = QStringLiteral(RELAY_SOURCE_DIR "/qml/");
         const char *files[] = {"Theme.qml", "Icons.qml", "Icon.qml", "Avatar.qml", "ActionButton.qml", "FieldInput.qml",
-                               "RenameDialog.qml", "ProfilePicker.qml", "ProfileEditor.qml", "PictureChooser.qml"};
+                               "RenameDialog.qml", "ProfilePicker.qml", "ProfileEditor.qml", "PictureChooser.qml",
+                               "ProfileWatching.qml"};
         QByteArray qmldir;
         for (const char *f : files) {
             QVERIFY(QFile::copy(src + QLatin1String(f), dir.filePath(QLatin1String(f))));
@@ -321,8 +324,7 @@ private slots:
         UserLibrary library(dir.filePath(QStringLiteral("library.json")));
         ChannelModel channels;
         Parental parental(&channels, &library);
-        QQmlPropertyMap settings;
-        settings.insert(QStringLiteral("tv"), false);
+        AppSettings settings;
         qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Profiles", &profiles);
         qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Parental", &parental);
         qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Settings", &settings);
@@ -333,9 +335,10 @@ private slots:
         QQmlComponent c(&engine);
         c.setData("import QtQuick\nimport \".\"\n"
                   "Window { width: 1280; height: 720; visible: true; color: Theme.background\n"
-                  "  property alias picker: p; property alias editor: e; property alias chooser: ch\n"
+                  "  property alias picker: p; property alias editor: e; property alias chooser: ch; property alias watching: pw\n"
                   "  ProfilePicker { id: p; onEditRequested: (id) => e.open(id); onFinished: {} }\n"
-                  "  ProfileEditor { id: e; onPictureRequested: (pic, kids) => ch.open(pic, kids); onFinished: if (p.opened) p.forceActiveFocus() }\n"
+                  "  ProfileEditor { id: e; onWatchingRequested: (id) => pw.open(id); onPictureRequested: (pic, kids) => ch.open(pic, kids); onFinished: if (p.opened) p.forceActiveFocus() }\n"
+                  "  ProfileWatching { id: pw; onFinished: e.forceActiveFocus() }\n"
                   "  PictureChooser { id: ch; onPicked: (pic) => e.setPicture(pic); onFinished: e.forceActiveFocus() } }",
                   QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness.qml"))));
         std::unique_ptr<QObject> w(c.create());
@@ -448,6 +451,22 @@ private slots:
             QVERIFY(id != QLatin1String("kids"));        // never for the main profile,
         }
         shot("change");
+        // Its own settings: Right changes one, for that profile alone.
+        key(Qt::Key_Down);
+        key(Qt::Key_Down);                               // Sound, subtitles and autoplay
+        key(Qt::Key_Return);
+        QObject *watching = w->property("watching").value<QObject *>();
+        QVERIFY(watching->property("opened").toBool());
+        key(Qt::Key_Right);                              // sound: English
+        key(Qt::Key_Down);
+        key(Qt::Key_Left);                               // subtitles: the last of the list
+        shot("watching");
+        QCOMPARE(settings.profileValue(QStringLiteral("main"), QStringLiteral("audioLanguage")).toString(), QStringLiteral("en"));
+        QCOMPARE(settings.profileValue(QStringLiteral("main"), QStringLiteral("subtitleLanguage")).toString(), QStringLiteral("hi"));
+        QCOMPARE(settings.profileValue(sam, QStringLiteral("audioLanguage")).toString(), QString());
+        key(Qt::Key_Escape);
+        QVERIFY(!watching->property("opened").toBool());
+        QVERIFY(editor->property("opened").toBool());
         key(Qt::Key_Escape);
         key(Qt::Key_Escape);
         QVERIFY(!picker->property("managing").toBool());

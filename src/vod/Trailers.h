@@ -23,6 +23,7 @@ public:
 
     bool available() const { return !m_tool.isEmpty(); }
     bool autoplay() const;
+    void setProfile(const QString &id);   // each profile's own
     void setAutoplay(bool on);
 
     // {video, audio} for `trailer` through resolved(); failed() when there's none.
@@ -43,6 +44,7 @@ signals:
 private:
     void updateTool();
     QString m_tool;
+    QString m_profile = QStringLiteral("main");
     struct Answer { qint64 at; QString video, audio; };
     QHash<QString, Answer> m_answers;
     QHash<QString, QPointer<QProcess>> m_running;

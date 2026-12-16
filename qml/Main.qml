@@ -12,7 +12,7 @@ Window {
     property string playbackError: ""
     // A dialog over everything has the keyboard (the PIN, the backup offer).
     readonly property bool dialogOpen: pinDialog.opened || setupTour.opened || channelEditor.opened || backupOffer.opened || reportOffer.opened || stillWatching.opened
-                                       || profilePicker.opened || profileEditor.opened || pictureChooser.opened || profileContent.opened
+                                       || profilePicker.opened || profileEditor.opened || pictureChooser.opened || profileWatching.opened || profileContent.opened
     // The first playlist is in: once its channels have loaded, offer a backup.
     property bool backupAfterSetup: false
     readonly property var setupScreen: setupLoader.item   // null until Settings has been made
@@ -57,6 +57,7 @@ Window {
     function restoreFocusAfterPin() {
         if (profileContent.opened) profileContent.forceActiveFocus()
         else if (pictureChooser.opened) pictureChooser.forceActiveFocus()
+        else if (profileWatching.opened) profileWatching.forceActiveFocus()
         else if (profileEditor.opened) profileEditor.forceActiveFocus()
         else if (profilePicker.opened) profilePicker.forceActiveFocus()
         else if (win.showSetup) setupScreen.restoreFocus()
@@ -246,6 +247,8 @@ Window {
             toast.show(qsTr("Up next: %1").arg(queued.title + (queued.kind === "episode" ? " · " + queued.subtitle : "")))
             return true
         }
+        // By itself only when the one watching wants that.
+        if ((after === "end" || after === "castEnd") && !Settings.autoplayNext) return false
         return Player.vod.kind === "episode" && win.playNextEpisode(after || "manual")
     }
     // The movie's or episode's length: the player's, or the catalogue's
@@ -332,6 +335,7 @@ Window {
         preferredSubtitles: Settings.subtitleLanguage
         audioDelayMs: Settings.audioDelayMs
         dialogueBoost: Settings.dialogueBoost
+        subtitleLook: Settings.subtitleLook
         nightMode: Settings.nightMode
         defaultUserAgent: Settings.userAgent
         onPlaybackError: (message) => {
@@ -2160,6 +2164,12 @@ Window {
         onPinRequested: (mode, reason, ok, id) => { pinDialog.profileId = id; pinDialog.open(mode, reason, ok) }
         onPictureRequested: (picture, kids) => pictureChooser.open(picture, kids)
         onContentRequested: (id) => profileContent.open(id)
+        onWatchingRequested: (id) => profileWatching.open(id)
+        onFinished: win.restoreFocusAfterPin()
+    }
+    ProfileWatching {
+        id: profileWatching
+        z: 48
         onFinished: win.restoreFocusAfterPin()
     }
     PictureChooser {

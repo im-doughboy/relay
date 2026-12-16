@@ -737,6 +737,24 @@ void MpvItem::applyAudioFilters()
     mpv_set_property_string(m_core->mpv, "af", af.constData());
 }
 
+QList<QPair<QByteArray, QByteArray>> MpvItem::subtitleOptions(int size, bool box)
+{
+    static const char *scale[] = {"0.75", "1", "1.3", "1.6"};
+    return {{"sub-scale", scale[qBound(0, size, 3)]},
+            {"sub-back-color", box ? "#B0000000" : "#00000000"},
+            {"sub-border-style", box ? "background-box" : "outline-and-shadow"}};
+}
+
+void MpvItem::setSubtitleLook(const QVariantMap &look)
+{
+    if (look == m_subtitleLook) return;
+    m_subtitleLook = look;
+    if (m_core->mpv)
+        for (const auto &o : subtitleOptions(look.value(QStringLiteral("size"), 1).toInt(), look.value(QStringLiteral("box")).toBool()))
+            mpv_set_property_string(m_core->mpv, o.first.constData(), o.second.constData());
+    emit pictureChanged();
+}
+
 void MpvItem::setDialogueBoost(int level)
 {
     level = qBound(0, level, 2);

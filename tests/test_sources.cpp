@@ -6,6 +6,9 @@
 #include "app/UserLibrary.h"
 #include "app/Parental.h"
 #include "app/ProfilePictures.h"
+#include "app/ProfileSettings.h"
+#include "player/MpvItem.h"
+#include <mpv/client.h>
 #include "app/Profiles.h"
 #include "app/WatchHistory.h"
 #include "app/Ai.h"
@@ -1992,6 +1995,81 @@ private slots:
         QSettings().remove(QStringLiteral("profiles"));
     }
 
+    // Sound, subtitles and autoplay are each profile's own, and travel with it.
+    void profile_settings()
+    {
+        QSettings().remove(QStringLiteral("profiles"));
+        QSettings().remove(QStringLiteral("player"));
+        QSettings().remove(QStringLiteral("vod/autoplayTrailers"));
+        // A Relay from before: the profiles it had keep what was everyone's.
+        QSettings().setValue(QStringLiteral("profiles/order"), QStringList{QStringLiteral("p111111")});
+        QSettings().setValue(QStringLiteral("profiles/p111111/name"), QStringLiteral("Old"));
+        QSettings().setValue(QStringLiteral("player/subtitleLanguage"), QStringLiteral("es"));
+        {
+            Profiles profiles;
+            AppSettings settings;
+            QCOMPARE(settings.subtitleLanguage(), QStringLiteral("es"));
+            settings.setProfileSuffix(QStringLiteral(".p111111"));
+            QCOMPARE(settings.subtitleLanguage(), QStringLiteral("es"));
+            // Changing one leaves the other's alone, both ways.
+            QSignalSpy changed(&settings, &AppSettings::profileOptionsChanged);
+            settings.setSubtitleLanguage(QStringLiteral("fr"));
+            settings.setAutoplayNext(false);
+            settings.setSubtitleSize(9);
+            QCOMPARE(changed.size(), 3);
+            QCOMPARE(settings.subtitleSize(), 3);
+            settings.setProfileSuffix(QString());
+            QCOMPARE(settings.subtitleLanguage(), QStringLiteral("es"));
+            QVERIFY(settings.autoplayNext());
+            QCOMPARE(settings.subtitleSize(), 1);
+            settings.setAudioLanguage(QStringLiteral("de"));
+            // A new profile starts at Relay's defaults, not the main one's choices.
+            const QString fresh = profiles.add(QStringLiteral("Fresh"), false);
+            QCOMPARE(settings.profileValue(fresh, QStringLiteral("subtitleLanguage")).toString(), QString());
+            // Another Relay gets them with the profile, held to what they can be.
+            QJsonArray there = profiles.shareable();
+            QJsonObject old = there.at(1).toObject();
+            QJsonObject set = old.value(QStringLiteral("settings")).toObject();
+            QCOMPARE(set.value(QStringLiteral("subtitleLanguage")).toString(), QStringLiteral("fr"));
+            set.insert(QStringLiteral("dialogueBoost"), 40);
+            set.insert(QStringLiteral("pin"), QStringLiteral("x"));
+            old.insert(QStringLiteral("settings"), set);
+            there.replace(1, old);
+            QSettings().remove(QStringLiteral("profiles"));
+            QSettings().remove(QStringLiteral("player"));
+            Profiles here;
+            here.heard(QStringLiteral("tv"), there);
+            here.addElsewhere();
+            const QString id = here.ids().at(1);
+            QCOMPARE(here.name(id), QStringLiteral("Old"));
+            QCOMPARE(settings.profileValue(id, QStringLiteral("subtitleLanguage")).toString(), QStringLiteral("fr"));
+            QCOMPARE(settings.profileValue(id, QStringLiteral("autoplayNext")).toBool(), false);
+            QCOMPARE(settings.profileValue(id, QStringLiteral("dialogueBoost")).toInt(), 2);
+            QVERIFY(!here.hasPin(id));
+            // Removing a profile removes its settings.
+            QVERIFY(here.remove(id));
+            QVERIFY(!QSettings().contains(ProfileSettings::key(id, QStringLiteral("subtitleLanguage"))));
+        }
+        QSettings().remove(QStringLiteral("profiles"));
+        QSettings().remove(QStringLiteral("player"));
+    }
+
+    // The subtitle look's mpv properties are ones this mpv has, with values it takes.
+    void subtitle_look_options()
+    {
+        mpv_handle *mpv = mpv_create();
+        QVERIFY(mpv);
+        mpv_set_option_string(mpv, "vo", "null");
+        mpv_set_option_string(mpv, "ao", "null");
+        QCOMPARE(mpv_initialize(mpv), 0);
+        for (bool box : {true, false})
+            for (const auto &o : MpvItem::subtitleOptions(2, box))
+                QVERIFY2(mpv_set_property_string(mpv, o.first.constData(), o.second.constData()) >= 0,
+                         qPrintable(o.first + " " + o.second));
+        QVERIFY(MpvItem::subtitleOptions(0, false) != MpvItem::subtitleOptions(3, true));
+        mpv_terminate_destroy(mpv);
+    }
+
     void profiles_from_another_relay()
     {
         QSettings().remove(QStringLiteral("profiles"));
@@ -2010,7 +2088,7 @@ private slots:
         // Only names, pictures and kids go out: never a PIN.
         QVERIFY(here.setPin(QStringLiteral("main"), QStringLiteral("1234")));
         const QJsonObject mine = here.shareable().at(0).toObject();
-        QCOMPARE(mine.keys(), (QStringList{"kids", "main", "name", "picture"}));
+        QCOMPARE(mine.keys(), (QStringList{"kids", "main", "name", "picture", "settings"}));
         // A main profile with its own name keeps it; the other's main is added beside it.
         QSettings().remove(QStringLiteral("profiles"));
         Profiles named;
