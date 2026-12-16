@@ -28,6 +28,11 @@
     {
       "id": "sports",
       "name": "Sports"
+    },
+    {
+      "id": "villains",
+      "name": "Villains",
+      "kids": false
     }
   ],
   "pictures": [
@@ -422,6 +427,90 @@
       "file": "runner.jpg",
       "colour": "#FF654D",
       "label": "Runner"
+    },
+    {
+      "id": "vampire",
+      "family": "villains",
+      "file": "vampire.jpg",
+      "colour": "#122D4B",
+      "label": "Vampire"
+    },
+    {
+      "id": "raven-sorceress",
+      "family": "villains",
+      "file": "raven-sorceress.jpg",
+      "colour": "#52203D",
+      "label": "Raven sorceress"
+    },
+    {
+      "id": "shadow-ninja",
+      "family": "villains",
+      "file": "shadow-ninja.jpg",
+      "colour": "#A91537",
+      "label": "Shadow ninja"
+    },
+    {
+      "id": "cyborg",
+      "family": "villains",
+      "file": "cyborg.jpg",
+      "colour": "#154750",
+      "label": "Cyborg"
+    },
+    {
+      "id": "ghost-pirate",
+      "family": "villains",
+      "file": "ghost-pirate.jpg",
+      "colour": "#573262",
+      "label": "Ghost pirate"
+    },
+    {
+      "id": "werewolf",
+      "family": "villains",
+      "file": "werewolf.jpg",
+      "colour": "#304050",
+      "label": "Werewolf"
+    },
+    {
+      "id": "mastermind",
+      "family": "villains",
+      "file": "mastermind.jpg",
+      "colour": "#057C52",
+      "label": "Masked mastermind"
+    },
+    {
+      "id": "warlord",
+      "family": "villains",
+      "file": "warlord.jpg",
+      "colour": "#A63700",
+      "label": "Space warlord"
+    },
+    {
+      "id": "villain-robot",
+      "family": "villains",
+      "file": "villain-robot.jpg",
+      "colour": "#445238",
+      "label": "Villain robot"
+    },
+    {
+      "id": "witch",
+      "family": "villains",
+      "file": "witch.jpg",
+      "colour": "#891D4E",
+      "label": "Witch"
+    },
+    {
+      "id": "crime-cat",
+      "family": "villains",
+      "file": "crime-cat.jpg",
+      "colour": "#B58314",
+      "label": "Crime boss cat"
+    },
+    {
+      "id": "black-knight",
+      "family": "villains",
+      "file": "black-knight.jpg",
+      "colour": "#5A1021",
+      "label": "Black knight"
     }
   ]
 }
