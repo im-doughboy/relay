@@ -3501,6 +3501,7 @@ VodService::Merged VodService::combined(const QVector<MergeSource> &sources)
                     if (kept.poster.isEmpty()) kept.poster = src.poster;
                     if (kept.rating <= 0) kept.rating = src.rating;
                     if (kept.year.isEmpty()) kept.year = src.year;
+                    if (!kept.tmdb) kept.tmdb = src.tmdb;   // ratings match exactly by it
                     kept.added = qMax(kept.added, src.added);
                     continue;
                 }

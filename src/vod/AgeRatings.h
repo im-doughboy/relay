@@ -16,8 +16,8 @@ class TmdbClient;
 // Which age each movie and series is certified for, for profiles with a limit:
 // what the provider or TMDB said, remembered between starts.
 //
-// Titles are known by name and year (ratings.json), so one lookup covers every
-// copy, and by the playlist's own ids (rated.bin), so a profile with a limit
+// Titles are known by TMDB's id where the server gives one, else by name and
+// year (ratings.json), so one lookup covers every copy, and by the playlist's own ids (rated.bin), so a profile with a limit
 // opens full. Ages are kept, never "shown or not": they're right for any limit.
 //
 // What isn't known is looked up in the background a little at a time, paused
@@ -60,13 +60,13 @@ private:
     struct Known { quint32 title = 0; qint8 age = -1; };
     struct Waiting { QString id; quint32 title; };
     // One title of a list, as matching it up needs it.
-    struct Entry { QString id, title, year, category; double rating = 0; qint64 added = 0; };
+    struct Entry { QString id, title, year, category; double rating = 0; qint64 added = 0; int tmdb = 0; };
     // Placed and waiting (or with no TMDB key to ask): not saved, but not
     // matched up by name again each time either.
     static constexpr qint8 kPending = -3;
-    static quint32 hashOf(const QString &title);
+    static quint32 hashOf(const QString &title, int tmdb);
     void forgetPending();
-    static QString keyOf(int section, const QString &title, const QString &year);
+    static QString keyOf(int section, const QString &title, const QString &year, int tmdb);
     void place(int section, const Entry &entry, const QString &key);
     void answer(const QString &key, int age);
     void next();
@@ -105,5 +105,5 @@ private:
     bool m_discovering = false, m_discoveredAll = false;
     QString m_country;
     QList<std::pair<QString, int>> m_certs;  // certification, age
-    QHash<QString, int> m_listed;            // "plain title|year" -> age
+    QHash<QString, int> m_listed;            // "plain title|year" and "#id" -> age
 };

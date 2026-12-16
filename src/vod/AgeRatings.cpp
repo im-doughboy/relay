@@ -21,7 +21,7 @@ constexpr int kInline = 2000;       // a list this short is matched up at once
 constexpr int kListWorthIt = 300;   // fewer movies than this are asked one by one
 constexpr int kPages = 500;         // as far as TMDB's lists go
 constexpr int kHomeFirst = 60;      // of Recently added and of Top rated
-constexpr quint32 kFormat = 0x52617402;   // 2: ids matched up again (titles were misread)
+constexpr quint32 kFormat = 0x52617403;   // 3: matched up again, by TMDB id where there is one
 constexpr qint64 kListsKept = 7 * 24 * 3600;   // TMDB's lists, then asked for anew
 }
 
@@ -51,11 +51,14 @@ QString AgeRatings::plain(const QString &title)
     return out;
 }
 
-quint32 AgeRatings::hashOf(const QString &title) { return quint32(qHash(title, size_t(1))); }
+// The TMDB id too: a title that gains one (another playlist's copy) is matched again.
+quint32 AgeRatings::hashOf(const QString &title, int tmdb) { return quint32(qHash(title, size_t(1))) + quint32(tmdb) * 2654435761u; }
 
 // "EN - The Matrix (1999) [4K]" and "The Matrix" of 1999 are one title.
-QString AgeRatings::keyOf(int section, const QString &title, const QString &year)
+QString AgeRatings::keyOf(int section, const QString &title, const QString &year, int tmdb)
 {
+    // The very film: another of the same name can't lend it its rating.
+    if (tmdb > 0) return QStringLiteral("%1|tmdb:%2|").arg(section).arg(tmdb);
     const TmdbClient::Query q = TmdbClient::clean(title, year);
     return QString::number(section) + QLatin1Char('|') + q.title.toCaseFolded() + QLatin1Char('|') + q.year;
 }
@@ -172,18 +175,19 @@ int AgeRatings::ageOf(int section, const VodItem &item)
     load();
     const auto had = m_byId[section].constFind(item.id);
     // The name is checked too: another list can give an id to another title.
-    if (had != m_byId[section].constEnd() && had->title == hashOf(item.title)) return qMax(-1, int(had->age));
+    const quint32 title = hashOf(item.title, item.tmdb);
+    if (had != m_byId[section].constEnd() && had->title == title) return qMax(-1, int(had->age));
     if (m_preparing[section]) return kNotReady;
-    place(section, {item.id, item.title, item.year, item.categoryId, item.rating, item.added},
-          keyOf(section, item.title, item.year));
+    place(section, {item.id, item.title, item.year, item.categoryId, item.rating, item.added, item.tmdb},
+          keyOf(section, item.title, item.year, item.tmdb));
     const auto now = m_byId[section].constFind(item.id);
-    return now != m_byId[section].constEnd() && now->title == hashOf(item.title) ? qMax(-1, int(now->age)) : -1;
+    return now != m_byId[section].constEnd() && now->title == title ? qMax(-1, int(now->age)) : -1;
 }
 
 // A title of a list: known by name already, or waiting to be looked up.
 void AgeRatings::place(int section, const Entry &entry, const QString &key)
 {
-    const quint32 title = hashOf(entry.title);
+    const quint32 title = hashOf(entry.title, entry.tmdb);
     const auto known = m_levels.constFind(key);
     if (known != m_levels.constEnd()) {
         m_byId[section].insert(entry.id, {title, qint8(*known)});
@@ -225,8 +229,8 @@ void AgeRatings::prepare(int section, const QVector<VodItem> &items, quint64 ser
     QList<Entry> unknown;
     for (const VodItem &it : items) {
         const auto had = m_byId[section].constFind(it.id);
-        if (had == m_byId[section].constEnd() || had->title != hashOf(it.title))
-            unknown.append({it.id, it.title, it.year, it.categoryId, it.rating, it.added});
+        if (had == m_byId[section].constEnd() || had->title != hashOf(it.title, it.tmdb))
+            unknown.append({it.id, it.title, it.year, it.categoryId, it.rating, it.added, it.tmdb});
     }
     auto take = [this, section, serial](const QList<Entry> &entries, const QStringList &keys) {
         // What the home rows would show goes first.
@@ -247,7 +251,7 @@ void AgeRatings::prepare(int section, const QVector<VodItem> &items, quint64 ser
     auto keys = [section](const QList<Entry> &entries) {
         QStringList out;
         out.reserve(entries.size());
-        for (const Entry &e : entries) out.append(keyOf(section, e.title, e.year));
+        for (const Entry &e : entries) out.append(keyOf(section, e.title, e.year, e.tmdb));
         return out;
     };
     if (unknown.size() <= kInline) {
@@ -276,12 +280,14 @@ void AgeRatings::answer(const QString &key, int age)
 void AgeRatings::record(int section, const VodItem &item, const QString &certification)
 {
     const int age = level(certification);
-    if (age < 0) return;
+    // A title with TMDB's id is asked about by it: the page's rating was found
+    // by name, and may be another film's.
+    if (age < 0 || item.tmdb > 0) return;
     load();
-    const QString key = keyOf(section, item.title, item.year);
+    const QString key = keyOf(section, item.title, item.year, 0);
     const auto had = m_byId[section].constFind(item.id);
     if (m_levels.value(key, -1) == age && had != m_byId[section].constEnd() && had->age == age) return;
-    m_byId[section].insert(item.id, {hashOf(item.title), qint8(age)});
+    m_byId[section].insert(item.id, {hashOf(item.title, 0), qint8(age)});
     answer(key, age);
 }
 
@@ -360,8 +366,8 @@ void AgeRatings::start(const QString &key)
     const bool movie = key.startsWith(QLatin1Char('0'));
     const QString title = key.section(QLatin1Char('|'), 1, -2), year = key.section(QLatin1Char('|'), -1);
     ++m_running;
-    m_tmdb->certificationOf(movie ? QStringLiteral("movie") : QStringLiteral("series"), title, year, this,
-                            [this, key](bool answered, const QString &certification) {
+    const QString kind = movie ? QStringLiteral("movie") : QStringLiteral("series");
+    auto done = [this, key](bool answered, const QString &certification) {
         --m_running;
         if (answered) {
             answer(key, level(certification));
@@ -373,7 +379,9 @@ void AgeRatings::start(const QString &key)
         // All done: said now, so "Checking age ratings" goes.
         if (!busy()) m_told.start(1000);
         QMetaObject::invokeMethod(this, &AgeRatings::next, Qt::QueuedConnection);
-    });
+    };
+    if (title.startsWith(QLatin1String("tmdb:"))) m_tmdb->certificationById(kind, title.mid(5).toInt(), this, done);
+    else m_tmdb->certificationOf(kind, title, year, this, done);
 }
 
 // TMDB's movies certified G, PG, PG-13… where the viewer is, most popular
@@ -387,7 +395,8 @@ void AgeRatings::discover()
     QFile kept(m_dir + QStringLiteral("/listed.json"));
     if (kept.open(QIODevice::ReadOnly)) {
         const QJsonObject o = QJsonDocument::fromJson(kept.readAll()).object();
-        if (QDateTime::currentSecsSinceEpoch() - qint64(o.value(QLatin1String("at")).toDouble()) < kListsKept) {
+        if (o.value(QLatin1String("ids")).toBool()
+            && QDateTime::currentSecsSinceEpoch() - qint64(o.value(QLatin1String("at")).toDouble()) < kListsKept) {
             const QJsonObject ages = o.value(QLatin1String("ages")).toObject();
             for (auto it = ages.begin(); it != ages.end(); ++it) m_listed.insert(it.key(), it.value().toInt());
             discovered();
@@ -429,6 +438,10 @@ void AgeRatings::discoverPage(int at, int page)
         const int age = m_certs[at].second;
         for (const QJsonValue &v : body.value(QLatin1String("results")).toArray()) {
             const QJsonObject o = v.toObject();
+            if (const int id = o.value(QLatin1String("id")).toInt(); id > 0) {
+                int &listed = m_listed[QLatin1Char('#') + QString::number(id)];
+                listed = qMax(listed, age);
+            }
             const QString year = o.value(QLatin1String("release_date")).toString().left(4);
             if (year.isEmpty()) continue;
             for (const char *field : {"title", "original_title"}) {
@@ -452,7 +465,7 @@ void AgeRatings::keepLists()
         for (auto it = listed.constBegin(); it != listed.constEnd(); ++it) ages.insert(it.key(), it.value());
         QSaveFile f(dir + QStringLiteral("/listed.json"));
         if (!f.open(QIODevice::WriteOnly)) return;
-        f.write(QJsonDocument(QJsonObject{{"at", double(QDateTime::currentSecsSinceEpoch())}, {"ages", ages}})
+        f.write(QJsonDocument(QJsonObject{{"at", double(QDateTime::currentSecsSinceEpoch())}, {"ids", true}, {"ages", ages}})
                     .toJson(QJsonDocument::Compact));
         f.commit();
     });
@@ -467,6 +480,11 @@ void AgeRatings::discovered()
         const QStringList asked = m_waiting.keys();
         for (const QString &key : asked) {
             if (!key.startsWith(QLatin1Char('0'))) continue;
+            if (key.section(QLatin1Char('|'), 1, -2).startsWith(QLatin1String("tmdb:"))) {
+                const int age = m_listed.value(QLatin1Char('#') + key.section(QLatin1Char('|'), 1, -2).mid(5), -1);
+                if (age >= 0) { answer(key, age); ++found; }
+                continue;
+            }
             const QString name = plain(key.section(QLatin1Char('|'), 1, -2));
             const int year = key.section(QLatin1Char('|'), -1).toInt();
             if (!year || name.isEmpty()) continue;   // no year: asked one by one

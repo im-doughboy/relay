@@ -2488,7 +2488,10 @@ private slots:
             return it;
         };
         QVector<VodItem> movies{item("a", "EN - Alpha", "2020"), item("s", "Same", "2001"),
-                                item("g", "Gamma", "2018"), item("d", "Delta", "2018")};
+                                item("g", "Gamma", "2018"), item("d", "Delta", "2018"),
+                                item("s2", "Same", "2001"), item("u", "Same", "2001")};
+        movies[4].tmdb = 2;   // TMDB's id: the G one, listed
+        movies[5].tmdb = 9;   // not listed, and without a rating
         for (int i = 0; i < 320; ++i) movies.append(item(QStringLiteral("f%1").arg(i), QStringLiteral("Filler %1").arg(i), "1990"));
         {
             TmdbClient tmdb(dir.path());
@@ -2505,6 +2508,8 @@ private slots:
             QCOMPARE(ages.ageOf(0, movies[1]), 17);   // two of a name: the stricter
             QCOMPARE(ages.ageOf(0, movies[2]), 17);   // asked by itself
             QCOMPARE(ages.ageOf(0, movies[3]), -1);   // only another film found
+            QCOMPARE(ages.ageOf(0, movies[4]), 0);    // no namesake's rating
+            QCOMPARE(ages.ageOf(0, movies[5]), -1);
         }
         const int asked = requests;
         TmdbClient tmdb(dir.path());
@@ -2515,6 +2520,15 @@ private slots:
         QCOMPARE(requests, asked);
         // The same id for another title (another playlist): not its age.
         QCOMPARE(again.ageOf(0, item("a", "Omega", "2020")), -1);
+        // An id the server gives later: matched again by it, not by the name it
+        // was rated by ("s" was 17). A page's rating, found by name, isn't taken.
+        VodItem unrated = item("s", "Same", "2001");
+        unrated.tmdb = 9;
+        again.ageOf(0, unrated);
+        QTRY_VERIFY_WITH_TIMEOUT(!again.busy(), 10000);
+        QCOMPARE(again.ageOf(0, unrated), -1);
+        again.record(0, unrated, QStringLiteral("G"));
+        QCOMPARE(again.ageOf(0, unrated), -1);
         qunsetenv("RELAY_TMDB_URL");
     }
 

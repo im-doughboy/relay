@@ -39,6 +39,9 @@ public:
     static QString certification(const QJsonObject &details, bool tv);
     // A title's certification alone (for age limits). answered false: no
     // answer (no key, or TMDB couldn't be reached), so worth asking again.
+    // The same, of the very title with this id.
+    void certificationById(const QString &kind, int id, QObject *context,
+                           std::function<void(bool, const QString &)> done);
     void certificationOf(const QString &kind, const QString &title, const QString &year, QObject *context,
                          std::function<void(bool answered, const QString &certification)> done);
     // "en" from QLocale (the viewer's language, two letters).

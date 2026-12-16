@@ -22,6 +22,7 @@ struct VodItem
     qint64 added = 0;     // Unix seconds, for "recently added" sorting
     QString ext;          // movies: container extension
     QString url;          // movies from an M3U playlist: direct URL
+    int tmdb = 0;         // TMDB's id, when the server gives it
 };
 
 // Pure parsing for the Xtream Codes VOD API and for movie/series entries

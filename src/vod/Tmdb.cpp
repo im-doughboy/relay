@@ -524,15 +524,24 @@ void TmdbClient::certificationOf(const QString &kind, const QString &title, cons
         // The search falls back to its first result: another film's rating
         // must never stand for this one.
         if (fold(info.value(QStringLiteral("tmdbTitle")).toString()) != fold(asked)) { done(true, QString()); return; }
-        const bool tv = kind != QLatin1String("movie");
-        const QString path = QStringLiteral("/%1/%2/%3").arg(tv ? QStringLiteral("tv") : QStringLiteral("movie")).arg(id)
-                                 .arg(tv ? QStringLiteral("content_ratings") : QStringLiteral("release_dates"));
-        get(path, QUrlQuery(), this, [tv, ctx, done](int http, const QJsonObject &body) {
-            if (!ctx) return;
-            const QJsonObject all{{tv ? QStringLiteral("content_ratings") : QStringLiteral("release_dates"), body}};
-            done(http == 200, http == 200 ? certification(all, tv) : QString());
-        });
+        if (ctx) certificationById(kind, id, ctx, done);
     }, false);
+}
+
+void TmdbClient::certificationById(const QString &kind, int id, QObject *context,
+                                   std::function<void(bool, const QString &)> done)
+{
+    QPointer<QObject> ctx(context);
+    if (!active()) { done(false, QString()); return; }
+    const bool tv = kind != QLatin1String("movie");
+    const QString path = QStringLiteral("/%1/%2/%3").arg(tv ? QStringLiteral("tv") : QStringLiteral("movie")).arg(id)
+                             .arg(tv ? QStringLiteral("content_ratings") : QStringLiteral("release_dates"));
+    get(path, QUrlQuery(), this, [tv, ctx, done](int http, const QJsonObject &body) {
+        if (!ctx) return;
+        const QJsonObject all{{tv ? QStringLiteral("content_ratings") : QStringLiteral("release_dates"), body}};
+        // An id TMDB doesn't have is an answer too: no rating.
+        done(http == 200 || http == 404, http == 200 ? certification(all, tv) : QString());
+    });
 }
 
 void TmdbClient::details(const QString &kind, const QString &title, const QString &year, const QList<int> &seasons,

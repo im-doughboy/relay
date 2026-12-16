@@ -208,6 +208,12 @@ bool isList(const QByteArray &json)
     return eachOf(json, [](const QJsonObject &) {});
 }
 
+static int tmdbId(const QJsonObject &o)
+{
+    const int id = int(num(o, "tmdb"));
+    return id > 0 ? id : qMax(0, int(num(o, "tmdb_id")));
+}
+
 QVector<VodItem> parseMovies(const QByteArray &json)
 {
     QVector<VodItem> out;
@@ -223,6 +229,7 @@ QVector<VodItem> parseMovies(const QByteArray &json)
         it.added = qint64(num(o, "added"));
         it.ext = same(str(o, "container_extension"));
         it.year = same(yearOf(str(o, "year") + QLatin1Char(' ') + str(o, "releasedate"), it.title));
+        it.tmdb = tmdbId(o);
         out.append(it);
     });
     if (!whole) return {};   // cut short: none of it
@@ -244,6 +251,7 @@ QVector<VodItem> parseSeries(const QByteArray &json)
         it.rating = num(o, "rating");
         it.added = qint64(num(o, "last_modified"));
         it.year = same(yearOf(firstOf(o, {"releaseDate", "release_date", "year"}), it.title));
+        it.tmdb = tmdbId(o);
         out.append(it);
     });
     if (!whole) return {};
