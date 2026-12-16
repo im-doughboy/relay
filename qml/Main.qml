@@ -77,7 +77,7 @@ Window {
             requestPin(qsTr("Settings are locked"), () => win.openSetup())
         else openSetup()
     }
-    function openSetupAt(words) { setupScreen.jumpWords = words; openSetup() }
+    function openSetupAt(words) { setupScreen.jumpWords = words; openSetupGuarded() }
     function openSetup() { channelPanel.close(); guide.close(); search.close(); vodBrowser.close(); recordings.close(); showSetup = true }
     function openRecordings(section) {
         channelPanel.close()
