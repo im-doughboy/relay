@@ -28,8 +28,7 @@ ROADMAP.md), and what has been noticed on the way.
   age. A search result with another name now counts as unrated. **Still:** the Movies home holds
   about 0.15 s when new ratings change its rows. Pausing while playing, a first limit set in the app,
   and another country's certifications have not been tried on the TV.
-- Seen on the TV in the same round: the player's error box says "R to retry" (a keyboard key), and a
-  new profile's empty For you still shows Play and More info.
+- Fixed since: the player's error box on the TV (OK retries), and Play and More info on an empty For you.
 - Age limits, not tested: that the grid, search,
   home rows and For you of a 7+ profile show nothing above it (only the rule itself is), and the
   provider's rating fields (guessed names, read only when a title's page is opened).

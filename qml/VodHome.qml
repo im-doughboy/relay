@@ -492,6 +492,13 @@ FocusScope {
             }
         }
 
+        // An empty page has nothing to show the focus on: it goes to the tabs.
+        Timer {
+            interval: 800
+            running: rows.activeFocus && !root.featured && !root.shelves.length && !Vod.loading && !Vod.checkingAges
+            onTriggered: root.upFromTop()
+        }
+
         // Nothing to show (still loading, or an empty catalogue).
         Text {
             anchors.centerIn: parent
@@ -536,6 +543,8 @@ FocusScope {
 
             Rectangle {
                 id: card
+                // Nothing to feature (a new profile's For you): no card, no buttons.
+                visible: !!hero.item
                 x: root.side
                 width: parent.width - 2 * root.side
                 height: root.heroH

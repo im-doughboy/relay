@@ -60,6 +60,12 @@ Window {
         if (kidsHome.straight && !profilePicker.opened && !profileEditor.opened && !win.showSetup && !win.dialogOpen)
             kidsChannels()
     }
+    // A movie, episode or catch-up that failed, again from where it got to.
+    function retryVod() {
+        win.playbackError = ""
+        if (Player.vod.kind === "catchup") Player.retry()
+        else Player.playVod(Object.assign({}, Player.vod, { start: video.position > 0 ? video.position : Player.vod.start }))
+    }
     function kidsChannels() {
         kidsHome.away = true
         if (Player.hasChannel) Player.retry()
@@ -776,7 +782,12 @@ Window {
             Text {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: Player.vod.kind === "catchup" ? qsTr("R to retry  ·  Esc for live TV")
+                text: Settings.tv
+                      // The remote's buttons: it has no keyboard keys.
+                      ? (Player.vod.kind === "catchup" ? qsTr("OK to retry  ·  Back for live TV")
+                         : Player.vodActive ? qsTr("OK to retry  ·  Back to go back")
+                                            : qsTr("OK to retry  ·  ↑ ↓ to change channel"))
+                      : Player.vod.kind === "catchup" ? qsTr("R to retry  ·  Esc for live TV")
                       : Player.vodActive ? qsTr("R to retry  ·  Esc to go back")
                                        : qsTr("R to retry  ·  ↑ ↓ to change channel")
                 color: Theme.textMuted
@@ -866,6 +877,7 @@ Window {
                 video.togglePause(); vodOsd.show(); break
             case Qt.Key_Return:
             case Qt.Key_Enter:
+                if (Settings.tv && win.playbackError) { win.retryVod(); break }
                 if (skipButton.visible && !vodOsd.shown) { skips.skip(skips.current); break }
                 vodOsd.toggle(); break
             case Qt.Key_I:
@@ -901,10 +913,7 @@ Window {
             case Qt.Key_VolumeDown:
                 win.changeVolume(-5); break
             case Qt.Key_R:
-                win.playbackError = ""
-                if (Player.vod.kind === "catchup") { Player.retry(); break }
-                Player.playVod(Object.assign({}, Player.vod, { start: video.position > 0 ? video.position : Player.vod.start }))
-                break
+                win.retryVod(); break
             case Qt.Key_W:
                 if (e.modifiers & Qt.ShiftModifier) { if (pip.active) pip.moveCorner(1) }
                 else win.togglePip()
@@ -997,6 +1006,8 @@ Window {
             case Qt.Key_Return:
             case Qt.Key_Enter:
                 if (Player.pendingNumber.length) Player.commitNumber()
+                // A TV's OK tries a channel that failed again.
+                else if (Settings.tv && win.playbackError) Player.retry()
                 // A TV's OK is the guide (Left is the channel list).
                 else if (Settings.tv) win.openGuide()
                 else channelPanel.open()

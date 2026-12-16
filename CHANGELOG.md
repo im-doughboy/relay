@@ -14,6 +14,8 @@ under **What's new** when it offers the update. Write it for the people using Re
   box (on the computer), and choice of whether the next episode and previews play by themselves.
   Change them under **Manage profiles** by choosing a profile, or in **Settings → Watching** for
   the one watching. Adding a profile from another Relay at home brings them with it.
+- On the TV, a channel or movie that fails to play now says **OK to retry**, and OK does it (it named
+  a keyboard key before). A page with nothing on it no longer shows **Play** and **More info**.
 - **Kids experience:** a kids profile has its own bright colours, bigger cards and a home of
   Movies, Series and Channels (with no movies or series, it goes straight to the channels). It has no
   Settings, and leaving it asks for the parental PIN. Turn it
