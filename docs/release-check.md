@@ -38,5 +38,7 @@ ROADMAP.md), and what has been noticed on the way.
   channel, Back to the home, and Who's watching? fading to the kids colour on a kids profile. Leaving
   asks for the parental PIN only where one is set, and this TV has none. Not tried: a playlist with no
   movies or series (straight to channels), turning the switch off, a paired phone (a channel chosen
-  while the kids home shows is stopped). Icons are thicker with a soft fill rather than drawn anew;
+  while the kids home shows is stopped). Seen once: the first kids channel failed (the TV player's
+  error 100) just after the home had stopped the channel Relay starts with, maybe the provider's
+  connection still held; it played later. Icons are thicker with a soft fill rather than drawn anew;
   Back on the kids home does nothing. The hello animation is with motion and feel.
