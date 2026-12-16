@@ -73,8 +73,10 @@ private:
     void start(const QString &key);
     bool takeNext(QString *key);
     void discover();
+    void discoverAsk();
     void discoverPage(int at, int page);
     void discovered();
+    void answerListed(const QList<std::pair<QString, int>> &found);
     void keepLists();
     void save(bool wait);
     void load();

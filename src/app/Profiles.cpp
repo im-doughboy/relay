@@ -337,6 +337,7 @@ void Profiles::setAllowed(const QString &id, const QString &playlistId, const QS
     if (allow) list << what; else list.removeAll(what);
     QSettings().setValue(QStringLiteral("profiles/%1/allow/%2").arg(id, playlistId), list);
     m_allowCache.clear();
+    m_ticksProfile.clear();
     emit allowedChanged();
 }
 
@@ -391,8 +392,15 @@ bool Profiles::overLimit(const QString &playlistId, int section, const QString &
     const int most = limit(m_current);
     if (most <= 0) return false;
     if (age >= 0) return age > most;
-    // Nothing ticked: no name to make for each of 100,000 titles.
-    const auto ticks = m_allowCache.constFind(m_current + QLatin1Char('|') + playlistId);
-    if (ticks != m_allowCache.constEnd() && ticks->isEmpty()) return true;
-    return !allowedEntry(this, m_allowCache, m_current, playlistId, QStringLiteral("v%1:%2").arg(section).arg(categoryId));
+    if (m_ticksProfile != m_current || m_ticksPlaylist != playlistId) {
+        m_ticksProfile = m_current;
+        m_ticksPlaylist = playlistId;
+        for (auto &known : m_unratedHidden) known.clear();
+    }
+    QHash<QString, bool> &known = m_unratedHidden[section & 1];
+    auto it = known.constFind(categoryId);
+    if (it == known.constEnd())
+        it = known.insert(categoryId, !allowedEntry(this, m_allowCache, m_current, playlistId,
+                                                    QStringLiteral("v%1:%2").arg(section).arg(categoryId)));
+    return it.value();
 }

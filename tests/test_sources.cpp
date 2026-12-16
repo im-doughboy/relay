@@ -2124,6 +2124,15 @@ private slots:
         QVERIFY(profiles.overLimit(QStringLiteral("p1"), 0, QStringLiteral("5"), 13));    // ticked, but rated above
         QVERIFY(!profiles.overLimit(QStringLiteral("p1"), 0, QStringLiteral("5"), -1));   // no rating, ticked
         QVERIFY(profiles.overLimit(QStringLiteral("p1"), 0, QStringLiteral("9"), -1));    // no rating, not ticked
+        // Answered once per category: each playlist and section its own, and a
+        // tick added or taken away counts at once.
+        QVERIFY(profiles.overLimit(QStringLiteral("p2"), 0, QStringLiteral("5"), -1));
+        QVERIFY(profiles.overLimit(QStringLiteral("p1"), 1, QStringLiteral("5"), -1));
+        QVERIFY(!profiles.overLimit(QStringLiteral("p1"), 0, QStringLiteral("5"), -1));
+        profiles.setAllowed(kid, QStringLiteral("p1"), QStringLiteral("v0:9"), true);
+        QVERIFY(!profiles.overLimit(QStringLiteral("p1"), 0, QStringLiteral("9"), -1));
+        profiles.setAllowed(kid, QStringLiteral("p1"), QStringLiteral("v0:9"), false);
+        QVERIFY(profiles.overLimit(QStringLiteral("p1"), 0, QStringLiteral("9"), -1));
         profiles.setLimit(kid, 13);
         QVERIFY(!profiles.overLimit(QStringLiteral("p1"), 0, QStringLiteral("9"), 13));
         // No limit chosen (a kids profile from before): the ticks alone, as it was.

@@ -127,4 +127,8 @@ private:
     mutable QHash<QString, bool> m_kidsCache;
     mutable QHash<QString, int> m_limitCache;
     mutable QHash<QString, QSet<QString>> m_allowCache;   // "profile|playlist"
+    // overLimit()'s answer for unrated titles, by category: asked once per title
+    // of 100,000, and working it out each time held a TV up for a second.
+    mutable QString m_ticksProfile, m_ticksPlaylist;
+    mutable QHash<QString, bool> m_unratedHidden[2];
 };

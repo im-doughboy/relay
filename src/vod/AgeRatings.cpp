@@ -23,6 +23,44 @@ constexpr int kPages = 500;         // as far as TMDB's lists go
 constexpr int kHomeFirst = 60;      // of Recently added and of Top rated
 constexpr quint32 kFormat = 0x52617403;   // 3: matched up again, by TMDB id where there is one
 constexpr qint64 kListsKept = 7 * 24 * 3600;   // TMDB's lists, then asked for anew
+
+// The lists kept from this week; empty: there are none to use.
+QHash<QString, int> keptLists(const QString &path)
+{
+    QHash<QString, int> out;
+    QFile kept(path);
+    if (!kept.open(QIODevice::ReadOnly)) return out;
+    const QJsonObject o = QJsonDocument::fromJson(kept.readAll()).object();
+    if (!o.value(QLatin1String("ids")).toBool()
+        || QDateTime::currentSecsSinceEpoch() - qint64(o.value(QLatin1String("at")).toDouble()) >= kListsKept)
+        return out;
+    const QJsonObject ages = o.value(QLatin1String("ages")).toObject();
+    for (auto it = ages.begin(); it != ages.end(); ++it) out.insert(it.key(), it.value().toInt());
+    return out;
+}
+
+// Which of the movies asked about the lists answer.
+QList<std::pair<QString, int>> matchListed(const QStringList &asked, const QHash<QString, int> &listed)
+{
+    QList<std::pair<QString, int>> found;
+    for (const QString &key : asked) {
+        if (!key.startsWith(QLatin1Char('0'))) continue;
+        const QString title = key.section(QLatin1Char('|'), 1, -2);
+        if (title.startsWith(QLatin1String("tmdb:"))) {
+            const int age = listed.value(QLatin1Char('#') + title.mid(5), -1);
+            if (age >= 0) found.append({key, age});
+            continue;
+        }
+        const QString name = AgeRatings::plain(title);
+        const int year = key.section(QLatin1Char('|'), -1).toInt();
+        if (!year || name.isEmpty()) continue;   // no year: asked one by one
+        int age = -1;
+        for (const int y : {year - 1, year, year + 1})
+            age = qMax(age, listed.value(name + QLatin1Char('|') + QString::number(y), -1));
+        if (age >= 0) found.append({key, age});   // not listed says nothing
+    }
+    return found;
+}
 }
 
 int AgeRatings::level(const QString &certification)
@@ -391,18 +429,21 @@ void AgeRatings::discover()
 {
     m_discovering = true;
     m_listed.clear();
-    // Had this week: matched again (a new playlist) without asking.
-    QFile kept(m_dir + QStringLiteral("/listed.json"));
-    if (kept.open(QIODevice::ReadOnly)) {
-        const QJsonObject o = QJsonDocument::fromJson(kept.readAll()).object();
-        if (o.value(QLatin1String("ids")).toBool()
-            && QDateTime::currentSecsSinceEpoch() - qint64(o.value(QLatin1String("at")).toDouble()) < kListsKept) {
-            const QJsonObject ages = o.value(QLatin1String("ages")).toObject();
-            for (auto it = ages.begin(); it != ages.end(); ++it) m_listed.insert(it.key(), it.value().toInt());
+    // Had this week: matched again (a new playlist) without asking. Read away
+    // from the screen: on a TV it takes a good part of a second.
+    QtConcurrent::run(keptLists, m_dir + QStringLiteral("/listed.json"))
+        .then(this, [this](const QHash<QString, int> &kept) {
+            if (kept.isEmpty()) {
+                discoverAsk();
+                return;
+            }
+            m_listed = kept;
             discovered();
-            return;
-        }
-    }
+        });
+}
+
+void AgeRatings::discoverAsk()
+{
     m_tmdb->fetchFresh(QStringLiteral("/certification/movie/list"), QUrlQuery(), this, [this](int http, const QJsonObject &body) {
         const QJsonObject all = body.value(QLatin1String("certifications")).toObject();
         m_country = QLocale::territoryToCode(QLocale::system().territory());
@@ -472,31 +513,22 @@ void AgeRatings::keepLists()
 }
 
 // Only once every rating's list is in: a same-named film rated higher must
-// have had its say.
+// have had its say. Matched away from the screen, like the reading.
 void AgeRatings::discovered()
 {
-    int found = 0;
-    if (!m_listed.isEmpty()) {
-        const QStringList asked = m_waiting.keys();
-        for (const QString &key : asked) {
-            if (!key.startsWith(QLatin1Char('0'))) continue;
-            if (key.section(QLatin1Char('|'), 1, -2).startsWith(QLatin1String("tmdb:"))) {
-                const int age = m_listed.value(QLatin1Char('#') + key.section(QLatin1Char('|'), 1, -2).mid(5), -1);
-                if (age >= 0) { answer(key, age); ++found; }
-                continue;
-            }
-            const QString name = plain(key.section(QLatin1Char('|'), 1, -2));
-            const int year = key.section(QLatin1Char('|'), -1).toInt();
-            if (!year || name.isEmpty()) continue;   // no year: asked one by one
-            int age = -1;
-            for (const int y : {year - 1, year, year + 1})
-                age = qMax(age, m_listed.value(name + QLatin1Char('|') + QString::number(y), -1));
-            if (age < 0) continue;   // not listed says nothing
-            answer(key, age);
-            ++found;
-        }
+    if (m_listed.isEmpty()) {
+        answerListed({});
+        return;
     }
-    qInfo().noquote() << "Age ratings:" << found << "found in TMDB's lists";
+    QtConcurrent::run(matchListed, m_waiting.keys(), std::exchange(m_listed, {}))
+        .then(this, [this](const QList<std::pair<QString, int>> &found) { answerListed(found); });
+}
+
+void AgeRatings::answerListed(const QList<std::pair<QString, int>> &found)
+{
+    for (const auto &[key, age] : found)
+        if (m_waiting.contains(key)) answer(key, age);
+    qInfo().noquote() << "Age ratings:" << found.size() << "found in TMDB's lists";
     m_listed.clear();
     m_discovering = false;
     m_discoveredAll = true;   // once a start
