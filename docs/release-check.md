@@ -23,7 +23,8 @@ ROADMAP.md), and what has been noticed on the way.
   above 7+ (Movies and Series). Changed since: ages are looked up in the background after start when
   a profile has a limit (paused while a channel or video plays, except the open category), TMDB's
   lists by rating answer movies first (18,000 of them about a minute after the lists loaded; series
-  have no such list), and ages are kept by title id, so a kids profile opens full. Lists are matched
+  have no such list), and ages are kept by title id, so a kids profile opens full
+  (except after an update that matches them again: it then fills in as the lookups answer). Lists are matched
   by name and year (one year either way): an unrated film with a listed film's name could take its
   age. A search result with another name now counts as unrated. **Still:** the Movies home holds
   about 0.15 s when new ratings change its rows. Pausing while playing, a first limit set in the app,

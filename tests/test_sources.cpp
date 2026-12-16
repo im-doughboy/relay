@@ -2309,6 +2309,10 @@ private slots:
             "\"rating\":\"7.4\",\"added\":\"1700000000\",\"category_id\":\"5\",\"container_extension\":\"mkv\"},"
             "{\"name\":\"No id\"},"
             "{\"name\":\"Second\",\"stream_id\":\"102\",\"rating\":null,\"year\":\"2021\",\"category_id\":6}]";
+        const auto ids = VodParser::parseMovies(R"([{"stream_id":1,"tmdb":815071},{"stream_id":2,"tmdb_id":"1321008"},{"stream_id":3}])");
+        QCOMPARE(ids.value(0).tmdb, 815071);
+        QCOMPARE(ids.value(1).tmdb, 1321008);
+        QCOMPARE(ids.value(2).tmdb, 0);
         const auto m = VodParser::parseMovies(movies);
         QCOMPARE(m.size(), 2);
         QCOMPARE(m[0].id, QStringLiteral("101"));

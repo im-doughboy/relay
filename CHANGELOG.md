@@ -27,7 +27,8 @@ under **What's new** when it offers the update. Write it for the people using Re
   off under **Manage profiles** for an older child.
 - **Age limits:** each profile can show only movies and series rated for its age (7+, 13+, 16+,
   18+ or All), set under **Manage profiles**; showing more asks for the parental PIN. Ratings come
-  from TMDB (with your key) and your provider. A title with no rating shows only in the
+  from TMDB (with your key) and your provider, matched by TMDB's own number for a film where your
+  provider gives it, so one film never takes another's rating because they share a name. A title with no rating shows only in the
   categories ticked for that profile. A category shows once it has something that profile may
   watch; while ratings are being looked up, it fills in. Relay looks them up in the background, so a
   profile with a limit opens full. Kids profiles, new ones and those you already have, start
