@@ -439,6 +439,8 @@ int main(int argc, char *argv[])
         channels, epg, dataDir,
         QDir(QStandardPaths::writableLocation(QStandardPaths::MoviesLocation)).filePath(QStringLiteral("Relay")),
         settings->activeId(), &app);
+    schedule->setProfile(profiles->current());
+    QObject::connect(profiles, &Profiles::currentChanged, schedule, [schedule, profiles] { schedule->setProfile(profiles->current()); });
     QObject::connect(&app, &QCoreApplication::aboutToQuit, schedule, &ScheduleService::shutdown);
     player->setCatchup(catchup);
     auto *session = new Session(settings, playlists, channels, player, epg, vod, catchup, &app);

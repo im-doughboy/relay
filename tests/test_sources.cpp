@@ -3034,6 +3034,42 @@ private slots:
         QCOMPARE(bad.state(), Recorder::State::Failed);
     }
 
+    // A reminder is its maker's: nobody else sees it or is interrupted by it.
+    void reminders_belong_to_a_profile()
+    {
+        QTemporaryDir dir;
+        ChannelModel model;
+        model.setPlaylist(M3uParser::parse("#EXTM3U\n#EXTINF:-1,One\nhttp://127.0.0.1:1/one.ts\n"));
+        const double now = double(QDateTime::currentMSecsSinceEpoch());
+        const QVariantMap later{{"title", QStringLiteral("Later")}, {"start", now + 7200000}, {"stop", now + 9000000}};
+        const QVariantMap soon{{"title", QStringLiteral("Soon")}, {"start", now + 62000}, {"stop", now + 1830000}};
+        // One from before profiles is the main one's.
+        QFile old(dir.filePath(QStringLiteral("schedule.json")));
+        QVERIFY(old.open(QIODevice::WriteOnly));
+        old.write(QStringLiteral("{\"items\":[{\"id\":\"o\",\"type\":\"reminder\",\"status\":\"scheduled\",\"title\":\"Old\",\"start\":%1,\"stop\":%2}]}")
+                      .arg(qint64(now / 1000) + 9000).arg(qint64(now / 1000) + 9900).toUtf8());
+        old.close();
+        ScheduleService schedule(&model, nullptr, dir.path(), dir.filePath("Recordings"));
+        QSignalSpy due(&schedule, &ScheduleService::reminderDue);
+        QSignalSpy missed(&schedule, &ScheduleService::reminderMissed);
+        QCOMPARE(schedule.items().size(), 1);
+        schedule.setProfile(QStringLiteral("p2"));
+        QVERIFY(schedule.items().isEmpty());
+        QVERIFY(!schedule.addReminder(0, later).isEmpty());
+        QVERIFY(!schedule.addReminder(0, soon).isEmpty());   // due in two seconds
+        schedule.setProfile(QStringLiteral("main"));
+        QCOMPARE(schedule.markFor(0, later.value("start").toDouble()), QString());
+        QCOMPARE(schedule.idFor(0, later.value("start").toDouble()), QString());
+        QTest::qWait(2500);
+        schedule.tick();
+        QCOMPARE(due.count(), 0);
+        QCOMPARE(missed.count(), 1);
+        QCOMPARE(missed.first().first().toMap().value("profile").toString(), QStringLiteral("p2"));
+        schedule.setProfile(QStringLiteral("p2"));
+        QCOMPARE(schedule.items().size(), 1);
+        QCOMPARE(schedule.markFor(0, later.value("start").toDouble()), QStringLiteral("reminder"));
+    }
+
     void schedule_reminders_and_recordings()
     {
         StreamServer server;

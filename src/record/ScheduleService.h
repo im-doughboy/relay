@@ -40,6 +40,9 @@ public:
     // The open playlist. Entries belong to the playlist they were made in;
     // a recording due while another playlist is open is marked missed.
     void setPlaylist(const QString &id);
+    // Who's watching (Profiles). A reminder is its maker's: only theirs show
+    // here, and another's doesn't pop up over them. Recordings are shared.
+    void setProfile(const QString &id);
     ~ScheduleService() override;
 
     QVariantList items() const;
@@ -83,6 +86,8 @@ signals:
     void changed();
     void folderChanged();
     void reminderDue(const QVariantMap &item);
+    // Another profile's came due: for their bell, with "profile".
+    void reminderMissed(const QVariantMap &item);
     void message(const QString &text);
 
 private:
@@ -93,6 +98,7 @@ private:
         qint64 start = 0, stop = 0;   // Unix seconds
         qint64 bytes = 0;
         QString seriesId, episodeKey;   // made by a "record every episode" rule
+        QString profile;                // a reminder's maker
     };
     struct Series {
         QString id, playlistId, channelKey, channelName, title;
@@ -102,6 +108,7 @@ private:
     Series *findSeries(const QString &id);
     QVariantMap toMap(const Item &it) const;
     Item *find(const QString &id);
+    bool anothers(const Item &it) const { return it.type == QLatin1String("reminder") && it.profile != m_profile; }
     QString add(const QString &type, int globalIndex, qint64 start, qint64 stop, const QString &title);
     void startRecording(Item &it);
     void finishRecording(const QString &id);
@@ -123,4 +130,5 @@ private:
     QTimer m_timer;
     int m_revision = 0;
     QString m_playlist;
+    QString m_profile = QStringLiteral("main");
 };

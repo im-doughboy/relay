@@ -68,6 +68,14 @@ void ScheduleService::setPlaylist(const QString &id)
     emit changed();
 }
 
+void ScheduleService::setProfile(const QString &id)
+{
+    if (id == m_profile) return;
+    m_profile = id;
+    ++m_revision;
+    emit changed();
+}
+
 void ScheduleService::touch()
 {
     ++m_revision;
@@ -109,6 +117,7 @@ void ScheduleService::load()
         it.bytes = qint64(o.value(QLatin1String("bytes")).toDouble());
         it.seriesId = o.value(QLatin1String("seriesId")).toString();
         it.episodeKey = o.value(QLatin1String("episodeKey")).toString();
+        it.profile = o.value(QLatin1String("profile")).toString(QStringLiteral("main"));   // from before profiles
         if (it.id.isEmpty()) continue;
         // Relay was closed while recording: keep what was saved.
         if (it.status == QLatin1String("recording")) {
@@ -153,7 +162,7 @@ void ScheduleService::save()
             {"userAgent", it.userAgent}, {"referrer", it.referrer},
             {"title", it.title}, {"file", it.file}, {"error", it.error},
             {"start", double(it.start)}, {"stop", double(it.stop)}, {"bytes", double(it.bytes)},
-            {"seriesId", it.seriesId}, {"episodeKey", it.episodeKey},
+            {"seriesId", it.seriesId}, {"episodeKey", it.episodeKey}, {"profile", it.profile},
         });
     }
     QJsonArray series;
@@ -187,7 +196,7 @@ QVariantMap ScheduleService::toMap(const Item &it) const
     return {
         {"id", it.id}, {"type", it.type}, {"status", it.status},
         {"channelKey", it.channelKey}, {"channelName", it.channelName},
-        {"playlistId", it.playlistId},
+        {"playlistId", it.playlistId}, {"profile", it.profile},
         {"globalIndex", it.playlistId == m_playlist ? m_channels->indexOfKey(it.channelKey) : -1},
         {"title", it.title}, {"file", it.file}, {"error", it.error},
         {"start", double(it.start) * 1000.0}, {"stop", double(it.stop) * 1000.0},
@@ -201,7 +210,8 @@ QVariantMap ScheduleService::toMap(const Item &it) const
 QVariantList ScheduleService::items() const
 {
     QVector<const Item *> sorted;
-    for (const Item &it : m_items) sorted.append(&it);
+    for (const Item &it : m_items)
+        if (!anothers(it)) sorted.append(&it);
     std::sort(sorted.begin(), sorted.end(), [](const Item *a, const Item *b) { return a->start > b->start; });
     QVariantList out;
     for (const Item *it : sorted) out.append(toMap(*it));
@@ -232,7 +242,7 @@ QString ScheduleService::idFor(int globalIndex, double startMs) const
     const QString key = m_channels->keyAt(globalIndex);
     const qint64 start = qint64(startMs / 1000);
     for (const Item &it : m_items)
-        if (it.playlistId == m_playlist && it.channelKey == key && it.start == start
+        if (!anothers(it) && it.playlistId == m_playlist && it.channelKey == key && it.start == start
             && (it.status == QLatin1String("scheduled") || it.status == QLatin1String("recording")))
             return it.id;
     return QString();
@@ -244,7 +254,7 @@ QString ScheduleService::markFor(int globalIndex, double startMs) const
     if (key.isEmpty()) return QString();
     const qint64 start = qint64(startMs / 1000);
     for (const Item &it : m_items) {
-        if (it.playlistId != m_playlist || it.channelKey != key || it.start != start) continue;
+        if (anothers(it) || it.playlistId != m_playlist || it.channelKey != key || it.start != start) continue;
         if (it.status == QLatin1String("scheduled") || it.status == QLatin1String("recording")) return it.type;
     }
     return QString();
@@ -258,7 +268,7 @@ QString ScheduleService::add(const QString &type, int globalIndex, qint64 start,
     if (!c || stop <= start) return QString();
     const QString key = m_channels->keyAt(globalIndex);
     for (const Item &it : std::as_const(m_items))   // already there
-        if (it.type == type && it.playlistId == m_playlist && it.channelKey == key && it.start == start
+        if (it.type == type && !anothers(it) && it.playlistId == m_playlist && it.channelKey == key && it.start == start
             && (it.status == QLatin1String("scheduled") || it.status == QLatin1String("recording")))
             return it.id;
     Item it;
@@ -266,6 +276,7 @@ QString ScheduleService::add(const QString &type, int globalIndex, qint64 start,
     it.type = type;
     it.status = QStringLiteral("scheduled");
     it.playlistId = m_playlist;
+    it.profile = m_profile;
     it.channelKey = key;
     it.channelName = c->name;
     it.url = c->url;
@@ -547,9 +558,11 @@ void ScheduleService::tick()
                 dirty = true;
             } else if (now >= it.start - kReminderLead) {
                 const QVariantMap m = toMap(it);
+                const bool theirs = anothers(it);
                 m_items.removeAt(i--);
                 dirty = true;
-                emit reminderDue(m);
+                if (theirs) emit reminderMissed(m);
+                else emit reminderDue(m);
             }
             continue;
         }
