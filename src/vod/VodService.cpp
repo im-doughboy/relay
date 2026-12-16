@@ -1486,6 +1486,7 @@ void VodService::rebuildCategories()
     // With an age limit only what may be shown is counted, so a category with
     // nothing to show yet isn't listed.
     const bool limited = m_limited && m_limited() && m_overAge;
+    StepTimes times(QStringLiteral("VOD: the categories"));
     QHash<QString, int> counts;
     if (limited) {
         for (const VodItem &it : items)
@@ -1508,6 +1509,12 @@ void VodService::rebuildCategories()
             const QMutexLocker lock(&adding);
             for (auto it = part.cbegin(); it != part.cend(); ++it) counts[it.key()] += it.value();
         });
+    }
+    times.done("count");
+    // "Checking age ratings" from the start, not only once answers arrive.
+    if (checkingAges() != m_wasChecking) {
+        m_wasChecking = !m_wasChecking;
+        emit stateChanged();
     }
     int total = 0;
     for (auto it = counts.begin(); it != counts.end();) {
@@ -2035,7 +2042,11 @@ void VodService::refresh()
         bool listed = false;
         for (const QVariant &c : std::as_const(m_categoryList))
             if (c.toMap().value(QStringLiteral("id")).toString() == m_category) listed = true;
-        if (!listed) { m_category = QStringLiteral("all"); emit categoryChanged(); }
+        if (!listed) {
+            m_category = QStringLiteral("all");
+            m_updating = false;   // another list: made again
+            emit categoryChanged();
+        }
     }
     rebuild();
 }

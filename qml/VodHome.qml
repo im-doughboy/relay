@@ -149,6 +149,7 @@ FocusScope {
     function reset() {
         rows.cols = ({})
         rows.currentIndex = 0
+        rows.at = ""
         rows.positionViewAtBeginning()
         heroButtons.current = 0
         syncSelection()
@@ -379,11 +380,20 @@ FocusScope {
         footer: Item { width: 1; height: rows.height * 0.5 }
 
         property var cols: ({})              // the column each row was left at
-        function col(r) { return cols[r] || 0 }
-        function setCol(r, c) { const all = Object.assign({}, cols); all[r] = c; cols = all }
+        // By name, not place: rows come and go above (age ratings arriving).
+        function nameOf(r) { const e = root.entries[r]; return !e ? "" : e.type === "shelf" ? e.shelf.id : e.type }
+        function col(r) { return cols[nameOf(r)] || 0 }
+        function setCol(r, c) { const all = Object.assign({}, cols); all[nameOf(r)] = c; cols = all }
+        property string at: ""               // the row in focus
+        onModelChanged: Qt.callLater(backToRow)
+        function backToRow() {
+            const i = root.entries.findIndex((e, r) => nameOf(r) === at)
+            if (i >= 0 && i !== currentIndex) { currentIndex = i; root.syncSelection() }
+        }
         function go(r) {
             if (r < 0 || r >= count) return
             currentIndex = r
+            at = nameOf(r)
             root.syncSelection()
         }
         function step(dc) {
@@ -1005,6 +1015,7 @@ FocusScope {
                         onClicked: {
                             rows.forceActiveFocus()
                             rows.currentIndex = shelf.row
+                            rows.at = rows.nameOf(shelf.row)
                             rows.setCol(shelf.row, card.index)
                             root.syncSelection()
                             if (card.isMore) root.seeAll(shelf.data_.id)

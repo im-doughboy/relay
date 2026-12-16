@@ -542,6 +542,7 @@ private:
     std::function<bool()> m_checking;
     std::function<void(int, const QString &)> m_opened;
     bool m_updating = false;   // refreshAges(): the grid keeps your place
+    bool m_wasChecking = false;
     void showRows(QVector<VodModel::Row> rows);
     std::function<void(int, const QString &, const QString &, const QString &)> m_certified;
     std::function<QVector<PickRow>(int)> m_picks;
