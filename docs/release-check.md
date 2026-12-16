@@ -94,3 +94,4 @@ ROADMAP.md), and what has been noticed on the way.
   closes. Tried on the TV: both menus, favorites lists, rename and guide listings open and close.
   Not tried there: choosing an action that changes something, the PIN to lock, and a Magic
   Remote. The guide still has no options menu of its own.
+  The kids experience gets no menu (it reaches the channel list): checked by test, not on the TV.

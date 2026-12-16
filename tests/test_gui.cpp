@@ -224,7 +224,9 @@ private slots:
                       "  function isChannelLocked(i) { return false } }\n"));
         QVERIFY(write(QStringLiteral("Relay/Core/Health.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property int revision; property bool running; function deadIn(g) { return 0 } }\n"));
         QVERIFY(write(QStringLiteral("Relay/Core/qmldir"), "module Relay.Core\nsingleton Channels 1.0 Channels.qml\nsingleton Player 1.0 Player.qml\n"
-                      "singleton Settings 1.0 Settings.qml\nsingleton Parental 1.0 Parental.qml\nsingleton Health 1.0 Health.qml\n"));
+                      "singleton Settings 1.0 Settings.qml\nsingleton Parental 1.0 Parental.qml\nsingleton Health 1.0 Health.qml\n"
+                      "singleton Profiles 1.0 Profiles.qml\n"));
+        QVERIFY(write(QStringLiteral("Relay/Core/Profiles.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool kidsLook }\n"));
 
         QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError")));
         QQmlEngine engine;
@@ -233,6 +235,7 @@ private slots:
         c.setData("import QtQuick\nimport QtQuick.Controls.Basic\nimport Relay.Core\nimport \".\"\n"
                   "ApplicationWindow { width: 1280; height: 720; visible: true\n"
                   "  property alias panel: p; readonly property string did: Channels.did\n"
+                  "  function kids() { Profiles.kidsLook = true }\n"
                   "  ChannelPanel { id: p } }",
                   QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness.qml"))));
         std::unique_ptr<QObject> w(c.create());
@@ -284,6 +287,18 @@ private slots:
         key(Qt::Key_Right);                             // still into the channels
         key(Qt::Key_Right);
         QTRY_COMPARE(lit(), QStringLiteral("Add to Favorites"));
+        key(Qt::Key_Escape);
+        QTRY_COMPARE(lit(), QString());
+
+        // The kids experience: the list, but nothing to edit it with.
+        QVERIFY(QMetaObject::invokeMethod(w.get(), "kids"));
+        key(Qt::Key_Right);
+        key(Qt::Key_Red);
+        QCOMPARE(lit(), QString());
+        key(Qt::Key_Left);                              // still to the groups
+        key(Qt::Key_Left);
+        key(Qt::Key_Red);
+        QCOMPARE(lit(), QString());
     }
 
     // The Movies & series player on a TV: Down from seeking reaches the buttons under

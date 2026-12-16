@@ -203,10 +203,12 @@ FocusScope {
             message(locked ? qsTr("Group locked · its channels need the PIN to play") : qsTr("Group unlocked"))
         })
     }
+    // The menus edit the household's channels: none in the kids experience.
+    readonly property bool menus: !Profiles.kidsLook
     // The same menus for the remote: beside the selected row, first item lit.
     function openChannelMenu() {
         const at = channelList.currentItem
-        if (!at) return
+        if (!menus || !at) return
         channelMenu.row = -1      // re-evaluate the favorite label
         channelMenu.row = channelList.currentIndex
         channelMenu.popup(at, at.width / 2, 0)
@@ -215,7 +217,7 @@ FocusScope {
     function openGroupMenu() {
         applyGroup()
         const at = groupList.currentItem
-        if (!at) return
+        if (!menus || !at) return
         groupMenu.group = groupList.currentIndex
         groupMenu.popup(at, at.width / 2, 0)
         groupMenu.currentIndex = 0
@@ -467,8 +469,8 @@ FocusScope {
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     onClicked: (m) => {
                         root.selectGroup(index)
-                        if (m.button === Qt.RightButton) { groupMenu.group = index; groupMenu.popup() }
-                        else channelList.forceActiveFocus()
+                        if (m.button !== Qt.RightButton) channelList.forceActiveFocus()
+                        else if (root.menus) { groupMenu.group = index; groupMenu.popup() }
                     }
                 }
             }
@@ -657,7 +659,7 @@ FocusScope {
                             channelList.forceActiveFocus()
                             channelMenu.row = -1      // re-evaluate the favorite label
                             channelMenu.row = index
-                            channelMenu.popup()
+                            if (root.menus) channelMenu.popup()
                         } else if (channelList.currentIndex === index && channelList.activeFocus) root.tuneRow(index)
                         else { channelList.currentIndex = index; channelList.forceActiveFocus() }
                     }
@@ -686,7 +688,7 @@ FocusScope {
 
     // The remote's way to the menus.
     Text {
-        visible: Settings.tv && (groupList.activeFocus || channelList.activeFocus)
+        visible: Settings.tv && root.menus && (groupList.activeFocus || channelList.activeFocus)
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 10
