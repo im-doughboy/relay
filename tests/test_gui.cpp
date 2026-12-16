@@ -1,11 +1,18 @@
+#include "app/Parental.h"
+#include "app/ProfilePictures.h"
+#include "app/Profiles.h"
 #include "app/RemoteInput.h"
+#include "app/UserLibrary.h"
+#include "models/ChannelModel.h"
 
 #include <QQmlComponent>
 #include <QRegularExpression>
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QTemporaryDir>
+#include <QQmlPropertyMap>
 #include <QQuickWindow>
+#include <QSettings>
 #include <QtTest>
 
 #include <memory>
@@ -114,8 +121,9 @@ private slots:
         };
         // The drawn icon needs Relay's settings; its look isn't under test.
         QVERIFY(write("Icon.qml", "import QtQuick\nItem { property string path; property color color; property bool filled }\n"));
+        QVERIFY(write("Avatar.qml", "import QtQuick\nItem { property string picture; property string name; height: width }\n"));
         QVERIFY(write("qmldir", "singleton Theme 1.0 Theme.qml\nsingleton Icons 1.0 Icons.qml\nIcon 1.0 Icon.qml\n"
-                                "KeyCap 1.0 KeyCap.qml\nQuickMenu 1.0 QuickMenu.qml\n"));
+                                "KeyCap 1.0 KeyCap.qml\nAvatar 1.0 Avatar.qml\nQuickMenu 1.0 QuickMenu.qml\n"));
 
         QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError")));
         QQmlEngine engine;
@@ -283,6 +291,170 @@ private slots:
         QCOMPARE(w->property("keys").toInt(), 0);
         remote.trigger(QStringLiteral("down"));   // anything else still goes to what has the keys
         QTRY_COMPARE(w->property("keys").toInt(), 1);
+    }
+
+
+    // Who's watching? by remote: add a profile with a picture of its own, choose
+    // the picture by family, and switch to it. RELAY_SHOTS: a folder to save
+    // what the screens look like.
+    void profiles_by_remote()
+    {
+        QCoreApplication::setOrganizationName(QStringLiteral("RelayTests"));
+        QCoreApplication::setApplicationName(QStringLiteral("test_gui"));
+        QSettings().remove(QStringLiteral("profiles"));
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString src = QStringLiteral(RELAY_SOURCE_DIR "/qml/");
+        const char *files[] = {"Theme.qml", "Icons.qml", "Icon.qml", "Avatar.qml", "ActionButton.qml", "FieldInput.qml",
+                               "RenameDialog.qml", "ProfilePicker.qml", "ProfileEditor.qml", "PictureChooser.qml"};
+        QByteArray qmldir;
+        for (const char *f : files) {
+            QVERIFY(QFile::copy(src + QLatin1String(f), dir.filePath(QLatin1String(f))));
+            const QByteArray name = QByteArray(f).chopped(4);
+            qmldir += (name == "Theme" || name == "Icons" ? "singleton " : "") + name + " 1.0 " + f + "\n";
+        }
+        QFile list(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(list.open(QIODevice::WriteOnly) && list.write(qmldir) > 0);
+        list.close();
+
+        Profiles profiles;
+        UserLibrary library(dir.filePath(QStringLiteral("library.json")));
+        ChannelModel channels;
+        Parental parental(&channels, &library);
+        QQmlPropertyMap settings;
+        settings.insert(QStringLiteral("tv"), false);
+        qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Profiles", &profiles);
+        qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Parental", &parental);
+        qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Settings", &settings);
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError")));
+        QQmlEngine engine;
+        engine.addImageProvider(QStringLiteral("profile"), new ProfilePictureProvider);
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { width: 1280; height: 720; visible: true; color: Theme.background\n"
+                  "  property alias picker: p; property alias editor: e; property alias chooser: ch\n"
+                  "  ProfilePicker { id: p; onEditRequested: (id) => e.open(id); onFinished: {} }\n"
+                  "  ProfileEditor { id: e; onPictureRequested: (pic, kids) => ch.open(pic, kids); onFinished: if (p.opened) p.forceActiveFocus() }\n"
+                  "  PictureChooser { id: ch; onPicked: (pic) => e.setPicture(pic); onFinished: e.forceActiveFocus() } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QObject *picker = w->property("picker").value<QObject *>();
+        QObject *editor = w->property("editor").value<QObject *>();
+        QObject *chooser = w->property("chooser").value<QObject *>();
+        auto key = [window](Qt::Key k) { QTest::keyClick(window, k); };
+        auto shot = [window](const char *name) {
+            const QString to = qEnvironmentVariable("RELAY_SHOTS");
+            if (to.isEmpty()) return;
+            QTest::qWait(600);
+            window->grabWindow().save(to + QLatin1Char('/') + QLatin1String(name) + QStringLiteral(".png"));
+        };
+
+        // The first start: a name is asked for, and Back doesn't leave.
+        QVERIFY(QMetaObject::invokeMethod(editor, "openFirst"));
+        key(Qt::Key_Escape);
+        QVERIFY(editor->property("opened").toBool());
+        for (int i = 0; i < 3; ++i) key(Qt::Key_Down);   // Continue
+        key(Qt::Key_Return);
+        QVERIFY(editor->property("opened").toBool());
+        key(Qt::Key_Return);                             // on the name now: its box
+        for (const char ch : QByteArray("Dad")) QTest::keyClick(window, ch);
+        key(Qt::Key_Return);
+        shot("first");
+        key(Qt::Key_Down);
+        key(Qt::Key_Return);
+        QVERIFY(!editor->property("opened").toBool());
+        QCOMPARE(profiles.name(QStringLiteral("main")), QStringLiteral("Dad"));
+
+        // + at the end of the row: a new profile, its picture from another family.
+        QVERIFY(QMetaObject::invokeMethod(picker, "open", Q_ARG(QVariant, true), Q_ARG(QVariant, false)));
+        key(Qt::Key_Right);
+        key(Qt::Key_Return);
+        QVERIFY(editor->property("opened").toBool());
+        const QString offered = editor->property("picture").toString();
+        QVERIFY(offered != profiles.picture(QStringLiteral("main")));
+        key(Qt::Key_Return);                             // the name
+        for (const char ch : QByteArray("Sam")) QTest::keyClick(window, ch);
+        key(Qt::Key_Return);
+        key(Qt::Key_Up);                                 // change picture
+        key(Qt::Key_Return);
+        QVERIFY(chooser->property("opened").toBool());
+        key(Qt::Key_Down);
+        key(Qt::Key_Right);
+        shot("chooser");
+        key(Qt::Key_Return);
+        QVERIFY(!chooser->property("opened").toBool());
+        const QString chosen = editor->property("picture").toString();
+        QVERIFY(chosen != offered);
+        for (int i = 0; i < 3; ++i) key(Qt::Key_Down);   // Add profile
+        key(Qt::Key_Return);
+        QCOMPARE(profiles.ids().size(), 2);
+        const QString sam = profiles.ids().at(1);
+        QCOMPARE(profiles.picture(sam), chosen);
+        QVERIFY(!profiles.isKids(sam));
+
+        // The row: the new one, OK switches to it.
+        QVERIFY(!editor->property("opened").toBool());
+        key(Qt::Key_Left);
+        key(Qt::Key_Left);
+        key(Qt::Key_Right);
+        shot("who");
+        key(Qt::Key_Return);
+        QCOMPARE(profiles.current(), sam);
+        QVERIFY(!picker->property("opened").toBool());
+
+        // The pointer takes the highlight when it moves, not by resting there.
+        QVERIFY(QMetaObject::invokeMethod(picker, "open", Q_ARG(QVariant, true), Q_ARG(QVariant, false)));
+        QCOMPARE(picker->property("at").toInt(), 1);
+        QTest::mouseMove(window, QPoint(460, 300));      // over the first picture
+        QTest::qWait(50);
+        QCOMPARE(picker->property("at").toInt(), 1);
+        QTest::mouseMove(window, QPoint(470, 330));
+        QTRY_COMPARE(picker->property("at").toInt(), 0);
+        key(Qt::Key_Escape);
+
+        // A kids profile's chooser leaves the villains out; turning Kids on swaps one that's chosen.
+        QVERIFY(QMetaObject::invokeMethod(editor, "open", Q_ARG(QVariant, QString()), Q_ARG(QVariant, false)));
+        QVERIFY(QMetaObject::invokeMethod(editor, "setPicture", Q_ARG(QVariant, QStringLiteral("vampire"))));
+        key(Qt::Key_Down);                               // Kids profile
+        key(Qt::Key_Return);
+        QVERIFY(editor->property("kids").toBool());
+        QVERIFY(profiles.pictureForKids(editor->property("picture").toString()));
+        key(Qt::Key_Up);
+        key(Qt::Key_Up);                                 // Change picture
+        key(Qt::Key_Return);
+        QVERIFY(chooser->property("opened").toBool());
+        QCOMPARE(chooser->property("families").toList().size(), 7);
+        key(Qt::Key_Escape);
+        key(Qt::Key_Escape);
+        QVERIFY(!editor->property("opened").toBool());
+
+        // Manage profiles under the row; Back leaves managing, then the screen.
+        QVERIFY(QMetaObject::invokeMethod(picker, "open", Q_ARG(QVariant, true), Q_ARG(QVariant, false)));
+        key(Qt::Key_Down);
+        key(Qt::Key_Return);
+        QVERIFY(picker->property("managing").toBool());
+        key(Qt::Key_Up);
+        shot("manage");
+        key(Qt::Key_Left);
+        key(Qt::Key_Return);                             // the main profile's
+        QCOMPARE(editor->property("profileId").toString(), QStringLiteral("main"));
+        for (const QVariant &r : editor->property("rows").toList()) {
+            const QString id = r.toMap().value(QStringLiteral("id")).toString();
+            QVERIFY(id != QLatin1String("kids"));        // never for the main profile,
+        }
+        shot("change");
+        key(Qt::Key_Escape);
+        key(Qt::Key_Escape);
+        QVERIFY(!picker->property("managing").toBool());
+        QVERIFY(picker->property("opened").toBool());
+        key(Qt::Key_Escape);
+        QVERIFY(!picker->property("opened").toBool());
+        QSettings().remove(QStringLiteral("profiles"));
     }
 
 };

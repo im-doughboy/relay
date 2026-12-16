@@ -10,6 +10,7 @@ FocusScope {
     property bool opened: false
     property int section: 0              // 0 recorded, 1 scheduled, 2 series, 3 reminders
     property string confirmId: ""        // Delete pressed once on this item
+    signal profileRequested()
     signal closed()
     signal message(string text)
     signal playRequested(var descriptor)
@@ -133,6 +134,7 @@ FocusScope {
                 else root.focusPage()
             }
             onBackPressed: root.close()
+            onProfileRequested: root.profileRequested()
         }
         CloseButton {
             id: closeButton
@@ -143,10 +145,10 @@ FocusScope {
         }
         Text {
             anchors.right: closeButton.left
-            anchors.rightMargin: 16
+            anchors.rightMargin: tabBar.pictureSize + 28
             anchors.verticalCenter: parent.verticalCenter
             visible: !Settings.tv       // a TV's own folder means nothing to anyone
-            width: Math.min(implicitWidth, Math.max(0, closeButton.x - 32 - (tabBar.x + tabBar.width)))
+            width: Math.min(implicitWidth, Math.max(0, closeButton.x - anchors.rightMargin - 16 - (tabBar.x + tabBar.width)))
             elide: Text.ElideLeft
             text: qsTr("Saved to %1").arg(Schedule.folder)
             color: Theme.textMuted

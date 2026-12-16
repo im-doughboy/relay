@@ -2,8 +2,8 @@ import QtQuick
 import Relay.Core
 
 // The tabs at the top of Movies & series and Recordings: Search, For you,
-// Movies, Series, Recordings. ← → move along them, OK opens one, ↓ goes back
-// into the page.
+// Movies, Series, Recordings, and in the corner the picture of who's watching.
+// ← → move along them, OK opens one, ↓ goes back into the page.
 FocusScope {
     id: bar
     property real headerHeight: 80
@@ -17,11 +17,15 @@ FocusScope {
         { id: "series", icon: "", label: qsTr("Series") },
         { id: "recordings", icon: "", label: qsTr("Recordings") },
     ]
+    // The picture's distance from the right edge of what holds the tabs.
+    property real cornerMargin: 88
+    readonly property alias pictureSize: picture.width
+    signal profileRequested()
     signal chosen(string tab)
     signal downPressed()
     signal backPressed()
 
-    function openTab(i) { chosen(tabs[i].id) }
+    function openTab(i) { if (i === tabs.length) profileRequested(); else chosen(tabs[i].id) }
 
     width: tabRow.width
     height: tabRow.height
@@ -29,15 +33,24 @@ FocusScope {
     Keys.onPressed: (e) => {
         switch (e.key) {
         case Qt.Key_Left: at = Math.max(0, at - 1); break
-        case Qt.Key_Right: at = Math.min(tabs.length - 1, at + 1); break
+        case Qt.Key_Right: at = Math.min(tabs.length, at + 1); break
         case Qt.Key_Return:
         case Qt.Key_Enter: openTab(at); break
-        case Qt.Key_Down: downPressed(); break
+        case Qt.Key_Down: if (at === tabs.length) at = searchOpen ? 0 : sectionTab; downPressed(); break
         case Qt.Key_Escape:
         case Qt.Key_Backspace: backPressed(); break
         default: return
         }
         e.accepted = true
+    }
+
+    ProfileButton {
+        id: picture
+        width: Math.round(bar.headerHeight * 0.5)
+        x: bar.parent ? bar.parent.width - bar.x - width - bar.cornerMargin : 0
+        y: (bar.height - height) / 2
+        lit: bar.activeFocus && bar.at === bar.tabs.length
+        onClicked: bar.profileRequested()
     }
 
     Row {

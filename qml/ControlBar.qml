@@ -30,6 +30,7 @@ Item {
     signal settingsClicked()
     signal helpClicked()
     signal castClicked()
+    signal profileClicked()
     property bool casting: false
 
     readonly property bool shown: allowed && (wanted || hover.hovered)
@@ -155,6 +156,7 @@ Item {
         // A TV is always full screen.
         BarButton { visible: !Settings.tv; icon: bar.fullscreen ? Icons.exitFullscreen : Icons.fullscreen; label: bar.fullscreen ? qsTr("Leave full screen") : qsTr("Full screen"); shortcut: Keymap.label("fullscreen"); showLabel: false; onClicked: bar.fullscreenClicked() }
         Item { width: 8; height: 1 }
+        ProfileButton { width: 32; anchors.verticalCenter: parent.verticalCenter; onClicked: bar.profileClicked() }
         BarButton { icon: Icons.settings; label: qsTr("Settings"); shortcut: Keymap.label("settings"); showLabel: false; onClicked: bar.settingsClicked() }
         BarButton { icon: Icons.help; label: qsTr("Keyboard shortcuts"); shortcut: Keymap.label("help"); showLabel: false; onClicked: bar.helpClicked() }
     }

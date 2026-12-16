@@ -5,6 +5,7 @@
 #include "app/Log.h"
 #include "app/UserLibrary.h"
 #include "app/Parental.h"
+#include "app/ProfilePictures.h"
 #include "app/Profiles.h"
 #include "app/WatchHistory.h"
 #include "app/Ai.h"
@@ -1931,6 +1932,66 @@ private slots:
         QSettings().remove(QStringLiteral("profiles"));
     }
 
+    // Every profile gets a picture of its own from the set, and keeps it.
+    void profile_pictures()
+    {
+        QSettings().remove(QStringLiteral("profiles"));
+        QCOMPARE(ProfilePictures::families().size(), 8);
+        QCOMPARE(ProfilePictures::pictures().size(), 68);
+        // Every listed file is in the build, and rounds to the size asked for.
+        ProfilePictureProvider provider;
+        for (const QVariant &v : ProfilePictures::pictures()) {
+            const QString id = v.toMap().value(QStringLiteral("id")).toString();
+            const QImage img = provider.requestImage(id + QStringLiteral("/16"), nullptr, QSize(96, 96));
+            QVERIFY2(img.size() == QSize(96, 96), qPrintable(id));
+            QCOMPARE(qAlpha(img.pixel(0, 0)), 0);
+            QCOMPARE(qAlpha(img.pixel(48, 48)), 255);
+        }
+        QString first;
+        {
+            Profiles profiles;
+            first = profiles.picture(QStringLiteral("main"));
+            QVERIFY(ProfilePictures::known(first));
+            QVERIFY(!profiles.named());
+            const QString a = profiles.add(QStringLiteral("A"), false), b = profiles.add(QStringLiteral("B"), false);
+            QCOMPARE(QSet<QString>({first, profiles.picture(a), profiles.picture(b)}).size(), 3);
+            QVERIFY(!profiles.setPicture(a, QStringLiteral("no-such")));
+            QVERIFY(profiles.setPicture(a, QStringLiteral("unicorn")));
+        }
+        Profiles again;
+        QCOMPARE(again.picture(QStringLiteral("main")), first);
+        QCOMPARE(again.picture(again.ids().at(1)), QStringLiteral("unicorn"));
+        QSettings().remove(QStringLiteral("profiles"));
+    }
+
+    // The villains are never offered or given to a kids profile.
+    void kids_profiles_have_no_villains()
+    {
+        QSettings().remove(QStringLiteral("profiles"));
+        QVERIFY(ProfilePictures::known(QStringLiteral("vampire")));
+        QVERIFY(!ProfilePictures::forKids(QStringLiteral("vampire")));
+        QVERIFY(ProfilePictures::forKids(QStringLiteral("unicorn")));
+        Profiles profiles;
+        const QString kid = profiles.add(QStringLiteral("Kid"), true);
+        QVERIFY(ProfilePictures::forKids(profiles.picture(kid)));
+        QVERIFY(!profiles.setPicture(kid, QStringLiteral("vampire")));
+        QVERIFY(ProfilePictures::forKids(profiles.picture(kid)));
+        QVERIFY(profiles.setPicture(QStringLiteral("main"), QStringLiteral("vampire")));
+        // More kids profiles than there are pictures for them: still no villain.
+        for (int i = 0; i < 60; ++i) {
+            const QString id = profiles.add(QStringLiteral("Kid %1").arg(i), true);
+            QVERIFY2(ProfilePictures::forKids(profiles.picture(id)), qPrintable(profiles.picture(id)));
+        }
+        // A profile made a kids profile while it has a villain gets another.
+        const QString grown = profiles.add(QStringLiteral("Grown"), false);
+        QVERIFY(profiles.setPicture(grown, QStringLiteral("witch")));
+        QSettings().setValue(QStringLiteral("profiles/%1/kids").arg(grown), true);
+        Profiles again;
+        QVERIFY(ProfilePictures::forKids(again.picture(grown)));
+        QCOMPARE(again.picture(QStringLiteral("main")), QStringLiteral("vampire"));
+        QSettings().remove(QStringLiteral("profiles"));
+    }
+
     void profiles_from_another_relay()
     {
         QSettings().remove(QStringLiteral("profiles"));
@@ -1946,10 +2007,10 @@ private slots:
         QCOMPARE(here.ids().size(), 3);
         QVERIFY(here.isKids(here.ids().at(2)));
         QVERIFY(here.elsewhere().isEmpty());
-        // Only names and kids go out: never a PIN.
+        // Only names, pictures and kids go out: never a PIN.
         QVERIFY(here.setPin(QStringLiteral("main"), QStringLiteral("1234")));
         const QJsonObject mine = here.shareable().at(0).toObject();
-        QCOMPARE(mine.keys(), (QStringList{"kids", "main", "name"}));
+        QCOMPARE(mine.keys(), (QStringList{"kids", "main", "name", "picture"}));
         // A main profile with its own name keeps it; the other's main is added beside it.
         QSettings().remove(QStringLiteral("profiles"));
         Profiles named;

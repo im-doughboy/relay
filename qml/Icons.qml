@@ -40,6 +40,7 @@ QtObject {
     readonly property string thumbDown: "M7 13V4H4v9z M7 13l4 7c1.5 0 2.5-1 2.2-2.6L12.6 14H18a2 2 0 0 0 2-2.3l-1.2-6A2 2 0 0 0 16.8 4H7"
     readonly property string fromStart: "M6 5v14 M19 5l-9 7l9 7z"
     readonly property string plus: "M12 5v14 M5 12h14"
+    readonly property string lock: "M8 11V8a4 4 0 0 1 8 0v3 M6 11h12v9H6z"
     readonly property string remove: "M5 7h14 M10 7V4.5h4V7 M7 7l1 12.5h8L17 7"
     readonly property string swap: "M6 8h12l-3-3 M18 16H6l3 3"
     readonly property string layout: "M4 4h16v16H4z M4 12h16 M12 12v8"

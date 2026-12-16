@@ -5,6 +5,14 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 1.0.0
 
+- **Who's watching?** has a new look: the profiles' pictures in one row, **+ Add a profile** at
+  the end and **Manage profiles** under it, all usable with the TV remote. A new Relay asks for
+  your profile first.
+- **Profile pictures:** 68 of Relay's own characters in eight families, chosen a row per family.
+  The villains aren't offered to kids profiles.
+- The picture of who's watching is in the corner of Movies & series, Recordings, the guide and
+  the computer's menu bar, and in the TV's quick menu: press it to switch. In the TV's guide,
+  hold **OK** to go up to the group chooser, then **Up** for the picture.
 - **Fixed:** in the Movies & series player on the TV, the buttons under the seek bar (play,
   back and forward, Audio, Subtitles, Picture & sound, Source, Next) couldn't be reached with the
   remote. **Down** now moves onto them, **Left** and **Right** move along them, **OK** presses one,

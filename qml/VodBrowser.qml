@@ -9,6 +9,7 @@ FocusScope {
     id: root
     property bool opened: false
     readonly property bool trailerOpen: details.trailerOpen
+    signal profileRequested()
     signal closed()
     signal message(string text)
     signal playRequested(var descriptor)
@@ -220,6 +221,7 @@ FocusScope {
                 else root.browsing ? home.focusRows() : grid.forceActiveFocus()
             }
             onBackPressed: root.close()
+            onProfileRequested: root.profileRequested()
         }
 
         CloseButton {
@@ -232,13 +234,13 @@ FocusScope {
         Row {
             id: headerRight
             anchors.right: closeButton.left
-            anchors.rightMargin: 12
+            anchors.rightMargin: tabBar.pictureSize + 24     // the picture sits between
             anchors.verticalCenter: parent.verticalCenter
             spacing: 10
             visible: !root.browsing || root.searchOpen
             // Room between the tabs and ✕ (a narrow window: the search box
             // shrinks, then the order button shows only ⇅).
-            readonly property real room: closeButton.x - 12 - (tabBar.x + tabBar.width + 20)
+            readonly property real room: closeButton.x - anchors.rightMargin - (tabBar.x + tabBar.width + 20)
             readonly property bool compactSort: room - (sortFull.width + 32) - spacing < 160
             // Very narrow: no order button at all (O still changes the order).
             readonly property bool noSort: room - 44 - spacing < 120

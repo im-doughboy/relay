@@ -1,0 +1,17 @@
+# Release check
+
+What has to be run on the computer and the TV before 1.0 ships (see **Everything works** in
+ROADMAP.md), and what has been noticed on the way.
+
+## Noticed, to check or fix
+
+- TV: a live channel that fails says "R to retry", a keyboard key.
+- TV: a pointer resting on the screen (Magic Remote) can take the highlight from the arrows.
+  Fixed on **Who's watching?** and the picture chooser; check the other screens.
+- TV guide: from deep in a long channel list, the arrows take one press per row to reach the
+  group chooser and the profile picture. Holding **OK** jumps there.
+- TV quick menu: a pointer resting on a tile can move the highlight there (its GUI test does this
+  too when the mouse rests over the window).
+- **Reduce motion** doesn't exist yet: the profile pictures' grow-on-focus must follow it.
+- Not yet tried: the profile picture in the computer's menu bar and on Recordings by eye; a
+  Magic Remote on the profile screens.

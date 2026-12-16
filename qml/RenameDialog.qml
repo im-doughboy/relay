@@ -35,6 +35,9 @@ FocusScope {
     visible: opened
     anchors.fill: parent
     Keys.onEscapePressed: close()
+    // Enter saved: it goes no further (what's underneath would open this again).
+    Keys.onReturnPressed: {}
+    Keys.onEnterPressed: {}
 
     Rectangle {
         anchors.fill: parent

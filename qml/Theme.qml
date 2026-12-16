@@ -28,6 +28,14 @@ QtObject {
     readonly property color remoteBlue: "#2F7BE8"
     readonly property color remoteYellow: "#F2C230"
 
+    // Profiles: the kids tag, and the pictures' sizes (rounded squares).
+    readonly property color kids: "#3FA7F2"
+    readonly property int avatar: 144             // Who's watching?
+    readonly property int avatarChoice: 96        // the picture chooser
+    readonly property real avatarRound: 0.12      // corner radius, of the width
+    readonly property real avatarFocus: 1.14      // the one the keys are on
+    readonly property real dimmed: 0.55           // the others
+
     // Type scale (pixels)
     readonly property int fontSmall: 13
     readonly property int fontBody: 16

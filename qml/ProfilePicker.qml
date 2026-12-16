@@ -1,27 +1,59 @@
 import QtQuick
 import Relay.Core
 
-// "Who's watching?": when Relay starts with more than one profile, and from
-// Settings > Profiles. A profile's PIN, and the parental PIN to leave a kids
-// profile, are asked through pinRequested (Main's PIN dialog).
+// "Who's watching?": when Relay starts with more than one profile, from the
+// profile picture on Movies & series, the guide and the TV's quick menu, and
+// from Settings > Profiles. The profiles' pictures in one row, + to add one,
+// and Manage profiles under it (a pencil on each to change it).
+// ← → move along the row, ↓ to Manage profiles, OK presses, Back leaves.
+// A profile's PIN, and the parental PIN, are asked through pinRequested
+// (Main's PIN dialog).
 FocusScope {
     id: root
     property bool opened: false
     property bool closable: true      // at the start someone has to choose
+    property bool managing: false
+    property bool below: false        // the keys are on the button under the row
+    property int at: 0                // along the row: the profiles, then +
+    readonly property var tiles: Profiles.list.concat([{ id: "", add: true, name: qsTr("Add a profile") }])
     signal pinRequested(string mode, string reason, var onOk, string profileId)
+    signal editRequested(string profileId)     // "": a new one
     signal finished()
 
-    function open(canClose) {
+    // The pointer takes the highlight only when it moves: one left resting on the
+    // screen (a Magic Remote) would pull it away from the arrows.
+    property var pointer: null
+    function pointed(area, x, y) {
+        const p = area.mapToItem(root, x, y)
+        const moved = pointer !== null && Math.abs(p.x - pointer.x) + Math.abs(p.y - pointer.y) > 3
+        pointer = p
+        return moved
+    }
+    function open(canClose, manage) {
+        pointer = null
         closable = canClose
-        list.model = Profiles.list
-        list.currentIndex = Math.max(0, Profiles.list.findIndex(p => p.id === Profiles.current))
+        managing = false
+        below = false
+        at = Math.max(0, Profiles.list.findIndex(p => p.id === Profiles.current))
         opened = true
-        Qt.callLater(() => list.forceActiveFocus())
+        forceActiveFocus()
+        Qt.callLater(() => row.positionViewAtIndex(at, ListView.Contain))
+        if (manage) toggleManage()
     }
     function close() {
         if (!opened) return
         opened = false
         finished()
+    }
+    // What a kids profile, or locked settings, keeps behind the parental PIN.
+    function guarded(then) {
+        if (Parental.hasPin && (Parental.lockSettings || Profiles.kids) && !Parental.unlocked)
+            root.pinRequested("verify", qsTr("Adding and changing profiles"), then, "")
+        else then()
+    }
+    function toggleManage() {
+        if (managing) managing = false
+        else guarded(() => { root.managing = true; root.below = false })
     }
     function choose(id) {
         const done = () => { Profiles.switchTo(id); root.close() }
@@ -35,99 +67,206 @@ FocusScope {
             root.pinRequested("verify", qsTr("Leaving a kids profile"), withPin, "")
         else withPin()
     }
+    function edit(id) {
+        const go = () => root.editRequested(id)
+        if (Profiles.hasPin(id)) root.pinRequested("profile", "", go, id)
+        else go()
+    }
+    function press(i) {
+        const t = tiles[i]
+        if (!t) return
+        at = i
+        if (t.add) guarded(() => root.editRequested(""))
+        else if (managing) edit(t.id)
+        else choose(t.id)
+    }
+    onTilesChanged: at = Math.min(at, tiles.length - 1)
+    onAtChanged: row.positionViewAtIndex(at, ListView.Contain)
 
     visible: opened
     anchors.fill: parent
 
     Keys.onPressed: (e) => {
-        if ((e.key === Qt.Key_Escape || e.key === Qt.Key_Back) && root.closable) root.close()
         e.accepted = true   // keep keys from reaching the screen underneath
+        switch (e.key) {
+        case Qt.Key_Left: if (!below) at = Math.max(0, at - 1); break
+        case Qt.Key_Right: if (!below) at = Math.min(tiles.length - 1, at + 1); break
+        case Qt.Key_Down: below = true; break
+        case Qt.Key_Up: below = false; break
+        case Qt.Key_Return:
+        case Qt.Key_Enter:
+        case Qt.Key_Select:
+            if (e.isAutoRepeat) break
+            if (below) toggleManage()
+            else press(at)
+            break
+        case Qt.Key_Escape:
+        case Qt.Key_Back:
+        case Qt.Key_Backspace:
+            if (managing) managing = false
+            else if (closable) close()
+            break
+        }
     }
 
     Rectangle {
         anchors.fill: parent
         color: Theme.background
-        opacity: 0.96
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: (w) => w.accepted = true }
     }
 
     Column {
         anchors.centerIn: parent
-        width: Math.min(parent.width - 48, 460)
-        spacing: 20
+        width: parent.width
+        spacing: Theme.fontTitle
 
         Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: qsTr("Who's watching?")
+            text: root.managing ? qsTr("Manage profiles") : qsTr("Who's watching?")
             color: Theme.text
-            font.pixelSize: Theme.fontTitle
+            font.pixelSize: Theme.fontDisplay
             font.weight: Font.DemiBold
         }
 
         ListView {
-            id: list
-            width: parent.width
-            height: Math.min(contentHeight, root.height - 200)
-            spacing: 8
+            id: row
+            readonly property int cell: Math.round(Theme.avatar * Theme.avatarFocus) + 12   // and the ring
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Math.min(parent.width - 2 * Theme.rowHeight, count * cell + (count - 1) * spacing)
+            height: cell + 3 * Theme.fontLarge + 16
+            orientation: ListView.Horizontal
+            spacing: Theme.radius * 2
             clip: true
-            focus: true
-            keyNavigationWraps: true
-            Keys.onReturnPressed: root.choose(model[currentIndex].id)
-            Keys.onEnterPressed: root.choose(model[currentIndex].id)
-            delegate: Rectangle {
+            boundsBehavior: Flickable.StopAtBounds
+            model: root.tiles
+            delegate: Item {
+                id: tile
                 required property var modelData
                 required property int index
-                width: list.width
-                height: Theme.rowHeight + 8
-                radius: Theme.radius
-                color: ListView.isCurrentItem && list.activeFocus ? Theme.focus : Theme.raised
-                border.width: ListView.isCurrentItem && list.activeFocus ? 2 : 1
-                border.color: ListView.isCurrentItem && list.activeFocus ? Theme.accent : Theme.border
-                Row {
-                    anchors.verticalCenter: parent.verticalCenter
-                    x: 18
-                    spacing: 14
-                    Rectangle {
-                        width: 40; height: 40; radius: 20
-                        color: modelData.kids ? "#3FA7F2" : Theme.accent
-                        anchors.verticalCenter: parent.verticalCenter
-                        Text {
+                readonly property bool lit: !root.below && root.at === index
+                width: row.cell
+                height: row.height
+
+                Item {
+                    width: row.cell
+                    height: row.cell
+                    Item {
+                        anchors.centerIn: parent
+                        width: Theme.avatar
+                        height: width
+                        scale: tile.lit ? Theme.avatarFocus : 1
+                        opacity: tile.lit ? 1 : Theme.dimmed
+                        Behavior on scale { NumberAnimation { duration: Theme.animFast } }
+                        Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
+
+                        Avatar {
+                            visible: !tile.modelData.add
+                            picture: tile.modelData.picture || ""
+                            name: tile.modelData.name
+                        }
+                        Rectangle {
+                            visible: !!tile.modelData.add
+                            anchors.fill: parent
+                            radius: Math.round(width * Theme.avatarRound)
+                            color: Theme.raised
+                            Icon {
+                                anchors.centerIn: parent
+                                width: parent.width * 0.4
+                                height: width
+                                path: Icons.plus
+                                color: Theme.text
+                            }
+                        }
+                        Rectangle {   // the pencil
+                            visible: root.managing && !tile.modelData.add
                             anchors.centerIn: parent
-                            text: modelData.name.charAt(0).toUpperCase()
-                            color: Theme.accentText
-                            font.pixelSize: Theme.fontLarge
-                            font.weight: Font.Bold
+                            width: Theme.rowHeight
+                            height: width
+                            radius: width / 2
+                            color: Theme.panel
+                            Icon {
+                                anchors.centerIn: parent
+                                width: parent.width * 0.5
+                                height: width
+                                path: Icons.edit
+                                color: Theme.text
+                            }
+                        }
+                        Rectangle {   // a PIN
+                            visible: !!tile.modelData.hasPin
+                            anchors.right: parent.right
+                            anchors.bottom: parent.bottom
+                            anchors.margins: Theme.radius
+                            width: Theme.fontTitle + 4
+                            height: width
+                            radius: width / 2
+                            color: Theme.panel
+                            Icon {
+                                anchors.centerIn: parent
+                                width: parent.width * 0.6
+                                height: width
+                                path: Icons.lock
+                                color: Theme.text
+                            }
+                        }
+                        Rectangle {   // the ring
+                            visible: tile.lit
+                            anchors.fill: parent
+                            anchors.margins: -4
+                            radius: Math.round(parent.width * Theme.avatarRound) + 4
+                            color: "transparent"
+                            border.width: 3
+                            border.color: Theme.accent
                         }
                     }
+                }
+                Column {
+                    y: row.cell + 8
+                    width: parent.width
+                    spacing: 4
                     Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: modelData.name
-                        color: Theme.text
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        text: tile.modelData.name
+                        color: tile.lit ? Theme.text : Theme.textSecondary
                         font.pixelSize: Theme.fontLarge
+                        elide: Text.ElideRight
                     }
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: [modelData.kids ? qsTr("Kids") : "", modelData.hasPin ? qsTr("PIN") : "",
-                               modelData.id === Profiles.current ? qsTr("watching now") : ""].filter(s => s).join(" · ")
-                        color: Theme.textSecondary
-                        font.pixelSize: Theme.fontSmall
+                    Rectangle {
+                        visible: !!tile.modelData.kids
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: kidsText.implicitWidth + 16
+                        height: kidsText.implicitHeight + 4
+                        radius: height / 2
+                        color: Theme.kids
+                        Text {
+                            id: kidsText
+                            anchors.centerIn: parent
+                            text: qsTr("Kids")
+                            color: Theme.background
+                            font.pixelSize: Theme.fontSmall
+                            font.weight: Font.DemiBold
+                        }
                     }
                 }
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: { list.currentIndex = index; root.choose(modelData.id) }
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onPositionChanged: (m) => { if (root.pointed(this, m.x, m.y)) { root.below = false; root.at = tile.index } }
+                    onClicked: root.press(tile.index)
                 }
             }
         }
 
-        Text {
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.Wrap
-            text: qsTr("Profiles are added and changed in Settings > Profiles.")
-            color: Theme.textMuted
-            font.pixelSize: Theme.fontSmall
+        ActionButton {
+            id: manageButton
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: root.managing ? qsTr("Done") : qsTr("Manage profiles")
+            primary: root.below
+            focusPolicy: Qt.NoFocus
+            onClicked: root.toggleManage()
         }
     }
 }

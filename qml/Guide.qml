@@ -4,7 +4,8 @@ import Relay.Core
 // Full-screen TV guide: details of the selected show and the live video at the
 // top, a group switcher, a timeline, and one row per channel below.
 //
-// Keys: arrows move (Up from the first row reaches the group switcher), Enter
+// Keys: arrows move (Up from the first row reaches the group switcher, Up again
+// the picture of who's watching), Enter
 // tunes, Page Up/Down page through channels, Home jumps back to now, Esc / G /
 // Backspace close. Mouse: click selects, click again (or double-click) tunes,
 // wheel scrolls channels, Shift+wheel scrolls time.
@@ -15,6 +16,7 @@ FocusScope {
     signal closed()
     signal message(string text)
     signal searchRequested()
+    signal profileRequested()
 
     // Where Main.qml places the live video while the guide is open.
     readonly property rect previewRect: Qt.rect(preview.x, preview.y, preview.width, preview.height)
@@ -314,7 +316,7 @@ FocusScope {
                          : level === 1 || b.accent ? b.labelledWidth : b.size
                     ++n
                 }
-                return sum + n * 8 + 40   // spacing, and ✕
+                return sum + n * 8 + 92   // spacing, ✕ and the picture
             }
             const room = header.width - 64 - 24
             return width(0) <= room ? 0 : width(1) <= room ? 1 : 2
@@ -392,6 +394,18 @@ FocusScope {
                         icon: Icons.now; label: qsTr("Now"); shortcut: "Home"; onClicked: guide.jumpToNow() }
             BarButton { id: searchButton; visible: !Settings.tv; showShortcut: header.squeeze === 0; showLabel: header.squeeze < 2
                         icon: Icons.search; label: qsTr("Search"); shortcut: "/"; onClicked: guide.searchRequested() }
+            ProfileButton {
+                id: profileButton
+                width: 40
+                onClicked: guide.profileRequested()
+                Keys.onPressed: (e) => {
+                    if (e.key === Qt.Key_Down || e.key === Qt.Key_Back || e.key === Qt.Key_Escape || e.key === Qt.Key_Backspace) {
+                        guide.groupFocused = true
+                        groupChip.forceActiveFocus()
+                    } else if (e.key !== Qt.Key_Up && e.key !== Qt.Key_Left && e.key !== Qt.Key_Right) return
+                    e.accepted = true
+                }
+            }
             CloseButton { size: 40; onClicked: guide.close() }
         }
 
@@ -519,6 +533,7 @@ FocusScope {
                 case Qt.Key_AudioRewind: guide.stepGroup(-1); break
                 case Qt.Key_Right:
                 case Qt.Key_AudioForward: guide.stepGroup(1); break
+                case Qt.Key_Up: profileButton.forceActiveFocus(); break
                 case Qt.Key_Down:
                 case Qt.Key_Return:
                 case Qt.Key_Enter:
@@ -598,6 +613,8 @@ FocusScope {
             case Qt.Key_AudioForward: guide.stepGroup(1); break
             case Qt.Key_Right: guide.moveRight(); break
             case Qt.Key_Left: guide.moveLeft(); break
+            // A TV's OK held, or the Guide button again: up to the groups (and the picture).
+            case Qt.Key_Guide: guide.focusGroups(); break
             case Qt.Key_PageDown: guide.page(1); break
             case Qt.Key_PageUp: guide.page(-1); break
             case Qt.Key_Home: guide.jumpToNow(); break

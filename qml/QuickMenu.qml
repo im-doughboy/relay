@@ -316,7 +316,15 @@ FocusScope {
                         anchors.centerIn: parent
                         width: parent.width - Theme.radius
                         spacing: Theme.radius
+                        Avatar {     // Profiles: who's watching
+                            visible: modelData.picture !== undefined
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            width: Theme.fontTitle + 7
+                            picture: modelData.picture || ""
+                            name: modelData.state || ""
+                        }
                         Icon {
+                            visible: modelData.picture === undefined
                             anchors.horizontalCenter: parent.horizontalCenter
                             width: Theme.fontTitle + 7
                             height: width

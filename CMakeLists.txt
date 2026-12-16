@@ -98,6 +98,7 @@ add_library(relay_core STATIC
     src/app/SecretStore.h          src/app/SecretStore.cpp
     src/app/Parental.h             src/app/Parental.cpp
     src/app/Profiles.h             src/app/Profiles.cpp
+    src/app/ProfilePictures.h      src/app/ProfilePictures.cpp
     src/app/WatchHistory.h         src/app/WatchHistory.cpp
     src/app/Ai.h                   src/app/Ai.cpp
     src/vod/ForYou.h               src/vod/ForYou.cpp
@@ -140,6 +141,11 @@ qt_add_resources(relay_core "relay_web" PREFIX "/web" FILES src/web/remote.html)
 qt_add_resources(relay_core "relay_fonts" PREFIX "/fonts" BASE packaging/fonts/Inter FILES
     packaging/fonts/Inter/Inter-Regular.ttf packaging/fonts/Inter/Inter-Medium.ttf
     packaging/fonts/Inter/Inter-SemiBold.ttf packaging/fonts/Inter/Inter-Bold.ttf)
+
+# The pictures a profile can have, and their list.
+file(GLOB RELAY_PROFILE_PICTURES CONFIGURE_DEPENDS packaging/profiles/*.jpg)
+qt_add_resources(relay_core "relay_profiles" PREFIX "/profiles" BASE packaging/profiles FILES
+    packaging/profiles/profiles.json ${RELAY_PROFILE_PICTURES})
 
 # Casting a movie with a chosen sound track repackages it with FFmpeg's
 # libraries (cast/Remuxer); libmpv already depends on them, so they ship anyway.
@@ -265,6 +271,10 @@ set(RELAY_QML_FILES
     qml/PhoneSetup.qml
     qml/QrCode.qml
     qml/QuickMenu.qml
+    qml/Avatar.qml
+    qml/ProfileEditor.qml
+    qml/PictureChooser.qml
+    qml/ProfileButton.qml
 )
 set_source_files_properties(qml/Theme.qml qml/Icons.qml qml/Keymap.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 # Place QML files next to the module's qmldir (qrc:/Relay/Main.qml) so the

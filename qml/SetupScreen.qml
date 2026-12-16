@@ -69,12 +69,10 @@ FocusScope {
     signal tourRequested()
     signal editorRequested()     // the set-up tour (Main shows it)
     signal reportRequested()   // Report a problem (Main shows it)
-    // Profiles (Main shows these): who's watching, a profile's PIN ("profile"
-    // to check it, "profileset" for a new one), what a kids profile shows, a name.
+    // Profiles (Main shows these): who's watching, managing them, a new one.
     signal profilesRequested()
-    signal profilePinRequested(string mode, string profileId, var onOk)
-    signal profileContentRequested(string profileId)
-    signal profileNameRequested(string heading, string current, var onOk)
+    signal profileManageRequested()
+    signal profileAddRequested(bool kids)
     property string profileNote
     // Opened with no playlist: when it closes with one, Relay offers a backup.
     property bool firstRun: false
@@ -2130,20 +2128,19 @@ FocusScope {
                     onClicked: root.profilesRequested()
                 }
                 ActionButton {
+                    text: qsTr("Manage profiles…")
+                    onClicked: root.profileManageRequested()
+                }
+                ActionButton {
                     text: qsTr("Add profile…")
-                    onClicked: root.profileNameRequested(qsTr("New profile's name"), "", (name) => {
-                        root.profileNote = Profiles.add(name, false) ? "" : qsTr("That name is empty or taken.")
-                    })
+                    onClicked: root.profileAddRequested(false)
                 }
                 ActionButton {
                     text: qsTr("Add kids profile…")
                     onClicked: {
                         if (!Parental.hasPin) { root.profileNote = qsTr("Set a parental PIN first (Parental controls): it's what leaving a kids profile asks for."); return }
-                        root.profileNameRequested(qsTr("Kids profile's name"), "", (name) => {
-                            const id = Profiles.add(name, true)
-                            root.profileNote = id ? "" : qsTr("That name is empty or taken.")
-                            if (id) root.profileContentRequested(id)
-                        })
+                        root.profileNote = ""
+                        root.profileAddRequested(true)
                     }
                 }
             }
@@ -2176,54 +2173,6 @@ FocusScope {
                 text: root.profileNote
                 color: Theme.danger
                 font.pixelSize: Theme.fontSmall
-            }
-            Repeater {
-                model: Profiles.list
-                delegate: Column {
-                    required property var modelData
-                    width: card.width
-                    spacing: 6
-                    Text {
-                        width: parent.width
-                        text: modelData.name + (modelData.kids ? " · " + qsTr("Kids") : "")
-                              + (modelData.id === Profiles.current ? " · " + qsTr("watching now") : "")
-                        color: Theme.text
-                        font.pixelSize: Theme.fontBody
-                    }
-                    Flow {
-                        width: parent.width
-                        spacing: 8
-                        ActionButton {
-                            text: qsTr("Rename…")
-                            onClicked: root.profileNameRequested(qsTr("Profile's name"), modelData.name, (name) => {
-                                root.profileNote = Profiles.rename(modelData.id, name) ? "" : qsTr("That name is empty or taken.")
-                            })
-                        }
-                        ActionButton {
-                            visible: modelData.kids
-                            text: qsTr("What it shows…")
-                            onClicked: root.profileContentRequested(modelData.id)
-                        }
-                        ActionButton {
-                            visible: !modelData.kids
-                            text: modelData.hasPin ? qsTr("Remove PIN…") : qsTr("Set PIN…")
-                            onClicked: {
-                                const id = modelData.id
-                                if (modelData.hasPin) root.profilePinRequested("profile", id, () => Profiles.setPin(id, ""))
-                                else root.profilePinRequested("profileset", id, null)
-                            }
-                        }
-                        ActionButton {
-                            visible: modelData.id !== "main" && modelData.id !== Profiles.current
-                            text: qsTr("Remove")
-                            onClicked: {
-                                const id = modelData.id
-                                if (modelData.hasPin) root.profilePinRequested("profile", id, () => Profiles.remove(id))
-                                else Profiles.remove(id)
-                            }
-                        }
-                    }
-                }
             }
         }
 

@@ -207,13 +207,13 @@ and word is in place. The LG TV list runs alongside.
 | Relay on LG TVs | The webOS port: same screens and settings, the TV's own player, a Homebrew Channel repository, updates from inside Relay. What it still needs, compared with other LG IPTV apps (TiviBro, webOS IPTV Player, Qoder IPTV), is listed below. |
 
 Done when:
-- [ ] A new Relay asks for a profile before anything else; the main profile can't be deleted or made a kids profile, and a profile's PIN is off until set.
+- [x] A new Relay asks for a profile before anything else; the main profile can't be deleted or made a kids profile, and a profile's PIN is off until set.
 - [ ] A 7+ profile shows no title certified above it and no title without a certification outside its ticked categories; raising the limit shows them without other changes.
 - [ ] Profiles switch from **Who's watching?** and from the profile picture on Movies & series, the guide and the home screen, with the TV remote too.
 - [ ] Two profiles with different subtitle, language and autoplay settings each get their own, and a profile added from another Relay brings its settings with it.
 - [ ] The bell shows a profile's reminders and notices, and only that profile's.
 - [ ] A kids profile with **Kids experience** on shows its own colours and icons on every screen, has no Settings, shows only titles its rating allows, and leaving it asks for the parental PIN.
-- [ ] Choosing a picture shows Relay's whole set by family, and the chosen one shows on **Who's watching?** and the profile button.
+- [x] Choosing a picture shows Relay's whole set by family, and the chosen one shows on **Who's watching?** and the profile button.
 - [ ] **What did they say?** goes back 15 seconds with subtitles in the profile's language, and turns them off again afterwards when they were off.
 - [ ] With **Beta** chosen, a pre-release installs on the computer and the TV; with **Stable**, it doesn't.
 - [ ] A chosen accent colour shows on every screen, and a menu left still on an OLED screen gets the screen saver.

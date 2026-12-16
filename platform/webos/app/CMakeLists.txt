@@ -51,6 +51,11 @@ qt_add_resources(relay "relay_fonts" PREFIX "/fonts" BASE ${RELAY}/packaging/fon
     ${RELAY}/packaging/fonts/Inter/Inter-Regular.ttf ${RELAY}/packaging/fonts/Inter/Inter-Medium.ttf
     ${RELAY}/packaging/fonts/Inter/Inter-SemiBold.ttf ${RELAY}/packaging/fonts/Inter/Inter-Bold.ttf)
 set_source_files_properties(${RELAY}/packaging/icons/relay.png PROPERTIES QT_RESOURCE_ALIAS relay.png)
+# The pictures a profile can have, and their list.
+file(GLOB RELAY_PROFILE_PICTURES CONFIGURE_DEPENDS ${RELAY}/packaging/profiles/*.jpg)
+qt_add_resources(relay "relay_profiles" PREFIX "/profiles" BASE ${RELAY}/packaging/profiles FILES
+    ${RELAY}/packaging/profiles/profiles.json ${RELAY_PROFILE_PICTURES})
+
 qt_add_resources(relay "relay_icons" PREFIX "/icons" FILES ${RELAY}/packaging/icons/relay.png)
 
 include(${RELAY}/cmake/Smb2.cmake)

@@ -12,8 +12,7 @@ Window {
     property string playbackError: ""
     // A dialog over everything has the keyboard (the PIN, the backup offer).
     readonly property bool dialogOpen: pinDialog.opened || setupTour.opened || channelEditor.opened || backupOffer.opened || reportOffer.opened || stillWatching.opened
-                                       || profileName.opened || profileContent.opened   // opened from Settings: its guard waits
-                                       || profilePicker.opened || profileContent.opened || profileName.opened
+                                       || profilePicker.opened || profileEditor.opened || pictureChooser.opened || profileContent.opened
     // The first playlist is in: once its channels have loaded, offer a backup.
     property bool backupAfterSetup: false
     readonly property var setupScreen: setupLoader.item   // null until Settings has been made
@@ -40,8 +39,9 @@ Window {
 
     Component.onCompleted: {
         if (startFullscreen) win.visibility = Window.FullScreen
-        // More than one profile: who's watching?
-        if (Settings.hasSource && Profiles.ask) profilePicker.open(false)
+        // A new Relay asks for a profile first; more than one profile: who's watching?
+        if (!Settings.hasSource && !Profiles.named()) profileEditor.openFirst()
+        else if (Settings.hasSource && Profiles.ask) profilePicker.open(false)
     }
 
     function toggleFullscreen() {
@@ -55,8 +55,10 @@ Window {
     }
     // After the PIN dialog: give the keyboard back to whatever is open.
     function restoreFocusAfterPin() {
-        if (profilePicker.opened) profilePicker.forceActiveFocus()
-        else if (profileContent.opened) profileContent.forceActiveFocus()
+        if (profileContent.opened) profileContent.forceActiveFocus()
+        else if (pictureChooser.opened) pictureChooser.forceActiveFocus()
+        else if (profileEditor.opened) profileEditor.forceActiveFocus()
+        else if (profilePicker.opened) profilePicker.forceActiveFocus()
         else if (win.showSetup) setupScreen.restoreFocus()
         else if (multiView.opened) multiView.forceActiveFocus()
         else if (recordings.opened) recordings.forceActiveFocus()
@@ -1377,6 +1379,7 @@ Window {
             else { channelPanel.close(); infoBar.hide(); playlistPicker.open() }
         }
         onSettingsClicked: win.openSetupGuarded()
+        onProfileClicked: profilePicker.open(true)
         onHelpClicked: shortcuts.open()
         onCastClicked: castPicker.open()
         casting: Cast.active
@@ -1393,6 +1396,7 @@ Window {
         onClosed: win.returnFocus()
         onMessage: (text) => toast.show(text)
         onSearchRequested: win.openSearch()
+        onProfileRequested: profilePicker.open(true)
     }
 
     Connections {
@@ -1577,7 +1581,8 @@ Window {
                         state: win.sleepMinutesLeft > 0 ? qsTr("%1 min left").arg(win.sleepMinutesLeft) : qsTr("Off"),
                         choices: [0, 15, 30, 45, 60, 90, 120].map(m => ({ label: m ? qsTr("%1 min").arg(m) : qsTr("Off"), value: m, current: m === chosen })) })
         }
-        list.push({ id: "settings", group: relay, name: qsTr("Settings"), icon: Icons.settings },
+        list.push({ id: "profile", group: relay, name: qsTr("Profiles"), icon: "", state: Profiles.currentName, picture: Profiles.currentPicture },
+                  { id: "settings", group: relay, name: qsTr("Settings"), icon: Icons.settings },
                   { id: "help", group: relay, name: qsTr("Remote help"), icon: Icons.help },
                   { id: "leave", group: relay, name: qsTr("Leave Relay"), icon: Icons.power, danger: true })
         return list
@@ -1605,6 +1610,7 @@ Window {
         case "check": win.toggleHealthCheck(); break
         case "dead": win.hideDeadChannels(); break
         case "settings": win.openSetupGuarded(); break
+        case "profile": profilePicker.open(true); break
         case "help": shortcuts.open(); break
         case "leave": Qt.quit(); break
         }
@@ -1699,6 +1705,7 @@ Window {
     }
 
     VodBrowser {
+        onProfileRequested: profilePicker.open(true)
         id: vodBrowser
         anchors.fill: parent
         z: 15
@@ -1711,6 +1718,7 @@ Window {
     }
 
     Recordings {
+        onProfileRequested: profilePicker.open(true)
         id: recordings
         anchors.fill: parent
         z: 15
@@ -2064,9 +2072,8 @@ Window {
         function onReportRequested() { reportOffer.open() }
         function onPinRequested(mode, reason, onOk) { pinDialog.open(mode, reason, onOk) }
         function onProfilesRequested() { profilePicker.open(true) }
-        function onProfilePinRequested(mode, profileId, onOk) { pinDialog.profileId = profileId; pinDialog.open(mode, "", onOk) }
-        function onProfileContentRequested(profileId) { profileContent.open(profileId) }
-        function onProfileNameRequested(heading, current, onOk) { profileName.onSave = onOk; profileName.open(heading, current, "", " ") }   // no "Original:" line
+        function onProfileManageRequested() { profilePicker.open(true, true) }
+        function onProfileAddRequested(kids) { profileEditor.open("", kids) }
     }
 
     // Esc always gets out of settings, even if keyboard focus went astray.
@@ -2139,11 +2146,26 @@ Window {
         }
     }
 
-    // Profiles: who's watching, what a kids profile shows, a profile's name.
+    // Profiles: who's watching, one profile, its picture, what a kids profile shows.
     ProfilePicker {
         id: profilePicker
         z: 48
         onPinRequested: (mode, reason, ok, id) => { pinDialog.profileId = id; pinDialog.open(mode, reason, ok) }
+        onEditRequested: (id) => profileEditor.open(id)
+        onFinished: win.restoreFocusAfterPin()
+    }
+    ProfileEditor {
+        id: profileEditor
+        z: 48
+        onPinRequested: (mode, reason, ok, id) => { pinDialog.profileId = id; pinDialog.open(mode, reason, ok) }
+        onPictureRequested: (picture, kids) => pictureChooser.open(picture, kids)
+        onContentRequested: (id) => profileContent.open(id)
+        onFinished: win.restoreFocusAfterPin()
+    }
+    PictureChooser {
+        id: pictureChooser
+        z: 48
+        onPicked: (picture) => profileEditor.setPicture(picture)
         onFinished: win.restoreFocusAfterPin()
     }
     ProfileContent {
@@ -2151,11 +2173,13 @@ Window {
         z: 48
         onFinished: win.restoreFocusAfterPin()
     }
-    RenameDialog {
-        id: profileName
-        property var onSave: null
-        z: 48
-        onSaved: (name) => { const cb = onSave; onSave = null; if (cb) cb(name) }
-        onFinished: win.restoreFocusAfterPin()
+    // A kids profile starts from the picture: nothing opened before it stays.
+    Connections {
+        target: Profiles
+        function onCurrentChanged() {
+            if (!Profiles.kids) return
+            guide.close(); channelPanel.close(); search.close(); vodBrowser.close(); recordings.close()
+            win.showSetup = false
+        }
     }
 }

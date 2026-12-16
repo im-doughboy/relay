@@ -20,6 +20,7 @@
 #include "cast/CastService.h"
 #include "app/UserLibrary.h"
 #include "app/Parental.h"
+#include "app/ProfilePictures.h"
 #include "app/Profiles.h"
 #include "app/WatchHistory.h"
 #include "app/Ai.h"
@@ -557,6 +558,7 @@ int main(int argc, char *argv[])
     CachedNetworkFactory imageCache(
         QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/images"));
     QQmlApplicationEngine engine;
+    engine.addImageProvider(QStringLiteral("profile"), new ProfilePictureProvider);
     engine.setNetworkAccessManagerFactory(&imageCache);
     // Qt.quit() in the screens ("Leave Relay"): on the TV nothing was listening, so it did nothing.
     QObject::connect(&engine, &QQmlEngine::quit, &app, &QCoreApplication::quit);

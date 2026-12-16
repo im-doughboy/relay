@@ -11,13 +11,18 @@
 // (UserLibrary and TraktService switch with it), and can have a PIN. A kids
 // profile shows only the channel groups and movie and series categories
 // allowed for it, and leaving it asks for the parental PIN.
+// Each has a picture from Relay's set (ProfilePictures).
 //
 // The first profile ("main") is the one Relay always had: its data stays
 // where it was. Profiles are kept in the settings (so they're in backups).
 class Profiles : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(QVariantList list READ list NOTIFY listChanged)   // [{id, name, kids, hasPin}]
+    Q_PROPERTY(QVariantList list READ list NOTIFY listChanged)   // [{id, name, kids, hasPin, picture}]
+    Q_PROPERTY(QString currentPicture READ currentPicture NOTIFY pictureChanged)
+    // The set to choose from: [{id, name}] and [{id, family, file, colour, label}].
+    Q_PROPERTY(QVariantList families READ families CONSTANT)
+    Q_PROPERTY(QVariantList pictures READ pictures CONSTANT)
     Q_PROPERTY(QString current READ current NOTIFY currentChanged)
     Q_PROPERTY(QString currentName READ currentName NOTIFY currentChanged)
     Q_PROPERTY(bool kids READ kids NOTIFY currentChanged)
@@ -37,8 +42,11 @@ public:
     QString currentName() const { return name(m_current); }
     bool kids() const { return isKids(m_current); }
     bool ask() const { return ids().size() > 1; }
+    QString currentPicture() const { return picture(m_current); }
+    QVariantList families() const;
+    QVariantList pictures() const;
     QVariantList elsewhere() const;
-    // What this Relay tells the others: [{name, kids, main}].
+    // What this Relay tells the others: [{name, kids, main, picture}].
     QJsonArray shareable() const;
     // Another Relay's shareable().
     void heard(const QString &relayId, const QJsonArray &profiles);
@@ -49,6 +57,15 @@ public:
     Q_INVOKABLE QString name(const QString &id) const;
     Q_INVOKABLE bool isKids(const QString &id) const;
     Q_INVOKABLE bool hasPin(const QString &id) const;
+    Q_INVOKABLE QString picture(const QString &id) const;
+    Q_INVOKABLE QString pictureColour(const QString &pictureId) const;
+    Q_INVOKABLE bool setPicture(const QString &id, const QString &pictureId);
+    // The first picture of the set no profile has (for a kids profile: of the
+    // families offered to them), and whether a kids profile can have this one.
+    Q_INVOKABLE QString freePicture(bool forKids = false) const;
+    Q_INVOKABLE bool pictureForKids(const QString &pictureId) const;
+    // Has the main profile been given a name? A new Relay asks for one.
+    Q_INVOKABLE bool named() const;
     // A new profile: its id, or "" when the name is empty or taken.
     Q_INVOKABLE QString add(const QString &name, bool kids);
     Q_INVOKABLE bool rename(const QString &id, const QString &name);
@@ -74,13 +91,15 @@ public:
 
 signals:
     void listChanged();
+    void pictureChanged();
     void currentChanged();
     void allowedChanged();
     void elsewhereChanged();
 
 private:
     QString m_current;
-    struct Heard { QString name; bool kids = false; bool main = false; };
+    struct Heard { QString name; bool kids = false; bool main = false; QString picture; };
+    void givePictures();
     QHash<QString, QVector<Heard>> m_heard;   // another Relay's id -> its profiles
     mutable QHash<QString, bool> m_kidsCache;
     mutable QHash<QString, QSet<QString>> m_allowCache;   // "profile|playlist"
