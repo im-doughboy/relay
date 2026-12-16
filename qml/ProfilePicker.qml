@@ -37,7 +37,7 @@ FocusScope {
         at = Math.max(0, Profiles.list.findIndex(p => p.id === Profiles.current))
         opened = true
         forceActiveFocus()
-        Qt.callLater(() => row.positionViewAtIndex(at, ListView.Contain))
+        Qt.callLater(row.place)
         if (manage) toggleManage()
     }
     function close() {
@@ -81,7 +81,7 @@ FocusScope {
         else choose(t.id)
     }
     onTilesChanged: at = Math.min(at, tiles.length - 1)
-    onAtChanged: row.positionViewAtIndex(at, ListView.Contain)
+    onAtChanged: row.place()
 
     // On a profile with Kids experience, the background fades to its colour.
     readonly property bool onKids: !below && !!tiles[at] && !tiles[at].add && Profiles.experience(tiles[at].id)
@@ -144,6 +144,15 @@ FocusScope {
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             model: root.tiles
+            // The whole row when it fits; else the one the keys are on. Again when
+            // the width settles: at the start the row is placed before the window
+            // has its size, and the first profiles were left off to the side.
+            function place() {
+                forceLayout()
+                if (width >= count * cell + (count - 1) * spacing) positionViewAtBeginning()
+                else positionViewAtIndex(root.at, ListView.Contain)
+            }
+            onWidthChanged: Qt.callLater(place)
             delegate: Item {
                 id: tile
                 required property var modelData
