@@ -16,6 +16,8 @@ under **What's new** when it offers the update. Write it for the people using Re
   the one watching. Adding a profile from another Relay at home brings them with it.
 - On the TV, a channel or movie that fails to play now says **OK to retry**, and OK does it (it named
   a keyboard key before). A page with nothing on it no longer shows **Play** and **More info**.
+- A title whose first word is in capitals, such as "CODA - 2021", is no longer looked up under
+  the wrong name, which gave it another film's details and age rating.
 - **A bell** beside the profile picture keeps each profile's own notices: its reminders (one that
   comes due while someone else is watching waits there, and doesn't pop up over them), an update it
   put off with **Later**, and new episodes of the series it watches.

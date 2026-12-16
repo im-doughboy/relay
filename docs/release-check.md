@@ -29,9 +29,15 @@ ROADMAP.md), and what has been noticed on the way.
   about 0.15 s when new ratings change its rows. Pausing while playing, a first limit set in the app,
   and another country's certifications have not been tried on the TV.
 - Fixed since: the player's error box on the TV (OK retries), and Play and More info on an empty For you.
-- Age limits, not tested: that the grid, search,
-  home rows and For you of a 7+ profile show nothing above it (only the rule itself is), and the
-  provider's rating fields (guessed names, read only when a title's page is opened).
+- **Age limits, the 7+ check on the TV** (Movies, Series and For you rows, a few grids, search):
+  CODA (PG-13) showed, because "CODA - 2021" was read as a provider tag and looked up as a film
+  called "2021". Fixed; gone on the TV afterwards. **Still wrong, so the 7+ box stays unticked:** a
+  film with no rating takes one from another film of the same name in TMDB's lists ("Black Box" of
+  2020 says NR on its page and shows at 7+). The playlists give TMDB ids, which would match exactly.
+  Series ratings were not checked against TMDB (some on screen, such as Snapped, are usually
+  TV-14). An all-capitals word Relay doesn't know before ":" or "-" now stays in the title, so a
+  provider's rare tag may find nothing (hidden at a limit). Not tried: the provider's rating fields
+  (guessed names, read only when a title's page is opened), Continue watching and favorites.
 
 - **Kids experience**, tried on the TV: the kids home, Movies and Series on their own tabs, a kids
   channel, Back to the home, and Who's watching? fading to the kids colour on a kids profile. Leaving
