@@ -160,13 +160,13 @@ Window {
         if (Schedule.recordNow(Player.currentIndex))
             toast.show(p.valid ? qsTr("Recording %1 until it ends").arg(p.title) : qsTr("Recording for an hour"))
     }
-    function openVod(section) {
+    function openVod(section, onTab) {
         channelPanel.close()
         guide.close()
         search.close()
         infoBar.hide()
         shortcuts.opened = false
-        vodBrowser.open(section)
+        vodBrowser.open(section, onTab)
     }
     // Leave a movie: save where it got to, go back to its details, and let
     // live TV carry on underneath.
@@ -1420,8 +1420,8 @@ Window {
         readonly property bool covering: visible && video.playing
         onCoveringChanged: if (covering) Qt.callLater(() => { if (kidsHome.covering) video.stop() })
         onVisibleChanged: if (visible) Qt.callLater(win.restoreFocusAfterPin)
-        onMoviesChosen: win.openVod(0)
-        onSeriesChosen: win.openVod(1)
+        onMoviesChosen: win.openVod(0, true)
+        onSeriesChosen: win.openVod(1, true)
         onChannelsChosen: win.kidsChannels()
         onProfileClicked: profilePicker.open(true)
     }

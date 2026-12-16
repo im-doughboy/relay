@@ -55,9 +55,10 @@ FocusScope {
         else close()
     }
 
-    function open(section) {
+    // onTab: on that section's own tab (the kids home's tiles), not For you.
+    function open(section, onTab) {
         if (section !== undefined) Vod.section = section
-        forYou = !Vod.filter.length
+        forYou = !onTab && !Vod.filter.length
         opened = true
         Vod.ensureLoaded()
         syncCategory()
