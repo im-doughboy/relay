@@ -83,6 +83,9 @@ FocusScope {
     onTilesChanged: at = Math.min(at, tiles.length - 1)
     onAtChanged: row.positionViewAtIndex(at, ListView.Contain)
 
+    // On a profile with Kids experience, the background fades to its colour.
+    readonly property bool onKids: !below && !!tiles[at] && !tiles[at].add && Profiles.experience(tiles[at].id)
+
     visible: opened
     anchors.fill: parent
 
@@ -111,7 +114,8 @@ FocusScope {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.background
+        color: root.onKids ? Theme.kidsBackground : Theme.background
+        Behavior on color { ColorAnimation { duration: Theme.animNormal } }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: (w) => w.accepted = true }
     }
 

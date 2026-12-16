@@ -53,7 +53,8 @@ Window {
         else keyHandler.forceActiveFocus()
     }
     // A kids profile's own colours (Kids experience).
-    Binding { target: Theme; property: "kidsLook"; value: Profiles.kidsLook }
+    // ("Who's watching?" keeps Relay's own, whoever was watching.)
+    Binding { target: Theme; property: "kidsLook"; value: Profiles.kidsLook && !profilePicker.opened }
     // A kids profile with channels only: the list, once someone is chosen.
     function kidsStraight() {
         if (kidsHome.straight && !profilePicker.opened && !profileEditor.opened && !win.showSetup && !win.dialogOpen)

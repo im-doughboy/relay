@@ -9,7 +9,8 @@ QtObject {
     property bool kidsLook: false
 
     // Surfaces
-    readonly property color background: kidsLook ? "#1C1454" : "#0A0C10"
+    readonly property color kidsBackground: "#1C1454"
+    readonly property color background: kidsLook ? kidsBackground : "#0A0C10"
     readonly property color panel: kidsLook ? "#EB261C66" : "#EB10141B"        // translucent over video
     readonly property color panelSolid: kidsLook ? "#261C6A" : "#12161E"
     readonly property color raised: kidsLook ? "#352A8C" : "#1B212C"
