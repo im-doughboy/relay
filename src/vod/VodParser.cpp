@@ -409,6 +409,9 @@ static QVariantMap commonInfo(const QJsonObject &info, const VodItem &item)
                                             item.title).isEmpty() ? item.year
                                        : yearOf(firstOf(info, {"releasedate", "releaseDate", "release_date"}), item.title));
     d.insert(QStringLiteral("genre"), str(info, "genre"));
+    const QString certified = firstOf(info, {"mpaa_rating", "rating_mpaa", "age"});
+    if (!certified.isEmpty() && certified != QLatin1String("0"))   // "0": panels' "not said"
+        d.insert(QStringLiteral("certification"), certified);
     const double r = num(info, "rating");
     d.insert(QStringLiteral("rating"), r > 0 ? r : item.rating);
     d.insert(QStringLiteral("cast"), firstOf(info, {"cast", "actors"}));

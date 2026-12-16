@@ -143,10 +143,12 @@ struct StepTimes {
 
 // For going through a whole list: whether a title is locked or barred depends
 // only on its category, so it's asked once for each, not for all 100,000.
-template <typename Ask> auto perCategory(Ask ask)
+// (perTitle: with an age limit each title has its own answer.)
+template <typename Ask> auto perCategory(Ask ask, bool perTitle)
 {
     // Titles mostly come a category at a time: the last answer is tried first.
-    return [ask, known = QHash<QString, bool>(), last = QString(), answer = false, any = false](const VodItem &it) mutable {
+    return [ask, perTitle, known = QHash<QString, bool>(), last = QString(), answer = false, any = false](const VodItem &it) mutable {
+        if (perTitle) return bool(ask(it));
         if (any && it.categoryId == last) return answer;
         auto at = known.constFind(it.categoryId);
         if (at == known.constEnd()) at = known.insert(it.categoryId, ask(it));
@@ -544,6 +546,13 @@ void VodService::publish(const QVariantMap &dIn)
     }
     auto send = [this](const QVariantMap &sent) {
         QVariantMap out = sent;
+        // What it's certified for, kept for age limits.
+        const QString certified = out.value(QStringLiteral("certification")).toString();
+        if (m_certified && !certified.isEmpty()) {
+            const QString kind = out.value(QStringLiteral("kind")).toString();
+            if (const VodItem *item = find(kind, out.value(QStringLiteral("id")).toString()))
+                m_certified(kind == QLatin1String("movie") ? 0 : 1, item->title, item->year, certified);
+        }
         if (out.value(QStringLiteral("kind")).toString() == QLatin1String("movie")) {
             const QString server = m_serverTrailers.value(out.value(QStringLiteral("id")).toString());
             if (!server.isEmpty()) out.insert(QStringLiteral("trailer"), server);
@@ -2032,7 +2041,7 @@ void VodService::rebuild()
                 for (qsizetype i = from; i < to; ++i) is[i] = matches(fold.at(i), tokens);
             });
             QVector<int> &hit = hits[pass];
-            auto blocked = perCategory([this, section](const VodItem &it) { return blockedItem(section, it); });
+            auto blocked = perCategory([this, section](const VodItem &it) { return blockedItem(section, it); }, m_limited && m_limited());
             for (int i = 0; i < n; ++i)
                 if (is[i] && !blocked(all[i])) hit.append(i);
             times.done(pass == 0 ? "match" : "match other");
@@ -2072,7 +2081,7 @@ void VodService::rebuild()
     const QString cat = m_category.startsWith(QLatin1String("c:")) ? m_category.mid(2) : QString();
 
     StepTimes times(QStringLiteral("VOD: the grid"));
-    auto blocked = perCategory([this](const VodItem &it) { return blockedItem(m_section, it); });
+    auto blocked = perCategory([this](const VodItem &it) { return blockedItem(m_section, it); }, m_limited && m_limited());
     QVector<int> idx;
     idx.reserve(items.size());
     for (int i = 0; i < items.size(); ++i) {
@@ -2177,7 +2186,7 @@ QVariantList VodService::shelves(int perRow) const
     }
     shelf(QStringLiteral("favorites"), tr("Favorites"), int(favs.size()), fromRows(favs));
 
-    auto blocked = perCategory([this](const VodItem &it) { return blockedItem(m_section, it); });
+    auto blocked = perCategory([this](const VodItem &it) { return blockedItem(m_section, it); }, m_limited && m_limited());
     auto topBy = [&](auto better, auto keep) {
         QVector<int> idx;
         for (int i = 0; i < items.size(); ++i) if (keep(items[i]) && !blocked(items[i])) idx.append(i);

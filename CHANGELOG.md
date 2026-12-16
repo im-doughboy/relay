@@ -14,6 +14,11 @@ under **What's new** when it offers the update. Write it for the people using Re
   box (on the computer), and choice of whether the next episode and previews play by themselves.
   Change them under **Manage profiles** by choosing a profile, or in **Settings → Watching** for
   the one watching. Adding a profile from another Relay at home brings them with it.
+- **Age limits:** each profile can show only movies and series rated for its age (7+, 13+, 16+,
+  18+ or All), set under **Manage profiles**; showing more asks for the parental PIN. Ratings come
+  from TMDB (with your key) and your provider. A title with no rating shows only in the
+  categories ticked for that profile. New kids profiles start at 7+; kids profiles you already
+  have stay as they are until you choose a limit.
 - The picture of who's watching is in the corner of Movies & series, Recordings, the guide and
   the computer's menu bar, and in the TV's quick menu: press it to switch. In the TV's guide,
   hold **OK** to go up to the group chooser, then **Up** for the picture.

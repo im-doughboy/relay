@@ -25,12 +25,28 @@ FocusScope {
     readonly property bool main: first || profileId === "main"
     property int revision: 0           // Profiles changed: look again
     readonly property bool hasPin: (revision, !creating && Profiles.hasPin(profileId))
+    readonly property int limit: (revision, creating ? -1 : Profiles.limit(profileId))
+    function limitName(age) {
+        return age < 0 ? qsTr("Ticked categories only") : age === 0 ? qsTr("All") : qsTr("%1+").arg(age)
+    }
+    // All, 7+, 13+, 16+, 18+ in turn. Showing more asks for the parental PIN.
+    function nextLimit(id) {
+        const ages = [7, 13, 16, 18, 0]
+        const was = Profiles.limit(id)
+        const to = ages[(ages.indexOf(was) + 1) % ages.length]
+        const looser = was < 0 ? to !== 7 : to === 0 || (was > 0 && to > was)
+        const apply = () => Profiles.setLimit(id, to)
+        if (looser && Parental.hasPin && !Parental.unlocked)
+            root.pinRequested("verify", qsTr("Enter the parental PIN to show more."), apply, id)
+        else apply()
+    }
     readonly property var rows: {
         const out = [{ id: "picture", label: qsTr("Change picture") },
                      { id: "name", label: qsTr("Name"), value: name }]
         if (creating && !first) out.push({ id: "kids", label: qsTr("Kids profile"), value: kids ? qsTr("On") : qsTr("Off") })
         if (!creating) out.push({ id: "watching", label: qsTr("Sound, subtitles and autoplay") })
-        if (!creating && kids) out.push({ id: "content", label: qsTr("What it shows") })
+        if (!creating) out.push({ id: "limit", label: qsTr("Age limit"), value: limitName(limit) })
+        if (!creating && (kids || limit > 0)) out.push({ id: "content", label: qsTr("What it shows") })
         if (!creating && !kids) out.push({ id: "pin", label: hasPin ? qsTr("Remove PIN") : qsTr("Set PIN") })
         if (!creating && !main && profileId !== Profiles.current) out.push({ id: "remove", label: qsTr("Remove profile") })
         out.push({ id: "done", label: first ? qsTr("Continue") : creating ? qsTr("Add profile") : qsTr("Done") })
@@ -104,6 +120,7 @@ FocusScope {
             break
         case "watching": root.watchingRequested(id); break
         case "content": root.contentRequested(id); break
+        case "limit": nextLimit(id); break
         case "pin":
             if (hasPin) root.pinRequested("profile", "", () => Profiles.setPin(id, ""), id)
             else root.pinRequested("profileset", "", null, id)

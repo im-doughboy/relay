@@ -474,6 +474,27 @@ void TmdbClient::fetch(const QString &path, const QUrlQuery &query, QObject *con
     });
 }
 
+void TmdbClient::certificationOf(const QString &kind, const QString &title, const QString &year, QObject *context,
+                                 std::function<void(bool, const QString &)> done)
+{
+    QPointer<QObject> ctx(context);
+    if (!active()) { done(false, QString()); return; }
+    lookup(kind, title, year, this, [this, kind, ctx, done](const QVariantMap &info) {
+        if (!ctx) return;
+        const int id = info.value(QStringLiteral("id")).toInt();
+        // Nothing found says nothing: it isn't kept, and the search has its own memory.
+        if (id <= 0) { done(false, QString()); return; }
+        const bool tv = kind != QLatin1String("movie");
+        const QString path = QStringLiteral("/%1/%2/%3").arg(tv ? QStringLiteral("tv") : QStringLiteral("movie")).arg(id)
+                                 .arg(tv ? QStringLiteral("content_ratings") : QStringLiteral("release_dates"));
+        get(path, QUrlQuery(), this, [tv, ctx, done](int http, const QJsonObject &body) {
+            if (!ctx) return;
+            const QJsonObject all{{tv ? QStringLiteral("content_ratings") : QStringLiteral("release_dates"), body}};
+            done(http == 200, http == 200 ? certification(all, tv) : QString());
+        });
+    });
+}
+
 void TmdbClient::details(const QString &kind, const QString &title, const QString &year, const QList<int> &seasons,
                          QObject *context, std::function<void(const QVariantMap &)> done)
 {

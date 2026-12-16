@@ -8,6 +8,7 @@
 #include "app/ProfilePictures.h"
 #include "app/ProfileSettings.h"
 #include "player/MpvItem.h"
+#include "vod/AgeRatings.h"
 #include <mpv/client.h>
 #include "app/Profiles.h"
 #include "app/WatchHistory.h"
@@ -1902,6 +1903,8 @@ private slots:
         QCOMPARE(model.findByNumber(1), -1);
         QVERIFY(!model.isFavorite(0));
         QCOMPARE(model.toggleFavorite(3), true);              // Sports Two, the kid's
+        // With no age limit chosen (a kids profile from before), the ticks alone.
+        profiles.setLimit(kid, -1);
         QVERIFY(!profiles.vodCategoryAllowed(pl, 0, QStringLiteral("5")));
         profiles.setAllowed(kid, pl, QStringLiteral("v0:5"), true);
         QVERIFY(profiles.vodCategoryAllowed(pl, 0, QStringLiteral("5")));
@@ -2074,6 +2077,41 @@ private slots:
                          qPrintable(o.first + " " + o.second));
         QVERIFY(MpvItem::subtitleOptions(0, false) != MpvItem::subtitleOptions(3, true));
         mpv_terminate_destroy(mpv);
+    }
+
+    // Age limits: certified titles go by their rating, the rest by the ticks.
+    void age_limits()
+    {
+        QCOMPARE(AgeRatings::level(QStringLiteral("PG-13")), 13);
+        QCOMPARE(AgeRatings::level(QStringLiteral("TV-MA")), 17);
+        QCOMPARE(AgeRatings::level(QStringLiteral("12A")), 12);
+        QCOMPARE(AgeRatings::level(QStringLiteral("FSK 16")), 16);
+        QCOMPARE(AgeRatings::level(QStringLiteral("6+")), 6);
+        QCOMPARE(AgeRatings::level(QStringLiteral("NR")), -1);
+        QCOMPARE(AgeRatings::level(QString()), -1);
+        QSettings().remove(QStringLiteral("profiles"));
+        Profiles profiles;
+        const QString kid = profiles.add(QStringLiteral("Kid"), true);
+        QCOMPARE(profiles.limit(kid), 7);
+        QCOMPARE(profiles.limit(QStringLiteral("main")), -1);
+        profiles.setAllowed(kid, QStringLiteral("p1"), QStringLiteral("v0:5"), true);
+        profiles.switchTo(kid);
+        QVERIFY(!profiles.overLimit(QStringLiteral("p1"), 0, QStringLiteral("9"), 7));
+        QVERIFY(profiles.overLimit(QStringLiteral("p1"), 0, QStringLiteral("5"), 13));    // ticked, but rated above
+        QVERIFY(!profiles.overLimit(QStringLiteral("p1"), 0, QStringLiteral("5"), -1));   // no rating, ticked
+        QVERIFY(profiles.overLimit(QStringLiteral("p1"), 0, QStringLiteral("9"), -1));    // no rating, not ticked
+        profiles.setLimit(kid, 13);
+        QVERIFY(!profiles.overLimit(QStringLiteral("p1"), 0, QStringLiteral("9"), 13));
+        // No limit chosen (a kids profile from before): the ticks alone, as it was.
+        profiles.setLimit(kid, -1);
+        QVERIFY(!profiles.vodCategoryAllowed(QStringLiteral("p1"), 0, QStringLiteral("9")));
+        QVERIFY(profiles.vodCategoryAllowed(QStringLiteral("p1"), 0, QStringLiteral("5")));
+        profiles.setLimit(kid, 0);
+        QVERIFY(profiles.vodCategoryAllowed(QStringLiteral("p1"), 0, QStringLiteral("9")));
+        profiles.setLimit(kid, 11);
+        QCOMPARE(profiles.limit(kid), 0);
+        profiles.switchTo(QStringLiteral("main"));
+        QSettings().remove(QStringLiteral("profiles"));
     }
 
     void profiles_from_another_relay()

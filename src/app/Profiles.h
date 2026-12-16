@@ -81,6 +81,16 @@ public:
     // Changes who's watching (a PIN or the parental PIN is the screen's to ask).
     Q_INVOKABLE void switchTo(const QString &id);
 
+    // ---- age limits ----
+    // 7, 13, 16 or 18: movies and series certified above it are hidden, and
+    // those with no certification outside the ticked categories. 0: everything.
+    // -1: none chosen (a kids profile shows its ticked categories only).
+    Q_INVOKABLE int limit(const QString &id) const;
+    Q_INVOKABLE void setLimit(const QString &id, int age);
+    // Is a title of this category, certified for this age (-1 unknown), over
+    // the watcher's limit?
+    bool overLimit(const QString &playlistId, int section, const QString &categoryId, int age) const;
+
     // ---- a kids profile's allowed categories, per playlist ----
     // Live channel groups (the playlist's own names), and movie and series
     // categories ("0:<id>" movies, "1:<id>" series).
@@ -102,9 +112,10 @@ signals:
 
 private:
     QString m_current;
-    struct Heard { QString name; bool kids = false; bool main = false; QString picture; QJsonObject settings; };
+    struct Heard { QString name; bool kids = false; bool main = false; QString picture; QJsonObject settings; int limit = -1; };
     void givePictures();
     QHash<QString, QVector<Heard>> m_heard;   // another Relay's id -> its profiles
     mutable QHash<QString, bool> m_kidsCache;
+    mutable QHash<QString, int> m_limitCache;
     mutable QHash<QString, QSet<QString>> m_allowCache;   // "profile|playlist"
 };

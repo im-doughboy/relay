@@ -15,6 +15,7 @@
 #include "app/Report.h"
 #include "app/Servers.h"
 #include "app/Subscriptions.h"
+#include "vod/AgeRatings.h"
 #include "vod/Previews.h"
 #include "vod/Trailers.h"
 #include "cast/CastService.h"
@@ -370,6 +371,21 @@ int main(int argc, char *argv[])
     // For you: recommendations from the catalogue, per profile.
     auto *forYou = new ForYou(dataDir, vod, history, trakt, ai, &app);
     forYou->setProfile(Profiles::fileSuffix(profiles->current()));
+    // Age limits: what each title is certified for, and who may see it.
+    auto *ages = new AgeRatings(dataDir + QStringLiteral("/vod"), vod->tmdb(), &app);
+    vod->setCertified([ages](int section, const QString &title, const QString &year, const QString &certification) {
+        ages->record(section, title, year, certification);
+    });
+    vod->setAgeCheck([profiles] { return profiles->limit(profiles->current()) > 0; },
+                     [profiles, settings, ages](int section, const VodItem &item) {
+        if (profiles->limit(profiles->current()) <= 0) return false;
+        const int age = ages->of(section, item.title, item.year);
+        if (age < 0) ages->want(section, item.title, item.year);
+        return profiles->overLimit(settings->activeId(), section, item.categoryId, age);
+    });
+    QObject::connect(ages, &AgeRatings::changed, vod, [profiles, vod] {
+        if (profiles->limit(profiles->current()) > 0) vod->refresh();
+    });
     vod->setAllowedCategoryCheck([profiles, settings](int section, const QString &id) {
         return profiles->vodCategoryAllowed(settings->activeId(), section, id);
     });

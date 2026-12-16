@@ -115,7 +115,7 @@ FocusScope {
             Text {
                 width: parent.width
                 wrapMode: Text.Wrap
-                text: qsTr("Only what's ticked shows in this kids profile, for this playlist. ← → Channels, Movies, Series · OK ticks · Back is done.")
+                text: qsTr("For this playlist. A kids profile has only the ticked channel groups. Movies and series: under an age limit, the ticks are for titles with no age rating; with no limit, a kids profile has only the ticked ones. ← → Channels, Movies, Series · OK ticks · Back is done.")
                 color: Theme.textSecondary
                 font.pixelSize: Theme.fontSmall
             }

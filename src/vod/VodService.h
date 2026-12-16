@@ -132,6 +132,14 @@ public:
     void setBlockedCategoryCheck(std::function<bool(int, const QString &)> check) { m_catBlocked = std::move(check); }
     // A kids profile: only these categories (section, id) are there at all.
     void setAllowedCategoryCheck(std::function<bool(int, const QString &)> check) { m_catAllowed = std::move(check); }
+    // Is this title over the watcher's age limit? `limited` while there is one.
+    void setAgeCheck(std::function<bool()> limited, std::function<bool(int, const VodItem &)> over)
+    {
+        m_limited = std::move(limited);
+        m_overAge = std::move(over);
+    }
+    // A certification the provider or TMDB gave.
+    void setCertified(std::function<void(int, const QString &, const QString &, const QString &)> told) { m_certified = std::move(told); }
     // Every category the provider has, [{id, label}] (for choosing a kids profile's).
     Q_INVOKABLE QVariantList allCategories(int section) const;
     Q_INVOKABLE void refresh();   // locks changed
@@ -517,6 +525,9 @@ private:
     int m_sort = 0;
     QVariantList m_categoryList;
     std::function<bool(int, const QString &)> m_catBlocked, m_catAllowed;
+    std::function<bool()> m_limited;
+    std::function<bool(int, const VodItem &)> m_overAge;
+    std::function<void(int, const QString &, const QString &, const QString &)> m_certified;
     std::function<QVector<PickRow>(int)> m_picks;
     void inTurns(std::vector<std::function<void()>> steps);
     void nextTurn(const std::shared_ptr<std::vector<std::function<void()>>> &steps, size_t at, quint64 generation, quint64 serial);
@@ -532,6 +543,7 @@ private:
     }
     bool blockedItem(int section, const VodItem &item) const {
         return barredItem(section, item)
-            || (m_catBlocked && !item.categoryId.isEmpty() && m_catBlocked(section, item.categoryId));
+            || (m_catBlocked && !item.categoryId.isEmpty() && m_catBlocked(section, item.categoryId))
+            || (m_overAge && m_overAge(section, item));
     }
 };

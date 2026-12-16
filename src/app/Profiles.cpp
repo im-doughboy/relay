@@ -105,11 +105,14 @@ QJsonArray Profiles::shareable() const
 {
     QJsonArray out;
     const QSettings s;
-    for (const QString &id : ids())
-        out.append(QJsonObject{{QStringLiteral("name"), name(id)}, {QStringLiteral("kids"), isKids(id)},
-                               {QStringLiteral("main"), id == QLatin1String(kMain)},
-                               {QStringLiteral("picture"), picture(id)},
-                               {QStringLiteral("settings"), ProfileSettings::toJson(s, id)}});
+    for (const QString &id : ids()) {
+        QJsonObject o{{QStringLiteral("name"), name(id)}, {QStringLiteral("kids"), isKids(id)},
+                      {QStringLiteral("main"), id == QLatin1String(kMain)},
+                      {QStringLiteral("picture"), picture(id)},
+                      {QStringLiteral("settings"), ProfileSettings::toJson(s, id)}};
+        if (limit(id) >= 0) o.insert(QStringLiteral("limit"), limit(id));
+        out.append(o);
+    }
     return out;
 }
 
@@ -121,7 +124,8 @@ void Profiles::heard(const QString &relayId, const QJsonArray &profiles)
         const QString n = o.value(QLatin1String("name")).toString().trimmed().left(40);
         if (!n.isEmpty()) list.append({n, o.value(QLatin1String("kids")).toBool(), o.value(QLatin1String("main")).toBool(),
                                          o.value(QLatin1String("picture")).toString().left(40),
-                                         o.value(QLatin1String("settings")).toObject()});
+                                         o.value(QLatin1String("settings")).toObject(),
+                                         o.value(QLatin1String("limit")).toInt(-1)});
     }
     const bool was = !elsewhere().isEmpty();
     if (list.isEmpty()) m_heard.remove(relayId); else m_heard.insert(relayId, list);
@@ -147,7 +151,8 @@ QVariantList Profiles::elsewhere() const
             out.append(QVariantMap{{QStringLiteral("name"), h.name}, {QStringLiteral("kids"), h.kids},
                                    {QStringLiteral("main"), asMain},
                                    {QStringLiteral("picture"), h.picture},
-                                   {QStringLiteral("settings"), h.settings}});
+                                   {QStringLiteral("settings"), h.settings},
+                                   {QStringLiteral("limit"), h.limit}});
         }
     // An unnamed main that heard no main stays "Me": drop it from the names.
     if (unnamedMain && !mainTaken) {
@@ -181,6 +186,10 @@ int Profiles::addElsewhere()
             setPicture(id, m.value(QStringLiteral("picture")).toString());
             QSettings s;
             ProfileSettings::fromJson(s, id, m.value(QStringLiteral("settings")).toJsonObject());
+            // Its age limit comes with it (a kids one that has none keeps only
+            // what's ticked here, rather than the new kids profile's 7+).
+            const int age = m.value(QStringLiteral("limit"), -1).toInt();
+            if (isKids(id) || age >= 0) setLimit(id, age);
             ++added;
         }
     }
@@ -221,7 +230,11 @@ QString Profiles::add(const QString &nameIn, bool kids)
     s.setValue(QStringLiteral("profiles/order"), order);
     s.setValue(key(id, "name"), n);
     s.setValue(key(id, "picture"), free);
-    if (kids) s.setValue(key(id, "kids"), true);
+    if (kids) {
+        s.setValue(key(id, "kids"), true);
+        s.setValue(key(id, "limit"), 7);   // where a new kids profile starts
+        m_limitCache.remove(id);
+    }
     m_kidsCache.remove(id);
     qInfo().noquote() << "Profiles: added one" << (kids ? "(kids)" : "");
     emit listChanged();
@@ -323,5 +336,36 @@ bool Profiles::groupAllowed(const QString &playlistId, const QString &group) con
 
 bool Profiles::vodCategoryAllowed(const QString &playlistId, int section, const QString &categoryId) const
 {
-    return !kids() || allowedEntry(this, m_allowCache, m_current, playlistId, QStringLiteral("v%1:%2").arg(section).arg(categoryId));
+    // With a limit, the ticks are for uncertified titles only (overLimit).
+    return !kids() || limit(m_current) >= 0
+           || allowedEntry(this, m_allowCache, m_current, playlistId, QStringLiteral("v%1:%2").arg(section).arg(categoryId));
+}
+
+int Profiles::limit(const QString &id) const
+{
+    const auto it = m_limitCache.constFind(id);
+    if (it != m_limitCache.constEnd()) return it.value();
+    const int age = QSettings().value(key(id, "limit"), -1).toInt();
+    m_limitCache.insert(id, age);
+    return age;
+}
+
+void Profiles::setLimit(const QString &id, int age)
+{
+    if (age != -1 && age != 0 && age != 7 && age != 13 && age != 16 && age != 18) return;
+    if (!ids().contains(id) || age == limit(id)) return;
+    QSettings s;
+    if (age < 0) s.remove(key(id, "limit"));
+    else s.setValue(key(id, "limit"), age);
+    m_limitCache.remove(id);
+    if (id == m_current) emit allowedChanged();
+    emit listChanged();
+}
+
+bool Profiles::overLimit(const QString &playlistId, int section, const QString &categoryId, int age) const
+{
+    const int most = limit(m_current);
+    if (most <= 0) return false;
+    if (age >= 0) return age > most;
+    return !allowedEntry(this, m_allowCache, m_current, playlistId, QStringLiteral("v%1:%2").arg(section).arg(categoryId));
 }
