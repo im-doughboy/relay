@@ -81,3 +81,6 @@ ROADMAP.md), and what has been noticed on the way.
 - **A black screen after switching profiles** (16 December, TV): from Who's watching?, choosing an
   adult profile while a kids profile was on left nothing on screen until OK opened the guide.
   Fixed: the kids home stops the picture, and it now comes back when someone else takes over.
+
+- **A 1.9 s freeze** (16 December, TV) as a 7+ profile's home came up after choosing it on Who's
+  watching?. Seen once; not investigated.
