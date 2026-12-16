@@ -543,6 +543,10 @@ private:
     std::function<void(int, const QString &)> m_opened;
     bool m_updating = false;   // refreshAges(): the grid keeps your place
     bool m_wasChecking = false;
+    // Which of the page's titles an age limit allows, from counting the
+    // categories: the home rows use it rather than ask 100,000 times again.
+    QByteArray m_shown;
+    const VodItem *m_shownOf = nullptr;
     void showRows(QVector<VodModel::Row> rows);
     std::function<void(int, const QString &, const QString &, const QString &)> m_certified;
     std::function<QVector<PickRow>(int)> m_picks;

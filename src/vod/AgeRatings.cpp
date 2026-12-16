@@ -86,12 +86,13 @@ void AgeRatings::record(int section, const QString &title, const QString &year, 
     tellSoon();
 }
 
-void AgeRatings::want(int section, const QString &title, const QString &year, const QString &categoryId)
+int AgeRatings::ask(int section, const QString &title, const QString &year, const QString &categoryId)
 {
-    if (!m_tmdb || !m_tmdb->active()) return;
     const QString k = key(section, title, year);
     load();
-    if (m_levels.contains(k) || m_asked.contains(k)) return;
+    const auto known = m_levels.constFind(k);
+    if (known != m_levels.constEnd()) return *known;
+    if (!m_tmdb || !m_tmdb->active() || m_asked.contains(k)) return -1;
     m_asked.insert(k);
     const QString group = QString::number(section) + QLatin1Char('|') + categoryId;
     QStringList &queue = m_queues[group];
@@ -99,6 +100,7 @@ void AgeRatings::want(int section, const QString &title, const QString &year, co
     queue.append(k);
     ++m_queued;
     if (m_running < kAtOnce) QMetaObject::invokeMethod(this, &AgeRatings::next, Qt::QueuedConnection);
+    return -1;
 }
 
 void AgeRatings::setFirst(int section, const QString &categoryId)

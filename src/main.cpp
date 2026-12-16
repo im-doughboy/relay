@@ -379,8 +379,7 @@ int main(int argc, char *argv[])
     vod->setAgeCheck([profiles] { return profiles->limit(profiles->current()) > 0; },
                      [profiles, settings, ages](int section, const VodItem &item) {
         if (profiles->limit(profiles->current()) <= 0) return false;
-        const int age = ages->of(section, item.title, item.year);
-        if (age < 0) ages->want(section, item.title, item.year, item.categoryId);
+        const int age = ages->ask(section, item.title, item.year, item.categoryId);
         return profiles->overLimit(settings->activeId(), section, item.categoryId, age);
     },
                      [ages] { return ages->busy(); },

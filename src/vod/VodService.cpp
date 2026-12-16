@@ -1488,9 +1488,15 @@ void VodService::rebuildCategories()
     const bool limited = m_limited && m_limited() && m_overAge;
     StepTimes times(QStringLiteral("VOD: the categories"));
     QHash<QString, int> counts;
+    m_shown.clear();
+    m_shownOf = nullptr;
     if (limited) {
-        for (const VodItem &it : items)
-            if (!m_overAge(m_section, it)) ++counts[it.categoryId];
+        m_shown.resize(items.size());
+        m_shownOf = items.constData();
+        for (qsizetype i = 0; i < items.size(); ++i) {
+            m_shown[i] = !m_overAge(m_section, items[i]);
+            if (m_shown[i]) ++counts[items[i].categoryId];
+        }
     } else {
         // 100,000 titles counted on all the processor's cores.
         QMutex adding;
@@ -2261,7 +2267,15 @@ QVariantList VodService::shelves(int perRow) const
     }
     shelf(QStringLiteral("favorites"), tr("Favorites"), int(favs.size()), fromRows(favs));
 
-    auto blocked = perCategory([this](const VodItem &it) { return blockedItem(m_section, it); }, m_limited && m_limited());
+    const bool limited = m_limited && m_limited();
+    // With a limit the ages were asked when the categories were counted.
+    const bool counted = limited && m_shownOf == items.constData() && m_shown.size() == items.size();
+    auto ask = perCategory([this](const VodItem &it) { return blockedItem(m_section, it); }, limited);
+    auto blocked = [&](const VodItem &it) {
+        if (!counted) return ask(it);
+        if (!m_shown[&it - items.constData()]) return true;
+        return barredItem(m_section, it) || (m_catBlocked && !it.categoryId.isEmpty() && m_catBlocked(m_section, it.categoryId));
+    };
     auto topBy = [&](auto better, auto keep) {
         QVector<int> idx;
         for (int i = 0; i < items.size(); ++i) if (keep(items[i]) && !blocked(items[i])) idx.append(i);
@@ -2282,12 +2296,11 @@ QVariantList VodService::shelves(int perRow) const
     // Then each of the provider's categories, in its order.
     QHash<QString, QVector<VodModel::Row>> byCat;
     QHash<QString, int> counts;
-    const bool limited = m_limited && m_limited();
     for (const VodItem &it : items) {
         if (limited && blocked(it)) continue;   // counted only if it's shown
         ++counts[it.categoryId];
         QVector<VodModel::Row> &rows = byCat[it.categoryId];
-        if (rows.size() < perRow && !blocked(it)) rows.append(VodModel::Row{it, kind, QString(), QString()});
+        if (rows.size() < perRow && (limited || !blocked(it))) rows.append(VodModel::Row{it, kind, QString(), QString()});
     }
     for (const VodParser::Category &c : cats)
         if (counts.value(c.id) > 0) shelf(QStringLiteral("c:") + c.id, c.name, counts.value(c.id), fromRows(byCat.value(c.id)));

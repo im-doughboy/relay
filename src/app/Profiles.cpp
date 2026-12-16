@@ -377,5 +377,8 @@ bool Profiles::overLimit(const QString &playlistId, int section, const QString &
     const int most = limit(m_current);
     if (most <= 0) return false;
     if (age >= 0) return age > most;
+    // Nothing ticked: no name to make for each of 100,000 titles.
+    const auto ticks = m_allowCache.constFind(m_current + QLatin1Char('|') + playlistId);
+    if (ticks != m_allowCache.constEnd() && ticks->isEmpty()) return true;
     return !allowedEntry(this, m_allowCache, m_current, playlistId, QStringLiteral("v%1:%2").arg(section).arg(categoryId));
 }

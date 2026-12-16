@@ -26,7 +26,8 @@ public:
     // section: 0 movies, 1 series. -1 unknown.
     int of(int section, const QString &title, const QString &year) const;
     void record(int section, const QString &title, const QString &year, const QString &certification);
-    void want(int section, const QString &title, const QString &year, const QString &categoryId);
+    // of(), asking for it to be looked up when unknown: one go, for whole lists.
+    int ask(int section, const QString &title, const QString &year, const QString &categoryId);
     // The category on screen: its titles are looked up before the rest.
     void setFirst(int section, const QString &categoryId);
     bool busy() const { return m_running > 0 || m_queued > 0; }
