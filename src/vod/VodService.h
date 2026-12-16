@@ -556,6 +556,11 @@ private:
     std::function<void(int, const QString &)> m_opened;
     bool m_updating = false;   // refreshAges(): the grid keeps your place
     bool m_wasChecking = false;
+    // refreshAges() on a big list: asked a slice at a time, so no press waits.
+    void ageSlice(qsizetype from, quint64 pass, quint64 serial, int section);
+    void applyAges();
+    quint64 m_agePass = 0;          // a newer look at the lists ends a slicing one
+    bool m_sliced = false;          // m_shown is ready for the next count
     bool m_lookupsPaused = false;
     // Which of the page's titles an age limit allows, from counting the
     // categories: the home rows use it rather than ask 100,000 times again.

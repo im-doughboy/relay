@@ -1493,13 +1493,20 @@ void VodService::rebuildCategories()
     const bool limited = m_limited && m_limited() && m_overAge;
     StepTimes times(QStringLiteral("VOD: the categories"));
     QHash<QString, int> counts;
-    m_shown.clear();
-    m_shownOf = nullptr;
+    const bool sliced = limited && std::exchange(m_sliced, false) && m_shownOf == items.constData()
+                        && m_shown.size() == items.size();
+    if (!sliced) {
+        ++m_agePass;
+        m_shown.clear();
+        m_shownOf = nullptr;
+    }
     if (limited) {
-        m_shown.resize(items.size());
-        m_shownOf = items.constData();
+        if (!sliced) {
+            m_shown.resize(items.size());
+            m_shownOf = items.constData();
+        }
         for (qsizetype i = 0; i < items.size(); ++i) {
-            m_shown[i] = !m_overAge(m_section, items[i]);
+            if (!sliced) m_shown[i] = !m_overAge(m_section, items[i]);
             if (m_shown[i]) ++counts[items[i].categoryId];
         }
     } else {
@@ -2064,9 +2071,40 @@ void VodService::refresh()
 
 void VodService::refreshAges()
 {
+    const QVector<VodItem> &items = m_section == 0 ? m_movies : m_series;
+    if (items.size() < kBigCatalogue || !m_limited || !m_limited() || !m_overAge) {
+        applyAges();
+        return;
+    }
+    m_shown.clear();
+    m_shownOf = nullptr;
+    m_shown.resize(items.size());
+    ageSlice(0, ++m_agePass, m_catalogueSerial, m_section);
+}
+
+void VodService::ageSlice(qsizetype from, quint64 pass, quint64 serial, int section)
+{
+    // Another list, page or profile since: it was counted afresh.
+    if (pass != m_agePass || serial != m_catalogueSerial || section != m_section || !m_overAge) return;
+    const QVector<VodItem> &items = section == 0 ? m_movies : m_series;
+    constexpr qsizetype kSlice = 4000;   // about a frame or two of a TV's time
+    const qsizetype to = qMin(items.size(), from + kSlice);
+    for (qsizetype i = from; i < to; ++i) m_shown[i] = !m_overAge(section, items[i]);
+    if (to < items.size()) {
+        QTimer::singleShot(8, this, [this, to, pass, serial, section] { ageSlice(to, pass, serial, section); });
+        return;
+    }
+    m_shownOf = items.constData();
+    m_sliced = true;
+    applyAges();
+}
+
+void VodService::applyAges()
+{
     m_updating = true;
     refresh();
     m_updating = false;
+    m_sliced = false;
     emit stateChanged();   // checkingAges
 }
 
@@ -2167,7 +2205,14 @@ void VodService::rebuild()
     const QString cat = m_category.startsWith(QLatin1String("c:")) ? m_category.mid(2) : QString();
 
     StepTimes times(QStringLiteral("VOD: the grid"));
-    auto blocked = perCategory([this](const VodItem &it) { return blockedItem(m_section, it); }, m_limited && m_limited());
+    auto ask = perCategory([this](const VodItem &it) { return blockedItem(m_section, it); }, m_limited && m_limited());
+    // On a ratings refresh the ages were just asked, when the categories were counted.
+    const bool counted = m_updating && m_shownOf == items.constData() && m_shown.size() == items.size();
+    auto blocked = [&](const VodItem &it) {
+        if (!counted) return ask(it);
+        if (!m_shown[&it - items.constData()]) return true;
+        return barredItem(m_section, it) || (m_catBlocked && !it.categoryId.isEmpty() && m_catBlocked(m_section, it.categoryId));
+    };
     QVector<int> idx;
     idx.reserve(items.size());
     for (int i = 0; i < items.size(); ++i) {
