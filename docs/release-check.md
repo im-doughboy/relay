@@ -33,3 +33,9 @@ ROADMAP.md), and what has been noticed on the way.
 - Age limits, not tested: that the grid, search,
   home rows and For you of a 7+ profile show nothing above it (only the rule itself is), and the
   provider's rating fields (guessed names, read only when a title's page is opened).
+
+- **Kids experience** (built, not yet tried on the TV): kids colours, bigger posters and icons, and a
+  home of Movies, Series and Channels; no Settings. Still to do: icons are thicker with a soft fill
+  rather than drawn anew; scrims over posters keep their black; a channel chosen from a paired phone
+  while the kids home shows is stopped; Back on the kids home does nothing. The hello animation is
+  with motion and feel.
