@@ -489,7 +489,7 @@ FocusScope {
             width: parent.width - 80
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
-            text: Vod.loading ? qsTr("Loading…") : Vod.error || qsTr("No titles yet")
+            text: Vod.loading ? qsTr("Loading…") : Vod.error || (Vod.checkingAges ? qsTr("Checking age ratings…") : qsTr("No titles yet"))
             color: Theme.textMuted
             font.pixelSize: Theme.fontBody
         }

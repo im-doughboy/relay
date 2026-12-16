@@ -586,6 +586,7 @@ FocusScope {
                   : Vod.filter ? qsTr("Nothing found for \"%1\"").arg(Vod.filter)
                   : Vod.category === "continue" ? qsTr("Nothing in progress. Movies and episodes you start show up here.")
                   : Vod.category === "favorites" ? qsTr("No favorites yet. Press F on a poster to add one.")
+                  : Vod.checkingAges ? qsTr("Checking age ratings…")
                   : qsTr("Nothing here.")
             color: Vod.error ? Theme.danger : Theme.textSecondary
             font.pixelSize: Theme.fontBody

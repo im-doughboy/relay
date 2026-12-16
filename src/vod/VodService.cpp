@@ -207,6 +207,42 @@ void VodModel::setRows(QVector<Row> rows)
     if (m_next < m_later.size()) QTimer::singleShot(16, this, [this, fill = m_fill] { addMore(fill); });
 }
 
+void VodModel::update(QVector<Row> rows)
+{
+    if (m_rows.isEmpty() || m_next < m_later.size()) { setRows(std::move(rows)); return; }
+    auto keyOf = [](const Row &r) { return QString(r.kind + QLatin1Char(':') + r.item.id); };
+    QSet<QString> wanted;
+    for (const Row &r : std::as_const(rows)) wanted.insert(keyOf(r));
+    bool any = false;
+    for (int last = int(m_rows.size()) - 1; last >= 0; --last) {
+        if (wanted.contains(keyOf(m_rows[last]))) continue;
+        int first = last;
+        while (first > 0 && !wanted.contains(keyOf(m_rows[first - 1]))) --first;
+        beginRemoveRows({}, first, last);
+        m_rows.remove(first, last - first + 1);
+        endRemoveRows();
+        any = true;
+        last = first;
+    }
+    QSet<QString> shown;
+    for (const Row &r : std::as_const(m_rows)) shown.insert(keyOf(r));
+    for (int i = 0; i < rows.size(); ++i) {
+        if (i < m_rows.size() && keyOf(m_rows[i]) == keyOf(rows[i])) continue;
+        int end = i;
+        while (end < rows.size() && !shown.contains(keyOf(rows[end]))) ++end;
+        if (end == i) { setRows(std::move(rows)); return; }   // in another order
+        beginInsertRows({}, i, end - 1);
+        for (int j = i; j < end; ++j) m_rows.insert(j, rows[j]);
+        endInsertRows();
+        any = true;
+        i = end - 1;
+    }
+    if (!any) return;
+    m_where = {};
+    for (int i = 0; i < m_rows.size(); ++i) m_where[keyOf(m_rows[i])].append(i);
+    emit countChanged();
+}
+
 void VodModel::takeRows(int n)
 {
     for (; n > 0 && m_next < m_later.size(); --n, ++m_next) {
@@ -1447,9 +1483,15 @@ void VodService::rebuildCategories()
     const QVector<VodItem> &items = movies ? m_movies : m_series;
     const QVector<VodParser::Category> &cats = movies ? m_movieCats : m_seriesCats;
 
-    // 100,000 titles counted on all the processor's cores.
+    // With an age limit only what may be shown is counted, so a category with
+    // nothing to show yet isn't listed.
+    const bool limited = m_limited && m_limited() && m_overAge;
     QHash<QString, int> counts;
-    {
+    if (limited) {
+        for (const VodItem &it : items)
+            if (!m_overAge(m_section, it)) ++counts[it.categoryId];
+    } else {
+        // 100,000 titles counted on all the processor's cores.
         QMutex adding;
         const VodItem *in = items.constData();
         parallelFor(items.size(), [&](qsizetype from, qsizetype to) {
@@ -1988,7 +2030,28 @@ QVariantList VodService::allCategories(int section) const
 void VodService::refresh()
 {
     rebuildCategories();
+    // A category that has nothing to show for this watcher isn't there.
+    if (m_loaded && m_category.startsWith(QLatin1String("c:"))) {
+        bool listed = false;
+        for (const QVariant &c : std::as_const(m_categoryList))
+            if (c.toMap().value(QStringLiteral("id")).toString() == m_category) listed = true;
+        if (!listed) { m_category = QStringLiteral("all"); emit categoryChanged(); }
+    }
     rebuild();
+}
+
+void VodService::refreshAges()
+{
+    m_updating = true;
+    refresh();
+    m_updating = false;
+    emit stateChanged();   // checkingAges
+}
+
+void VodService::showRows(QVector<VodModel::Row> rows)
+{
+    if (m_updating) m_items->update(std::move(rows));
+    else m_items->setRows(std::move(rows));
 }
 
 void VodService::setGridShown(bool shown)
@@ -2014,6 +2077,7 @@ void VodService::rebuild()
         return;
     }
     m_gridStale = false;
+    if (m_opened && m_gridShown && m_category.startsWith(QLatin1String("c:"))) m_opened(m_section, m_category.mid(2));
 
     if (m_category == QLatin1String("continue") || m_category == QLatin1String("favorites")) {
         const QVector<VodModel::Row> all = m_category == QLatin1String("continue") ? continueRows() : favoriteRows();
@@ -2021,7 +2085,7 @@ void VodService::rebuild()
             if ((tokens.isEmpty() || matches(fold(r.item.title), tokens)) && !blockedItem(m_section, r.item)
                 && r.kind == (movies ? QLatin1String("movie") : QLatin1String("series")))   // this page's kind
                 rows.append(r);
-        m_items->setRows(std::move(rows));
+        showRows(std::move(rows));
         return;
     }
 
@@ -2068,7 +2132,7 @@ void VodService::rebuild()
             out += hits[pass].size();
         }
         times.done("rows");
-        m_items->setRows(std::move(rows));
+        showRows(std::move(rows));
         times.done("model");
         return;
     }
@@ -2110,7 +2174,7 @@ void VodService::rebuild()
         for (qsizetype i = from; i < to; ++i) out[i] = VodModel::Row{in[at[i]], kind, QString(), QString()};
     });
     times.done("rows");
-    m_items->setRows(std::move(rows));
+    showRows(std::move(rows));
     times.done("model");
 }
 
@@ -2207,9 +2271,10 @@ QVariantList VodService::shelves(int perRow) const
     // Then each of the provider's categories, in its order.
     QHash<QString, QVector<VodModel::Row>> byCat;
     QHash<QString, int> counts;
+    const bool limited = m_limited && m_limited();
     for (const VodItem &it : items) {
-        int &n = counts[it.categoryId];
-        ++n;
+        if (limited && blocked(it)) continue;   // counted only if it's shown
+        ++counts[it.categoryId];
         QVector<VodModel::Row> &rows = byCat[it.categoryId];
         if (rows.size() < perRow && !blocked(it)) rows.append(VodModel::Row{it, kind, QString(), QString()});
     }
@@ -2300,7 +2365,9 @@ QVariantList VodService::forYouShelves(int perRow) const
                 if (!k.names.match(c.name).hasMatch()) continue;
                 VodItem one;
                 one.categoryId = c.id;
-                if (!blockedItem(section, one)) catIds.insert(c.id);   // asked here: not for other threads
+                // Ages are each title's own: asked below.
+                if (!barredItem(section, one) && !(m_catBlocked && m_catBlocked(section, c.id)))
+                    catIds.insert(c.id);   // asked here: not for other threads
             }
             if (catIds.isEmpty()) continue;
             const QVector<VodItem> &items = section == 0 ? m_movies : m_series;
@@ -2328,6 +2395,7 @@ QVariantList VodService::forYouShelves(int perRow) const
         std::stable_sort(found.begin(), found.end(), [](const auto &a, const auto &b) { return a.first->rating > b.first->rating; });
         QVariantList list;
         for (const auto &[item, section] : std::as_const(found)) {
+            if (m_limited && m_limited() && blockedItem(section, *item)) continue;
             QVariantMap m = shelfItem(VodModel::Row{*item, section == 0 ? QStringLiteral("movie") : QStringLiteral("series"),
                                                     QString(), QString()});
             if (m.value(QStringLiteral("watched")).toBool()) continue;

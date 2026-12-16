@@ -20,10 +20,10 @@ ROADMAP.md), and what has been noticed on the way.
   settings (unit tested, not yet tried between two Relays). Settings → Watching not yet viewed on
   the TV.
 - Age limits, tried on the TV at 7+ with a real catalogue (83,000 movies): nothing seen was rated
-  above 7+. **To fix:** a category stays nearly empty for a very long time (Animation showed 3 of
-  1,279, Thriller none, after several minutes), likely because lists across the whole catalogue queue
-  every title for a TMDB lookup and the open category waits its turn (not confirmed). Meanwhile the
-  grid says "Nothing here.", and the category counts include hidden titles.
+  above 7+. Categories filled very slowly; since changed so the open category is looked up first,
+  the others take turns, and a category is listed only once it has something to show. Not yet
+  tried on the TV: how fast they fill, and whether the screen hitches or loses your place as
+  answers arrive (the whole catalogue is recounted each time).
 - Seen on the TV in the same round: the player's error box says "R to retry" (a keyboard key), and a
   new profile's empty For you still shows Play and More info.
 - Age limits, not tested: that the grid, search,

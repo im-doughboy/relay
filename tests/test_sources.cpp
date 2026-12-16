@@ -2419,6 +2419,51 @@ private slots:
         QVERIFY(vod.searchAny({{"words", QStringList{}}}, 10).isEmpty());
     }
 
+    // With an age limit a category is listed once it has something to show.
+    void vod_age_limit_categories()
+    {
+        QTemporaryDir dir;
+        UserLibrary lib(dir.filePath("library.json"));
+        VodService vod(&lib, dir.filePath("vod"));
+        QSet<QString> fine{QStringLiteral("Sunny Days")};
+        QString opened;
+        vod.setAgeCheck([] { return true; },
+                        [&](int, const VodItem &item) { return !fine.contains(item.title); },
+                        [] { return true; },
+                        [&](int, const QString &id) { opened = id; });
+        vod.setSource(M3uParser::parse(
+            "#EXTM3U\n#EXTINF:-1,Live\nhttp://h/live/u/p/1.ts\n"
+            "#EXTINF:-1 group-title=\"Thrillers\",Night Chase\nhttp://one/a.mp4\n"
+            "#EXTINF:-1 group-title=\"Comedy\",Sunny Days\nhttp://one/b.mp4\n"
+            "#EXTINF:-1 group-title=\"Comedy\",Grim Days\nhttp://one/c.mp4\n"));
+        vod.ensureLoaded();
+        QTRY_VERIFY(vod.loaded());
+        auto listed = [&] {
+            QStringList out;
+            for (const QVariant &c : vod.categories())
+                out << c.toMap().value("label").toString() + QLatin1Char('=') + c.toMap().value("count").toString();
+            return out;
+        };
+        QTRY_COMPARE(listed(), (QStringList{"All movies=1", "Comedy=1"}));
+        QVERIFY(vod.checkingAges());
+        vod.setGridShown(true);
+        vod.setCategory(vod.categories().at(1).toMap().value("id").toString());
+        QVERIFY(!opened.isEmpty());
+        QCOMPARE(vod.items()->count(), 1);
+        // More become known: added where you are, without the list starting over.
+        QSignalSpy reset(vod.items(), &QAbstractItemModel::modelReset);
+        fine << QStringLiteral("Grim Days") << QStringLiteral("Night Chase");
+        vod.refreshAges();
+        QCOMPARE(vod.items()->count(), 2);
+        QCOMPARE(reset.size(), 0);
+        QCOMPARE(listed(), (QStringList{"All movies=3", "Thrillers=1", "Comedy=2"}));
+        // Nothing left of the open one: it goes, and All is shown.
+        fine = {QStringLiteral("Night Chase")};
+        vod.refreshAges();
+        QCOMPARE(vod.category(), QStringLiteral("all"));
+        QCOMPARE(listed(), (QStringList{"All movies=1", "Thrillers=1"}));
+    }
+
     void vod_for_you_page()
     {
         QTemporaryDir dir;

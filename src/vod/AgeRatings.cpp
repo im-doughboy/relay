@@ -34,7 +34,13 @@ AgeRatings::AgeRatings(const QString &dir, TmdbClient *tmdb, QObject *parent)
 {
     QDir().mkpath(dir);
     m_told.setSingleShot(true);
-    connect(&m_told, &QTimer::timeout, this, [this] { m_toldOnce = true; save(); emit changed(); });
+    m_retry.setSingleShot(true);
+    m_retry.setInterval(10 * 60 * 1000);
+    connect(&m_retry, &QTimer::timeout, this, [this] {
+        for (const QString &k : std::as_const(m_failed)) m_asked.remove(k);
+        m_failed.clear();
+    });
+    connect(&m_told, &QTimer::timeout, this, [this] { m_wait = qMin(m_wait * 2, 60000); save(); emit changed(); });
 }
 
 void AgeRatings::load() const
@@ -47,11 +53,11 @@ void AgeRatings::load() const
     for (auto it = o.begin(); it != o.end(); ++it) m_levels.insert(it.key(), it.value().toInt(-1));
 }
 
-// The first answers show soon; after that once a minute, so the lists aren't
-// redrawn under whoever is browsing while thousands are looked up.
+// The first answers show soon, then less and less often (once a minute at
+// most), so the lists aren't redrawn all the time while thousands are looked up.
 void AgeRatings::tellSoon()
 {
-    if (!m_told.isActive()) m_told.start(m_toldOnce ? 60000 : 5000);
+    if (!m_told.isActive()) m_told.start(m_wait);
 }
 
 AgeRatings::~AgeRatings()
@@ -80,21 +86,48 @@ void AgeRatings::record(int section, const QString &title, const QString &year, 
     tellSoon();
 }
 
-void AgeRatings::want(int section, const QString &title, const QString &year)
+void AgeRatings::want(int section, const QString &title, const QString &year, const QString &categoryId)
 {
     if (!m_tmdb || !m_tmdb->active()) return;
     const QString k = key(section, title, year);
     load();
     if (m_levels.contains(k) || m_asked.contains(k)) return;
     m_asked.insert(k);
-    m_wanted.append(k);
+    const QString group = QString::number(section) + QLatin1Char('|') + categoryId;
+    QStringList &queue = m_queues[group];
+    if (queue.isEmpty()) m_groups.append(group);
+    queue.append(k);
+    ++m_queued;
     if (m_running < kAtOnce) QMetaObject::invokeMethod(this, &AgeRatings::next, Qt::QueuedConnection);
+}
+
+void AgeRatings::setFirst(int section, const QString &categoryId)
+{
+    const QString group = QString::number(section) + QLatin1Char('|') + categoryId;
+    if (group == m_first) return;
+    m_first = group;
+    // Its first answers are shown soon, too.
+    m_wait = 5000;
+    if (m_told.isActive() && m_told.remainingTime() > m_wait) m_told.start(m_wait);
 }
 
 void AgeRatings::next()
 {
-    if (m_running >= kAtOnce || m_wanted.isEmpty()) return;
-    const QString k = m_wanted.takeLast();
+    if (m_running >= kAtOnce || m_queued <= 0) return;
+    QString group = m_first;
+    if (!m_queues.contains(group)) {
+        if (m_turn >= m_groups.size()) m_turn = 0;
+        group = m_groups.at(m_turn++);
+    }
+    QStringList &queue = m_queues[group];
+    const QString k = queue.takeFirst();
+    --m_queued;
+    if (queue.isEmpty()) {
+        const int at = m_groups.indexOf(group);
+        m_groups.removeAt(at);
+        if (at < m_turn) --m_turn;
+        m_queues.remove(group);
+    }
     const int section = k.left(1).toInt();
     const QString title = k.section(QLatin1Char('|'), 1, -2), year = k.section(QLatin1Char('|'), -1);
     ++m_running;
@@ -105,10 +138,16 @@ void AgeRatings::next()
             m_levels.insert(k, level(certification));
             tellSoon();
         } else {
-            m_asked.remove(k);   // asked again another time
+            // Not at once: a title TMDB doesn't have would be asked over and over.
+            m_failed.append(k);
+            if (!m_retry.isActive()) m_retry.start();
         }
+        // All done: said now, so "Checking age ratings" goes.
+        if (!busy()) m_told.start(1000);
         QMetaObject::invokeMethod(this, &AgeRatings::next, Qt::QueuedConnection);
     });
+    // The other of the two at once.
+    if (m_running < kAtOnce) QMetaObject::invokeMethod(this, &AgeRatings::next, Qt::QueuedConnection);
 }
 
 void AgeRatings::save()

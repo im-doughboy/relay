@@ -42,6 +42,9 @@ public:
     explicit VodModel(QObject *parent = nullptr) : QAbstractListModel(parent) {}
     void setLibrary(UserLibrary *library) { m_library = library; }
     void setRows(QVector<Row> rows);
+    // The same list with some titles more or less: only those change, so the
+    // screen keeps its place.
+    void update(QVector<Row> rows);
     void refreshMarks();   // progress / favorite changed
     // Poster, year or rating of one item filled in (TMDB).
     void updateItem(const QString &kind, const VodItem &item);
@@ -83,6 +86,7 @@ class VodService : public QObject
     // Subtitle search: with the user's own OpenSubtitles key.
     Q_PROPERTY(bool subtitleSearch READ subtitleSearch NOTIFY subtitleSearchChanged)
     Q_PROPERTY(bool loading READ loading NOTIFY stateChanged)
+    Q_PROPERTY(bool checkingAges READ checkingAges NOTIFY stateChanged)
     Q_PROPERTY(bool loaded READ loaded NOTIFY stateChanged)
     Q_PROPERTY(QString status READ status NOTIFY stateChanged)
     Q_PROPERTY(QString error READ error NOTIFY stateChanged)
@@ -133,11 +137,19 @@ public:
     // A kids profile: only these categories (section, id) are there at all.
     void setAllowedCategoryCheck(std::function<bool(int, const QString &)> check) { m_catAllowed = std::move(check); }
     // Is this title over the watcher's age limit? `limited` while there is one.
-    void setAgeCheck(std::function<bool()> limited, std::function<bool(int, const VodItem &)> over)
+    // `checking` while ratings are still being looked up; `opened` says which
+    // category is on screen, to look its up first.
+    void setAgeCheck(std::function<bool()> limited, std::function<bool(int, const VodItem &)> over,
+                     std::function<bool()> checking = {}, std::function<void(int, const QString &)> opened = {})
     {
         m_limited = std::move(limited);
         m_overAge = std::move(over);
+        m_checking = std::move(checking);
+        m_opened = std::move(opened);
     }
+    bool checkingAges() const { return m_limited && m_limited() && m_checking && m_checking(); }
+    // More ratings are known: the lists take them in where you are.
+    void refreshAges();
     // A certification the provider or TMDB gave.
     void setCertified(std::function<void(int, const QString &, const QString &, const QString &)> told) { m_certified = std::move(told); }
     // Every category the provider has, [{id, label}] (for choosing a kids profile's).
@@ -527,6 +539,10 @@ private:
     std::function<bool(int, const QString &)> m_catBlocked, m_catAllowed;
     std::function<bool()> m_limited;
     std::function<bool(int, const VodItem &)> m_overAge;
+    std::function<bool()> m_checking;
+    std::function<void(int, const QString &)> m_opened;
+    bool m_updating = false;   // refreshAges(): the grid keeps your place
+    void showRows(QVector<VodModel::Row> rows);
     std::function<void(int, const QString &, const QString &, const QString &)> m_certified;
     std::function<QVector<PickRow>(int)> m_picks;
     void inTurns(std::vector<std::function<void()>> steps);

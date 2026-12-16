@@ -10,7 +10,8 @@ class TmdbClient;
 
 // Which age each movie and series is certified for, for profiles with a limit:
 // what the provider or TMDB said, remembered (ratings.json). A title asked
-// about and not known is looked up on TMDB a few at a time, newest asked first.
+// about and not known is looked up on TMDB a few at a time: the open category's
+// first, then one from each category in turn, so each gets something soon.
 class AgeRatings : public QObject
 {
     Q_OBJECT
@@ -25,7 +26,10 @@ public:
     // section: 0 movies, 1 series. -1 unknown.
     int of(int section, const QString &title, const QString &year) const;
     void record(int section, const QString &title, const QString &year, const QString &certification);
-    void want(int section, const QString &title, const QString &year);
+    void want(int section, const QString &title, const QString &year, const QString &categoryId);
+    // The category on screen: its titles are looked up before the rest.
+    void setFirst(int section, const QString &categoryId);
+    bool busy() const { return m_running > 0 || m_queued > 0; }
 
 signals:
     void changed();   // more titles are known (at most every few seconds)
@@ -40,9 +44,14 @@ private:
     TmdbClient *m_tmdb;
     mutable QHash<QString, int> m_levels;    // -1: looked up, and it has none
     mutable bool m_loaded = false;
-    bool m_toldOnce = false;
-    QStringList m_wanted;            // the last is looked up first
+    int m_wait = 5000;               // until the screens are next told
+    QHash<QString, QStringList> m_queues;   // "section|category" -> titles to look up
+    QStringList m_groups;            // the categories with a queue, taking turns
+    QString m_first;
+    int m_turn = 0, m_queued = 0;
     QSet<QString> m_asked;
+    QStringList m_failed;            // no answer: may be asked again after a while
+    QTimer m_retry;
     int m_running = 0;
     QTimer m_told;
 };
