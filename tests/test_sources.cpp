@@ -2062,9 +2062,15 @@ private slots:
         mpv_set_option_string(mpv, "vo", "null");
         mpv_set_option_string(mpv, "ao", "null");
         QCOMPARE(mpv_initialize(mpv), 0);
+        // mpv before 0.38 (some Linux systems') has no sub-border-style: there
+        // the box colour draws the box by itself.
+        char *style = mpv_get_property_string(mpv, "sub-border-style");
+        const bool hasStyle = style != nullptr;
+        mpv_free(style);
         for (bool box : {true, false})
             for (const auto &o : MpvItem::subtitleOptions(2, box))
-                QVERIFY2(mpv_set_property_string(mpv, o.first.constData(), o.second.constData()) >= 0,
+                if (hasStyle || o.first != "sub-border-style")
+                    QVERIFY2(mpv_set_property_string(mpv, o.first.constData(), o.second.constData()) >= 0,
                          qPrintable(o.first + " " + o.second));
         QVERIFY(MpvItem::subtitleOptions(0, false) != MpvItem::subtitleOptions(3, true));
         mpv_terminate_destroy(mpv);
