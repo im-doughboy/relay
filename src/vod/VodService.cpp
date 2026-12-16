@@ -3335,6 +3335,31 @@ void VodService::clearExtraSources()
     m_mergeTimer->start();
 }
 
+void VodService::countEpisodes(const QString &id, std::function<void(int)> done)
+{
+    if (id.startsWith(QLatin1Char('@'))) {
+        const QString pid = id.mid(1).section(QLatin1Char(':'), 0, 0), theirs = id.mid(1).section(QLatin1Char(':'), 1);
+        for (const Extra &e : std::as_const(m_extras))
+            if (e.playlistId == pid) { e.svc->countEpisodes(theirs, std::move(done)); return; }
+        return;
+    }
+    if (const auto it = m_m3uEpisodeMap.constFind(id); it != m_m3uEpisodeMap.constEnd()) {
+        done(int(it->size()));
+        return;
+    }
+    if (m_mode != Mode::Xtream) return;
+    const quint64 gen = m_generation;
+    QNetworkReply *reply = get(QStringLiteral("get_series_info"), QStringLiteral("series_id=") + id);
+    connect(reply, &QNetworkReply::finished, this, [this, reply, gen, id, done] {
+        reply->deleteLater();
+        if (gen != m_generation || reply->error() != QNetworkReply::NoError) return;
+        VodItem item;
+        item.id = id;
+        QtConcurrent::run([body = reply->readAll(), creds = m_creds, item] { return VodParser::parseSeriesInfo(body, creds, item); })
+            .then(this, [done](const QVariantMap &d) { done(int(d.value(QStringLiteral("episodes")).toList().size())); });
+    });
+}
+
 bool VodService::none() const
 {
     if (!m_loaded || m_loading || !m_movies.isEmpty() || !m_series.isEmpty()) return false;

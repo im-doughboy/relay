@@ -121,6 +121,9 @@ public:
     QString error() const { return m_error; }
     // Everything that's shown is in, and there's not one movie or series.
     bool none() const;
+    // A series' episodes, asked of the server afresh (NewEpisodes). Not for
+    // portals; done isn't called when it can't be known.
+    void countEpisodes(const QString &id, std::function<void(int)> done);
     int movieCount() const { return int(m_movies.size()); }
     int seriesCount() const { return int(m_series.size()); }
     int section() const { return m_section; }

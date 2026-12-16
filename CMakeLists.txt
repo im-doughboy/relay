@@ -99,6 +99,7 @@ add_library(relay_core STATIC
     src/app/SecretStore.h          src/app/SecretStore.cpp
     src/app/Parental.h             src/app/Parental.cpp
     src/app/Notices.h              src/app/Notices.cpp
+    src/vod/NewEpisodes.h          src/vod/NewEpisodes.cpp
     src/app/Profiles.h             src/app/Profiles.cpp
     src/app/ProfilePictures.h      src/app/ProfilePictures.cpp
     src/app/ProfileSettings.h      src/app/ProfileSettings.cpp

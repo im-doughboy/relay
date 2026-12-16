@@ -23,6 +23,7 @@
 #include "app/Parental.h"
 #include "app/ProfilePictures.h"
 #include "app/Notices.h"
+#include "vod/NewEpisodes.h"
 #include "app/Profiles.h"
 #include "app/WatchHistory.h"
 #include "app/Ai.h"
@@ -602,6 +603,51 @@ int main(int argc, char *argv[])
     auto *cast = new CastService(&app);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Cast", cast);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Catchup", catchup);
+    // New episodes of what the watcher watches, for their bell.
+    auto *episodes = new NewEpisodes(
+        [vod](const QString &id, std::function<void(int)> done) { vod->countEpisodes(id, std::move(done)); },
+        [vod] { return vod->lookupsPaused() || vod->loading(); }, &app);
+    QObject::connect(episodes, &NewEpisodes::found, notices,
+                     [notices](const QString &profile, const QString &id, const QString &title, const QString &poster, int added) {
+        notices->add(profile, QStringLiteral("episodes"), QStringLiteral("episodes|") + id,
+                     {{QStringLiteral("seriesId"), id}, {QStringLiteral("title"), title},
+                      {QStringLiteral("poster"), poster}, {QStringLiteral("count"), added}});
+    });
+    // What's in Continue watching and Favorites; looked at a minute after the
+    // start or a change of profile, and every six hours.
+    auto watched = [library] {
+        QVector<NewEpisodes::Series> out;
+        QSet<QString> seen;
+        auto add = [&](const QString &id, const QVariant &title, const QVariant &poster) {
+            if (id.isEmpty() || seen.contains(id) || title.toString().isEmpty()) return;
+            seen.insert(id);
+            out.append({id, title.toString(), poster.toString()});
+        };
+        for (const QVariantMap &e : library->allVodProgress())
+            add(e.value(QStringLiteral("seriesId")).toString(), e.value(QStringLiteral("seriesTitle")),
+                e.value(QStringLiteral("seriesPoster")));
+        for (const QString &key : library->vodFavorites()) {
+            if (!key.startsWith(QLatin1String("series:"))) continue;
+            const QVariantMap f = library->vodFavorite(key);
+            add(key.mid(7), f.value(QStringLiteral("title")), f.value(QStringLiteral("poster")));
+        }
+        return out;
+    };
+    auto *episodesDue = new QTimer(&app);
+    episodesDue->setInterval(60 * 1000);
+    QObject::connect(episodesDue, &QTimer::timeout, &app, [=] {
+        episodesDue->setInterval(6 * 3600 * 1000);
+        const auto series = watched();
+        if (series.isEmpty()) return;
+        vod->ensureLoaded();
+        episodes->check(profiles->current(), settings->activeId(), series);
+    });
+    auto soon = [episodesDue] { episodesDue->start(60 * 1000); };
+    QObject::connect(profiles, &Profiles::currentChanged, episodesDue, [episodes, soon] {
+        episodes->check({}, {}, {});   // the other's look ends
+        soon();
+    });
+    episodesDue->start();
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Schedule", schedule);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Notices", notices);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Parental", parental);

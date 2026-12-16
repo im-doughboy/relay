@@ -77,6 +77,7 @@ extern "C" {
 #include "record/Recorder.h"
 #include "record/ScheduleService.h"
 #include "app/Notices.h"
+#include "vod/NewEpisodes.h"
 
 #include <QNetworkAccessManager>
 #include <QTcpServer>
@@ -3094,6 +3095,30 @@ private slots:
         QCOMPARE(again.items().size(), 2);
         again.remove(QStringLiteral("a"));
         QCOMPARE(again.items().size(), 1);
+    }
+
+    void new_episodes_are_the_extra_ones()
+    {
+        QSettings().remove(QStringLiteral("profiles"));
+        int episodes = 8;
+        bool playing = false;
+        NewEpisodes check([&](const QString &, std::function<void(int)> done) { done(episodes); },
+                          [&] { return playing; });
+        check.setInterval(10);
+        QSignalSpy found(&check, &NewEpisodes::found);
+        const QVector<NewEpisodes::Series> series{{QStringLiteral("7"), QStringLiteral("Show"), QString()}};
+        check.check(QStringLiteral("main"), QStringLiteral("a"), series);
+        QTest::qWait(60);
+        QCOMPARE(found.count(), 0);          // the first count is remembered
+        episodes = 10;
+        playing = true;
+        check.check(QStringLiteral("main"), QStringLiteral("a"), series);
+        QTest::qWait(60);
+        QCOMPARE(found.count(), 0);          // not while something plays
+        playing = false;
+        QTRY_COMPARE(found.count(), 1);
+        QCOMPARE(found.first().at(4).toInt(), 2);
+        QSettings().remove(QStringLiteral("profiles"));
     }
 
     void schedule_reminders_and_recordings()

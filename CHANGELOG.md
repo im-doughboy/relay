@@ -16,6 +16,9 @@ under **What's new** when it offers the update. Write it for the people using Re
   the one watching. Adding a profile from another Relay at home brings them with it.
 - On the TV, a channel or movie that fails to play now says **OK to retry**, and OK does it (it named
   a keyboard key before). A page with nothing on it no longer shows **Play** and **More info**.
+- **A bell** beside the profile picture keeps each profile's own notices: its reminders (one that
+  comes due while someone else is watching waits there, and doesn't pop up over them), an update it
+  put off with **Later**, and new episodes of the series it watches.
 - **Kids experience:** a kids profile has its own bright colours, bigger cards and a home of
   Movies, Series and Channels (with no movies or series, it goes straight to the channels). It has no
   Settings, and leaving it asks for the parental PIN. Turn it
