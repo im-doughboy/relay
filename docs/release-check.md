@@ -34,8 +34,9 @@ ROADMAP.md), and what has been noticed on the way.
   home rows and For you of a 7+ profile show nothing above it (only the rule itself is), and the
   provider's rating fields (guessed names, read only when a title's page is opened).
 
-- **Kids experience** (built, not yet tried on the TV): kids colours, bigger posters and icons, and a
-  home of Movies, Series and Channels; no Settings. Still to do: icons are thicker with a soft fill
-  rather than drawn anew; scrims over posters keep their black; a channel chosen from a paired phone
-  while the kids home shows is stopped; Back on the kids home does nothing. The hello animation is
-  with motion and feel.
+- **Kids experience**, tried on the TV: the kids home, Movies and Series on their own tabs, a kids
+  channel, Back to the home, and Who's watching? fading to the kids colour on a kids profile. Leaving
+  asks for the parental PIN only where one is set, and this TV has none. Not tried: a playlist with no
+  movies or series (straight to channels), turning the switch off, a paired phone (a channel chosen
+  while the kids home shows is stopped). Icons are thicker with a soft fill rather than drawn anew;
+  Back on the kids home does nothing. The hello animation is with motion and feel.
