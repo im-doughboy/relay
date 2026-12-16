@@ -2,6 +2,7 @@
 #include "Tmdb.h"
 
 #include <QDataStream>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
@@ -21,6 +22,7 @@ constexpr int kListWorthIt = 300;   // fewer movies than this are asked one by o
 constexpr int kPages = 500;         // as far as TMDB's lists go
 constexpr int kHomeFirst = 60;      // of Recently added and of Top rated
 constexpr quint32 kFormat = 0x52617401;
+constexpr qint64 kListsKept = 7 * 24 * 3600;   // TMDB's lists, then asked for anew
 }
 
 int AgeRatings::level(const QString &certification)
@@ -381,6 +383,17 @@ void AgeRatings::discover()
 {
     m_discovering = true;
     m_listed.clear();
+    // Had this week: matched again (a new playlist) without asking.
+    QFile kept(m_dir + QStringLiteral("/listed.json"));
+    if (kept.open(QIODevice::ReadOnly)) {
+        const QJsonObject o = QJsonDocument::fromJson(kept.readAll()).object();
+        if (QDateTime::currentSecsSinceEpoch() - qint64(o.value(QLatin1String("at")).toDouble()) < kListsKept) {
+            const QJsonObject ages = o.value(QLatin1String("ages")).toObject();
+            for (auto it = ages.begin(); it != ages.end(); ++it) m_listed.insert(it.key(), it.value().toInt());
+            discovered();
+            return;
+        }
+    }
     m_tmdb->fetchFresh(QStringLiteral("/certification/movie/list"), QUrlQuery(), this, [this](int http, const QJsonObject &body) {
         const QJsonObject all = body.value(QLatin1String("certifications")).toObject();
         m_country = QLocale::territoryToCode(QLocale::system().territory());
@@ -428,7 +441,20 @@ void AgeRatings::discoverPage(int at, int page)
         const int pages = qMin(kPages, body.value(QLatin1String("total_pages")).toInt());
         if (page < pages) discoverPage(at, page + 1);
         else if (at + 1 < m_certs.size()) discoverPage(at + 1, 1);
-        else discovered();
+        else { keepLists(); discovered(); }
+    });
+}
+
+void AgeRatings::keepLists()
+{
+    QtConcurrent::run([dir = m_dir, listed = m_listed] {
+        QJsonObject ages;
+        for (auto it = listed.constBegin(); it != listed.constEnd(); ++it) ages.insert(it.key(), it.value());
+        QSaveFile f(dir + QStringLiteral("/listed.json"));
+        if (!f.open(QIODevice::WriteOnly)) return;
+        f.write(QJsonDocument(QJsonObject{{"at", double(QDateTime::currentSecsSinceEpoch())}, {"ages", ages}})
+                    .toJson(QJsonDocument::Compact));
+        f.commit();
     });
 }
 

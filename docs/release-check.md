@@ -20,10 +20,14 @@ ROADMAP.md), and what has been noticed on the way.
   settings (unit tested, not yet tried between two Relays). Settings → Watching not yet viewed on
   the TV.
 - Age limits, tried on the TV at 7+ with a real catalogue (83,000 movies): nothing seen was rated
-  above 7+. Categories now fill within a few minutes (All movies 1,094 after about five), only those
-  with something to show are listed, and the home row in focus stays. **Still:** each time new
-  ratings arrive (once a minute at most) the screen holds for about half a second while 83,000
-  titles are recounted; posters in a row can change places; not tried: Series.
+  above 7+ (Movies and Series). Changed since: ages are looked up in the background after start when
+  a profile has a limit (paused while a channel or video plays, except the open category), TMDB's
+  lists by rating answer movies first (18,000 of them about a minute after the lists loaded; series
+  have no such list), and ages are kept by title id, so a kids profile opens full. Lists are matched
+  by name and year (one year either way): an unrated film with a listed film's name could take its
+  age. A search result with another name now counts as unrated. **Still:** the Movies home holds
+  about 0.15 s when new ratings change its rows. Pausing while playing, a first limit set in the app,
+  and another country's certifications have not been tried on the TV.
 - Seen on the TV in the same round: the player's error box says "R to retry" (a keyboard key), and a
   new profile's empty For you still shows Play and More info.
 - Age limits, not tested: that the grid, search,

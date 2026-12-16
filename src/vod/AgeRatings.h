@@ -75,6 +75,7 @@ private:
     void discover();
     void discoverPage(int at, int page);
     void discovered();
+    void keepLists();
     void save(bool wait);
     void load();
     void tellSoon();
