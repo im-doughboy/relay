@@ -37,7 +37,7 @@ Item {
             strokeColor: root.filled && !root.solid ? "transparent" : root.color
             strokeWidth: root.strokeWidth
             fillColor: root.filled || root.solid ? root.color
-                       : root.soft ? Qt.alpha(root.color, 0.35) : "transparent"
+                       : root.soft ? Qt.rgba(root.color.r, root.color.g, root.color.b, root.color.a * 0.35) : "transparent"
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
             PathSvg { path: root.path }

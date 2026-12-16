@@ -13,10 +13,13 @@ FocusScope {
 
     property int at: 0
     property bool above: false        // the keys are on the profile picture
+    // A profile's picture means a person: the tiles take ones nobody has.
+    readonly property var taken: Profiles.list.map(p => p.picture)
+    function free(choices) { return choices.find(c => taken.indexOf(c) < 0) || choices[0] }
     readonly property var tiles: [
-        { name: qsTr("Movies"), picture: "popcorn", colour: Theme.tileMovies },
-        { name: qsTr("Series"), picture: "tv-robot", colour: Theme.tileSeries },
-        { name: qsTr("Channels"), picture: "radio-robot", colour: Theme.tileChannels }]
+        { name: qsTr("Movies"), picture: free(["popcorn", "star", "unicorn"]), colour: Theme.tileMovies },
+        { name: qsTr("Series"), picture: free(["planet", "moon", "fox"]), colour: Theme.tileSeries },
+        { name: qsTr("Channels"), picture: free(["boombox", "radio-robot", "tv-robot"]), colour: Theme.tileChannels }]
 
     function press(i) {
         at = i
@@ -77,7 +80,7 @@ FocusScope {
 
         Row {
             id: row
-            readonly property int side: Math.min(360, Math.round((root.width - 4 * Theme.rowHeight - 2 * spacing) / 3))
+            readonly property int side: Math.min(Theme.tileMax, Math.round((root.width - 4 * Theme.rowHeight - 2 * spacing) / 3))
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: Theme.fontTitle
 
@@ -89,11 +92,11 @@ FocusScope {
                     required property int index
                     readonly property bool lit: !root.above && root.at === index
                     width: row.side
-                    height: Math.round(row.side * 1.15)
+                    height: Math.round(row.side * Theme.tileTall)
                     radius: Theme.radius * 2
                     color: modelData.colour
-                    scale: lit ? 1.06 : 1
-                    border.width: lit ? 6 : 0
+                    scale: lit ? Theme.tileFocus : 1
+                    border.width: lit ? Theme.tileRing : 0
                     border.color: Theme.accent
                     Behavior on scale { NumberAnimation { duration: Theme.animFast } }
                     Accessible.name: modelData.name
@@ -101,7 +104,7 @@ FocusScope {
                     Avatar {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: Theme.fontTitle
-                        width: Math.round(parent.width * 0.68)
+                        width: Math.round(parent.width * Theme.tilePicture)
                         picture: tile.modelData.picture
                         name: tile.modelData.name
                     }

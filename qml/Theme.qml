@@ -36,6 +36,11 @@ QtObject {
     readonly property color tileMovies: "#E8487C"
     readonly property color tileSeries: "#138F7A"
     readonly property color tileChannels: "#2374C9"
+    readonly property int tileMax: 360           // a tile's width at most
+    readonly property real tileTall: 1.15        // height, of the width
+    readonly property real tilePicture: 0.68     // the character, of the width
+    readonly property real tileFocus: 1.06
+    readonly property int tileRing: 6
     // How much bigger posters and icons are, and the icons' line.
     readonly property real cardScale: kidsLook ? 1.15 : 1
     readonly property real iconScale: kidsLook ? 1.15 : 1

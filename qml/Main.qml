@@ -83,14 +83,15 @@ Window {
         else if (kidsHome.visible) kidsHome.forceActiveFocus()
         else keyHandler.forceActiveFocus()
     }
-    function openSetupGuarded() {
+    function openSetupGuarded(words) {
         if (Profiles.kidsLook) return      // there are no Settings here
+        const open = () => { if (words) setupScreen.jumpWords = words; win.openSetup() }
         // A kids profile doesn't change settings (nor leave) without the parental PIN.
         if (Parental.hasPin && (Parental.lockSettings || Profiles.kids) && !Parental.unlocked)
-            requestPin(qsTr("Settings are locked"), () => win.openSetup())
-        else openSetup()
+            requestPin(qsTr("Settings are locked"), open)
+        else open()
     }
-    function openSetupAt(words) { setupScreen.jumpWords = words; openSetupGuarded() }
+    function openSetupAt(words) { openSetupGuarded(words) }
     function openSetup() { channelPanel.close(); guide.close(); search.close(); vodBrowser.close(); recordings.close(); showSetup = true }
     function openRecordings(section) {
         channelPanel.close()
