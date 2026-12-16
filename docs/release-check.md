@@ -82,5 +82,10 @@ ROADMAP.md), and what has been noticed on the way.
   adult profile while a kids profile was on left nothing on screen until OK opened the guide.
   Fixed: the kids home stops the picture, and it now comes back when someone else takes over.
 
-- **A 1.9 s freeze** (16 December, TV) as a 7+ profile's home came up after choosing it on Who's
-  watching?. Seen once; not investigated.
+- **A freeze choosing a 7+ profile** (16 December, TV). Measured: a 2.3 s stall and then a 1.3 s
+  one. The second (TMDB's rating lists read and matched on the screen's thread) is gone, and the
+  first is down to about 1.8 s (unrated titles are now decided once a category). What is left is
+  four parts of 0.4 to 0.5 s: the kids look, the channel list, the films and series, and the kids
+  home being drawn. Not fixed; checking titles a slice at a time made no difference to it.
+- **Also seen there, not fixed**: a 1 s stall switching back from the 7+ profile, and settings
+  written to disk on the screen's thread.
