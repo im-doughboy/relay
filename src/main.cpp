@@ -639,7 +639,8 @@ int main(int argc, char *argv[])
         episodesDue->setInterval(6 * 3600 * 1000);
         const auto series = watched();
         if (series.isEmpty()) return;
-        vod->ensureLoaded();
+        // Xtream is only asked about these; an M3U's episodes are known once
+        // Movies & series has loaded it.
         episodes->check(profiles->current(), settings->activeId(), series);
     });
     auto soon = [episodesDue] { episodesDue->start(60 * 1000); };

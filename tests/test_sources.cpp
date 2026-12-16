@@ -3118,6 +3118,12 @@ private slots:
         playing = false;
         QTRY_COMPARE(found.count(), 1);
         QCOMPARE(found.first().at(4).toInt(), 2);
+        for (int n : {8, 10}) {              // a short answer, then the full one again
+            episodes = n;
+            check.check(QStringLiteral("main"), QStringLiteral("a"), series);
+            QTest::qWait(60);
+        }
+        QCOMPARE(found.count(), 1);
         QSettings().remove(QStringLiteral("profiles"));
     }
 

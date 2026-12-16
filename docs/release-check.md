@@ -41,3 +41,16 @@ ROADMAP.md), and what has been noticed on the way.
   error 100) just after the home had stopped the channel Relay starts with, maybe the provider's
   connection still held; it played later. Icons are thicker with a soft fill rather than drawn anew;
   Back on the kids home does nothing. The hello animation is with motion and feel.
+
+- **The bell**, tried on the TV: a reminder that came due while another profile was watching showed
+  no popup there, a count on its maker's bell, and its row in the panel; a kids profile's bell was
+  empty. Bell in the guide, Movies & series, the kids home and the quick menu. Tests cover the
+  reminder owners, the notices and the episode counting. Not tried on the TV: Watch and Open from a
+  notice, Later on an update, a real new-episode notice (they need a series to gain one), the bell in
+  Recordings, the PC.
+  Choices to check: recordings are shared by every profile; a reminder from before profiles is the
+  main profile's; new episodes are looked for in Continue watching and Favorites (40 series at most,
+  a minute after starting or changing profile, then every six hours), from the second look on; an
+  M3U playlist's only once Movies & series has loaded it; OK on a reminder still to come removes it
+  with one press; a
+  kids profile gets no update notice.

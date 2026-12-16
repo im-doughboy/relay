@@ -34,7 +34,8 @@ void NewEpisodes::next()
         if (!self || count <= 0) return;
         QSettings settings;
         const int before = settings.value(key, -1).toInt();
-        if (count != before) settings.setValue(key, count);
+        // Only a rise is kept: a short answer mustn't make the next full one news.
+        if (count > before) settings.setValue(key, count);
         // The first count is only remembered.
         if (before >= 0 && count > before) emit self->found(profile, s.id, s.title, s.poster, count - before);
     });
