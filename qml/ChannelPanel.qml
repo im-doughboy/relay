@@ -186,7 +186,7 @@ FocusScope {
         if (!Parental.hasPin) { message(Settings.tv ? qsTr("Set a parental PIN in Settings first")
                                                           : qsTr("Set a parental PIN in Settings (S) first")); return }
         if (Parental.unlocked) fn()
-        else pinRequested(qsTr("Enter the PIN to change locks"), fn)
+        else { pinAsked = true; pinRequested(qsTr("Enter the PIN to change locks"), fn) }
     }
     function toggleLockRow(row) {
         const idx = Channels.globalIndexAt(row)
@@ -211,7 +211,7 @@ FocusScope {
         if (!menus || !at) return
         channelMenu.row = -1      // re-evaluate the favorite label
         channelMenu.row = channelList.currentIndex
-        channelMenu.popup(at, at.width / 2, 0)
+        popupBeside(channelMenu, at)
         channelMenu.currentIndex = 0
     }
     function openGroupMenu() {
@@ -219,8 +219,21 @@ FocusScope {
         const at = groupList.currentItem
         if (!menus || !at) return
         groupMenu.group = groupList.currentIndex
-        groupMenu.popup(at, at.width / 2, 0)
+        popupBeside(groupMenu, at)
         groupMenu.currentIndex = 0
+    }
+    // The menu belongs to the panel, not to the row: hiding removes the row,
+    // and a menu that went with it took the keys along.
+    function popupBeside(menu, at) {
+        const p = at.mapToItem(root, at.width / 2, 0)
+        menu.popup(root, p.x, p.y)
+    }
+    // What a menu does can rebuild the lists (hiding a group), and the keys
+    // are then left with nothing: the column takes them back once it closes,
+    // unless a dialog has them.
+    property bool pinAsked: false
+    function takeKeysBack(list) {
+        if (opened && !root.activeFocus && !pinAsked) list.forceActiveFocus()
     }
     function pageMove(list, delta) {
         list.currentIndex = Math.max(0, Math.min(list.count - 1, list.currentIndex + delta))
@@ -244,6 +257,8 @@ FocusScope {
     RelayMenu {
         id: channelMenu
         property int row: -1
+        onAboutToShow: root.pinAsked = false
+        onClosed: Qt.callLater(root.takeKeysBack, channelList)
         RelayMenuItem {
             text: channelMenu.row >= 0 && Channels.isFavorite(Channels.globalIndexAt(channelMenu.row))
                   ? qsTr("Remove from Favorites") : qsTr("Add to Favorites")
@@ -303,6 +318,8 @@ FocusScope {
     RelayMenu {
         id: groupMenu
         property int group: -1
+        onAboutToShow: root.pinAsked = false
+        onClosed: Qt.callLater(root.takeKeysBack, groupList)
         readonly property bool isList: (Channels.groups, Channels.isListGroup(group))
         RelayMenuItem {
             text: qsTr("New favorites list…")

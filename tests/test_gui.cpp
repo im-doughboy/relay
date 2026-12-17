@@ -217,7 +217,7 @@ private slots:
             "  function isFavorite(i) { return false } function toggleFavorite(i) { did = 'favorite ' + i; return true }\n"
             "  function isListGroup(g) { return false } function canEditGroup(g) { return g > 2 } function isGroupLocked(g) { return false }\n"
             "  function groupLabel(g) { return groups[g].name } function groupName(g) { return groups[g].name }\n"
-            "  function hideGroup(n) { did = 'hide ' + n } function hideChannel(i) {} function createList(n) { return -1 }\n}\n"));
+            "  function hideGroup(n) { did = 'hide ' + n; groups = groups.filter(g => g.name !== n); currentGroup = 2 } function hideChannel(i) { did = 'hidden ' + i; remove(i) } function createList(n) { return -1 }\n}\n"));
         QVERIFY(write(QStringLiteral("Relay/Core/Player.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property int currentIndex: 0; function tune(i, g) {} }\n"));
         QVERIFY(write(QStringLiteral("Relay/Core/Settings.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool tv: true; property bool twoPictures: false }\n"));
         QVERIFY(write(QStringLiteral("Relay/Core/Parental.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property int revision; property bool hasPin; property bool unlocked\n"
@@ -235,6 +235,7 @@ private slots:
         c.setData("import QtQuick\nimport QtQuick.Controls.Basic\nimport Relay.Core\nimport \".\"\n"
                   "ApplicationWindow { width: 1280; height: 720; visible: true\n"
                   "  property alias panel: p; readonly property string did: Channels.did\n"
+                  "  readonly property int group: Channels.currentGroup\n"
                   "  function kids() { Profiles.kidsLook = true }\n"
                   "  ChannelPanel { id: p } }",
                   QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness.qml"))));
@@ -280,11 +281,27 @@ private slots:
         key(Qt::Key_Return);
         QTRY_COMPARE(w->property("did").toString(), QStringLiteral("hide News"));
         QTRY_COMPARE(lit(), QString());
+        key(Qt::Key_Up);                                // the arrows still move
+        QTRY_COMPARE(w->property("group").toInt(), 1);
+        key(Qt::Key_Down);
+        QTRY_COMPARE(w->property("group").toInt(), 2);
         key(Qt::Key_Red);
         QTRY_COMPARE(lit(), QStringLiteral("New favorites list…"));
         key(Qt::Key_Escape);
         QTRY_COMPARE(lit(), QString());
         key(Qt::Key_Right);                             // still into the channels
+        key(Qt::Key_Right);
+        QTRY_COMPARE(lit(), QStringLiteral("Add to Favorites"));
+        key(Qt::Key_Escape);
+        QTRY_COMPARE(lit(), QString());
+
+        // Hiding a channel from its menu destroys its row: the arrows must live on.
+        key(Qt::Key_Right);
+        QTRY_COMPARE(lit(), QStringLiteral("Add to Favorites"));
+        key(Qt::Key_Down);
+        key(Qt::Key_Down);
+        key(Qt::Key_Return);                            // Hide channel
+        QTRY_COMPARE(w->property("did").toString(), QStringLiteral("hidden 0"));
         key(Qt::Key_Right);
         QTRY_COMPARE(lit(), QStringLiteral("Add to Favorites"));
         key(Qt::Key_Escape);
