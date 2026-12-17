@@ -245,7 +245,14 @@ private slots:
         window->requestActivate();
         QVERIFY(QTest::qWaitForWindowActive(window));
         QObject *panel = w->property("panel").value<QObject *>();
-        auto key = [window](Qt::Key k) { QTest::keyClick(window, k); };
+        auto key = [window](Qt::Key k) {
+            if (k != Qt::Key_Red) { QTest::keyClick(window, k); return; }
+            // QTest can't type the remote's colour buttons (Qt 6.8 stops at them).
+            for (const QEvent::Type type : {QEvent::KeyPress, QEvent::KeyRelease}) {
+                QKeyEvent event(type, k, Qt::NoModifier);
+                QCoreApplication::sendEvent(window, &event);
+            }
+        };
         // The text of the lit item of whichever menu is open; empty when none is.
         auto lit = [panel]() -> QString {
             for (QObject *m : panel->findChildren<QObject *>()) {
