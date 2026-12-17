@@ -188,7 +188,9 @@ private slots:
     // group and Red open the menu a mouse gets with a right-click.
     void channel_menus_by_remote()
     {
-        QTemporaryDir dir;
+        // Kept until the tests end: Qt 6.8 goes on using this RelayMenu.qml in
+        // the next test that has a menu, and looks here for its items.
+        static QTemporaryDir dir;
         QVERIFY(dir.isValid());
         const QString src = QStringLiteral(RELAY_SOURCE_DIR "/qml/");
         QVERIFY(QDir().mkpath(dir.filePath(QStringLiteral("Relay/Core"))));
