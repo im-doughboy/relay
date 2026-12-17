@@ -102,3 +102,7 @@ ROADMAP.md), and what has been noticed on the way.
   Known gap: another playlist's channels (not the one in use) still go by the main profile's hides.
   On the TV: switching, the list opening, start into a profile with no channel, and hiding a group
   on one profile (the main list kept it) all worked. Not tried there: the kids profile.
+- **Leave Relay hung for over three minutes** (16 December, on the TV; 199 s when repeated).
+  Saving the age ratings (145,978 of them) built its JSON in a hash's order, which takes time with
+  the square of the count: about 90 s of one core each time, twice over on leaving, and again in
+  the background whenever ratings arrived. Fixed by adding them in key order.

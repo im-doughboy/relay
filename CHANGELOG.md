@@ -5,6 +5,8 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 1.0.0
 
+- **Leaving Relay no longer hangs** for minutes on a TV with a large movie and series library, and
+  Relay no longer keeps a processor busy while it saves age ratings.
 - **Each profile hides its own channels and groups.** A profile starts with what the main profile
   hides, and what it hides or unhides after that is its own. Kids profiles go by the main
   profile's and can't hide anything themselves.

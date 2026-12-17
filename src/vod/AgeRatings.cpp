@@ -61,6 +61,17 @@ QList<std::pair<QString, int>> matchListed(const QStringList &asked, const QHash
     }
     return found;
 }
+
+// Added in key order, so each goes on the end. In a hash's own order every one
+// makes room in the middle: 150,000 ratings took a TV a minute and a half.
+QJsonObject jsonOf(const QHash<QString, int> &values)
+{
+    QStringList keys = values.keys();
+    keys.sort();
+    QJsonObject o;
+    for (const QString &key : std::as_const(keys)) o.insert(key, values.value(key));
+    return o;
+}
 }
 
 int AgeRatings::level(const QString &certification)
@@ -174,9 +185,7 @@ void AgeRatings::save(bool wait)
     m_saving = QtConcurrent::run([dir = m_dir, levels = m_levels, movies = m_byId[0], series = m_byId[1]] {
         QSaveFile names(dir + QStringLiteral("/ratings.json"));
         if (names.open(QIODevice::WriteOnly)) {
-            QJsonObject o;
-            for (auto it = levels.constBegin(); it != levels.constEnd(); ++it) o.insert(it.key(), it.value());
-            names.write(QJsonDocument(o).toJson(QJsonDocument::Compact));
+            names.write(QJsonDocument(jsonOf(levels)).toJson(QJsonDocument::Compact));
             names.commit();
         }
         QSaveFile ids(dir + QStringLiteral("/rated.bin"));
@@ -502,11 +511,9 @@ void AgeRatings::discoverPage(int at, int page)
 void AgeRatings::keepLists()
 {
     QtConcurrent::run([dir = m_dir, listed = m_listed] {
-        QJsonObject ages;
-        for (auto it = listed.constBegin(); it != listed.constEnd(); ++it) ages.insert(it.key(), it.value());
         QSaveFile f(dir + QStringLiteral("/listed.json"));
         if (!f.open(QIODevice::WriteOnly)) return;
-        f.write(QJsonDocument(QJsonObject{{"at", double(QDateTime::currentSecsSinceEpoch())}, {"ids", true}, {"ages", ages}})
+        f.write(QJsonDocument(QJsonObject{{"at", double(QDateTime::currentSecsSinceEpoch())}, {"ids", true}, {"ages", jsonOf(listed)}})
                     .toJson(QJsonDocument::Compact));
         f.commit();
     });

@@ -1981,6 +1981,22 @@ private slots:
         QVERIFY(!library.isChannelHidden(QStringLiteral("k2")));
     }
 
+    // The age ratings are saved by adding keys in sorted order, which is only
+    // quick if a QJsonObject keeps them in that order (each goes on the end).
+    void a_big_json_object_is_built_in_order()
+    {
+        QStringList keys{"b", "aa", "a|1999", QString::fromUtf8("\xc3\xa9|2001"),
+                         QString::fromUtf8("\xe6\x98\xa0|2001"), QStringLiteral("0|tmdb:5|")};
+        for (int i = 0; i < 150000; ++i) keys.append(QStringLiteral("0|title %1|2000").arg(i));
+        keys.sort();
+        QElapsedTimer t;
+        t.start();
+        QJsonObject o;
+        for (const QString &k : std::as_const(keys)) o.insert(k, 7);
+        qInfo() << "150,000 keys in order:" << t.elapsed() << "ms";
+        QCOMPARE(o.keys(), keys);
+    }
+
     // Every profile gets a picture of its own from the set, and keeps it.
     void profile_pictures()
     {
