@@ -106,3 +106,11 @@ ROADMAP.md), and what has been noticed on the way.
   Saving the age ratings (145,978 of them) built its JSON in a hash's order, which takes time with
   the square of the count: about 90 s of one core each time, twice over on leaving, and again in
   the background whenever ratings arrived. Fixed by adding them in key order.
+- **Kids profile on the TV, again** (17 December): Hi, Legend! home, Movies (kids colours, ratings PG
+  and under), the bell's Notices panel and Who's watching? all in the kids look, no Settings
+  anywhere, and with a parental PIN set (a test one, removed afterwards) choosing another profile
+  asked for it ("Leaving a kids profile"). That ticks the kids experience box. Not seen again:
+  Series and Channels on their own, the guide and search as a kid. The 7+ box stays open (raising
+  the limit was not looked at again), as does the box for a profile from another Relay (needs two).
+  **Found:** Settings still names keyboard keys on the TV ("press V to browse", "K in the channel
+  list", "K on a category"): a Remote everywhere item.
