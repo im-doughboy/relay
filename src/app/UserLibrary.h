@@ -114,9 +114,11 @@ public:
     QString path() const { return m_path; }
     // Who's watching (Profiles::fileSuffix): favourites, Continue watching,
     // lists and recently watched are theirs (library<suffix>.json next to
-    // library.json); hidden channels, names, order, guide links and locks
-    // are shared by everyone.
-    void setProfile(const QString &suffix);
+    // library.json), and so is what they hide (ownHidden): it starts as a copy
+    // of what the main profile hides then. A kids profile passes false and
+    // goes by the main profile's. Names, order, guide links and locks are
+    // shared by everyone.
+    void setProfile(const QString &suffix, bool ownHidden = true);
     QString profileSuffix() const { return m_suffix; }
 
 signals:
@@ -130,6 +132,7 @@ private:
 
     QString m_path;
     QString m_suffix;
+    bool m_ownHidden = false;
     QJsonObject m_mainPersonal;   // the main profile's, kept while another one is in use
     QStringList m_favorites;
     QStringList m_recent;

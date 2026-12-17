@@ -27,6 +27,7 @@ UserLibrary::~UserLibrary()
 namespace {
 // What each profile has of its own.
 const char *const kPersonal[] = {"favorites", "recent", "lists", "vodProgress", "vodFavorites"};
+const char *const kHidden[] = {"hiddenGroups", "hiddenChannels"};
 QJsonObject readJson(const QString &path)
 {
     QFile f(path);
@@ -48,8 +49,17 @@ void UserLibrary::load()
     m_mainPersonal = QJsonObject();
     for (const char *k : kPersonal)
         if (o.contains(QLatin1String(k))) m_mainPersonal.insert(QLatin1String(k), o.value(QLatin1String(k)));
+    for (const char *k : kHidden)
+        if (o.contains(QLatin1String(k))) m_mainPersonal.insert(QLatin1String(k), o.value(QLatin1String(k)));
+    bool firstOwnHidden = false;
     if (!m_suffix.isEmpty()) {
         const QJsonObject mine = readJson(profilePath());
+        if (m_ownHidden) {
+            // Its own from the first time: until then, a copy of the main profile's.
+            firstOwnHidden = !mine.contains(QLatin1String("hiddenChannels"));
+            if (!firstOwnHidden)
+                for (const char *k : kHidden) o.insert(QLatin1String(k), mine.value(QLatin1String(k)));
+        }
         for (const char *k : kPersonal) {
             o.remove(QLatin1String(k));
             if (mine.contains(QLatin1String(k))) o.insert(QLatin1String(k), mine.value(QLatin1String(k)));
@@ -120,6 +130,8 @@ void UserLibrary::load()
     qInfo().noquote() << QStringLiteral("Library: %1 favorites, %2 hidden groups, %3 hidden channels")
                              .arg(m_favorites.size()).arg(m_hiddenGroups.size())
                              .arg(m_hiddenChannels.size());
+    // Kept at once, so what the main profile hides later stays the main's.
+    if (firstOwnHidden) scheduleSave();
 }
 
 void UserLibrary::saveNow()
@@ -196,6 +208,13 @@ void UserLibrary::saveNow()
             o.remove(key);
             if (m_mainPersonal.contains(key)) o.insert(key, m_mainPersonal.value(key));
         }
+        if (m_ownHidden)
+            for (const char *k : kHidden) {
+                const QLatin1String key(k);
+                mine.insert(key, o.value(key));
+                o.remove(key);
+                if (m_mainPersonal.contains(key)) o.insert(key, m_mainPersonal.value(key));
+            }
         QSaveFile pf(profilePath());
         ok = pf.open(QIODevice::WriteOnly) && pf.write(QJsonDocument(mine).toJson(QJsonDocument::Indented)) >= 0 && pf.commit();
     }
@@ -374,7 +393,8 @@ void UserLibrary::setChannelOrder(const QString &group, const QStringList &keys)
 
 void UserLibrary::setGroupHidden(const QString &group, bool hidden)
 {
-    if (hidden == m_hiddenGroups.contains(group)) return;
+    // A kids profile goes by the main one's: it can't hide or unhide.
+    if ((!m_suffix.isEmpty() && !m_ownHidden) || hidden == m_hiddenGroups.contains(group)) return;
     if (hidden) m_hiddenGroups.insert(group);
     else m_hiddenGroups.remove(group);
     scheduleSave();
@@ -391,7 +411,7 @@ QStringList UserLibrary::hiddenGroups() const
 
 void UserLibrary::setChannelHidden(const QString &key, bool hidden, const QString &label)
 {
-    if (key.isEmpty() || hidden == m_hiddenChannels.contains(key)) return;
+    if (key.isEmpty() || (!m_suffix.isEmpty() && !m_ownHidden) || hidden == m_hiddenChannels.contains(key)) return;
     if (hidden) {
         m_hiddenChannels.insert(key, label);
         if (m_favoriteSet.contains(key)) {   // hiding wins over favorite
@@ -481,12 +501,14 @@ void UserLibrary::setPath(const QString &path)
     emit changed();
 }
 
-void UserLibrary::setProfile(const QString &suffix)
+void UserLibrary::setProfile(const QString &suffix, bool ownHidden)
 {
-    if (suffix == m_suffix) return;
+    const bool own = ownHidden && !suffix.isEmpty();
+    if (suffix == m_suffix && own == m_ownHidden) return;
     saveNow();
     reset();
     m_suffix = suffix;
+    m_ownHidden = own;
     load();
     emit changed();
 }

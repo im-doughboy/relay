@@ -316,7 +316,7 @@ int main(int argc, char *argv[])
     auto *vod = new VodService(library, dataDir + QStringLiteral("/vod"), &app);
     vod->setTmdbKey(settings->tmdbKey());
     auto *profiles = new Profiles(&app);
-    library->setProfile(Profiles::fileSuffix(profiles->current()));
+    library->setProfile(Profiles::fileSuffix(profiles->current()), !profiles->kids());
     settings->setProfileSuffix(Profiles::fileSuffix(profiles->current()));
     TraktService::setStartProfile(profiles->current());
     auto *trakt = new TraktService(&app);
@@ -420,7 +420,7 @@ int main(int argc, char *argv[])
     });
     QObject::connect(profiles, &Profiles::currentChanged, vod, [vod] { vod->forgetShared(); });
     QObject::connect(profiles, &Profiles::currentChanged, &app, [=] {
-        library->setProfile(Profiles::fileSuffix(profiles->current()));
+        library->setProfile(Profiles::fileSuffix(profiles->current()), !profiles->kids());
         trakt->setProfile(profiles->current());
         history->setProfile(Profiles::fileSuffix(profiles->current()));
         forYou->setProfile(Profiles::fileSuffix(profiles->current()));

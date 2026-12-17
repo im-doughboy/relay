@@ -221,7 +221,7 @@ FocusScope {
         message(fav ? qsTr("Added to Favorites") : qsTr("Removed from Favorites"))
     }
     function hideCurrent() {
-        if (!list.currentItem) return
+        if (!list.currentItem || Profiles.kids) return
         const row = list.currentIndex
         Channels.hideChannel(list.currentItem.globalIndex)
         list.currentIndex = Math.min(row, list.count - 1)

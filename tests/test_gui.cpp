@@ -226,7 +226,7 @@ private slots:
         QVERIFY(write(QStringLiteral("Relay/Core/qmldir"), "module Relay.Core\nsingleton Channels 1.0 Channels.qml\nsingleton Player 1.0 Player.qml\n"
                       "singleton Settings 1.0 Settings.qml\nsingleton Parental 1.0 Parental.qml\nsingleton Health 1.0 Health.qml\n"
                       "singleton Profiles 1.0 Profiles.qml\n"));
-        QVERIFY(write(QStringLiteral("Relay/Core/Profiles.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool kidsLook }\n"));
+        QVERIFY(write(QStringLiteral("Relay/Core/Profiles.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool kidsLook; property bool kids }\n"));
 
         QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError")));
         QQmlEngine engine;

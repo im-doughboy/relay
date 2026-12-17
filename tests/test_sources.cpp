@@ -1940,6 +1940,47 @@ private slots:
         QSettings().remove(QStringLiteral("profiles"));
     }
 
+    // What a profile hides is its own; a kids profile goes by the main one's.
+    void each_profile_hides_its_own()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        UserLibrary library(dir.filePath(QStringLiteral("library.json")));
+        library.setGroupHidden(QStringLiteral("Adult"), true);
+
+        library.setProfile(QStringLiteral(".p1"));
+        QVERIFY(library.isGroupHidden(QStringLiteral("Adult")));      // starts as a copy
+        library.setGroupHidden(QStringLiteral("Adult"), false);
+        library.setChannelHidden(QStringLiteral("k1"), true, QStringLiteral("One"));
+
+        library.setProfile(QString());
+        QVERIFY(library.isGroupHidden(QStringLiteral("Adult")));
+        QVERIFY(!library.isChannelHidden(QStringLiteral("k1")));
+        library.setGroupHidden(QStringLiteral("News"), true);
+
+        library.setProfile(QStringLiteral(".p1"));
+        QVERIFY(!library.isGroupHidden(QStringLiteral("News")));      // hidden later: not theirs
+        QVERIFY(!library.isGroupHidden(QStringLiteral("Adult")));
+        QVERIFY(library.isChannelHidden(QStringLiteral("k1")));
+
+        library.setChannelHidden(QStringLiteral("k1"), false);        // nothing left hidden
+        library.setProfile(QString());
+        library.setProfile(QStringLiteral(".p1"));                    // still its own, no new copy
+        QVERIFY(!library.isGroupHidden(QStringLiteral("News")));
+        QVERIFY(!library.isChannelHidden(QStringLiteral("k1")));
+
+        library.setProfile(QStringLiteral(".p2"), false);             // a kids profile
+        QVERIFY(library.isGroupHidden(QStringLiteral("News")));
+        QVERIFY(library.isGroupHidden(QStringLiteral("Adult")));
+        QVERIFY(!library.isChannelHidden(QStringLiteral("k1")));
+        library.setChannelHidden(QStringLiteral("k2"), true);         // not theirs to do
+        library.setGroupHidden(QStringLiteral("News"), false);
+        QVERIFY(!library.isChannelHidden(QStringLiteral("k2")));
+        library.setProfile(QString());
+        QVERIFY(library.isGroupHidden(QStringLiteral("News")));
+        QVERIFY(!library.isChannelHidden(QStringLiteral("k2")));
+    }
+
     // Every profile gets a picture of its own from the set, and keeps it.
     void profile_pictures()
     {

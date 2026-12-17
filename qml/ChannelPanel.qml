@@ -86,7 +86,7 @@ FocusScope {
     }
     function hideRow(row) {
         const idx = Channels.globalIndexAt(row)
-        if (idx < 0) return
+        if (idx < 0 || Profiles.kids) return
         Channels.hideChannel(idx)
         channelList.currentIndex = Math.min(row, channelList.count - 1)
         channelList.positionViewAtIndex(channelList.currentIndex, ListView.Contain)
@@ -131,7 +131,7 @@ FocusScope {
         message(qsTr("List \"%1\" deleted").arg(label))
     }
     function hideGroupAt(index) {
-        if (index <= Channels.allGroup) return   // Favorites and All channels can't be hidden
+        if (index <= Channels.allGroup || Profiles.kids) return   // Favorites and All channels can't be hidden
         if (Channels.isListGroup(index)) { message(Settings.tv ? qsTr("Your own lists are deleted, not hidden")
                                                                   : qsTr("Press Delete to delete one of your lists")); return }
         const label = Channels.groupLabel(index)
@@ -277,6 +277,9 @@ FocusScope {
             onTriggered: root.removeFromListRow(channelMenu.row)
         }
         RelayMenuItem {
+            visible: !Profiles.kids
+            enabled: !Profiles.kids
+            height: visible ? implicitHeight : 0
             text: qsTr("Hide channel")
             onTriggered: root.hideRow(channelMenu.row)
         }
@@ -326,7 +329,9 @@ FocusScope {
             onTriggered: root.newList()
         }
         RelayMenuItem {
-            enabled: groupMenu.group > Channels.allGroup
+            visible: groupMenu.isList || !Profiles.kids
+            enabled: groupMenu.group > Channels.allGroup && (groupMenu.isList || !Profiles.kids)
+            height: visible ? implicitHeight : 0
             text: groupMenu.isList ? qsTr("Delete list") : qsTr("Hide group")
             onTriggered: groupMenu.isList ? root.deleteListAt(groupMenu.group) : root.hideGroupAt(groupMenu.group)
         }
@@ -356,8 +361,8 @@ FocusScope {
         }
         RelayMenuItem {
             readonly property int dead: (Health.revision, Health.deadIn(groupMenu.group))
-            visible: dead > 0 && !Health.running
-            enabled: dead > 0 && !Health.running
+            visible: dead > 0 && !Health.running && !Profiles.kids
+            enabled: dead > 0 && !Health.running && !Profiles.kids
             height: visible ? implicitHeight : 0
             text: qsTr("Hide dead channels (%1)").arg(dead)
             onTriggered: root.message((Settings.tv ? qsTr("%1 channels hidden · unhide them in Playlist settings")
