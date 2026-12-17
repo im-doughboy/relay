@@ -114,3 +114,9 @@ ROADMAP.md), and what has been noticed on the way.
   the limit was not looked at again), as does the box for a profile from another Relay (needs two).
   **Found:** Settings still names keyboard keys on the TV ("press V to browse", "K in the channel
   list", "K on a category"): a Remote everywhere item.
+- **Beta updates, to check with a real beta** (the owner pushes the tag): bump the version in
+  CMakeLists.txt, give it its CHANGELOG.md section, push `v<version>-beta.1`. The three builds
+  must make a **pre-release** (not "Latest") with the installer; a Relay on **Stable** must not
+  offer it, one on **Beta** must (Settings → Updates → Check now), install it, and then be
+  offered `-beta.2` and later the stable `v<version>`. The TV can't update from inside Relay yet
+  (its package isn't on the release; that is the LG TVs item), so the TV half of the box waits.

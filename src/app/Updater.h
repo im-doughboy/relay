@@ -6,6 +6,7 @@
 #include <QTimer>
 #include <QVariantMap>
 
+class QJsonObject;
 class QNetworkAccessManager;
 class QNetworkReply;
 class QFile;
@@ -31,6 +32,8 @@ class Updater : public QObject
     Q_PROPERTY(double progress READ progress NOTIFY changed)
     Q_PROPERTY(QString status READ status NOTIFY changed)
     Q_PROPERTY(bool autoCheck READ autoCheck WRITE setAutoCheck NOTIFY changed)
+    // Beta: new versions a few days early (pre-releases such as 1.0.0-beta.1) as well as the stable ones.
+    Q_PROPERTY(bool beta READ beta WRITE setBeta NOTIFY changed)
     Q_PROPERTY(bool hasToken READ hasToken NOTIFY changed)
     // GitHub hid the releases (a private repository): Settings shows the token field.
     Q_PROPERTY(bool needsToken READ needsToken NOTIFY changed)
@@ -51,6 +54,8 @@ public:
     QString status() const { return m_status; }
     bool autoCheck() const;
     void setAutoCheck(bool on);
+    bool beta() const;
+    void setBeta(bool on);
     bool hasToken() const { return !token().isEmpty(); }
     bool needsToken() const { return m_needsToken; }
     QString repository() const;
@@ -61,12 +66,16 @@ public:
     Q_INVOKABLE void later();          // don't offer this version again
     Q_INVOKABLE void setToken(const QString &token);   // "" removes it
 
-    // -1, 0, 1: "0.10.2" vs "v0.9" (numbers compared part by part).
+    // -1, 0, 1: "0.10.2" vs "v0.9" (numbers compared part by part). A suffix makes it
+    // earlier than the same version without one: 1.0.0-beta.2 < 1.0.0-beta.10 < 1.0.0.
     static int compareVersions(const QString &a, const QString &b);
+    // The newest of the releases GitHub lists (its answer for /releases): pre-releases
+    // count only when `beta`; drafts never.
+    static QVariantMap newestRelease(const QByteArray &json, const QString &platform, bool beta);
     // A GitHub release (API answer) -> {version, page, notes, assetName,
     // assetUrl, assetSize, sha256}; the installer for `platform` ("windows",
     // "macos", "linux"); {} when it's a draft or has no version.
-    static QVariantMap parseRelease(const QByteArray &json, const QString &platform);
+    static QVariantMap parseRelease(const QByteArray &json, const QString &platform, bool allowPre = false);
     static QString platform();
     static QString apiBase();   // RELAY_UPDATE_URL overrides (tests)
     void setReleaseForTest(const QVariantMap &release) { m_release = release; emit changed(); }
@@ -79,6 +88,7 @@ signals:
 private:
     mutable QSettings m_stored;   // for reading (a new one each time rewrites the file)
     QString token() const;
+    static QVariantMap releaseFrom(const QJsonObject &o, const QString &platform, bool allowPre);
     void setState(const QString &state, const QString &status = QString());
     void download(const QUrl &url, bool withToken, int redirects);
     void finishDownload();

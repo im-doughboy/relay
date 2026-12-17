@@ -5,6 +5,9 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 1.0.0
 
+- **Beta updates.** Settings → Updates has **Updates: Stable / Beta**. Beta offers new versions a
+  few days early (their names end like `-beta.1`); Stable only offers finished ones. Choosing
+  Stable again keeps what you have and waits for the next stable version.
 - **Leaving Relay no longer hangs** for minutes on a TV with a large movie and series library, and
   Relay no longer keeps a processor busy while it saves age ratings.
 - **Each profile hides its own channels and groups.** A profile starts with what the main profile

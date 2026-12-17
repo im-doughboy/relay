@@ -2291,6 +2291,14 @@ FocusScope {
                     color: Theme.textSecondary
                     font.pixelSize: Theme.fontSmall
                 }
+                Text {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: Updates.beta ? qsTr("Beta: new versions a few days early, before everyone else. They are less tested. Choosing Stable again keeps what you have and waits for the next stable version.")
+                                       : qsTr("Stable: the versions everyone gets. Choose Beta to get new versions a few days early.")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall
+                }
                 Flow {
                     width: parent.width
                     spacing: 8
@@ -2309,6 +2317,10 @@ FocusScope {
                     ActionButton {
                         text: Updates.autoCheck ? qsTr("Check automatically: on") : qsTr("Check automatically: off")
                         onClicked: Updates.autoCheck = !Updates.autoCheck
+                    }
+                    ActionButton {
+                        text: Updates.beta ? qsTr("Updates: Beta") : qsTr("Updates: Stable")
+                        onClicked: Updates.beta = !Updates.beta
                     }
                     ActionButton {
                         visible: Updates.releaseUrl.length > 0

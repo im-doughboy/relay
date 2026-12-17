@@ -94,6 +94,19 @@ void Updater::setAutoCheck(bool on)
     emit changed();
 }
 
+bool Updater::beta() const { return m_stored.value(QStringLiteral("updates/channel")).toString() == QLatin1String("beta"); }
+
+void Updater::setBeta(bool on)
+{
+    if (on == beta()) return;
+    QSettings().setValue(QStringLiteral("updates/channel"), on ? QStringLiteral("beta") : QStringLiteral("stable"));
+    m_stored.sync();
+    // What was found on the other channel isn't offered now.
+    m_release.clear();
+    emit changed();
+    check(true);
+}
+
 QString Updater::token() const
 {
     QSettings s;
@@ -130,7 +143,7 @@ int Updater::compareVersions(const QString &a, const QString &b)
     auto parts = [](QString v) {
         v = v.trimmed();
         if (v.startsWith(QLatin1Char('v'), Qt::CaseInsensitive)) v.remove(0, 1);
-        v = v.section(QLatin1Char('-'), 0, 0);   // "1.2.0-beta" compares as 1.2.0
+        v = v.section(QLatin1Char('-'), 0, 0);
         QList<int> out;
         for (const QString &p : v.split(QLatin1Char('.'))) out << p.toInt();
         while (!out.isEmpty() && out.last() == 0) out.removeLast();
@@ -141,16 +154,49 @@ int Updater::compareVersions(const QString &a, const QString &b)
         const int p = x.value(i), q = y.value(i);
         if (p != q) return p < q ? -1 : 1;
     }
+    // The same numbers: one with a suffix (beta.1) is before the one without.
+    auto suffix = [](QString v) {
+        v = v.trimmed();
+        const qsizetype dash = v.indexOf(QLatin1Char('-'));
+        return dash < 0 ? QStringList() : v.mid(dash + 1).split(QLatin1Char('.'));
+    };
+    const QStringList s = suffix(a), t = suffix(b);
+    if (s.isEmpty() || t.isEmpty()) return s.isEmpty() == t.isEmpty() ? 0 : (s.isEmpty() ? 1 : -1);
+    for (int i = 0; i < qMax(s.size(), t.size()); ++i) {
+        if (i >= s.size()) return -1;   // beta before beta.1
+        if (i >= t.size()) return 1;
+        bool sn = false, tn = false;
+        const int p = s[i].toInt(&sn), q = t[i].toInt(&tn);
+        if (sn && tn) { if (p != q) return p < q ? -1 : 1; }
+        else if (sn != tn) return sn ? -1 : 1;   // numbers before words
+        else if (const int c = QString::compare(s[i], t[i], Qt::CaseInsensitive)) return c < 0 ? -1 : 1;
+    }
     return 0;
 }
 
-QVariantMap Updater::parseRelease(const QByteArray &json, const QString &platformName)
+QVariantMap Updater::parseRelease(const QByteArray &json, const QString &platformName, bool allowPre)
 {
-    const QJsonObject o = QJsonDocument::fromJson(json).object();
-    if (o.value(QLatin1String("draft")).toBool() || o.value(QLatin1String("prerelease")).toBool()) return {};
+    return releaseFrom(QJsonDocument::fromJson(json).object(), platformName, allowPre);
+}
+
+QVariantMap Updater::newestRelease(const QByteArray &json, const QString &platformName, bool beta)
+{
+    QVariantMap best;
+    for (const QJsonValue &v : QJsonDocument::fromJson(json).array()) {
+        const QVariantMap one = releaseFrom(v.toObject(), platformName, beta);
+        if (one.isEmpty()) continue;
+        if (best.isEmpty() || compareVersions(one.value(QStringLiteral("version")).toString(), best.value(QStringLiteral("version")).toString()) > 0) best = one;
+    }
+    return best;
+}
+
+QVariantMap Updater::releaseFrom(const QJsonObject &o, const QString &platformName, bool allowPre)
+{
+    if (o.value(QLatin1String("draft")).toBool() || (o.value(QLatin1String("prerelease")).toBool() && !allowPre)) return {};
     QString version = o.value(QLatin1String("tag_name")).toString();
     if (version.startsWith(QLatin1Char('v'), Qt::CaseInsensitive)) version.remove(0, 1);
-    static const QRegularExpression looksLikeVersion(QStringLiteral("^\\d+(\\.\\d+)*$"));
+    static const QRegularExpression looksLikeVersion(QStringLiteral("^\\d+(\\.\\d+)*(-[0-9A-Za-z]+(\\.[0-9A-Za-z]+)*)?$"));
+    if (!allowPre && version.contains(QLatin1Char('-'))) return {};
     if (!looksLikeVersion.match(version).hasMatch()) return {};
     QVariantMap out{
         {QStringLiteral("version"), version},
@@ -183,7 +229,10 @@ void Updater::check(bool byHand)
 {
     if (m_state == QLatin1String("downloading") || m_state == QLatin1String("installing") || m_state == QLatin1String("checking")) return;
     setState(QStringLiteral("checking"), tr("Checking for updates…"));
-    QNetworkRequest req(QUrl(apiBase() + QStringLiteral("/repos/") + repository() + QStringLiteral("/releases/latest")));
+    // Stable: GitHub's own "latest" (never a pre-release). Beta: the newest of the recent ones, pre-releases too.
+    const bool onBeta = beta();
+    QNetworkRequest req(QUrl(apiBase() + QStringLiteral("/repos/") + repository()
+                             + (onBeta ? QStringLiteral("/releases?per_page=20") : QStringLiteral("/releases/latest"))));
     req.setRawHeader("Accept", "application/vnd.github+json");
     req.setRawHeader("X-GitHub-Api-Version", "2022-11-28");
     req.setRawHeader("User-Agent", "Relay/" + currentVersion().toUtf8());
@@ -191,7 +240,7 @@ void Updater::check(bool byHand)
     if (!t.isEmpty()) req.setRawHeader("Authorization", "Bearer " + t.toUtf8());
     req.setTransferTimeout(20000);
     QNetworkReply *reply = m_net->get(req);
-    connect(reply, &QNetworkReply::finished, this, [this, reply, byHand, hadToken = !t.isEmpty()] {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, byHand, onBeta, hadToken = !t.isEmpty()] {
         reply->deleteLater();
         const int http = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         QSettings().setValue(QStringLiteral("updates/lastCheck"), QDateTime::currentSecsSinceEpoch());
@@ -207,7 +256,8 @@ void Updater::check(bool byHand)
             setState(byHand ? QStringLiteral("error") : QString(), byHand ? problem : QString());
             return;
         }
-        const QVariantMap release = parseRelease(reply->readAll(), platform());
+        const QByteArray body = reply->readAll();
+        const QVariantMap release = onBeta ? newestRelease(body, platform(), true) : parseRelease(body, platform());
         if (release.isEmpty()) { setState(QString(), byHand ? tr("No release found.") : QString()); return; }
         m_release = release;
         const bool newer = available();

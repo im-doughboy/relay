@@ -202,7 +202,16 @@ elseif(APPLE)
 endif()
 
 qt_add_executable(relay WIN32 MACOSX_BUNDLE src/main.cpp ${RELAY_PLATFORM_SOURCES})
-target_compile_definitions(relay PRIVATE RELAY_VERSION="${PROJECT_VERSION}")
+# A beta is built from a tag such as v1.0.0-beta.1: its workflow sets RELAY_VERSION_SUFFIX
+# (beta.1), so the running Relay knows it is 1.0.0-beta.1 and is offered beta.2 and 1.0.0.
+if(NOT DEFINED RELAY_VERSION_SUFFIX)
+    set(RELAY_VERSION_SUFFIX "$ENV{RELAY_VERSION_SUFFIX}")
+endif()
+set(RELAY_VERSION_TEXT "${PROJECT_VERSION}")
+if(RELAY_VERSION_SUFFIX)
+    set(RELAY_VERSION_TEXT "${PROJECT_VERSION}-${RELAY_VERSION_SUFFIX}")
+endif()
+target_compile_definitions(relay PRIVATE RELAY_VERSION="${RELAY_VERSION_TEXT}")
 
 # Window/taskbar icon (Linux; Windows and macOS also get it from the files above).
 set_source_files_properties(packaging/icons/relay.png PROPERTIES QT_RESOURCE_ALIAS relay.png)

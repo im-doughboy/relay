@@ -186,6 +186,15 @@ protected:
                                       {"body", "Better things"}, {"draft", false}, {"prerelease", false},
                                       {"assets", QJsonArray{zip, asset}}};
                 send("200 OK", QJsonDocument(rel).toJson());
+            } else if (path.startsWith("/repos/me/relay/releases?")) {
+                // Beta: the recent releases, a pre-release among them (and a draft).
+                auto one = [](const char *tag, bool pre, bool draft) {
+                    return QJsonObject{{"tag_name", tag}, {"html_url", "https://github.com/me/relay/releases/tag/x"},
+                                       {"body", pre ? "Early things" : "Better things"}, {"draft", draft}, {"prerelease", pre},
+                                       {"assets", QJsonArray{}}};
+                };
+                send("200 OK", QJsonDocument(QJsonArray{one("v1.0.0-beta.2", true, false), one("v1.0.0-beta.10", true, false),
+                                                         one("v1.1.0", false, true), one("v0.9.0", false, false)}).toJson());
             } else if (path == "/repos/me/relay/releases/assets/7") {
                 send("302 Found", "", "Location: http://localhost:" + port + "/download/setup.exe\r\n");
             } else if (path == "/download/setup.exe") {
@@ -6209,7 +6218,13 @@ private slots:
         QCOMPARE(Updater::compareVersions("0.10.0", "0.9.9"), 1);
         QCOMPARE(Updater::compareVersions("v1.2", "1.2.0"), 0);
         QCOMPARE(Updater::compareVersions("1.2.0", "1.2.1"), -1);
-        QCOMPARE(Updater::compareVersions("2.0.0-beta", "2.0.0"), 0);
+        // A beta is before the version it leads to, and betas go in order (beta.10 after beta.2).
+        QCOMPARE(Updater::compareVersions("2.0.0-beta", "2.0.0"), -1);
+        QCOMPARE(Updater::compareVersions("2.0.0", "2.0.0-beta.3"), 1);
+        QCOMPARE(Updater::compareVersions("1.0.0-beta.2", "1.0.0-beta.10"), -1);
+        QCOMPARE(Updater::compareVersions("1.0.0-beta.1", "1.0.0-beta.1"), 0);
+        QCOMPARE(Updater::compareVersions("1.0.0-beta.9", "1.0.1"), -1);
+        QCOMPARE(Updater::compareVersions("1.0.0-rc.1", "1.0.0-beta.9"), 1);
         QCOMPARE(Updater::compareVersions("1.0", "0.99.99"), 1);
 
         const QByteArray release = js("{'tag_name':'v0.3.1','html_url':'https://h/r','body':'notes','draft':false,'prerelease':false,"
@@ -6229,6 +6244,58 @@ private slots:
         QVERIFY(Updater::parseRelease(js("{'tag_name':'v9','draft':true}"), "windows").isEmpty());
         QVERIFY(Updater::parseRelease(js("{'tag_name':'v9','prerelease':true}"), "windows").isEmpty());
         QVERIFY(Updater::parseRelease(js("{'tag_name':'nightly'}"), "windows").isEmpty());
+        // A tag with a suffix is a version only for Beta.
+        QVERIFY(Updater::parseRelease(js("{'tag_name':'v1.0.0-beta.1'}"), "windows").isEmpty());
+        QCOMPARE(Updater::parseRelease(js("{'tag_name':'v1.0.0-beta.1','prerelease':true}"), "windows", true).value("version").toString(),
+                 QString("1.0.0-beta.1"));
+        QVERIFY(Updater::parseRelease(js("{'tag_name':'v1.0.0-beta.1','draft':true}"), "windows", true).isEmpty());
+        // Beta takes the newest of the list, drafts and Stable's choice included.
+        const QByteArray list = js("[{'tag_name':'v1.0.0-beta.2','prerelease':true},{'tag_name':'v1.0.0-beta.10','prerelease':true},"
+                                   "{'tag_name':'v1.1.0','draft':true},{'tag_name':'v0.9.0'}]");
+        QCOMPARE(Updater::newestRelease(list, "windows", true).value("version").toString(), QString("1.0.0-beta.10"));
+        QCOMPARE(Updater::newestRelease(list, "windows", false).value("version").toString(), QString("0.9.0"));
+    }
+
+    void update_channels()
+    {
+        QSettings().remove("updates");
+        GithubServer gh;
+        qputenv("RELAY_UPDATE_URL", gh.base().toUtf8());
+        qputenv("RELAY_UPDATE_REPO", "me/relay");
+        const QString version = QCoreApplication::applicationVersion();
+        QCoreApplication::setApplicationVersion("0.8.2");
+        {
+            Updater up;
+            QVERIFY(!up.beta());
+            up.check(true);
+            QTRY_COMPARE(up.latestVersion(), QString("0.9.0"));   // Stable: GitHub's "latest"
+            QVERIFY(gh.requests.last().startsWith("/repos/me/relay/releases/latest"));
+            up.setBeta(true);   // checks again
+            QVERIFY(up.beta());
+            QVERIFY(up.latestVersion().isEmpty());   // what Stable found isn't offered meanwhile
+            QTRY_COMPARE(up.latestVersion(), QString("1.0.0-beta.10"));
+            QVERIFY(up.available());
+            QVERIFY(gh.requests.last().startsWith("/repos/me/relay/releases?"));
+        }
+        {
+            Updater up;   // the choice is kept
+            QVERIFY(up.beta());
+            // A beta running is offered the next beta, and later the version itself.
+            QCoreApplication::setApplicationVersion("1.0.0-beta.2");
+            up.check(true);
+            QTRY_COMPARE(up.latestVersion(), QString("1.0.0-beta.10"));
+            QVERIFY(up.available());
+            QCoreApplication::setApplicationVersion("1.0.0-beta.10");
+            QVERIFY(!up.available());
+            // Back to Stable: 0.9.0 isn't newer than the beta running, so nothing is offered (no going back).
+            up.setBeta(false);
+            QTRY_COMPARE(up.latestVersion(), QString("0.9.0"));
+            QVERIFY(!up.available());
+        }
+        QSettings().remove("updates");
+        QCoreApplication::setApplicationVersion(version);
+        qunsetenv("RELAY_UPDATE_URL");
+        qunsetenv("RELAY_UPDATE_REPO");
     }
 
     void update_check_and_download()
