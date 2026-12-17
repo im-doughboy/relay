@@ -425,12 +425,15 @@ int main(int argc, char *argv[])
         history->setProfile(Profiles::fileSuffix(profiles->current()));
         forYou->setProfile(Profiles::fileSuffix(profiles->current()));
         parental->lock();
+        // Before the lists reload: what's on may be hidden from this profile, and the
+        // channel picked then must not be remembered as the last profile's.
+        settings->setProfileSuffix(Profiles::fileSuffix(profiles->current()));
         channels->reloadLibrary();
         vod->refresh();
-        // Its own last channel; one it hasn't got keeps what's on, unless it's not theirs to watch.
-        settings->setProfileSuffix(Profiles::fileSuffix(profiles->current()));
+        // Its own last channel; with none yet, nothing: the channel list opens.
         const QString mine = settings->lastChannelUrl();
-        if ((!mine.isEmpty() && mine != channels->keyAt(player->currentIndex())) || channels->isBarred(player->currentIndex())) player->restoreAfterLoad();
+        if (mine.isEmpty()) player->leaveLive();
+        else if (mine != channels->keyAt(player->currentIndex()) || channels->isBarred(player->currentIndex())) player->restoreAfterLoad();
     });
     QObject::connect(profiles, &Profiles::allowedChanged, &app, [=] {
         channels->reloadLibrary();

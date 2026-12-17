@@ -67,6 +67,21 @@ Window {
         if (Player.vod.kind === "catchup") Player.retry()
         else Player.playVod(Object.assign({}, Player.vod, { start: video.position > 0 ? video.position : Player.vod.start }))
     }
+    // A profile with no channel of its own gets the channel list to choose one
+    // (the kids home has its own way there).
+    // Owed until it can be shown: the channels may still be loading, or
+    // Movies & series or the guide be over the picture.
+    property bool owesList: false
+    function chooseIfNothingOn() {
+        if (!owesList) return
+        if (Profiles.kidsLook || Player.hasChannel) { owesList = false; return }
+        if (showSetup || Player.vodActive || Channels.totalCount === 0 || guide.opened || vodBrowser.opened || profilePicker.opened) return
+        owesList = false
+        channelPanel.open()
+    }
+    Connections { target: Channels; function onCountsChanged() { Qt.callLater(win.chooseIfNothingOn) } }
+    Connections { target: guide; function onOpenedChanged() { Qt.callLater(win.chooseIfNothingOn) } }
+    Connections { target: vodBrowser; function onOpenedChanged() { Qt.callLater(win.chooseIfNothingOn) } }
     function kidsChannels() {
         kidsHome.away = true
         if (Player.hasChannel) Player.retry()
@@ -2237,7 +2252,7 @@ Window {
         z: 48
         onPinRequested: (mode, reason, ok, id) => { pinDialog.profileId = id; pinDialog.open(mode, reason, ok) }
         onEditRequested: (id) => profileEditor.open(id)
-        onFinished: { win.restoreFocusAfterPin(); Qt.callLater(win.kidsStraight) }
+        onFinished: { win.restoreFocusAfterPin(); Qt.callLater(win.kidsStraight); win.owesList = true; Qt.callLater(win.chooseIfNothingOn) }
     }
     ProfileEditor {
         id: profileEditor

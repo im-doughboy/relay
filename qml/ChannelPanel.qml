@@ -19,9 +19,13 @@ FocusScope {
     signal pinRequested(string reason, var onOk)
 
     function open() {
-        // An empty group (Favorites in a new profile): the playing channel's group instead.
-        if (Channels.count === 0)
-            Channels.currentGroup = Player.currentIndex >= 0 ? Channels.groupOfChannel(Player.currentIndex) : Channels.allGroup
+        // Where you're watching: a group without that channel (where the list was
+        // left, say by someone else) gives way to the channel's own.
+        if (Player.currentIndex >= 0 && Channels.rowOf(Player.currentIndex) < 0)
+            Channels.currentGroup = Channels.groupOfChannel(Player.currentIndex)
+        // Nothing on, and an empty group (Favorites in a new profile): all of them.
+        else if (Player.currentIndex < 0 && Channels.count === 0)
+            Channels.currentGroup = Channels.allGroup
         Channels.refreshRecent()
         opened = true
         groupList.currentIndex = Channels.currentGroup

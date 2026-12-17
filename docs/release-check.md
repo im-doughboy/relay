@@ -95,3 +95,10 @@ ROADMAP.md), and what has been noticed on the way.
   Not tried there: choosing an action that changes something, the PIN to lock, and a Magic
   Remote. The guide still has no options menu of its own.
   The kids experience gets no menu (it reaches the channel list): checked by test, not on the TV.
+- **Profile switching and hiding** (16 December, from the owner on the TV). Fixed: hiding a group
+  left the arrow keys dead. Changed as the owner asked: a profile with no channel of its own gets
+  the channel list, the list opens at what's playing, and hiding is each profile's own (it was
+  the household's).
+  Known gap: another playlist's channels (not the one in use) still go by the main profile's hides.
+  On the TV: switching, the list opening, start into a profile with no channel, and hiding a group
+  on one profile (the main list kept it) all worked. Not tried there: the kids profile.

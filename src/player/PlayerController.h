@@ -107,6 +107,8 @@ public:
 
     // After a playlist (re)load: reopen the last channel, or the first one.
     void restoreAfterLoad();
+    // A profile with no channel of its own: live TV stops, so it can choose one.
+    void leaveLive();
     // After the playlist was refreshed underneath: find the channels again
     // by key; the picture keeps playing unless its address changed.
     void rebindAfterReload(const QString &currentKey, const QString &previousKey, const QString &oldUrl);

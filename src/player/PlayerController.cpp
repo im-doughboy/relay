@@ -436,12 +436,24 @@ void PlayerController::rebindAfterReload(const QString &currentKey, const QStrin
     if (!m_vodActive && c && c->url != oldUrl) tune(idx, zapGroup());   // e.g. the provider moved servers
 }
 
+void PlayerController::leaveLive()
+{
+    if (m_vodActive) return;
+    reset();
+    emit stopRequested();
+}
+
 void PlayerController::restoreAfterLoad()
 {
     reset();
     if (m_channels->totalCount() == 0) return;
 
     const QString last = m_settings->lastChannelUrl();
+    // Not another profile's, nor the playlist's first: they choose.
+    if (last.isEmpty() && !m_settings->mainProfile()) {
+        leaveLive();
+        return;
+    }
     const QVector<Channel> &all = m_channels->channels();
     int idx = m_channels->step(-1, 0, ChannelModel::AllGroup);   // first visible channel
     if (!last.isEmpty()) {

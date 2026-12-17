@@ -8,6 +8,8 @@ under **What's new** when it offers the update. Write it for the people using Re
 - **Each profile hides its own channels and groups.** A profile starts with what the main profile
   hides, and what it hides or unhides after that is its own. Kids profiles go by the main
   profile's and can't hide anything themselves.
+- **Switching profiles** shows that profile's own last channel; one with none yet gets the channel
+  list to choose from. The list opens at the channel you're watching.
 - **The TV remote reaches channel and group options.** In the channel list, press **Right** on a
   channel or **Left** on a group (or **Red** on either) to hide, rename, move, lock, add to a list
   or choose guide listings, which needed a mouse or keyboard before. **Back** closes the menu. A kids profile with Kids experience has no such menu.

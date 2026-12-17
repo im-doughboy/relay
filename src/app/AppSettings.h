@@ -144,6 +144,7 @@ public:
     QString lastChannelUrl() const;              // a channel key (older versions: an address)
     void setLastChannelUrl(const QString &key);
     // Each profile remembers its own channel: "" for the main one, ".<id>" otherwise.
+    bool mainProfile() const { return m_profileSuffix.isEmpty(); }
     void setProfileSuffix(const QString &suffix)
     {
         if (suffix == m_profileSuffix) return;
