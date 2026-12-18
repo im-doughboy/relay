@@ -48,6 +48,8 @@ class AppSettings : public QObject
     // Voices over music: 0 off, 1 low, 2 high; night mode evens out loud scenes.
     Q_PROPERTY(int dialogueBoost READ dialogueBoost WRITE setDialogueBoost NOTIFY profileOptionsChanged)
     Q_PROPERTY(bool nightMode READ nightMode WRITE setNightMode NOTIFY optionsChanged)
+    // Reduce motion: every animation off (also for slow TVs). The same on every profile.
+    Q_PROPERTY(bool reduceMotion READ reduceMotion WRITE setReduceMotion NOTIFY optionsChanged)
     // Nobody answering "Are you still watching?" within stillWatchingMinutes,
     // or the sleep timer running out: "off" (turn off the TV; on a computer,
     // stop and go back to the page), "close" (close Relay) or "leave" (stop).
@@ -205,6 +207,8 @@ public:
     void setDialogueBoost(int v);
     bool nightMode() const;
     void setNightMode(bool v);
+    bool reduceMotion() const;
+    void setReduceMotion(bool v);
     QString whenNobody() const;
     void setWhenNobody(QString v);
     int stillWatchingMinutes() const;

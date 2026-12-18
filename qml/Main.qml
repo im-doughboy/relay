@@ -56,6 +56,7 @@ Window {
     // A kids profile's own colours (Kids experience).
     // ("Who's watching?" keeps Relay's own, whoever was watching.)
     Binding { target: Theme; property: "kidsLook"; value: Profiles.kidsLook && !profilePicker.opened }
+    Binding { target: Theme; property: "reduceMotion"; value: Settings.reduceMotion }
     // A kids profile with channels only: the list, once someone is chosen.
     function kidsStraight() {
         if (kidsHome.straight && !profilePicker.opened && !profileEditor.opened && !win.showSetup && !win.dialogOpen)
@@ -1480,6 +1481,7 @@ Window {
     Connections { target: search; function onOpenedChanged() { if (search.opened) kidsHome.away = true } }
     Connections { target: multiView; function onOpenedChanged() { if (multiView.opened) kidsHome.away = true } }
 
+    OpenSlide { screen: guide; opened: guide.opened }
     Guide {
         id: guide
         anchors.fill: parent
@@ -1800,6 +1802,7 @@ Window {
         onTriggered: Vod.release()
     }
 
+    OpenSlide { screen: vodBrowser; opened: vodBrowser.opened }
     VodBrowser {
         onProfileRequested: profilePicker.open(true)
         onNoticesRequested: noticesPanel.open()
@@ -1814,6 +1817,7 @@ Window {
         onPinRequested: (reason, ok) => win.requestPin(reason, ok)
     }
 
+    OpenSlide { screen: recordings; opened: recordings.opened }
     Recordings {
         onProfileRequested: profilePicker.open(true)
         onNoticesRequested: noticesPanel.open()

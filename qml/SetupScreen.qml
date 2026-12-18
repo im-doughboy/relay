@@ -2021,6 +2021,17 @@ FocusScope {
                 value: Settings.uiScale
                 onChosen: (v) => Settings.uiScale = v
             }
+            ActionButton {
+                text: Settings.reduceMotion ? qsTr("Reduce motion: on") : qsTr("Reduce motion: off")
+                onClicked: Settings.reduceMotion = !Settings.reduceMotion
+            }
+            Text {
+                width: card.width
+                wrapMode: Text.Wrap
+                text: qsTr("Reduce motion turns off every animation: presses, slides and fades. Use it if Relay feels slow on this TV.")
+                color: Theme.textSecondary
+                font.pixelSize: Theme.fontSmall
+            }
             Row {
                 visible: Settings.uiScale !== card.startScale
                 spacing: 12

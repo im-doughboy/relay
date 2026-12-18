@@ -110,7 +110,7 @@ FocusScope {
         contentHeight: content.height
         clip: true
         boundsBehavior: Flickable.StopAtBounds
-        Behavior on contentY { NumberAnimation { duration: 200 } }
+        Behavior on contentY { NumberAnimation { duration: Theme.animNormal } }
         Column {
             id: content
             width: right.width
@@ -124,7 +124,7 @@ FocusScope {
                     width: content.width
                     spacing: 6
                     opacity: index === root.at ? 1 : 0.55
-                    Behavior on opacity { NumberAnimation { duration: 150 } }
+                    Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
                     onYChanged: if (index === root.at) right.follow(this)
                     Text {
                         text: modelData.title

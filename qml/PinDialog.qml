@@ -140,9 +140,9 @@ FocusScope {
 
         SequentialAnimation {
             id: shake
-            NumberAnimation { target: card; property: "anchors.horizontalCenterOffset"; to: -12; duration: 50 }
-            NumberAnimation { target: card; property: "anchors.horizontalCenterOffset"; to: 12; duration: 70 }
-            NumberAnimation { target: card; property: "anchors.horizontalCenterOffset"; to: 0; duration: 50 }
+            NumberAnimation { target: card; property: "anchors.horizontalCenterOffset"; to: -12; duration: Theme.animShake }
+            NumberAnimation { target: card; property: "anchors.horizontalCenterOffset"; to: 12; duration: Theme.animShake }
+            NumberAnimation { target: card; property: "anchors.horizontalCenterOffset"; to: 0; duration: Theme.animShake }
         }
 
         Column {

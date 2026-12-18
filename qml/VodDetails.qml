@@ -283,7 +283,7 @@ FocusScope {
         anchors.right: parent.right
         width: parent.width * (root.resting ? 1 : 0.72)
         height: parent.height
-        Behavior on width { NumberAnimation { duration: 900; easing.type: Easing.InOutCubic } }
+        Behavior on width { NumberAnimation { duration: Theme.animSlow; easing.type: Easing.InOutCubic } }
         Image {
             id: backdrop
             anchors.fill: parent
@@ -292,7 +292,7 @@ FocusScope {
             asynchronous: true
             sourceSize.width: 1920
             opacity: status === Image.Ready && !(bgTrailer.playing && bgClip.active) ? 0.9 : 0
-            Behavior on opacity { NumberAnimation { duration: 600 } }
+            Behavior on opacity { NumberAnimation { duration: Theme.animSlow } }
         }
         Image {   // no backdrop: the poster, soft
             anchors.fill: parent
@@ -312,13 +312,13 @@ FocusScope {
             volume: 70
             software: Settings.tv
             opacity: playing && bgClip.active ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 800 } }
+            Behavior on opacity { NumberAnimation { duration: Theme.animSlow } }
         }
         // Into black on the left and at the bottom.
         Rectangle {
             anchors.fill: parent
             opacity: root.resting ? 0.35 : 1
-            Behavior on opacity { NumberAnimation { duration: 900 } }
+            Behavior on opacity { NumberAnimation { duration: Theme.animSlow } }
             gradient: Gradient {
                 orientation: Gradient.Horizontal
                 GradientStop { position: 0.0; color: "black" }
@@ -403,7 +403,7 @@ FocusScope {
             spacing: parent.spacing
             opacity: root.resting ? 0 : 1
             visible: opacity > 0
-            Behavior on opacity { NumberAnimation { duration: 700 } }
+            Behavior on opacity { NumberAnimation { duration: Theme.animSlow } }
 
             Text {   // the episode up next
                 width: parent.width

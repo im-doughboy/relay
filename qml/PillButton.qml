@@ -21,7 +21,9 @@ Rectangle {
     radius: height / 2
     color: bright ? Theme.text : (wide ? (hovered ? "#22FFFFFF" : "transparent") : "#3DFFFFFF")
     Behavior on color { ColorAnimation { duration: Theme.animFast } }
-    scale: mouse.pressed ? 0.97 : 1
+    // Press: shrinks a little and springs back. Never makes the press wait (clicked() is at once).
+    scale: mouse.pressed ? Theme.pressScale : 1
+    Behavior on scale { NumberAnimation { duration: Theme.animPress; easing.type: Easing.OutBack } }
 
     Row {
         id: content

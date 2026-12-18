@@ -13,8 +13,15 @@ Button {
     font.weight: Font.Medium
     focusPolicy: Qt.StrongFocus
 
-    Keys.onReturnPressed: clicked()
-    Keys.onEnterPressed: clicked()
+    // OK on the remote presses it too (no mouse button goes down): shown shrinking until it's let go.
+    property bool keyDown: false
+    Keys.onReturnPressed: (e) => { if (!e.isAutoRepeat) keyDown = true; clicked() }
+    Keys.onEnterPressed: (e) => { if (!e.isAutoRepeat) keyDown = true; clicked() }
+    Keys.onReleased: keyDown = false
+    onActiveFocusChanged: if (!activeFocus) keyDown = false
+    // Press: shrinks a little and springs back. Never makes the press wait (clicked() is at once).
+    scale: (control.down || control.keyDown) ? Theme.pressScale : 1
+    Behavior on scale { NumberAnimation { duration: Theme.animPress; easing.type: Easing.OutBack } }
 
     contentItem: Text {
         text: control.busy ? qsTr("Loading…") : control.text

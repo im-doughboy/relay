@@ -276,10 +276,10 @@ FocusScope {
                 width: 12; height: 12; radius: 6
                 color: "#E5484D"
                 SequentialAnimation on opacity {
-                    running: parent.visible
+                    running: parent.visible && !Theme.reduceMotion
                     loops: Animation.Infinite
-                    NumberAnimation { to: 0.3; duration: 700 }
-                    NumberAnimation { to: 1; duration: 700 }
+                    NumberAnimation { to: 0.3; duration: Theme.animSlow }
+                    NumberAnimation { to: 1; duration: Theme.animSlow }
                 }
             }
             Column {

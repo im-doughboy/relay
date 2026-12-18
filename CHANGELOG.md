@@ -5,6 +5,10 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 1.0.0
 
+- **A little motion, and a switch to turn it off.** Buttons shrink a little when pressed (with OK
+  on the TV's remote too) and spring back, the light under the Movies & series tabs slides from tab
+  to tab, and the guide, Movies & series and Recordings slide in from the right. **Reduce motion**
+  (Settings → TV and remote) turns every animation off; use it if Relay feels slow on your TV.
 - **Beta updates.** Settings → Updates has **Updates: Stable / Beta**. Beta offers new versions a
   few days early (their names end like `-beta.1`); Stable only offers finished ones. Choosing
   Stable again keeps what you have and waits for the next stable version.

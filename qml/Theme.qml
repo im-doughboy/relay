@@ -64,6 +64,13 @@ QtObject {
 
     readonly property int radius: kidsLook ? 16 : 8
     readonly property int rowHeight: 56
-    readonly property int animFast: 140
-    readonly property int animNormal: 220
+    // Motion: every animation takes its time from here, so Reduce motion (Settings) turns them
+    // all off at once. Loops check reduceMotion themselves (a loop of 0 ms would never rest).
+    property bool reduceMotion: false
+    readonly property int animFast: reduceMotion ? 0 : 140
+    readonly property int animNormal: reduceMotion ? 0 : 220
+    readonly property int animSlow: reduceMotion ? 0 : 700      // pictures fading in, wide reveals
+    readonly property int animPress: reduceMotion ? 0 : 110     // a press shrinking, and springing back
+    readonly property int animShake: reduceMotion ? 0 : 60      // one step of an error's shake
+    readonly property real pressScale: 0.96
 }

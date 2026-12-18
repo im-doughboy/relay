@@ -28,7 +28,7 @@ Item {
         asynchronous: true
         sourceSize.width: 600
         opacity: status === Image.Ready ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 250 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.animNormal } }
     }
     Text {
         id: name

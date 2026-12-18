@@ -41,6 +41,9 @@ Rectangle {
     Behavior on color { ColorAnimation { duration: Theme.animFast } }
     // Not available right now (e.g. forward while already live).
     opacity: enabled ? 1 : 0.35
+    // Press: shrinks a little and springs back. Never makes the press wait (clicked() is at once).
+    scale: mouse.pressed ? Theme.pressScale : 1
+    Behavior on scale { NumberAnimation { duration: Theme.animPress; easing.type: Easing.OutBack } }
 
     Row {
         id: content

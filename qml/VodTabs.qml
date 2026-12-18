@@ -69,10 +69,29 @@ FocusScope {
         onClicked: bar.profileRequested()
     }
 
+    // The light behind the tab the keys are on: it slides to the next tab (the next press takes it
+    // over from wherever it is), where each tab used to light up by itself.
+    Rectangle {
+        id: slider
+        readonly property Item target: bar.activeFocus && bar.at < bar.tabs.length ? tabs_.itemAt(bar.at) : null
+        property Item held: null          // the tab it last was on (it stays put while the keys are elsewhere)
+        onTargetChanged: if (target) held = target
+        visible: target !== null
+        x: held ? held.x : 0
+        y: held ? held.y : 0
+        width: held ? held.width : 0
+        height: held ? held.height : 0
+        radius: height / 2
+        color: Theme.text
+        Behavior on x { enabled: slider.visible; NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } }
+        Behavior on width { enabled: slider.visible; NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } }
+    }
+
     Row {
         id: tabRow
         spacing: Math.round(bar.headerHeight * 0.12)
         Repeater {
+            id: tabs_
             model: bar.tabs
             delegate: Rectangle {
                 id: tab
@@ -83,7 +102,7 @@ FocusScope {
                 height: Math.round(bar.headerHeight * 0.5)
                 width: modelData.label ? tabText.implicitWidth + height * 0.9 : height
                 radius: height / 2
-                color: lit ? Theme.text : current ? "#40FFFFFF" : (tabMouse.containsMouse ? "#22FFFFFF" : "transparent")
+                color: lit ? "transparent" : current ? "#40FFFFFF" : (tabMouse.containsMouse ? "#22FFFFFF" : "transparent")   // lit: the slider is behind
                 Behavior on color { ColorAnimation { duration: Theme.animFast } }
                 Text {
                     id: tabText
@@ -91,6 +110,7 @@ FocusScope {
                     anchors.centerIn: parent
                     text: tab.modelData.label + (tab.modelData.id === "recordings" && Schedule.recordingCount > 0 ? "  ●" : "")
                     color: tab.lit ? Theme.background : Theme.text
+                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
                     opacity: tab.lit || tab.current ? 1 : 0.8
                     font.pixelSize: Math.round(Math.max(Theme.fontBody, Math.min(24, bar.headerHeight * 0.24)))
                     font.weight: tab.lit || tab.current ? Font.DemiBold : Font.Medium
@@ -102,6 +122,7 @@ FocusScope {
                     height: width
                     path: tab.modelData.icon
                     color: tab.lit ? Theme.background : Theme.text
+                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
                 }
                 MouseArea {
                     id: tabMouse

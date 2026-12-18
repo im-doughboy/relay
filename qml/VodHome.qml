@@ -302,7 +302,7 @@ FocusScope {
             smooth: true
             asynchronous: true
             opacity: tint.useA && status === Image.Ready ? 0.5 : 0
-            Behavior on opacity { NumberAnimation { duration: 700 } }
+            Behavior on opacity { NumberAnimation { duration: Theme.animSlow } }
         }
         Image {
             id: tintB
@@ -311,7 +311,7 @@ FocusScope {
             smooth: true
             asynchronous: true
             opacity: !tint.useA && status === Image.Ready ? 0.5 : 0
-            Behavior on opacity { NumberAnimation { duration: 700 } }
+            Behavior on opacity { NumberAnimation { duration: Theme.animSlow } }
         }
         Rectangle {
             anchors.fill: parent
@@ -565,7 +565,7 @@ FocusScope {
                         asynchronous: true
                         sourceSize.width: 1600
                         opacity: status === Image.Ready && !(root.trailerShowing && root.trailerHost === picture) ? 1 : 0
-                        Behavior on opacity { NumberAnimation { duration: 500 } }
+                        Behavior on opacity { NumberAnimation { duration: Theme.animNormal } }
                     }
                     Image {   // no backdrop: the poster, large and soft
                         anchors.fill: parent
@@ -734,7 +734,7 @@ FocusScope {
                     border.width: sel ? 3 : 1
                     border.color: sel ? Theme.text : "#26FFFFFF"
                     scale: sel ? 1.04 : 1
-                    Behavior on scale { NumberAnimation { duration: 140 } }
+                    Behavior on scale { NumberAnimation { duration: Theme.animFast } }
                     gradient: Gradient {
                         GradientStop { position: 0.0; color: chip.sel ? "#48FFFFFF" : "#2AFFFFFF" }
                         GradientStop { position: 1.0; color: chip.sel ? "#24FFFFFF" : "#0FFFFFFF" }
@@ -879,7 +879,7 @@ FocusScope {
                     readonly property var info: wide ? root.infoOf(item) : null
                     width: wide ? root.wideW : root.cardW
                     height: root.cardH
-                    Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                    Behavior on width { NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } }
                     function claim() { if (wide) root.trailerHost = frame; else if (root.trailerHost === frame) root.trailerHost = null }
                     onWideChanged: claim()
                     Component.onCompleted: claim()
@@ -904,7 +904,7 @@ FocusScope {
                             // comes at 300 wide, and isn't resized again here.)
                             sourceSize.width: Settings.tv ? 300 : 380
                             opacity: card.wide && backdrop.status === Image.Ready ? 0 : 1
-                            Behavior on opacity { NumberAnimation { duration: 250 } }
+                            Behavior on opacity { NumberAnimation { duration: Theme.animNormal } }
                         }
                         // Widened: the title's backdrop (16:9), then its trailer.
                         Image {
@@ -917,7 +917,7 @@ FocusScope {
                             // A TV gets it at the card's size (TMDB's 780 wide), not larger.
                             sourceSize.width: Settings.tv ? 780 : 960
                             opacity: status === Image.Ready && !(root.trailerShowing && root.trailerHost === frame) ? 1 : 0
-                            Behavior on opacity { NumberAnimation { duration: 300 } }
+                            Behavior on opacity { NumberAnimation { duration: Theme.animNormal } }
                         }
                         Text {   // no picture
                             visible: !card.isMore && poster.status !== Image.Ready && backdrop.status !== Image.Ready
@@ -1039,7 +1039,7 @@ FocusScope {
                 width: parent.width
                 height: shelf.keys && shelf.current ? infoCol.implicitHeight + 6 : 0
                 clip: true
-                Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                Behavior on height { NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } }
                 Column {
                     id: infoCol
                     x: root.side

@@ -68,6 +68,52 @@ private slots:
     }
 
 
+    // OK on the remote presses a button: it shrinks while held and springs back, the press itself
+    // is at once, and Reduce motion takes every Theme timing down to nothing.
+    void buttons_press_and_reduce_motion()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "ActionButton.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("singleton Theme 1.0 Theme.qml\nActionButton 1.0 ActionButton.qml\n");
+        qmldir.close();
+
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { width: 300; height: 120; visible: true\n"
+                  "  property bool reduce: false; property int clicks: 0\n"
+                  "  property alias button: b; property int fast: Theme.animFast; property int slow: Theme.animSlow\n"
+                  "  Binding { target: Theme; property: \"reduceMotion\"; value: reduce }\n"
+                  "  ActionButton { id: b; text: \"Go\"; focus: true; onClicked: clicks++ } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness2.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        auto *button = w->property("button").value<QQuickItem *>();
+        QVERIFY(button->hasActiveFocus());
+        QCOMPARE(button->scale(), 1.0);
+
+        QTest::keyPress(window, Qt::Key_Return);
+        QCOMPARE(w->property("clicks").toInt(), 1);          // at once, not after the animation
+        QTRY_VERIFY(button->scale() < 1.0);                   // shrinks while OK is held
+        QTest::keyRelease(window, Qt::Key_Return);
+        QTRY_COMPARE(button->scale(), 1.0);                   // and springs back
+
+        QVERIFY(w->property("fast").toInt() > 0);
+        w->setProperty("reduce", true);
+        QCOMPARE(w->property("fast").toInt(), 0);
+        QCOMPARE(w->property("slow").toInt(), 0);
+        QTest::keyPress(window, Qt::Key_Return);
+        QCOMPARE(w->property("clicks").toInt(), 2);
+        QTest::keyRelease(window, Qt::Key_Return);
+    }
+
     // A link's password is dots until Show, which the arrows of a remote reach.
     void password_in_a_link_shows_from_the_remote()
     {

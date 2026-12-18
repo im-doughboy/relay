@@ -129,3 +129,10 @@ ROADMAP.md), and what has been noticed on the way.
   **Start-up is the peak:** about 585 MB while the other playlists' saved lists load, then it falls.
   Not done: the box asks for a webOS 5 TV, so it stays open; the start-up peak is the first thing
   to cut if a smaller TV runs short.
+- **Motion, first part, on the TV** (17 December, webOS 10): moving along the Movies tabs 40 times
+  with the sliding light drew about 120 frames a round, none over 33 ms, a press showing in about
+  11 ms; with **Reduce motion** on the same run drew 16 frames (nothing animates) and presses
+  showed as fast. The button works from the remote. Not done: screens sliding out to the left going
+  back, skeletons, the error shake, Undo, and the webOS 5 frame rate (the TV here is webOS 10), so
+  the roadmap's press-and-slide box and its webOS 5 box stay open. Loading spinners still turn
+  with Reduce motion on.
