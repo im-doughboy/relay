@@ -141,6 +141,39 @@ private slots:
         QTRY_VERIFY(!rows->isVisible());                         // gone once faded
     }
 
+    // An error line shakes once when an error appears, and stays still with Reduce motion.
+    void error_text_shakes_once()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "ErrorText.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("singleton Theme 1.0 Theme.qml\nErrorText 1.0 ErrorText.qml\n");
+        qmldir.close();
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { width: 400; height: 100; visible: true\n"
+                  "  property alias line: e; property bool reduce: false; property real maxShift: 0\n"
+                  "  Binding { target: Theme; property: \"reduceMotion\"; value: reduce }\n"
+                  "  ErrorText { id: e; width: 300; text: \"\" }\n"
+                  "  Timer { interval: 5; running: true; repeat: true; onTriggered: { if (Math.abs(e.offset) > maxShift) maxShift = Math.abs(e.offset) } } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness4.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *line = w->property("line").value<QQuickItem *>();
+        line->setProperty("text", "That didn't work");
+        QTRY_VERIFY(w->property("maxShift").toDouble() > 4.0);     // it moved sideways
+        QTRY_COMPARE(line->property("offset").toDouble(), 0.0);   // and came back
+        w->setProperty("maxShift", 0.0);
+        w->setProperty("reduce", true);
+        line->setProperty("text", "Another problem");
+        QTest::qWait(300);
+        QCOMPARE(w->property("maxShift").toDouble(), 0.0);        // Reduce motion: still
+    }
+
     // A link's password is dots until Show, which the arrows of a remote reach.
     void password_in_a_link_shows_from_the_remote()
     {
@@ -523,7 +556,7 @@ private slots:
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
         const QString src = QStringLiteral(RELAY_SOURCE_DIR "/qml/");
-        const char *files[] = {"Theme.qml", "Icons.qml", "Icon.qml", "Avatar.qml", "ActionButton.qml", "FieldInput.qml",
+        const char *files[] = {"Theme.qml", "Icons.qml", "Icon.qml", "Avatar.qml", "ActionButton.qml", "ErrorText.qml", "FieldInput.qml",
                                "RenameDialog.qml", "ProfilePicker.qml", "ProfileEditor.qml", "PictureChooser.qml",
                                "ProfileWatching.qml"};
         QByteArray qmldir;

@@ -249,13 +249,12 @@ FocusScope {
                 }
             }
         }
-        Text {
+        ErrorText {
             width: parent.width
             visible: text.length > 0
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
             text: root.note
-            color: Theme.danger
             font.pixelSize: Theme.fontSmall
         }
     }

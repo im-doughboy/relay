@@ -185,12 +185,11 @@ FocusScope {
                 onClicked: root.close()
             }
 
-            Text {
+            ErrorText {
                 width: parent.width
                 visible: root.error.length > 0
                 wrapMode: Text.Wrap
                 text: root.error
-                color: Theme.danger
                 font.pixelSize: Theme.fontSmall
             }
         }

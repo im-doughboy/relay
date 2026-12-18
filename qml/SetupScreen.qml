@@ -890,12 +890,12 @@ FocusScope {
             }
 
             // Status / error line
-            Text {
+            ErrorText {
                 width: card.width
                 wrapMode: Text.Wrap
                 visible: text.length > 0
                 text: Playlists.busy ? Playlists.status : Session.lastError
-                color: Playlists.busy ? Theme.textSecondary : Theme.danger
+                bad: !Playlists.busy
                 font.pixelSize: Theme.fontBody
             }
 
@@ -2483,12 +2483,12 @@ FocusScope {
                         onClicked: { root.confirmRestore = ""; root.backupStatus = ""; restorePass.text = "" }
                     }
                 }
-                Text {
+                ErrorText {
                     width: parent.width
                     wrapMode: Text.Wrap
                     visible: root.backupStatus.length > 0
                     text: root.backupStatus
-                    color: root.backupFailed ? Theme.danger : Theme.textSecondary
+                    bad: root.backupFailed
                     font.pixelSize: Theme.fontSmall
                 }
             }
