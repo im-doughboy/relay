@@ -99,6 +99,7 @@ public:
 
 signals:
     void keyRejected();
+    void keyAccepted();   // after it was refused: an answer came, or the key was taken away
 
 private:
     struct Pending {
@@ -123,6 +124,7 @@ private:
     QString m_key;
     QString m_language;
     bool m_rejected = false;
+    bool m_told = false;      // keyRejected went out and keyAccepted has not followed
     struct Entry { qint64 at = 0; QByteArray packed; };   // when it was had; qCompress'd JSON
     static void trim(QHash<QString, Entry> &cache);       // the oldest go beyond the limits
     QHash<QString, Entry> m_cache;

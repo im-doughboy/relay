@@ -29,6 +29,7 @@ public:
     // "Later" on an update: the watcher's bell keeps it.
     Q_INVOKABLE void putOffUpdate(const QString &version);
     Q_INVOKABLE void remove(const QString &id);
+    void remove(const QString &profileId, const QString &id);   // any profile's
     Q_INVOKABLE void clear();
     Q_INVOKABLE void markSeen();
 

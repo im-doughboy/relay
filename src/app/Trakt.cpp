@@ -305,6 +305,7 @@ void TraktService::tokensFrom(const QJsonObject &o)
     m_expires = lifetime > 0 ? (created > 0 ? created : QDateTime::currentSecsSinceEpoch()) + lifetime : 0;
     saveTokens();
     emit changed();
+    emit signInOk(g_profile);
 }
 
 void TraktService::refreshTokens(std::function<void(bool)> done)

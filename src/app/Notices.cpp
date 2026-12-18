@@ -89,6 +89,16 @@ void Notices::remove(const QString &id)
     if (list.size() != m_list.size()) write(m_profile, list);
 }
 
+void Notices::remove(const QString &profileId, const QString &id)
+{
+    if (profileId == m_profile) { remove(id); return; }
+    QJsonArray list = read(profileId);
+    const qsizetype before = list.size();
+    for (int i = 0; i < list.size(); ++i)
+        if (list.at(i).toObject().value(QLatin1String("id")).toString() == id) list.removeAt(i--);
+    if (list.size() != before) write(profileId, list);
+}
+
 void Notices::clear()
 {
     if (!m_list.isEmpty()) write(m_profile, {});

@@ -35,9 +35,8 @@ FocusScope {
                 if (d.version !== Updates.currentVersion)
                     out.push({ id: n.id, kind: n.kind, data: d, title: qsTr("Relay %1 is ready").arg(d.version),
                                text: qsTr("You chose Later"), action: qsTr("Update") })
-            } else if (n.kind === "trakt")
-                out.push({ id: n.id, kind: n.kind, data: d, title: qsTr("Trakt signed Relay out"),
-                           text: qsTr("Sign in again to keep what you watched in step"), action: qsTr("Sign in") })
+            } else if (n.kind === "signin")
+                out.push({ id: n.id, kind: n.kind, data: d, title: signInTitle(d), text: signInText(d), action: d.service === "trakt" || d.service === "media" || d.service === "playlist" ? qsTr("Sign in") : qsTr("Open Settings") })
             else if (n.kind === "episodes")
                 out.push({ id: n.id, kind: n.kind, data: d, title: d.title,
                            text: d.count === 1 ? qsTr("1 new episode") : qsTr("%1 new episodes").arg(d.count), action: qsTr("Open") })
@@ -59,6 +58,43 @@ FocusScope {
         opened = false
         finished()
     }
+    // Anything that can be signed out of says so here until it works again (SignInNotices).
+    function signInTitle(d) {
+        switch (d.service) {
+        case "trakt": return qsTr("Trakt signed Relay out")
+        case "tmdb": return qsTr("TMDB didn't accept the key")
+        case "opensubtitles": return qsTr("OpenSubtitles didn't accept the key")
+        case "ai": return qsTr("The AI key wasn't accepted")
+        case "updates": return qsTr("GitHub didn't accept the update token")
+        case "media": return d.name.length ? qsTr("%1 didn't accept the sign-in").arg(d.name) : qsTr("A media server didn't accept the sign-in")
+        case "playlist": return d.name.length ? qsTr("%1 turned the login away").arg(d.name) : qsTr("A playlist turned the login away")
+        }
+        return qsTr("A sign-in needs attention")
+    }
+    function signInText(d) {
+        switch (d.service) {
+        case "trakt": return qsTr("Sign in again to keep what you watched in step")
+        case "tmdb": return qsTr("Posters and details need a key that works")
+        case "opensubtitles": return qsTr("Subtitle search needs a key that works")
+        case "ai": return qsTr("Suggestions and translation need a key that works")
+        case "updates": return qsTr("Relay can't look for new versions until it is replaced or removed")
+        case "media": return qsTr("Sign in to it again in Your own media")
+        case "playlist": return qsTr("The name or password is wrong, or the provider blocked the account")
+        }
+        return ""
+    }
+    function signInWords(d) {
+        switch (d.service) {
+        case "trakt": return "trakt"
+        case "tmdb": return "tmdb"
+        case "opensubtitles": return "opensubtitles"
+        case "ai": return "claude chatgpt gemini"
+        case "updates": return "updates"
+        case "media": return "your own media"
+        case "playlist": return "playlists"
+        }
+        return ""
+    }
     function press(i) {
         const r = rows[i]
         if (!r) return
@@ -66,7 +102,7 @@ FocusScope {
         if (r.kind === "soon") Schedule.remove(r.id)
         else if (r.kind === "clear") Notices.clear()
         else if (r.kind === "update") { close(); settingsRequested("updates") }
-        else if (r.kind === "trakt") { close(); settingsRequested("trakt") }
+        else if (r.kind === "signin") { close(); settingsRequested(signInWords(r.data)) }
         else if (r.kind === "episodes") { Notices.remove(r.id); close(); seriesRequested(r.data) }
         else {
             const watch = onNow(r.data)

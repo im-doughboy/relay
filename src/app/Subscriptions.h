@@ -37,6 +37,9 @@ public:
 
 signals:
     void changed();
+    // The provider turned the login away (wrong password, blocked, turned off), and the account being fine again.
+    void accountRefused(const QString &playlistId, const QString &name);
+    void accountFine(const QString &playlistId);
 
 private:
     AppSettings *m_settings;

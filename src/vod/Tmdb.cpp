@@ -244,6 +244,7 @@ void TmdbClient::setKey(const QString &key)
     if (k == m_key) return;
     m_key = k;
     m_rejected = false;
+    if (m_told && k.isEmpty()) { m_told = false; emit keyAccepted(); }   // no key, nothing to refuse
 }
 
 // ---- titles ---------------------------------------------------------------------------------
@@ -371,7 +372,11 @@ void TmdbClient::pump()
             if (http == 401 && !m_rejected && p.key == m_key) {
                 m_rejected = true;
                 qWarning().noquote() << "TMDB: the key was refused";
+                m_told = true;
                 emit keyRejected();
+            } else if (http == 200 && m_told && p.key == m_key) {
+                m_told = false;
+                emit keyAccepted();
             }
             if (p.context) p.done(http, body);
             pump();

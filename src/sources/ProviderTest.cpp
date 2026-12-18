@@ -42,6 +42,7 @@ ProviderTest::Account ProviderTest::account(const QByteArray &answer, const QDat
     const QJsonObject info = doc.object().value(QLatin1String("user_info")).toObject();
     if (info.isEmpty() || text(info, "auth") != QLatin1String("1")) {
         a.problem = tr("Wrong username or password.");
+        a.refused = true;
         return a;
     }
     const qint64 exp = text(info, "exp_date").toLongLong();
@@ -53,8 +54,8 @@ ProviderTest::Account ProviderTest::account(const QByteArray &answer, const QDat
         a.problem = on.isEmpty() ? tr("The account has expired.") : tr("The account expired on %1.").arg(on);
         return a;
     }
-    if (status == QLatin1String("banned")) { a.problem = tr("The provider has blocked this account."); return a; }
-    if (status == QLatin1String("disabled")) { a.problem = tr("The provider has turned this account off."); return a; }
+    if (status == QLatin1String("banned")) { a.problem = tr("The provider has blocked this account."); a.refused = true; return a; }
+    if (status == QLatin1String("disabled")) { a.problem = tr("The provider has turned this account off."); a.refused = true; return a; }
     if (!status.isEmpty() && status != QLatin1String("active")) {
         a.problem = tr("The account isn't active (the server says \"%1\").").arg(text(info, "status"));
         return a;

@@ -77,6 +77,7 @@ extern "C" {
 #include "record/Recorder.h"
 #include "record/ScheduleService.h"
 #include "app/Notices.h"
+#include "app/SignInNotices.h"
 #include "vod/NewEpisodes.h"
 
 #include <QNetworkAccessManager>
@@ -155,6 +156,7 @@ public:
     QByteArray file = QByteArray(300000, 'R');
     QByteArray digest;            // "sha256:..." in the release, if set
     QByteArray requireToken;      // the API answers 404 without it
+    bool rejectToken = false;     // any token is turned away (401)
     QList<QByteArray> requests;   // "path|authorization"
     GithubServer() { listen(QHostAddress::Any); }
     QString base() const { return QStringLiteral("http://127.0.0.1:%1").arg(serverPort()); }
@@ -176,6 +178,7 @@ protected:
                             + "Connection: close\r\n\r\n" + body);
                 sock->disconnectFromHost();
             };
+            if (rejectToken && !auth.isEmpty()) { send("401 Unauthorized", "{}"); return; }
             if (path == "/repos/me/relay/releases/latest") {
                 if (!requireToken.isEmpty() && auth != "Bearer " + requireToken) { send("404 Not Found", "{}"); return; }
                 QJsonObject asset{{"name", "Relay-0.9.0-setup.exe"}, {"size", file.size()},
@@ -3167,6 +3170,48 @@ private slots:
         schedule.setProfile(QStringLiteral("p2"));
         QCOMPARE(schedule.items().size(), 1);
         QCOMPARE(schedule.markFor(0, later.value("start").toDouble()), QStringLiteral("reminder"));
+    }
+
+    // Anything that can be signed out of keeps a notice in the bell until it works again: a profile's
+    // own (Trakt) in its bell, the household's in every profile that can open Settings, never a kid's.
+    void sign_in_notices_stay_until_it_works()
+    {
+        QTemporaryDir dir;
+        Notices notices(dir.path());
+        SignInNotices signIns(&notices, [] { return QStringList{"main", "p2", "p3"}; },
+                              [](const QString &id) { return id == "p3"; });
+        auto ids = [&](const QString &profile) {
+            notices.setProfile(profile);
+            QStringList out;
+            for (const QVariant &v : notices.items()) out << v.toMap().value("id").toString();
+            return out;
+        };
+        signIns.lost(QStringLiteral("tmdb"));
+        signIns.lost(QStringLiteral("tmdb"));                        // said twice: one notice
+        signIns.lost(QStringLiteral("playlist"), QStringLiteral("p9"), QStringLiteral("Evening"));
+        QCOMPARE(ids("main").size(), 2);
+        QCOMPARE(ids("p2").size(), 2);
+        QCOMPARE(ids("p3").size(), 0);                                // a kids profile can't open Settings
+        notices.setProfile("main");
+        QCOMPARE(notices.items().first().toMap().value("kind").toString(), QStringLiteral("signin"));
+        QCOMPARE(notices.items().first().toMap().value("data").toMap().value("name").toString(), QStringLiteral("Evening"));
+        signIns.ok(QStringLiteral("tmdb"));
+        QCOMPARE(ids("main"), QStringList{"signin|playlist|p9"});
+        QCOMPARE(ids("p2"), QStringList{"signin|playlist|p9"});
+        signIns.ok(QStringLiteral("tmdb"));                           // already clear: nothing more to do
+        signIns.lost(QStringLiteral("tmdb"));                         // and lost again, it's back
+        QCOMPARE(ids("p2").size(), 2);
+        // One profile's own sign-in (Trakt): only its bell, and a kids profile gets none.
+        signIns.lostFor(QStringLiteral("p2"), QStringLiteral("trakt"));
+        signIns.lostFor(QStringLiteral("p3"), QStringLiteral("trakt"));
+        QVERIFY(ids("p2").contains("signin|trakt"));
+        QVERIFY(!ids("main").contains("signin|trakt"));
+        QCOMPARE(ids("p3").size(), 0);
+        // Working again takes it away from that profile alone, whichever bell is open.
+        notices.setProfile("main");
+        signIns.okFor(QStringLiteral("p2"), QStringLiteral("trakt"));
+        QVERIFY(!ids("p2").contains("signin|trakt"));
+        QVERIFY(ids("p2").contains("signin|tmdb"));
     }
 
     void notices_are_each_profiles_own()
@@ -6260,6 +6305,32 @@ private slots:
         QCOMPARE(Updater::newestRelease(list, "windows", false).value("version").toString(), QString("0.9.0"));
     }
 
+    // A GitHub token that is turned away is said (the bell keeps it), and clears when it is taken away.
+    void update_token_refused()
+    {
+        QSettings().remove("updates");
+        GithubServer gh;
+        gh.rejectToken = true;
+        qputenv("RELAY_UPDATE_URL", gh.base().toUtf8());
+        qputenv("RELAY_UPDATE_REPO", "me/relay");
+        {
+            Updater up;
+            QSignalSpy refused(&up, &Updater::tokenRefused);
+            QSignalSpy works(&up, &Updater::tokenWorks);
+            up.setToken("old-token");                       // checks at once
+            QTRY_COMPARE(refused.count(), 1);
+            up.setToken(QString());                         // no token: nothing to refuse
+            QCOMPARE(works.count(), 1);
+            // Without a token, the answer isn't about one: nothing is said either way.
+            up.check(true);
+            QTRY_VERIFY(up.state().isEmpty() || up.state() == QStringLiteral("error"));
+            QCOMPARE(refused.count(), 1);
+        }
+        QSettings().remove("updates");
+        qunsetenv("RELAY_UPDATE_URL");
+        qunsetenv("RELAY_UPDATE_REPO");
+    }
+
     void update_channels()
     {
         QSettings().remove("updates");
@@ -6458,6 +6529,17 @@ private slots:
         qunsetenv("RELAY_TRAKT_URL");
     }
 
+    // The provider turning a login away is told apart from an account that has simply ended.
+    void provider_refusal_is_not_an_ended_account()
+    {
+        QVERIFY(ProviderTest::account(R"({"user_info":{"auth":0}})").refused);
+        QVERIFY(ProviderTest::account(R"({"user_info":{"auth":1,"status":"Banned"}})").refused);
+        QVERIFY(ProviderTest::account(R"({"user_info":{"auth":1,"status":"Disabled"}})").refused);
+        const ProviderTest::Account ended = ProviderTest::account(R"({"user_info":{"auth":1,"status":"Expired","exp_date":"1764547200"}})");
+        QVERIFY(!ended.ok && !ended.refused);
+        QVERIFY(!ProviderTest::account(R"({"user_info":{"auth":1,"status":"Active","exp_date":"4102444800"}})").refused);
+    }
+
     // Trakt taking the sign-in back signs Relay out of it and says so (the bell keeps that).
     void trakt_sign_in_lost_is_announced()
     {
@@ -6471,11 +6553,20 @@ private slots:
             TraktService t;
             QSignalSpy lost(&t, &TraktService::signInLost);
             QSignalSpy said(&t, &TraktService::message);
+            QSignalSpy works(&t, &TraktService::signInOk);
             t.signIn(QStringLiteral("client-1"), QString());
             QTRY_COMPARE(lost.count(), 1);
             QCOMPARE(lost.first().first().toString(), QStringLiteral("main"));
             QVERIFY(!t.connected());
             QVERIFY(said.count() >= 1);
+            // Signing in again works, and says so (the bell's notice goes).
+            const int before = works.count();
+            trakt.refuseRefresh = false;
+            trakt.turnAwayOnce = false;
+            t.signIn(QStringLiteral("client-1"), QString());
+            QTRY_VERIFY(t.connected());
+            QVERIFY(works.count() > before);
+            QCOMPARE(works.last().first().toString(), QStringLiteral("main"));
         }
         TraktService::setBuiltInClientId(builtIn);
         QSettings().remove("trakt");
@@ -6542,17 +6633,22 @@ private slots:
         // A key that's turned away isn't kept.
         ai.setProvider("claude");
         QSignalSpy checked(&ai, &AiService::keyChecked);
+        QSignalSpy refused(&ai, &AiService::keyRefused);
+        QSignalSpy works(&ai, &AiService::keyWorks);
         ai.setKey("bad-key");
         QTRY_COMPARE(checked.count(), 1);
         QCOMPARE(checked.takeFirst().first().toBool(), false);
         QVERIFY(!ai.hasKey());
         QVERIFY(ai.statusBad());
+        QCOMPARE(refused.count(), 1);                      // the bell is told
+        QCOMPARE(refused.first().first().toString(), QStringLiteral("claude"));
 
         ai.setKey("good-key-1");
         QTRY_COMPARE(checked.count(), 1);
         QVERIFY(checked.takeFirst().first().toBool());
         QVERIFY(ai.hasKey());
         QVERIFY(ai.connected());
+        QVERIFY(works.count() >= 1);                       // and the notice can go
         QCOMPARE(ai.model(), QStringLiteral("claude-opus-5-5"));
         QVERIFY(server.requests.last().head.contains("x-api-key: good-key-1"));
         QVERIFY(server.requests.last().head.contains("anthropic-version:"));

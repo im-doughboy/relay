@@ -136,6 +136,11 @@ ROADMAP.md), and what has been noticed on the way.
   back, skeletons, the error shake, Undo, and the webOS 5 frame rate (the TV here is webOS 10), so
   the roadmap's press-and-slide box and its webOS 5 box stay open. Loading spinners still turn
   with Reduce motion on.
-- **Trakt sign-in lost, to check on the TV:** with a profile whose Trakt sign-in is no longer
-  accepted (the owner's main profile was one on 17 December), start Relay: the bell shows "Trakt
-  signed Relay out", **Sign in** opens the Trakt settings, and the notice goes once signed in.
+- **Sign-ins that stop working, to check with real services:** the bell keeps a "needs signing in"
+  notice (and its button opens the right setting) for Trakt (a profile whose sign-in Trakt no
+  longer takes), TMDB, OpenSubtitles, an AI key, the GitHub update token, a playlist's login
+  (wrong password, blocked or turned off, found by the subscription check) and a media server's
+  sign-in; it goes when that works again, in every profile that can open Settings (a kids profile
+  gets none). Only the PC tests have turned each one away: none was tried with a real refused key.
+  Not covered: a stream's 401 ("Host requires authentication" is the provider's connection limit,
+  not a sign-out), and Cast.

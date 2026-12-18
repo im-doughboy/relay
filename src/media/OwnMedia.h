@@ -96,6 +96,10 @@ public:
 
 signals:
     void changed();
+    // A server turned the sign-in away (401/403, an SMB share asking for a login) while its library was
+    // loading, and its library loading again.
+    void signInLost(const QString &accountId, const QString &name);
+    void signInOk(const QString &accountId);
 
 private:
     struct Account {

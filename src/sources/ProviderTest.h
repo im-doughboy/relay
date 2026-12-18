@@ -31,6 +31,7 @@ public:
     struct Account {
         bool ok = false;
         QString problem;    // when !ok
+        bool refused = false;   // !ok because the login was turned away (wrong password, blocked, turned off), not ended
         QDate until;        // when the account ends, if the server says
         int screens = 0;    // how many at a time, if the server says
     };

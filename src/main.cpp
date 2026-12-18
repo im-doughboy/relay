@@ -23,6 +23,7 @@
 #include "app/Parental.h"
 #include "app/ProfilePictures.h"
 #include "app/Notices.h"
+#include "app/SignInNotices.h"
 #include "vod/NewEpisodes.h"
 #include "app/Profiles.h"
 #include "app/WatchHistory.h"
@@ -451,13 +452,20 @@ int main(int argc, char *argv[])
     auto *notices = new Notices(dataDir, &app);
     notices->setProfile(profiles->current());
     QObject::connect(profiles, &Profiles::currentChanged, notices, [notices, profiles] { notices->setProfile(profiles->current()); });
-    // Trakt taking the sign-in back stays in the bell until it is signed in again.
-    QObject::connect(trakt, &TraktService::signInLost, notices, [notices](const QString &profile) {
-        notices->add(profile, QStringLiteral("trakt"), QStringLiteral("trakt-signin"), {});
-    });
-    QObject::connect(trakt, &TraktService::changed, notices, [notices, trakt] {
-        if (trakt->connected()) notices->remove(QStringLiteral("trakt-signin"));
-    });
+    // Whatever can be signed out of (Trakt, a key, a playlist's login, a media server) says so in the
+    // bell until it works again.
+    auto *signIns = new SignInNotices(notices, [profiles] { return profiles->ids(); },
+                                      [profiles](const QString &id) { return profiles->isKids(id); }, &app);
+    QObject::connect(trakt, &TraktService::signInLost, signIns, [signIns](const QString &profile) { signIns->lostFor(profile, QStringLiteral("trakt")); });
+    QObject::connect(trakt, &TraktService::signInOk, signIns, [signIns](const QString &profile) { signIns->okFor(profile, QStringLiteral("trakt")); });
+    QObject::connect(vod, &VodService::tmdbKeyRejected, signIns, [signIns] { signIns->lost(QStringLiteral("tmdb")); });
+    QObject::connect(vod, &VodService::tmdbKeyAccepted, signIns, [signIns] { signIns->ok(QStringLiteral("tmdb")); });
+    QObject::connect(vod, &VodService::openSubtitlesRefused, signIns, [signIns] { signIns->lost(QStringLiteral("opensubtitles")); });
+    QObject::connect(vod, &VodService::openSubtitlesWorks, signIns, [signIns] { signIns->ok(QStringLiteral("opensubtitles")); });
+    QObject::connect(ai, &AiService::keyRefused, signIns, [signIns](const QString &provider) { signIns->lost(QStringLiteral("ai"), provider); });
+    QObject::connect(ai, &AiService::keyWorks, signIns, [signIns](const QString &provider) { signIns->ok(QStringLiteral("ai"), provider); });
+    QObject::connect(media, &OwnMedia::signInLost, signIns, [signIns](const QString &id, const QString &name) { signIns->lost(QStringLiteral("media"), id, name); });
+    QObject::connect(media, &OwnMedia::signInOk, signIns, [signIns](const QString &id) { signIns->ok(QStringLiteral("media"), id); });
     // A reminder that came due is kept: seen when it popped up, unseen when
     // someone else was watching.
     auto keepReminder = [notices](const QString &profile, const QVariantMap &item, bool seen) {
@@ -572,10 +580,16 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Media", media);
     auto *updates = new Updater(&app);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Updates", updates);
+    QObject::connect(updates, &Updater::tokenRefused, signIns, [signIns] { signIns->lost(QStringLiteral("updates")); });
+    QObject::connect(updates, &Updater::tokenWorks, signIns, [signIns] { signIns->ok(QStringLiteral("updates")); });
     auto *report = new Report(settings, updates->repository(), &app);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Report", report);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Servers", Servers::instance());
-    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Subscriptions", new Subscriptions(settings, &app));
+    auto *subscriptions = new Subscriptions(settings, &app);
+    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Subscriptions", subscriptions);
+    QObject::connect(subscriptions, &Subscriptions::accountRefused, signIns,
+                     [signIns](const QString &id, const QString &name) { signIns->lost(QStringLiteral("playlist"), id, name); });
+    QObject::connect(subscriptions, &Subscriptions::accountFine, signIns, [signIns](const QString &id) { signIns->ok(QStringLiteral("playlist"), id); });
     // Remotes, game controllers and the phone remote all come in here.
     auto *remote = new RemoteInput(&app);
     app.installEventFilter(remote);

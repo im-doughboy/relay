@@ -102,6 +102,9 @@ signals:
     void modelsChanged();
     void lastSentChanged();
     void keyChecked(bool ok);
+    // A provider refused the key (401/403), and an answer that shows it works again.
+    void keyRefused(const QString &provider);
+    void keyWorks(const QString &provider);
 
 private:
     QString key() const;
@@ -112,6 +115,7 @@ private:
     void listModels(const QString &key, std::function<void(QStringList, QString)> done);
     void setStatus(const QString &text, bool bad);
     static QString errorOf(QNetworkReply *reply, const QByteArray &body);
+    void noteAnswer(QNetworkReply *reply, const QString &provider);
 
     QNetworkAccessManager *m_net;
     QString m_provider;

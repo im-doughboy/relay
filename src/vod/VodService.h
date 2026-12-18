@@ -376,6 +376,10 @@ signals:
     void detailsFailed(const QString &kind, const QString &id, const QString &message);
     void tmdbChecked(bool ok, const QString &message);
     void tmdbKeyRejected();
+    void tmdbKeyAccepted();
+    // OpenSubtitles refused the key (401/403), and an answer that shows it works again.
+    void openSubtitlesRefused();
+    void openSubtitlesWorks();
     // Marked watched / not watched by hand (for Trakt).
     void watchedByHand(const QVariantMap &descriptor, bool watched);
     // Every time where a movie or episode got to is kept (the watch history follows).

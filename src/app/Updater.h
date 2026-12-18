@@ -84,6 +84,9 @@ signals:
     void changed();
     void message(const QString &text, bool problem);
     void downloaded(const QString &path);   // checked, about to be installed
+    // The GitHub token was refused (401), and a check that shows it works again.
+    void tokenRefused();
+    void tokenWorks();
 
 private:
     mutable QSettings m_stored;   // for reading (a new one each time rewrites the file)

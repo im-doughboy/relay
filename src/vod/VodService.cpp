@@ -359,6 +359,7 @@ VodService::VodService(UserLibrary *library, const QString &cacheDir, QObject *p
     m_skipMode = qBound(0, stored.value(QStringLiteral("vod/skipMode"), 0).toInt(), 2);
     m_items->setLibrary(library);
     connect(m_tmdb, &TmdbClient::keyRejected, this, &VodService::tmdbKeyRejected);
+    connect(m_tmdb, &TmdbClient::keyAccepted, this, &VodService::tmdbKeyAccepted);
 #ifdef RELAY_WEBOS
     // On a TV each playlist's catalogue on its own unless turned on in
     // Settings: several together take more memory than a TV gives an app.
@@ -1939,7 +1940,10 @@ void VodService::searchSubtitles(const QVariantMap &descriptor, const QString &l
         QObject::connect(reply, &QNetworkReply::finished, self, [self, reply, key] {
             reply->deleteLater();
             const QByteArray body = reply->readAll();
-            if (reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() != 200) {
+            const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+            if (status == 401 || status == 403) emit self->openSubtitlesRefused();
+            else if (status == 200) emit self->openSubtitlesWorks();
+            if (status != 200) {
                 emit self->subtitleProblem(openSubtitlesError(reply, body));
                 return;
             }
@@ -1976,7 +1980,10 @@ void VodService::fetchSubtitle(int fileId, const QString &label)
         reply->deleteLater();
         const QByteArray body = reply->readAll();
         const QString link = QJsonDocument::fromJson(body).object().value(QLatin1String("link")).toString();
-        if (reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() != 200 || !link.startsWith(QLatin1String("http"))) {
+        const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (status == 401 || status == 403) emit self->openSubtitlesRefused();
+        else if (status == 200) emit self->openSubtitlesWorks();
+        if (status != 200 || !link.startsWith(QLatin1String("http"))) {
             emit self->subtitleProblem(openSubtitlesError(reply, body));
             return;
         }

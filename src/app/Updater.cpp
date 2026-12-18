@@ -126,7 +126,8 @@ void Updater::setToken(const QString &tokenIn)
         else s.setValue(QStringLiteral("updates/token"), t);
     }
     emit changed();
-    if (!t.isEmpty()) check(true);
+    if (t.isEmpty()) emit tokenWorks();   // no token, nothing to refuse
+    else check(true);
 }
 
 void Updater::setState(const QString &state, const QString &status)
@@ -245,6 +246,8 @@ void Updater::check(bool byHand)
         const int http = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         QSettings().setValue(QStringLiteral("updates/lastCheck"), QDateTime::currentSecsSinceEpoch());
         m_needsToken = http == 404 && !hadToken;
+        if (hadToken && http == 401) emit tokenRefused();
+        else if (hadToken && http == 200) emit tokenWorks();
         if (http != 200) {
             // A private repository looks like a missing one without a token.
             const QString problem = http == 404 && !hadToken ? tr("Couldn't see Relay's releases. While the repository is private, Relay needs a GitHub token (below).")

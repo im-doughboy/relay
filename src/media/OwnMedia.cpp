@@ -559,6 +559,7 @@ void OwnMedia::loadEmby(const Account &a)
         if (http != 200) {
             acc->status = errorText(http, data);
             qWarning().noquote() << "Your own media: a" << typeName(acc->type) << "library didn't load:" << http;
+            if (http == 401 || http == 403) emit signInLost(id, acc->name);
             emit changed();
             return;
         }
@@ -602,6 +603,7 @@ void OwnMedia::loadPlex(const Account &a)
         if (http != 200) {
             acc->status = errorText(http, data);
             qWarning().noquote() << "Your own media: a Plex library didn't load:" << http;
+            if (http == 401 || http == 403) emit signInLost(id, acc->name);
             emit changed();
             return;
         }
@@ -708,6 +710,7 @@ void OwnMedia::publish(const Account &a, const QVector<QJsonObject> &items)
         acc->movies = movies;
         acc->episodes = episodes;
         acc->status.clear();
+        emit signInOk(a.id);
     }
     qInfo().noquote() << QStringLiteral("Your own media: %1 movies and %2 episodes from a %3 server")
                              .arg(movies).arg(episodes).arg(typeName(a.type));
@@ -942,6 +945,7 @@ void OwnMedia::loadWebDav(const Account &a)
                     walk->queue.clear();
                     acc->status = errorText(http, data);
                     qWarning().noquote() << "Your own media: a WebDAV folder didn't load:" << http;
+                    if (http == 401 || http == 403) emit self->signInLost(acc->id, acc->name);
                     emit self->changed();
                 }
                 if (!walk->queue.isEmpty() && walk->asked < kMaxFolders) { (*step)(); return; }
@@ -1013,6 +1017,7 @@ void OwnMedia::loadSmb(const Account &a)
             acc->status = l.needsLogin ? tr("The share didn't accept the sign-in.")
                                        : tr("The share didn't open. Check that the computer or NAS is on.");
             qWarning().noquote() << "Your own media: an SMB share didn't load:" << l.error;
+            if (l.needsLogin) emit signInLost(id, acc->name);
             emit changed();
             return;
         }

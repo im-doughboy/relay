@@ -114,6 +114,8 @@ void Subscriptions::check()
             // Ended: it says so, or its date has gone (not a wrong password or a blocked account).
             k.ended = !a.ok && a.until.isValid() ? a.until <= QDate::currentDate()
                                                  : !a.ok && a.problem == ProviderTest::tr("The account has expired.");
+            if (a.refused) emit accountRefused(id, m_settings->playlistName(id));
+            else if (a.ok) emit accountFine(id);
             const Known before = m_known.value(id);
             m_known.insert(id, k);
             int days = 0;

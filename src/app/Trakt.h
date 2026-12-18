@@ -103,6 +103,8 @@ signals:
     // Trakt took the sign-in back (the profile it was) and Relay is signed out of it: the bell keeps
     // a notice until it is signed in again (the message above is only a moment on screen).
     void signInLost(const QString &profile);
+    // A sign-in that works (signed in, or refreshed): any "signed out" notice for the profile can go.
+    void signInOk(const QString &profile);
     // What's watched on Trakt (see parseWatched()).
     void watchedFetched(const QVariantMap &watched);
     // Where you paused, from any app that tells Trakt (see parsePlayback()).

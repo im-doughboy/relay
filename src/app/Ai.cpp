@@ -239,6 +239,13 @@ QNetworkRequest AiService::request(const QString &path, const QString &k) const
     return req;
 }
 
+void AiService::noteAnswer(QNetworkReply *reply, const QString &provider)
+{
+    const int code = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    if (code == 401 || code == 403) emit keyRefused(provider);
+    else if (reply->error() == QNetworkReply::NoError) emit keyWorks(provider);
+}
+
 QString AiService::errorOf(QNetworkReply *reply, const QByteArray &body)
 {
     const int code = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
@@ -269,6 +276,7 @@ void AiService::listModels(const QString &k, std::function<void(QStringList, QSt
         --self->m_busy;
         emit self->busyChanged();
         const QByteArray body = reply->readAll();
+        self->noteAnswer(reply, provider);
         if (reply->error() != QNetworkReply::NoError) { done({}, errorOf(reply, body)); return; }
         const QJsonObject o = QJsonDocument::fromJson(body).object();
         QStringList list;
@@ -481,6 +489,7 @@ void AiService::ask(const QString &instructions, const QJsonObject &inputIn, con
         --self->m_busy;
         emit self->busyChanged();
         const QByteArray raw = reply->readAll();
+        self->noteAnswer(reply, provider);
         if (reply->error() != QNetworkReply::NoError) {
             const QString error = errorOf(reply, raw);
             qWarning().noquote() << "AI:" << name(provider) << "didn't answer:" << error.left(200);
