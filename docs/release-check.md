@@ -120,3 +120,12 @@ ROADMAP.md), and what has been noticed on the way.
   offer it, one on **Beta** must (Settings → Updates → Check now), install it, and then be
   offered `-beta.2` and later the stable `v<version>`. The TV can't update from inside Relay yet
   (its package isn't on the release; that is the LG TVs item), so the TV half of the box waits.
+- **Memory on the TV, half an hour of browsing** (17 December, a webOS 10 TV with about 1.7 GB):
+  a test playlist of 10,000 channels, 20,000 movies and 3,000 episodes added to the owner's own
+  libraries (about 88,000 movies and 35,000 series from other playlists). Movies & series, the
+  guide and the channel list were scrolled for 30 minutes (four rounds). Relay's memory settled at
+  about 225 MB after start-up and rose to about 240 MB by the end (roughly 0.5 MB a minute, slowing),
+  its swap steady at about 80 MB, no crash; a key press showed in about 10 ms (slowest 115 ms).
+  **Start-up is the peak:** about 585 MB while the other playlists' saved lists load, then it falls.
+  Not done: the box asks for a webOS 5 TV, so it stays open; the start-up peak is the first thing
+  to cut if a smaller TV runs short.
