@@ -5,6 +5,9 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 1.0.0
 
+- **Trakt signing you out is no longer easy to miss.** When Trakt takes a profile's sign-in back,
+  Relay used to say so for a moment while it was starting up. Now the bell keeps "Trakt signed
+  Relay out" with a **Sign in** button that opens the Trakt settings, until you sign in again.
 - **A little motion, and a switch to turn it off.** Buttons shrink a little when pressed (with OK
   on the TV's remote too) and spring back, the light under the Movies & series tabs slides from tab
   to tab, and the guide, Movies & series and Recordings slide in from the right. **Reduce motion**

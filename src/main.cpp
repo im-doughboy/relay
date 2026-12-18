@@ -451,6 +451,13 @@ int main(int argc, char *argv[])
     auto *notices = new Notices(dataDir, &app);
     notices->setProfile(profiles->current());
     QObject::connect(profiles, &Profiles::currentChanged, notices, [notices, profiles] { notices->setProfile(profiles->current()); });
+    // Trakt taking the sign-in back stays in the bell until it is signed in again.
+    QObject::connect(trakt, &TraktService::signInLost, notices, [notices](const QString &profile) {
+        notices->add(profile, QStringLiteral("trakt"), QStringLiteral("trakt-signin"), {});
+    });
+    QObject::connect(trakt, &TraktService::changed, notices, [notices, trakt] {
+        if (trakt->connected()) notices->remove(QStringLiteral("trakt-signin"));
+    });
     // A reminder that came due is kept: seen when it popped up, unseen when
     // someone else was watching.
     auto keepReminder = [notices](const QString &profile, const QVariantMap &item, bool seen) {

@@ -424,6 +424,7 @@ class TraktServer : public QTcpServer
 public:
     QList<QPair<QByteArray, QJsonObject>> requests;
     bool turnAwayOnce = true;
+    bool refuseRefresh = false;   // /oauth/token says the refresh token is no good
     TraktServer() { listen(QHostAddress::LocalHost); }
     QString base() const { return QStringLiteral("http://127.0.0.1:%1").arg(serverPort()); }
     QJsonObject last(const QByteArray &path) const
@@ -465,7 +466,10 @@ protected:
                 reply = js("{'device_code':'dev1','user_code':'ABCD1234','verification_url':'https://trakt.tv/activate',"
                            "'expires_in':600,'interval':1}");
             else if (path == "/oauth/device/token") reply = tokens("a1", "r1");
-            else if (path == "/oauth/token") reply = tokens("a2", "r2");
+            else if (path == "/oauth/token") {
+                if (refuseRefresh) { status = "400 Bad Request"; reply = js("{'error':'invalid_grant','error_description':'invalid refresh token'}"); }
+                else reply = tokens("a2", "r2");
+            }
             else if (path == "/oauth/revoke") reply = "";
             else if (path.startsWith("/search/movie?")) reply = js("[{'movie':{'title':'Harbor Lights','ids':{'trakt':7}}}]");
             else if (path.startsWith("/search/show?")) reply = js("[{'show':{'title':'Harbor Lights','ids':{'trakt':9}}}]");
@@ -6448,6 +6452,30 @@ private slots:
             QCOMPARE(trakt.last("/oauth/device/token").value("client_id").toString(), QStringLiteral("client-3"));
             QVERIFY(!trakt.last("/oauth/device/token").contains("client_secret"));
             t.signOut();
+        }
+        TraktService::setBuiltInClientId(builtIn);
+        QSettings().remove("trakt");
+        qunsetenv("RELAY_TRAKT_URL");
+    }
+
+    // Trakt taking the sign-in back signs Relay out of it and says so (the bell keeps that).
+    void trakt_sign_in_lost_is_announced()
+    {
+        TraktServer trakt;
+        trakt.refuseRefresh = true;       // the first call is turned away, and the refresh isn't taken
+        qputenv("RELAY_TRAKT_URL", trakt.base().toUtf8());
+        QSettings().remove("trakt");
+        const QString builtIn = TraktService::builtInClientId();
+        TraktService::setBuiltInClientId(QString());
+        {
+            TraktService t;
+            QSignalSpy lost(&t, &TraktService::signInLost);
+            QSignalSpy said(&t, &TraktService::message);
+            t.signIn(QStringLiteral("client-1"), QString());
+            QTRY_COMPARE(lost.count(), 1);
+            QCOMPARE(lost.first().first().toString(), QStringLiteral("main"));
+            QVERIFY(!t.connected());
+            QVERIFY(said.count() >= 1);
         }
         TraktService::setBuiltInClientId(builtIn);
         QSettings().remove("trakt");

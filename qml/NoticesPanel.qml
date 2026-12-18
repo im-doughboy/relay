@@ -35,7 +35,10 @@ FocusScope {
                 if (d.version !== Updates.currentVersion)
                     out.push({ id: n.id, kind: n.kind, data: d, title: qsTr("Relay %1 is ready").arg(d.version),
                                text: qsTr("You chose Later"), action: qsTr("Update") })
-            } else if (n.kind === "episodes")
+            } else if (n.kind === "trakt")
+                out.push({ id: n.id, kind: n.kind, data: d, title: qsTr("Trakt signed Relay out"),
+                           text: qsTr("Sign in again to keep what you watched in step"), action: qsTr("Sign in") })
+            else if (n.kind === "episodes")
                 out.push({ id: n.id, kind: n.kind, data: d, title: d.title,
                            text: d.count === 1 ? qsTr("1 new episode") : qsTr("%1 new episodes").arg(d.count), action: qsTr("Open") })
         }
@@ -63,6 +66,7 @@ FocusScope {
         if (r.kind === "soon") Schedule.remove(r.id)
         else if (r.kind === "clear") Notices.clear()
         else if (r.kind === "update") { close(); settingsRequested("updates") }
+        else if (r.kind === "trakt") { close(); settingsRequested("trakt") }
         else if (r.kind === "episodes") { Notices.remove(r.id); close(); seriesRequested(r.data) }
         else {
             const watch = onNow(r.data)

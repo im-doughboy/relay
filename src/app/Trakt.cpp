@@ -329,8 +329,10 @@ void TraktService::refreshTokens(std::function<void(bool)> done)
             // not found"): either way, signing in again is the answer.
             const QString why = QJsonDocument::fromJson(body).object().value(QLatin1String("error_description")).toString();
             qWarning().noquote() << "Trakt: the sign-in is no longer valid" << (why.isEmpty() ? QString() : QStringLiteral("(%1)").arg(why));
+            const QString profile = g_profile;
             clearTokens();
             emit message(tr("Trakt signed Relay out · sign in again in Settings"));
+            emit signInLost(profile);
         }
         done(false);
     });
