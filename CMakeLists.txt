@@ -233,6 +233,8 @@ set(RELAY_QML_FILES
     qml/RelayMenuItem.qml
     qml/VodHome.qml
     qml/OpenSlide.qml
+    qml/Skeleton.qml
+    qml/SkeletonRows.qml
     qml/PillButton.qml
     qml/TitleArt.qml
     qml/TitleClip.qml

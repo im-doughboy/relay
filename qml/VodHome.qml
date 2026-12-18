@@ -499,10 +499,17 @@ FocusScope {
             onTriggered: root.upFromTop()
         }
 
+        // While the rows load: their shape in grey, fading out as they arrive.
+        SkeletonRows {
+            anchors.fill: parent
+            shown: root.shelves.length === 0 && Vod.loading
+            cardW: root.cardW
+            cardH: root.cardH
+        }
         // Nothing to show (still loading, or an empty catalogue).
         Text {
             anchors.centerIn: parent
-            visible: root.shelves.length === 0
+            visible: root.shelves.length === 0 && !Vod.loading
             width: parent.width - 80
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap

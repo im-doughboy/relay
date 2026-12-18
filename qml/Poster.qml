@@ -60,6 +60,9 @@ Item {
             sourceSize.width: 300
             sourceSize.height: 450
             smooth: true
+            // The picture fades in over the title it stands in for.
+            opacity: status === Image.Ready ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Theme.animNormal } }
         }
 
         Rectangle {   // progress

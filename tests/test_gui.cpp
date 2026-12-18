@@ -114,6 +114,33 @@ private slots:
         QTest::keyRelease(window, Qt::Key_Return);
     }
 
+    // Movies & series shows grey stand-ins while loading, which fade away (and stop moving) after.
+    void skeleton_rows_fade_away()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "Skeleton.qml", "SkeletonRows.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("singleton Theme 1.0 Theme.qml\nSkeleton 1.0 Skeleton.qml\nSkeletonRows 1.0 SkeletonRows.qml\n");
+        qmldir.close();
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { width: 800; height: 600; visible: true\n"
+                  "  property alias rows: r\n"
+                  "  SkeletonRows { id: r; anchors.fill: parent; shown: true } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness3.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *rows = w->property("rows").value<QQuickItem *>();
+        QTRY_VERIFY(rows->isVisible());
+        QTRY_COMPARE(rows->opacity(), 1.0);
+        rows->setProperty("shown", false);                       // the real rows came
+        QTRY_VERIFY(!rows->isVisible());                         // gone once faded
+    }
+
     // A link's password is dots until Show, which the arrows of a remote reach.
     void password_in_a_link_shows_from_the_remote()
     {
