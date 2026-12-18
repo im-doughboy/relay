@@ -3326,8 +3326,56 @@ private slots:
         }
         QVERIFY(QFileInfo::exists(doneFile));
         again.remove(doneId, true);
-        QVERIFY(!QFileInfo::exists(doneFile));
         QCOMPARE(again.items().size(), 2);
+        // The file waits a while, so a delete can be undone with the recording in one piece.
+        QVERIFY(QFileInfo::exists(doneFile));
+        QVERIFY(again.canUndo());
+        QVERIFY(again.undo());
+        QCOMPARE(again.items().size(), 3);
+        QVERIFY(QFileInfo::exists(doneFile));
+        QVERIFY(!again.undo());                 // nothing more to bring back
+        again.remove(doneId, true);
+        // A new delete settles the one before it: its file goes for good.
+        const QString other = again.items().first().toMap().value("id").toString();
+        again.remove(other, false);
+        QVERIFY(!QFileInfo::exists(doneFile));
+        QVERIFY(again.undo());                  // only the newest can be undone
+        QCOMPARE(again.items().size(), 2);
+    }
+
+    // Undo brings back a reminder, a recording or a whole series rule where it was, and what is
+    // cancelled for good (the file, an airing that stays cancelled) happens only once it is too late.
+    void schedule_delete_can_be_undone()
+    {
+        QTemporaryDir dir;
+        ChannelModel model;
+        model.setPlaylist(M3uParser::parse("#EXTM3U\n#EXTINF:-1 group-title=\"A\",One\nhttp://127.0.0.1:1/a.ts\n"));
+        const double now = double(QDateTime::currentMSecsSinceEpoch());
+        ScheduleService schedule(&model, nullptr, dir.path(), dir.filePath("R"), QStringLiteral("p1"));
+        QSignalSpy due(&schedule, &ScheduleService::reminderDue);
+        const QString first = schedule.addRecording(0, {{"title", "First"}, {"start", now + 7200000}, {"stop", now + 10800000}});
+        const QString second = schedule.addRecording(0, {{"title", "Second"}, {"start", now + 14400000}, {"stop", now + 18000000}});
+        QVERIFY(!first.isEmpty() && !second.isEmpty());
+        QStringList order;
+        for (const QVariant &v : schedule.items()) order << v.toMap().value("id").toString();
+        QCOMPARE(order.size(), 2);
+
+        // Gone while it waits (the guide shows no mark), and back in its place.
+        schedule.remove(order.first(), false);
+        QCOMPARE(schedule.items().size(), 1);
+        QVERIFY(schedule.undo());
+        QStringList again;
+        for (const QVariant &v : schedule.items()) again << v.toMap().value("id").toString();
+        QCOMPARE(again, order);
+
+        // Nothing waits forever: after the time is up it can't be undone.
+        schedule.remove(order.last(), false);
+        QVERIFY(schedule.canUndo());
+        schedule.shutdown();
+        QVERIFY(!schedule.canUndo());
+        QVERIFY(!schedule.undo());
+        QCOMPARE(schedule.items().size(), 1);
+        QCOMPARE(due.count(), 0);
     }
 
     void recordings_folder_stays_with_its_device()
@@ -4474,9 +4522,25 @@ private slots:
             QCOMPARE(model.globalIndexAt(0), 0);
             model.setInList(0, sportsId, false);
             QCOMPARE(model.count(), 1);
+            // A channel taken off a list goes back to its place in it.
+            QVERIFY(model.undoList());
+            QCOMPARE(model.count(), 2);
+            QCOMPARE(model.globalIndexAt(0), 0);
+            QVERIFY(!model.undoList());                            // one step back only
+            model.setInList(0, sportsId, false);
+            QCOMPARE(model.count(), 1);
             model.deleteList(g);
             QCOMPARE(model.groupIndex(sportsId), -1);
             QCOMPARE(model.currentGroup(), int(ChannelModel::AllGroup));
+            // A deleted list comes back with its name, its channels and its position among the lists.
+            QVERIFY(model.undoList());
+            QCOMPARE(model.groupIndex(sportsId), g);
+            QCOMPARE(model.groupLabel(g), QStringLiteral("Football"));
+            model.setCurrentGroup(g);
+            QCOMPARE(model.count(), 1);
+            model.setInList(0, sportsId, true);
+            model.deleteList(g);
+            QCOMPARE(model.groupIndex(sportsId), -1);
             model.deleteList(ChannelModel::AllGroup + 2);          // a playlist group: nothing happens
             QVERIFY(model.groups().size() > 4);
         }
@@ -7797,6 +7861,12 @@ private slots:
             // Cancelling one airing sticks; the rule doesn't put it back.
             firstId = schedule.idFor(0, double(base) * 1000);
             schedule.remove(firstId, false);
+            // ...unless it is undone straight away: then it is as if it was never cancelled.
+            QVERIFY(schedule.undo());
+            schedule.applySeries();
+            QCOMPARE(schedule.markFor(0, double(base) * 1000), QStringLiteral("recording"));
+            QCOMPARE(schedule.items().size(), 3);
+            schedule.remove(firstId, false);
             schedule.applySeries();
             QCOMPARE(schedule.items().size(), 3);                               // the repeat takes the cancelled episode's place
             QCOMPARE(schedule.markFor(0, double(base) * 1000), QString());
@@ -7814,7 +7884,15 @@ private slots:
             // A one-off recording isn't touched when the rule goes.
             QVERIFY(!schedule.addRecording(0, {{"title", QStringLiteral("Other Show")}, {"start", double(base + 3600) * 1000},
                                                {"stop", double(base + 7200) * 1000}}).isEmpty());
-            schedule.removeSeries(schedule.series().at(0).toMap().value("id").toString());
+            const QString rule = schedule.series().at(0).toMap().value("id").toString();
+            schedule.removeSeries(rule);
+            QCOMPARE(schedule.series().size(), 0);
+            QCOMPARE(schedule.items().size(), 1);
+            // Undo brings back the rule and the airings it had set up.
+            QVERIFY(schedule.undo());
+            QCOMPARE(schedule.series().size(), 1);
+            QCOMPARE(schedule.items().size(), 4);
+            schedule.removeSeries(rule);
             QCOMPARE(schedule.series().size(), 0);
             QCOMPARE(schedule.items().size(), 1);
             QCOMPARE(schedule.items().at(0).toMap().value("title").toString(), QStringLiteral("Other Show"));

@@ -13,6 +13,7 @@
 #include <QVariantMap>
 
 #include <algorithm>
+#include <utility>
 #include <climits>
 
 ChannelModel::ChannelModel(QObject *parent)
@@ -705,8 +706,27 @@ int ChannelModel::createList(const QString &name)
 void ChannelModel::deleteList(int group)
 {
     if (!m_library || !isListGroup(group)) return;
+    m_undoList = ListUndo();
+    if (const UserLibrary::List *l = m_library->list(m_groupNames[group])) {
+        m_undoList.whole = true;
+        m_undoList.listId = l->id;
+        m_undoList.listName = l->name;
+        m_undoList.listKeys = l->keys;
+        m_undoList.listAt = m_library->listIndex(l->id);
+    }
     m_library->removeList(m_groupNames[group]);
     rebuild();
+}
+
+bool ChannelModel::undoList()
+{
+    if (!m_library) return false;
+    const ListUndo u = std::exchange(m_undoList, ListUndo());
+    if (u.whole) m_library->restoreList(UserLibrary::List{u.listId, u.listName, u.listKeys}, u.listAt);
+    else if (!u.listId.isEmpty()) m_library->insertInList(u.listId, u.key, u.keyAt);
+    else return false;
+    rebuild();
+    return true;
 }
 
 QVariantList ChannelModel::listsFor(int globalIndex) const
@@ -722,6 +742,11 @@ QVariantList ChannelModel::listsFor(int globalIndex) const
 void ChannelModel::setInList(int globalIndex, const QString &listId, bool in)
 {
     if (!m_library || globalIndex < 0 || globalIndex >= m_keys.size()) return;
+    if (!in) {
+        const int at = m_library->keyIndexInList(listId, m_keys[globalIndex]);
+        m_undoList = ListUndo();
+        if (at >= 0) { m_undoList.listId = listId; m_undoList.key = m_keys[globalIndex]; m_undoList.keyAt = at; }
+    }
     m_library->setInList(listId, m_keys[globalIndex], in);
     rebuild();
 }

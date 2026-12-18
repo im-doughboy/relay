@@ -5,6 +5,10 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 1.0.0
 
+- **Undo for what you delete.** Remove a reminder, cancel or delete a recording, stop recording
+  every episode of a show, delete a favorites list, or take a channel off one, and a bar offers
+  **Undo** for a few seconds: press **Ctrl+Z**, **Green** on the TV remote, or click it. It all comes back
+  where it was, a deleted recording with its video. The video is only erased once the time is up.
 - **Anything that stops working because of a sign-in or key now says so in the bell, and keeps
   saying so until it works.** That covers Trakt signing you out, a refused TMDB, OpenSubtitles, AI
   or GitHub update key, a playlist whose login the provider turned away (wrong password, blocked,

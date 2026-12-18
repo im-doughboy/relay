@@ -14,6 +14,7 @@ FocusScope {
     property bool syncingGroups: false
     signal closed()
     signal message(string text)
+    signal undoable(string text, var undo)     // like message, with a way back
     signal searchRequested()
     signal multiViewRequested(int globalIndex)
     signal pinRequested(string reason, var onOk)
@@ -103,6 +104,21 @@ FocusScope {
         if (idx < 0) return
         listPicker.open(idx, Channels.info(idx).name)
     }
+    // A list or a channel taken off one can be brought back (Ctrl+Z, Green on the TV remote, or the toast's button).
+    property var undoFn: null
+    function offerUndo(text) {
+        const fn = () => {
+            if (root.undoFn !== fn) return
+            root.undoFn = null
+            if (Channels.undoList()) message(qsTr("Brought back"))
+        }
+        undoFn = fn
+        undoable(text, fn)
+    }
+    function undoLast() { if (!undoFn) return false; undoFn(); return true }
+    Keys.onPressed: (e) => {
+        if (e.key === Qt.Key_Green || (e.key === Qt.Key_Z && (e.modifiers & Qt.ControlModifier))) { if (undoLast()) e.accepted = true }
+    }
     function removeFromListRow(row) {
         if (!Channels.isListGroup(Channels.currentGroup)) return
         const idx = Channels.globalIndexAt(row)
@@ -110,7 +126,7 @@ FocusScope {
         const label = Channels.groupLabel(Channels.currentGroup)
         Channels.setInList(idx, Channels.groupName(Channels.currentGroup), false)
         channelList.currentIndex = Math.max(0, Math.min(row, channelList.count - 1))
-        message(qsTr("Removed from %1").arg(label))
+        offerUndo(qsTr("Removed from %1").arg(label))
     }
     function newList() {
         renameTarget = { kind: "newlist" }
@@ -132,7 +148,7 @@ FocusScope {
         }
         deleteArmed = -1
         Channels.deleteList(index)
-        message(qsTr("List \"%1\" deleted").arg(label))
+        offerUndo(qsTr("List \"%1\" deleted").arg(label))
     }
     function hideGroupAt(index) {
         if (index <= Channels.allGroup || Profiles.kids) return   // Favorites and All channels can't be hidden

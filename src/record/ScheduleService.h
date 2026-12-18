@@ -64,7 +64,13 @@ public:
     Q_INVOKABLE void stopRecording(const QString &id);
     // Cancels a reminder or scheduled recording; for a finished recording
     // also deletes its file when deleteFile is true.
+    // The last delete is kept for a short while (kUndoWindowMs) so undo() can bring it back with its
+    // recording file: the file goes only when that time is up, the next delete comes, or Relay closes.
     Q_INVOKABLE void remove(const QString &id, bool deleteFile = true);
+    // Brings back the last reminder, recording or series rule that was removed; false if none is waiting.
+    Q_INVOKABLE bool undo();
+    Q_INVOKABLE bool canUndo() const { return m_trash.valid(); }
+    static constexpr int kUndoWindowMs = 10000;
     Q_INVOKABLE QVariantMap item(const QString &id) const;
 
     // Record every episode of this show on this channel: each new airing in
@@ -106,6 +112,18 @@ private:
         QVector<qint64> skipped;        // airings the user cancelled (start)
     };
     Series *findSeries(const QString &id);
+    // What the last delete took out, and where, so undo() can put it back in the same place.
+    struct Trash {
+        QVector<QPair<int, Item>> items;
+        bool hasSeries = false;
+        int seriesAt = 0;
+        Series series;
+        QStringList files;            // recordings to delete for good once it can't be undone
+        QString skippedSeries;        // an airing of a rule that stays cancelled unless undone
+        qint64 skipped = 0;
+        bool valid() const { return !items.isEmpty() || hasSeries; }
+    };
+    void settle();                    // the last delete can no longer be undone: its files go
     QVariantMap toMap(const Item &it) const;
     Item *find(const QString &id);
     bool anothers(const Item &it) const { return it.type == QLatin1String("reminder") && it.profile != m_profile; }
@@ -128,6 +146,8 @@ private:
     qint64 m_lastApply = 0;
     QHash<QString, Recorder *> m_recorders;   // id -> running recorder
     QTimer m_timer;
+    QTimer m_trashTimer;
+    Trash m_trash;
     int m_revision = 0;
     QString m_playlist;
     QString m_profile = QStringLiteral("main");

@@ -1488,6 +1488,7 @@ Window {
         z: 10
         onClosed: win.returnFocus()
         onMessage: (text) => toast.show(text)
+        onUndoable: (text, undo) => toast.show(text, false, undo)
         onSearchRequested: win.openSearch()
         onProfileRequested: profilePicker.open(true)
         onNoticesRequested: noticesPanel.open()
@@ -1506,6 +1507,7 @@ Window {
         onOpenedChanged: if (opened) { infoBar.hide(); shortcuts.opened = false }
         onClosed: win.returnFocus()
         onMessage: (text) => toast.show(text)
+        onUndoable: (text, undo) => toast.show(text, false, undo)
         onSearchRequested: win.openSearch()
         onPinRequested: (reason, ok) => win.requestPin(reason, ok)
         onMultiViewRequested: (globalIndex) => { channelPanel.close(); win.openMultiViewWith(globalIndex) }
@@ -1826,6 +1828,7 @@ Window {
         z: 15
         onClosed: if (!vodBrowser.opened) win.returnFocus()
         onMessage: (text) => toast.show(text)
+        onUndoable: (text, undo) => toast.show(text, false, undo)
         onPlayRequested: (d) => { recordings.close(); Player.playVod(d) }
         onTabRequested: (tab) => { recordings.close(); win.openVod(Vod.section); vodBrowser.openTab(tab) }
         onPinRequested: (reason, ok) => win.requestPin(reason, ok)

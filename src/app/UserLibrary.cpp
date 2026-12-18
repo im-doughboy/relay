@@ -313,6 +313,34 @@ void UserLibrary::removeList(const QString &id)
         if (m_lists[i].id == id) { m_lists.removeAt(i); scheduleSave(); return; }
 }
 
+int UserLibrary::listIndex(const QString &id) const
+{
+    for (int i = 0; i < m_lists.size(); ++i)
+        if (m_lists[i].id == id) return i;
+    return -1;
+}
+
+void UserLibrary::restoreList(const List &list, int index)
+{
+    if (list.id.isEmpty() || listRef(list.id)) return;
+    m_lists.insert(qBound(0, index, int(m_lists.size())), list);
+    scheduleSave();
+}
+
+int UserLibrary::keyIndexInList(const QString &id, const QString &key) const
+{
+    const List *l = list(id);
+    return l ? l->keys.indexOf(key) : -1;
+}
+
+void UserLibrary::insertInList(const QString &id, const QString &key, int index)
+{
+    List *l = listRef(id);
+    if (!l || key.isEmpty() || l->keys.contains(key)) return;
+    l->keys.insert(qBound(0, index, int(l->keys.size())), key);
+    scheduleSave();
+}
+
 void UserLibrary::moveList(const QString &id, int delta)
 {
     for (int i = 0; i < m_lists.size(); ++i) {

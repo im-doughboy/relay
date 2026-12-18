@@ -20,6 +20,7 @@
 #include <QtDebug>
 
 #include <algorithm>
+#include <utility>
 
 namespace {
 constexpr qint64 kReminderLead = 60;     // seconds before the show
@@ -42,6 +43,9 @@ ScheduleService::ScheduleService(ChannelModel *channels, EpgService *epg, const 
     m_timer.setInterval(5000);
     connect(&m_timer, &QTimer::timeout, this, &ScheduleService::tick);
     m_timer.start();
+    m_trashTimer.setSingleShot(true);
+    m_trashTimer.setInterval(kUndoWindowMs);
+    connect(&m_trashTimer, &QTimer::timeout, this, &ScheduleService::settle);
 }
 
 ScheduleService::~ScheduleService()
@@ -368,9 +372,17 @@ void ScheduleService::removeSeries(const QString &id)
 {
     for (int i = 0; i < m_series.size(); ++i) {
         if (m_series[i].id != id) continue;
+        settle();
+        m_trash.hasSeries = true;
+        m_trash.seriesAt = i;
+        m_trash.series = m_series[i];
         m_series.removeAt(i);
         for (int k = m_items.size() - 1; k >= 0; --k)
-            if (m_items[k].seriesId == id && m_items[k].status == QLatin1String("scheduled")) m_items.removeAt(k);
+            if (m_items[k].seriesId == id && m_items[k].status == QLatin1String("scheduled")) {
+                m_trash.items.prepend({k, m_items[k]});
+                m_items.removeAt(k);
+            }
+        m_trashTimer.start();
         touch();
         return;
     }
@@ -602,19 +614,48 @@ void ScheduleService::remove(const QString &id, bool deleteFile)
     if (Recorder *r = m_recorders.value(id)) r->stop();
     for (int i = 0; i < m_items.size(); ++i) {
         if (m_items[i].id != id) continue;
-        if (deleteFile && !m_items[i].file.isEmpty()) QFile::remove(m_items[i].file);
-        // A cancelled airing of a series stays cancelled.
+        settle();
+        // A cancelled airing of a series stays cancelled (unless it is undone).
         if (m_items[i].status == QLatin1String("scheduled"))
-            if (Series *sr = findSeries(m_items[i].seriesId)) sr->skipped.append(m_items[i].start);
+            if (Series *sr = findSeries(m_items[i].seriesId)) {
+                sr->skipped.append(m_items[i].start);
+                m_trash.skippedSeries = sr->id;
+                m_trash.skipped = m_items[i].start;
+            }
+        if (deleteFile && !m_items[i].file.isEmpty()) m_trash.files << m_items[i].file;
+        m_trash.items.append({i, m_items[i]});
         m_items.removeAt(i);
+        m_trashTimer.start();
         touch();
         return;
     }
 }
 
+void ScheduleService::settle()
+{
+    m_trashTimer.stop();
+    for (const QString &f : std::as_const(m_trash.files)) QFile::remove(f);
+    m_trash = Trash();
+}
+
+bool ScheduleService::undo()
+{
+    if (!m_trash.valid()) return false;
+    m_trashTimer.stop();
+    const Trash t = std::exchange(m_trash, Trash());
+    if (t.hasSeries) m_series.insert(qBound(0, t.seriesAt, int(m_series.size())), t.series);
+    if (t.skipped) {
+        if (Series *sr = findSeries(t.skippedSeries)) sr->skipped.removeOne(t.skipped);
+    }
+    for (const auto &p : t.items) m_items.insert(qBound(0, p.first, int(m_items.size())), p.second);
+    touch();
+    return true;
+}
+
 void ScheduleService::shutdown()
 {
     m_timer.stop();
+    settle();
     const QList<QString> ids = m_recorders.keys();
     for (const QString &id : ids)
         if (Recorder *r = m_recorders.value(id)) {

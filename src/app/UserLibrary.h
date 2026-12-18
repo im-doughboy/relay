@@ -57,6 +57,11 @@ public:
     QString createList(const QString &name);              // returns its id
     void renameList(const QString &id, const QString &name);
     void removeList(const QString &id);
+    // Put back what was taken away, in the same place (undo).
+    int listIndex(const QString &id) const;
+    void restoreList(const List &list, int index);
+    int keyIndexInList(const QString &id, const QString &key) const;
+    void insertInList(const QString &id, const QString &key, int index);
     void moveList(const QString &id, int delta);
     void setInList(const QString &id, const QString &key, bool in);
     void moveInList(const QString &id, int from, int to);

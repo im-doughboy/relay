@@ -136,6 +136,14 @@ ROADMAP.md), and what has been noticed on the way.
   back, skeletons, the error shake, Undo, and the webOS 5 frame rate (the TV here is webOS 10), so
   the roadmap's press-and-slide box and its webOS 5 box stay open. Loading spinners still turn
   with Reduce motion on.
+- **Undo, checked only by the PC tests (18 December):** a removed reminder, recording, series
+  rule, list or channel-on-a-list comes back in place; a deleted recording's file is kept for 10
+  seconds, then erased (or at once when another delete follows, or Relay closes). If Relay is
+  killed inside that window the entry stays gone and the video file stays on disk (a leftover to
+  clear by hand). Not checked on a TV or by hand: the toast's **Undo · Green** button, Ctrl+Z, and
+  Green reaching the screens (the guide, Recordings, the channel list). Not done: the row leaving
+  and coming back with an animation (the lists are rebuilt whole), so the roadmap's skeleton,
+  shake and Undo box stays open. Undo isn't offered for Movies & series' Continue watching.
 - **Sign-ins that stop working, to check with real services:** the bell keeps a "needs signing in"
   notice (and its button opens the right setting) for Trakt (a profile whose sign-in Trakt no
   longer takes), TMDB, OpenSubtitles, an AI key, the GitHub update token, a playlist's login

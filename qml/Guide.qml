@@ -15,6 +15,7 @@ FocusScope {
     property bool opened: false
     signal closed()
     signal message(string text)
+    signal undoable(string text, var undo)     // like message, with a way back
     signal searchRequested()
     signal profileRequested()
     signal noticesRequested()
@@ -120,6 +121,18 @@ FocusScope {
         Player.tune(list.currentItem.globalIndex, Channels.currentGroup)
         close()
     }
+    // What was just cancelled can be brought back (Ctrl+Z, Green on the TV remote, or the toast's button).
+    property var undoFn: null
+    function offerUndo(text) {
+        const fn = () => {
+            if (guide.undoFn !== fn) return
+            guide.undoFn = null
+            if (Schedule.undo()) message(qsTr("Brought back"))
+        }
+        undoFn = fn
+        undoable(text, fn)
+    }
+    function undoLast() { if (!undoFn) return false; undoFn(); return true }
     // R: record the selected show (again: cancel / stop).
     function toggleRecording() {
         const p = selected
@@ -129,7 +142,7 @@ FocusScope {
         if (id && Schedule.markFor(gi, p.start) === "recording") {
             const it = Schedule.item(id)
             if (it.status === "recording") { Schedule.stopRecording(id); message(qsTr("Recording stopped · it's in Recordings")) }
-            else { Schedule.remove(id, false); message(qsTr("Recording cancelled")) }
+            else { Schedule.remove(id, false); offerUndo(qsTr("Recording cancelled")) }
             return
         }
         if (p.stop <= Date.now()) {
@@ -149,7 +162,7 @@ FocusScope {
         const id = Schedule.seriesFor(gi, p.title)
         if (id) {
             Schedule.removeSeries(id)
-            message(qsTr("No longer recording every episode of %1").arg(p.title))
+            offerUndo(qsTr("No longer recording every episode of %1").arg(p.title))
             return
         }
         if (p.placeholder) { message(qsTr("Recording a series needs guide listings for this channel")); return }
@@ -164,7 +177,7 @@ FocusScope {
         const id = Schedule.idFor(gi, p.start)
         if (id && Schedule.markFor(gi, p.start) === "reminder") {
             Schedule.remove(id, false)
-            message(qsTr("Reminder removed"))
+            offerUndo(qsTr("Reminder removed"))
             return
         }
         if (p.placeholder) { message(qsTr("Reminders need guide listings for this channel")); return }
@@ -241,6 +254,7 @@ FocusScope {
     Keys.onPressed: (e) => {
         if (e.key === Qt.Key_Escape || e.key === Qt.Key_Back || e.key === Qt.Key_G
                 || e.key === Qt.Key_Backspace) { close(); e.accepted = true }
+        else if (e.key === Qt.Key_Green || (e.key === Qt.Key_Z && (e.modifiers & Qt.ControlModifier))) { if (undoLast()) e.accepted = true }
     }
 
     Timer {

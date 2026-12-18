@@ -9,6 +9,7 @@
 #include <QQmlComponent>
 #include <QRegularExpression>
 #include <QQmlEngine>
+#include <QQmlExpression>
 #include <QQuickItem>
 #include <QTemporaryDir>
 #include <QQmlPropertyMap>
@@ -172,6 +173,48 @@ private slots:
         line->setProperty("text", "Another problem");
         QTest::qWait(300);
         QCOMPARE(w->property("maxShift").toDouble(), 0.0);        // Reduce motion: still
+    }
+
+    // The toast offers Undo for something just deleted: it stays longer and its button works once.
+    void toast_offers_undo()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "Toast.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        QFile stub(dir.filePath(QStringLiteral("Settings.qml")));      // the app's Settings: only what the toast reads
+        QVERIFY(stub.open(QIODevice::WriteOnly));
+        stub.write("pragma Singleton\nimport QtQuick\nQtObject { property bool tv: false }\n");
+        stub.close();
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("singleton Theme 1.0 Theme.qml\nsingleton Settings 1.0 Settings.qml\nToast 1.0 Toast.qml\n");
+        qmldir.close();
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { width: 600; height: 200; visible: true\n"
+                  "  property alias toast: t; property int undone: 0\n"
+                  "  Toast { id: t } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness5.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *toast = w->property("toast").value<QQuickItem *>();
+        auto run = [&](const char *js) {
+            QQmlExpression e(engine.rootContext(), w.get(), QString::fromLatin1(js));
+            e.evaluate();
+            QVERIFY2(!e.hasError(), qPrintable(e.error().toString()));
+        };
+        run("toast.show('Plain')");
+        QVERIFY(!w->property("toast").value<QQuickItem *>()->property("undoAction").value<QJSValue>().isCallable());
+        const qreal plainWidth = toast->width();
+        // With a way back: wider (the button), and calling it works once, then it has gone.
+        run("toast.show('Reminder removed', false, function() { undone++ })");
+        QVERIFY(toast->width() > plainWidth);
+        run("toast.undoNow()");
+        QCOMPARE(w->property("undone").toInt(), 1);
+        run("toast.undoNow()");
+        QCOMPARE(w->property("undone").toInt(), 1);
     }
 
     // A link's password is dots until Show, which the arrows of a remote reach.

@@ -14,6 +14,7 @@ FocusScope {
     signal noticesRequested()
     signal closed()
     signal message(string text)
+    signal undoable(string text, var undo)     // like message, with a way back
     signal playRequested(var descriptor)
     signal tabRequested(string tab)     // another of the tabs at the top
     signal pinRequested(string reason, var onOk)
@@ -79,12 +80,24 @@ FocusScope {
             message(statusText(it))
         }
     }
+    // What was just removed can be brought back (Ctrl+Z, Green on the TV remote, or the toast's button).
+    property var undoFn: null
+    function offerUndo(text, at) {
+        const fn = () => {
+            if (root.undoFn !== fn) return
+            root.undoFn = null
+            if (Schedule.undo()) { message(qsTr("Brought back")); list.currentIndex = Math.max(0, Math.min(at, rows.length - 1)) }
+        }
+        undoFn = fn
+        undoable(text, fn)
+    }
+    function undoLast() { if (!undoFn) return false; undoFn(); return true }
     function removeAt(i) {
         const it = rows[i]
         if (!it) return
         if (section === 2) {
             Schedule.removeSeries(it.id)
-            message(qsTr("No longer recording every episode of %1").arg(it.title))
+            offerUndo(qsTr("No longer recording every episode of %1").arg(it.title), i)
             list.currentIndex = Math.max(0, Math.min(i, rows.length - 1))
             return
         }
@@ -100,8 +113,8 @@ FocusScope {
         }
         confirmId = ""
         Schedule.remove(it.id, true)
-        message(it.type === "reminder" ? qsTr("Reminder removed")
-                : it.status === "scheduled" ? qsTr("Recording cancelled") : qsTr("Recording deleted"))
+        offerUndo(it.type === "reminder" ? qsTr("Reminder removed")
+                  : it.status === "scheduled" ? qsTr("Recording cancelled") : qsTr("Recording deleted"), i)
         list.currentIndex = Math.min(i, rows.length - 1)
     }
 
@@ -109,7 +122,8 @@ FocusScope {
     Keys.onEscapePressed: close()
     // LB / RB: Series before, For you after (round).
     Keys.onPressed: (e) => {
-        if (e.key === Qt.Key_AudioRewind) { tabRequested("series"); e.accepted = true }
+        if (e.key === Qt.Key_Green || (e.key === Qt.Key_Z && (e.modifiers & Qt.ControlModifier))) { if (undoLast()) e.accepted = true }
+        else if (e.key === Qt.Key_AudioRewind) { tabRequested("series"); e.accepted = true }
         else if (e.key === Qt.Key_AudioForward) { tabRequested("foryou"); e.accepted = true }
     }
 

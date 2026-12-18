@@ -161,6 +161,8 @@ public:
     Q_INVOKABLE bool isListGroup(int group) const;
     Q_INVOKABLE int createList(const QString &name);          // its group index, -1 if no name
     Q_INVOKABLE void deleteList(int group);
+    // Brings back the last list deleted, or channel taken off a list, to where it was.
+    Q_INVOKABLE bool undoList();
     // [{id, name, member}] for one channel, in list order.
     Q_INVOKABLE QVariantList listsFor(int globalIndex) const;
     Q_INVOKABLE void setInList(int globalIndex, const QString &listId, bool in);
@@ -272,6 +274,15 @@ private:
     int m_currentGroup = AllGroup;
 
     UserLibrary *m_library = nullptr;
+    struct ListUndo {
+        bool whole = false;               // a whole list was deleted
+        QString listId, listName;
+        QStringList listKeys;
+        int listAt = -1;
+        QString key;              // or a channel taken off a list
+        int keyAt = -1;
+    };
+    ListUndo m_undoList;
     std::function<bool(const QString &)> m_groupAllowed;
     bool groupBarred(int globalIndex) const { return m_groupAllowed && !m_groupAllowed(m_all[globalIndex].group); }
     EpgService *m_epg = nullptr;
