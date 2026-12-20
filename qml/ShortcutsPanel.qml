@@ -61,6 +61,7 @@ FocusScope {
         { title: qsTr("TV guide"), rows: [
             ["Arrows", qsTr("Move around")],
             ["OK", qsTr("Watch (past shows: catch-up)")],
+            ["Red", qsTr("Record · remind · favorite · hide")],
             ["Guide", qsTr("Choose the group")],
             ["Home", qsTr("Back to now")],
             ["Green", qsTr("Undo a cancelled recording or reminder")],

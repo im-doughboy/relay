@@ -70,6 +70,23 @@ private slots:
     }
 
 
+    // The guide's keyboard-only actions (R, Shift+R, M, B, F, H) all have a place in the options
+    // menu that Red (or Menu) opens, so the remote can do them too.
+    void guide_options_menu_covers_the_keys()
+    {
+        QFile f(QStringLiteral(RELAY_SOURCE_DIR "/qml/Guide.qml"));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const QString guide = QString::fromUtf8(f.readAll());
+        QVERIFY(guide.contains(QStringLiteral("case Qt.Key_Red:")));
+        QVERIFY(guide.contains(QStringLiteral("guide.openOptions()")));
+        const int menu = guide.indexOf(QStringLiteral("id: optionsMenu"));
+        QVERIFY(menu > 0);
+        const QString body = guide.mid(menu, guide.indexOf(QStringLiteral("function stepGroup"), menu) - menu);
+        for (const char *call : {"toggleRecording", "toggleSeries", "toggleReminder", "watchFromStart",
+                                 "toggleFavoriteCurrent", "hideCurrent", "tuneCurrent"})
+            QVERIFY2(body.contains(QStringLiteral("guide.%1()").arg(QLatin1String(call))), call);
+    }
+
     // OK on the remote presses a button: it shrinks while held and springs back, the press itself
     // is at once, and Reduce motion takes every Theme timing down to nothing.
     void buttons_press_and_reduce_motion()

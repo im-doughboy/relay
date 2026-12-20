@@ -146,7 +146,8 @@ FocusScope {
             return
         }
         if (p.stop <= Date.now()) {
-            message(selectedCatchup ? qsTr("This show is over · press Enter to watch it from catch-up")
+            message(selectedCatchup ? (Settings.tv ? qsTr("This show is over · press OK to watch it from catch-up")
+                                                   : qsTr("This show is over · press Enter to watch it from catch-up"))
                                     : qsTr("This show is over"))
             return
         }
@@ -238,7 +239,75 @@ FocusScope {
         const row = list.currentIndex
         Channels.hideChannel(list.currentItem.globalIndex)
         list.currentIndex = Math.min(row, list.count - 1)
-        message(qsTr("Channel hidden · unhide it in Playlist settings (S)"))
+        message(Settings.tv ? qsTr("Channel hidden · unhide it in Playlist settings")
+                            : qsTr("Channel hidden · unhide it in Playlist settings (S)"))
+    }
+    // The options for the remote (Red, or Menu): what R, Shift+R, M, B, F and H
+    // do on the keyboard, in a menu beside the selected row, first item lit.
+    function openOptions() {
+        const at = list.currentItem
+        if (!at) return
+        optionsMenu.gi = at.globalIndex
+        optionsMenu.prog = selected
+        optionsMenu.rev++          // re-read the labels
+        const p = at.mapToItem(guide, Math.min(at.width / 2, guide.width - 300), 0)
+        optionsMenu.popup(guide, p.x, p.y)
+        optionsMenu.currentIndex = 0
+    }
+    RelayMenu {
+        id: optionsMenu
+        property int gi: -1
+        property var prog: null
+        property int rev: 0
+        readonly property string mark: (Schedule.revision, rev, prog && gi >= 0 ? Schedule.markFor(gi, prog.start) : "")
+        readonly property bool seriesOn: (Schedule.revision, rev, !!prog && gi >= 0 && Schedule.seriesFor(gi, prog.title) !== "")
+        readonly property bool over: !!prog && prog.stop <= Date.now()
+        readonly property bool future: !!prog && prog.start > Date.now()
+        onClosed: Qt.callLater(() => { if (guide.opened && !guide.groupFocused) list.forceActiveFocus() })
+        RelayMenuItem {
+            text: qsTr("Watch")
+            onTriggered: guide.tuneCurrent()
+        }
+        RelayMenuItem {
+            visible: guide.selectedCatchup === "now"
+            enabled: visible
+            height: visible ? implicitHeight : 0
+            text: qsTr("Watch from the start")
+            onTriggered: guide.watchFromStart()
+        }
+        RelayMenuItem {
+            visible: !!optionsMenu.prog && (!optionsMenu.over || optionsMenu.mark === "recording")
+            enabled: visible
+            height: visible ? implicitHeight : 0
+            text: optionsMenu.mark === "recording" ? qsTr("Cancel recording") : qsTr("Record")
+            onTriggered: guide.toggleRecording()
+        }
+        RelayMenuItem {
+            visible: !!optionsMenu.prog && !optionsMenu.prog.placeholder
+            enabled: visible
+            height: visible ? implicitHeight : 0
+            text: optionsMenu.seriesOn ? qsTr("Stop recording every episode") : qsTr("Record every episode")
+            onTriggered: guide.toggleSeries()
+        }
+        RelayMenuItem {
+            visible: !!optionsMenu.prog && !optionsMenu.prog.placeholder && (optionsMenu.future || optionsMenu.mark === "reminder")
+            enabled: visible
+            height: visible ? implicitHeight : 0
+            text: optionsMenu.mark === "reminder" ? qsTr("Remove reminder") : qsTr("Remind me")
+            onTriggered: guide.toggleReminder()
+        }
+        RelayMenuItem {
+            text: (optionsMenu.rev, optionsMenu.gi >= 0 && Channels.isFavorite(optionsMenu.gi))
+                  ? qsTr("Remove from Favorites") : qsTr("Add to Favorites")
+            onTriggered: guide.toggleFavoriteCurrent()
+        }
+        RelayMenuItem {
+            visible: !Profiles.kids
+            enabled: visible
+            height: visible ? implicitHeight : 0
+            text: qsTr("Hide channel")
+            onTriggered: guide.hideCurrent()
+        }
     }
     function stepGroup(delta) {
         const n = Channels.groups.length
@@ -399,6 +468,14 @@ FocusScope {
                 visible: actions.future && !actions.p.placeholder
                 onClicked: guide.toggleReminder()
             }
+            Text {   // the remote's way to the same things
+                visible: Settings.tv && !!list.currentItem
+                height: parent.height
+                verticalAlignment: Text.AlignVCenter
+                text: qsTr("Red: record, remind, favorite, hide…")
+                color: Theme.textMuted
+                font.pixelSize: Theme.fontSmall
+            }
         }
         Row {
             anchors.right: parent.right
@@ -473,10 +550,10 @@ FocusScope {
                     if (p.category) parts.push(p.category)
                     const mark = (Schedule.revision, list.currentItem ? Schedule.markFor(list.currentItem.globalIndex, p.start) : "")
                     if (list.currentItem && Schedule.seriesFor(list.currentItem.globalIndex, p.title) !== "") parts.push(qsTr("● Every episode is recorded"))
-                    if (mark === "recording") parts.push(qsTr("● Recording (R to cancel)"))
-                    else if (mark === "reminder") parts.push(qsTr("◷ Reminder set (M to remove)"))
-                    if (guide.selectedCatchup === "past") parts.push(qsTr("↺ Catch-up · Enter to watch"))
-                    else if (guide.selectedCatchup === "now") parts.push(qsTr("↺ B: watch from the start"))
+                    if (mark === "recording") parts.push(Settings.tv ? qsTr("● Recording · Red: options") : qsTr("● Recording (R to cancel)"))
+                    else if (mark === "reminder") parts.push(Settings.tv ? qsTr("◷ Reminder set · Red: options") : qsTr("◷ Reminder set (M to remove)"))
+                    if (guide.selectedCatchup === "past") parts.push(Settings.tv ? qsTr("↺ Catch-up · OK to watch") : qsTr("↺ Catch-up · Enter to watch"))
+                    else if (guide.selectedCatchup === "now") parts.push(Settings.tv ? qsTr("↺ Red: watch from the start") : qsTr("↺ B: watch from the start"))
                     return parts.join("   ·   ")
                 }
                 color: Theme.accent
@@ -647,6 +724,8 @@ FocusScope {
             case Qt.Key_PageDown: guide.page(1); break
             case Qt.Key_PageUp: guide.page(-1); break
             case Qt.Key_Home: guide.jumpToNow(); break
+            case Qt.Key_Red:
+            case Qt.Key_Menu: guide.openOptions(); break
             case Qt.Key_F: guide.toggleFavoriteCurrent(); break
             case Qt.Key_Slash: guide.searchRequested(); break
             case Qt.Key_H: guide.hideCurrent(); break

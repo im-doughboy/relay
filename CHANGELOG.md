@@ -5,6 +5,9 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 1.0.0
 
+- **The TV guide has an options menu for the remote.** Press Red on a show in the guide to record
+  it (or every episode), set a reminder, watch it from the start, add the channel to Favorites or
+  hide it, so none of that needs a keyboard any more. It's listed in Remote help.
 - **Settings has a back arrow, not an X.** The way out of Settings with the mouse or the Magic
   Remote pointer is now a back arrow in the top-left corner, like the other screens.
 - **Settings and Remote help speak the remote on the TV.** Settings no longer says "press V",
