@@ -176,8 +176,11 @@ Finding problems. In `/media/developer/temp/relay`:
 - `data/Relay/Relay/relay.log` has a `Screen:` line every 10 seconds while
   the remote is used: how long presses took to show, frame times, and how
   many frames came at 60 a second (from `qpa-sdl`).
-- `crash.log`: a crash's address and thread, the calls on its stack, and
-  where everything was loaded.
+- `crash.log`: a crash's address and thread, the library (or Relay) and
+  offset of its `pc` and `lr` (`  pc: libcrypto.so.3+0x1751e4`: look the
+  offset up in that library's unstripped copy, the SDK sysroot's for the TV's
+  OpenSSL; for `relay` itself use the address with `relay.debug`), the calls
+  on its stack, and where everything was loaded.
 - `freeze.log`: where the main thread was whenever it stopped answering for
   more than 1.5 seconds (`app/TvWatchdog.cpp`). Each sample has the pc and
   lr, words from the stack that point into Relay (some stale), and after

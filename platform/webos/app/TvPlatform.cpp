@@ -93,6 +93,91 @@ TvSafeReader g_crashStack;   // the crashed thread's stack, read without running
 
 void writeAll(int fd, const char *s) { if (write(fd, s, strlen(s)) < 0) {} }
 
+// Which library (or Relay itself) an address is in, and where in its file:
+// read off /proc/self/maps, so a crash note names its own functions without
+// anyone matching addresses by hand. For a library, look the offset up in its
+// unstripped copy (the SDK's sysroot has the TV's OpenSSL); for Relay itself,
+// look up the address (relay.debug).
+struct CrashSpot {
+    unsigned long address = 0;
+    char module[96] = "";
+    unsigned long offset = 0;
+    bool found = false;
+};
+
+unsigned long hexNumber(const char *&p)
+{
+    unsigned long v = 0;
+    for (;; ++p) {
+        const char c = *p;
+        if (c >= '0' && c <= '9') v = v * 16 + unsigned(c - '0');
+        else if (c >= 'a' && c <= 'f') v = v * 16 + unsigned(c - 'a' + 10);
+        else return v;
+    }
+}
+
+void spotInMapsLine(const char *line, CrashSpot *spots, int count)
+{
+    const char *p = line;
+    const unsigned long start = hexNumber(p);
+    if (*p != '-') return;
+    ++p;
+    const unsigned long end = hexNumber(p);
+    while (*p == ' ') ++p;
+    while (*p && *p != ' ') ++p;              // permissions
+    while (*p == ' ') ++p;
+    const unsigned long fileOffset = hexNumber(p);
+    for (int field = 0; field < 2; ++field) { // device, inode
+        while (*p == ' ') ++p;
+        while (*p && *p != ' ') ++p;
+    }
+    while (*p == ' ') ++p;
+    const char *name = p;
+    for (const char *s = p; *s; ++s)
+        if (*s == '/' && s[1]) name = s + 1;  // after the last slash
+    for (int i = 0; i < count; ++i) {
+        CrashSpot &s = spots[i];
+        if (s.found || s.address < start || s.address >= end) continue;
+        s.found = true;
+        s.offset = s.address - start + fileOffset;
+        size_t n = 0;
+        for (const char *c = *name ? name : "(anonymous memory)"; *c && n + 1 < sizeof s.module; ++c) s.module[n++] = *c;
+        s.module[n] = 0;
+    }
+}
+
+void findSpots(CrashSpot *spots, int count)
+{
+    const int maps = open("/proc/self/maps", O_RDONLY);
+    if (maps < 0) return;
+    char buf[2048];
+    char line[400];
+    size_t len = 0;
+    ssize_t n;
+    while ((n = read(maps, buf, sizeof buf)) > 0) {
+        for (ssize_t i = 0; i < n; ++i) {
+            if (buf[i] == '\n') {
+                line[len] = 0;
+                spotInMapsLine(line, spots, count);
+                len = 0;
+            } else if (len + 1 < sizeof line) {
+                line[len++] = buf[i];
+            }
+        }
+    }
+    close(maps);
+}
+
+void writeSpot(int fd, const char *what, const CrashSpot &s)
+{
+    char line[200];
+    if (s.found)
+        snprintf(line, sizeof line, "  %s: %s+0x%lx\n", what, s.module, s.offset);
+    else
+        snprintf(line, sizeof line, "  %s: %08lx (not in any mapping)\n", what, s.address);
+    writeAll(fd, line);
+}
+
 void onCrash(int sig, siginfo_t *, void *context)
 {
     const int fd = open(g_crashPath, O_WRONLY | O_CREAT | O_APPEND, 0600);
@@ -105,6 +190,12 @@ void onCrash(int sig, siginfo_t *, void *context)
                  static_cast<unsigned long>(uc->uc_mcontext.arm_pc), static_cast<unsigned long>(uc->uc_mcontext.arm_lr),
                  static_cast<unsigned long>(uc->uc_mcontext.arm_sp), thread);
         writeAll(fd, line);
+        CrashSpot spots[2];
+        spots[0].address = static_cast<unsigned long>(uc->uc_mcontext.arm_pc);
+        spots[1].address = static_cast<unsigned long>(uc->uc_mcontext.arm_lr);
+        findSpots(spots, 2);
+        writeSpot(fd, "pc", spots[0]);
+        writeSpot(fd, "lr", spots[1]);
         const int maps = open("/proc/self/maps", O_RDONLY);
         if (maps >= 0) {
             char buf[4096];
