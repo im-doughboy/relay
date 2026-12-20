@@ -10,6 +10,7 @@
 #include <QRegularExpression>
 #include <QQmlEngine>
 #include <QQmlExpression>
+#include <QRegularExpression>
 #include <QQuickItem>
 #include <QTemporaryDir>
 #include <QQmlPropertyMap>
@@ -215,6 +216,65 @@ private slots:
         QCOMPARE(w->property("undone").toInt(), 1);
         run("toast.undoNow()");
         QCOMPARE(w->property("undone").toInt(), 1);
+    }
+
+    // Remote help on a TV names the remote's buttons, never a keyboard's keys.
+    void remote_help_names_remote_buttons()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "KeyCap.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        QFile closeButton(dir.filePath(QStringLiteral("CloseButton.qml")));
+        QVERIFY(closeButton.open(QIODevice::WriteOnly));
+        closeButton.write("import QtQuick\nItem { signal clicked() }\n");
+        closeButton.close();
+        QFile panel(QStringLiteral(RELAY_SOURCE_DIR "/qml/ShortcutsPanel.qml"));
+        QVERIFY(panel.open(QIODevice::ReadOnly));
+        QByteArray source = panel.readAll();
+        source.replace("import Relay.Core\n", "");                       // the app's singletons: stubs below
+        source.replace("import Relay.Core\r\n", "");
+        QFile copy(dir.filePath(QStringLiteral("ShortcutsPanel.qml")));
+        QVERIFY(copy.open(QIODevice::WriteOnly));
+        copy.write(source);
+        copy.close();
+        auto stub = [&](const char *name, const char *body) {
+            QFile f(dir.filePath(QLatin1String(name) + QStringLiteral(".qml")));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(QByteArray("pragma Singleton\nimport QtQuick\nQtObject {\n") + body + "\n}\n");
+        };
+        stub("Settings", "property bool tv: true");
+        stub("Profiles", "property bool kidsLook: false");
+        stub("Keymap", "function label(k) { return k } function keyOf(k) { return 0 }");
+        stub("Icons", "property string help: ''\n property string keyboard: ''");
+        QFile icon(dir.filePath(QStringLiteral("Icon.qml")));
+        QVERIFY(icon.open(QIODevice::WriteOnly));
+        icon.write("import QtQuick\nItem { property string path; property color color }\n");
+        icon.close();
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("singleton Theme 1.0 Theme.qml\nsingleton Settings 1.0 Settings.qml\nsingleton Profiles 1.0 Profiles.qml\n"
+                     "singleton Keymap 1.0 Keymap.qml\nsingleton Icons 1.0 Icons.qml\n"
+                     "ShortcutsPanel 1.0 ShortcutsPanel.qml\nKeyCap 1.0 KeyCap.qml\nCloseButton 1.0 CloseButton.qml\nIcon 1.0 Icon.qml\n");
+        qmldir.close();
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\nWindow { width: 900; height: 700; visible: true\n"
+                  "  property alias help: h\n  ShortcutsPanel { id: h } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness6.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        QQmlExpression e(engine.rootContext(), w.get(),
+                         QStringLiteral("help.sections.map(s => s.rows.map(r => r[0]).join('|')).join('|')"));
+        const QStringList keys = e.evaluate().toString().split(QLatin1Char('|'));
+        QVERIFY2(!e.hasError(), qPrintable(e.error().toString()));
+        QVERIFY(keys.size() > 20);
+        QVERIFY(keys.contains(QStringLiteral("OK")));
+        QVERIFY(keys.contains(QStringLiteral("Back")));
+        for (const QString &k : keys)
+            for (const QString &part : k.split(QRegularExpression(QStringLiteral("\\s{2,}"))))
+                for (const char *bad : {"Esc", "Enter", "Ctrl", "Shift", "Tab", "Space", "Delete", "Backspace", "Insert", "F11", "End", "Page"})
+                    QVERIFY2(!part.contains(QLatin1String(bad)), qPrintable(QStringLiteral("a keyboard key in Remote help: ") + k));
     }
 
     // A link's password is dots until Show, which the arrows of a remote reach.

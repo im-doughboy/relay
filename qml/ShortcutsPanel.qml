@@ -3,7 +3,8 @@ import QtQuick.Controls
 import Relay.Core
 
 // Every keyboard shortcut, by screen (H, ?, F1, or the ? button in the menu
-// bar). Esc, H, a click outside or the ✕ closes it.
+// bar). Esc, H, a click outside or the ✕ closes it. On a TV it is Remote help:
+// the remote's buttons by screen (and Back closes it).
 FocusScope {
     id: root
     property bool opened: false
@@ -39,7 +40,50 @@ FocusScope {
         e.accepted = true
     }
 
-    readonly property var sections: [
+    // The TV's remote: what its buttons do on each screen (OK, the arrows, Back, the colour buttons).
+    readonly property var remoteSections: [
+        { title: qsTr("Watching live TV"), rows: [
+            ["↑  ↓", qsTr("Previous / next channel (CH + − too)")],
+            ["0–9  OK", qsTr("Go to a channel number")],
+            ["OK", qsTr("TV guide")],
+            ["←", qsTr("Channel list")],
+            ["→", qsTr("What's on (again: more details)")],
+            ["Back", qsTr("Quick menu (Movies, guide, settings…)")],
+            ["Blue  Yellow", qsTr("Multi-view · picture-in-picture")],
+        ]},
+        { title: qsTr("Channel list"), rows: [
+            ["OK", qsTr("Watch")],
+            ["→  Red", qsTr("A channel's options")],
+            ["←  Red", qsTr("A group's options")],
+            ["Green", qsTr("Undo what you just deleted")],
+            ["Back", qsTr("Close")],
+        ]},
+        { title: qsTr("TV guide"), rows: [
+            ["Arrows", qsTr("Move around")],
+            ["OK", qsTr("Watch (past shows: catch-up)")],
+            ["Guide", qsTr("Choose the group")],
+            ["Home", qsTr("Back to now")],
+            ["Green", qsTr("Undo a cancelled recording or reminder")],
+            ["Back", qsTr("Close")],
+        ]},
+        { title: qsTr("Movies, series and recordings"), rows: [
+            ["Arrows  OK", qsTr("Move around · open")],
+            ["⏪  ⏩", qsTr("Movies · series · recordings · for you")],
+            ["Green", qsTr("Undo what you just deleted")],
+            ["Back", qsTr("Back one step")],
+        ]},
+        { title: qsTr("Playing a movie or episode"), rows: [
+            ["←  →", qsTr("Back / forward 10 seconds")],
+            ["⏪  ⏩", qsTr("Back / forward 30 seconds")],
+            ["OK", qsTr("Show or hide the controls")],
+            ["↓", qsTr("The buttons under the seek bar")],
+            ["Play  Pause", qsTr("Pause / play")],
+            ["Back", qsTr("Stop and go back")],
+        ]},
+    ]
+
+    readonly property var sections: Settings.tv ? remoteSections : keyboardSections
+    readonly property var keyboardSections: [
         { title: qsTr("Watching live TV"), rows: [
             ["↑  ↓", qsTr("Previous / next channel")],
             ["0–9", qsTr("Go to a channel number")],
@@ -148,10 +192,10 @@ FocusScope {
             Row {
                 x: 28; y: 24
                 spacing: 12
-                Icon { anchors.verticalCenter: parent.verticalCenter; width: 24; height: 24; path: Icons.keyboard; color: Theme.accent }
+                Icon { anchors.verticalCenter: parent.verticalCenter; width: 24; height: 24; path: Settings.tv ? Icons.help : Icons.keyboard; color: Theme.accent }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("Keyboard shortcuts")
+                    text: Settings.tv ? qsTr("Remote help") : qsTr("Keyboard shortcuts")
                     color: Theme.text
                     font.pixelSize: Theme.fontLarge + 2
                     font.weight: Font.DemiBold
@@ -162,7 +206,8 @@ FocusScope {
                 x: 28; y: 62
                 width: parent.width - 56
                 wrapMode: Text.Wrap
-                text: qsTr("With the mouse: move it over the picture for the menu bar · click the picture for the channel list · double-click for full screen · right-click for what's on · scroll for volume")
+                text: Settings.tv ? qsTr("On the Magic Remote the pointer works too: point and click, scroll for volume. Back always goes back one step.")
+                                  : qsTr("With the mouse: move it over the picture for the menu bar · click the picture for the channel list · double-click for full screen · right-click for what's on · scroll for volume")
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSmall
                 lineHeight: 1.2

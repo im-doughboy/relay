@@ -1036,7 +1036,8 @@ FocusScope {
                 Text {
                     width: parent.width
                     wrapMode: Text.Wrap
-                    text: qsTr("Guide times wrong for this whole playlist? Move every listing (one channel: U in the channel list).")
+                    text: Settings.tv ? qsTr("Guide times wrong for this whole playlist? Move every listing (one channel: its options in the channel list).")
+                                      : qsTr("Guide times wrong for this whole playlist? Move every listing (one channel: U in the channel list).")
                     color: Theme.textSecondary
                     font.pixelSize: Theme.fontSmall
                 }
@@ -1078,7 +1079,8 @@ FocusScope {
                 width: card.width
                 wrapMode: Text.Wrap
                 text: Catchup.channelCount > 0
-                      ? qsTr("Catch-up: %1 channels keep past shows · press Enter on a ↺ show in the guide")
+                      ? (Settings.tv ? qsTr("Catch-up: %1 channels keep past shows · press OK on a ↺ show in the guide")
+                                     : qsTr("Catch-up: %1 channels keep past shows · press Enter on a ↺ show in the guide"))
                             .arg(Number(Catchup.channelCount).toLocaleString(Qt.locale(), "f", 0))
                       : qsTr("Catch-up: no channels with past shows")
                 color: Theme.textSecondary
@@ -1240,7 +1242,8 @@ FocusScope {
                     wrapMode: Text.Wrap
                     text: qsTr("Movies and series: ") + (Vod.loading ? (Vod.status || qsTr("loading…"))
                           : Vod.error ? Vod.error
-                          : Vod.loaded ? qsTr("%1 movies · %2 series · press V to browse")
+                          : Vod.loaded ? (Settings.tv ? qsTr("%1 movies · %2 series · Back, then Movies & series, to browse")
+                                                       : qsTr("%1 movies · %2 series · press V to browse"))
                                              .arg(Number(Vod.movieCount).toLocaleString(Qt.locale(), "f", 0))
                                              .arg(Number(Vod.seriesCount).toLocaleString(Qt.locale(), "f", 0))
                           : qsTr("not loaded yet"))
@@ -1383,7 +1386,8 @@ FocusScope {
                     width: parent.width
                     wrapMode: Text.Wrap
                     text: Settings.openSubtitlesKey.length
-                          ? qsTr("Subtitle search: on. While a movie or episode plays, Find subtitles (in the player's options, or S) loads them in your subtitle language from OpenSubtitles.")
+                          ? (Settings.tv ? qsTr("Subtitle search: on. While a movie or episode plays, Find subtitles (in the player's options) loads them in your subtitle language from OpenSubtitles.")
+                                         : qsTr("Subtitle search: on. While a movie or episode plays, Find subtitles (in the player's options, or S) loads them in your subtitle language from OpenSubtitles."))
                           : qsTr("Subtitle search: off. With your own free OpenSubtitles API key (opensubtitles.com → your profile → API consumers), Find subtitles loads them in your subtitle language. The title, season and episode are sent to OpenSubtitles to look them up.")
                     color: Theme.textSecondary
                     font.pixelSize: Theme.fontSmall
@@ -1436,7 +1440,8 @@ FocusScope {
                     visible: Settings.cleanNames
                     width: card.width
                     label: qsTr("Text to remove from channel names — separate with commas")
-                    placeholder: qsTr("For example: VIP, PPV, ★ — press Enter to save")
+                    placeholder: Settings.tv ? qsTr("For example: VIP, PPV, ★ — then OK on the keyboard to save")
+                                             : qsTr("For example: VIP, PPV, ★ — press Enter to save")
                     text: Settings.nameRules.join(", ")
                     onAccepted: Settings.nameRules = text.split(",")
                     field.onEditingFinished: Settings.nameRules = text.split(",")
@@ -2044,6 +2049,7 @@ FocusScope {
                 ActionButton { text: qsTr("Restart Relay now"); onClicked: Backup.restart() }
             }
             Column {
+                visible: !Settings.tv        // the keyboard's keys: a TV has its remote
                 width: card.width
                 spacing: 8
                 Text {
@@ -2235,7 +2241,8 @@ FocusScope {
                     width: parent.width
                     wrapMode: Text.Wrap
                     text: !Parental.hasPin
-                          ? qsTr("Parental PIN: off. With a PIN you can lock channels and groups (K in the channel list) and movie categories (K on a category).")
+                          ? (Settings.tv ? qsTr("Parental PIN: off. With a PIN you can lock channels and groups (in their options in the channel list) and movie categories (in a category's options).")
+                                         : qsTr("Parental PIN: off. With a PIN you can lock channels and groups (K in the channel list) and movie categories (K on a category)."))
                           : qsTr("Parental PIN: on · %1 locked · %2").arg(Parental.lockCount)
                                 .arg(Parental.unlocked ? qsTr("unlocked until Relay closes") : qsTr("locked"))
                     color: Theme.textSecondary
@@ -2566,7 +2573,7 @@ FocusScope {
 
         Column {
             id: brand
-            x: 24; y: 28
+            x: backButton.visible ? 76 : 24; y: 28
             spacing: 4
             Row {
                 spacing: 10
@@ -2574,7 +2581,7 @@ FocusScope {
                 Text { text: qsTr("Settings"); color: Theme.text; font.pixelSize: Theme.fontTitle; font.weight: Font.Bold }
             }
             Text {
-                width: sidePanel.width - 48
+                width: sidePanel.width - brand.x - 24
                 text: Settings.activeName
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSmall
@@ -2659,13 +2666,20 @@ FocusScope {
         }
     }
 
-    // The way out with the mouse (same as Esc). Stays in the corner while
-    // the settings scroll.
-    CloseButton {
+    // The way out with the mouse or the pointer (same as Back / Esc): a back
+    // arrow in the top-left corner, like the other screens. Stays in the
+    // corner while the settings scroll.
+    BarButton {
+        id: backButton
         anchors.top: parent.top
-        anchors.right: parent.right
+        anchors.left: parent.left
         anchors.margins: 20
         z: 5
+        size: 44
+        icon: Icons.back
+        showLabel: false
+        shortcut: "Esc"
+        color: hovered ? "#3DFFFFFF" : "#26FFFFFF"
         visible: !keysDialog.opened && (root.canClose || root.showHidden || (root.newPlaylist && Settings.hasSource))
         label: root.showHidden || root.newPlaylist ? qsTr("Back") : qsTr("Close settings")
         onClicked: root.goBack()

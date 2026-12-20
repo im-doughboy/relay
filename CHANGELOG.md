@@ -5,6 +5,13 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 1.0.0
 
+- **Settings has a back arrow, not an X.** The way out of Settings with the mouse or the Magic
+  Remote pointer is now a back arrow in the top-left corner, like the other screens.
+- **Settings and Remote help speak the remote on the TV.** Settings no longer says "press V",
+  "press Enter" or "K in the channel list" on a TV: it says OK, Back and the channel's options.
+  The keyboard-only "Keys while watching" setting is hidden there. **Remote help** (in the quick
+  menu on Back) is now a list of the remote's buttons for live TV, the channel list, the guide,
+  Movies & series and the player, instead of the computer's keyboard shortcuts.
 - **Undo for what you delete.** Remove a reminder, cancel or delete a recording, stop recording
   every episode of a show, delete a favorites list, or take a channel off one, and a bar offers
   **Undo** for a few seconds: press **Ctrl+Z**, **Green** on the TV remote, or click it. It all comes back
