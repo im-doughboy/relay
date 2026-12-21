@@ -28,7 +28,8 @@ Read this before starting any work in this repository.
 - New screens take every colour and size from `qml/Theme.qml` and wrap their words in `qsTr()`,
   so 1.0's themes and translations reach them without another pass.
 - On the TV, every control works with the remote alone (the arrows and OK), the focus always shows,
-  and hints name the remote's buttons (OK, Back, the colour buttons), never keyboard keys.
+  and hints name the remote's buttons (OK, Back), never keyboard keys. Colour, number and playback
+  buttons are only shortcuts, as LG's 2025 Magic Remote has none: holding OK opens a row's options.
 - Animations use Theme's timings, never make a press wait (the next press takes over at once), and
   turn off with Reduce motion.
 - `design/awesome-design-md/` holds other companies' DESIGN.md style guides, to look up how others
