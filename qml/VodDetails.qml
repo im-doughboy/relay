@@ -713,14 +713,17 @@ FocusScope {
         visible: opened
         z: 30
         property bool opened: false
+        property bool backFocused: false     // a TV: the remote's arrows are on the back arrow
         function show() {
             root.stopBackgroundTrailer()
+            backFocused = false
             opened = true
             episodeList.forceActiveFocus()
             episodeList.positionViewAtIndex(episodeList.currentIndex, ListView.Center)
         }
         function hide() {
             opened = false
+            backFocused = false
             actions.forceActiveFocus()
             root.wake()
         }
@@ -736,7 +739,7 @@ FocusScope {
         Column {
             id: seasonCol
             x: root.side
-            y: Math.round(root.height * 0.08)
+            y: Math.max(Math.round(root.height * 0.08), Settings.tv ? 84 : 0)   // under a TV's back arrow
             width: Math.min(root.width * 0.26, 380)
             spacing: Math.round(root.font1 * 0.5)
             TitleArt {
@@ -758,8 +761,18 @@ FocusScope {
                 keyNavigationEnabled: false
                 boundsBehavior: Flickable.StopAtBounds
                 Keys.onPressed: (e) => {
+                    if (episodesPage.backFocused) {   // a TV: on the back arrow
+                        if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Select) episodesPage.hide()
+                        else if (e.key === Qt.Key_Down || e.key === Qt.Key_Right) episodesPage.backFocused = false
+                        else if (e.key === Qt.Key_Back || e.key === Qt.Key_Escape || e.key === Qt.Key_Backspace) episodesPage.hide()
+                        e.accepted = true
+                        return
+                    }
                     switch (e.key) {
-                    case Qt.Key_Up: if (root.seasonIndex > 0) { root.seasonIndex--; episodeList.currentIndex = 0 } break
+                    case Qt.Key_Up:
+                        if (root.seasonIndex > 0) { root.seasonIndex--; episodeList.currentIndex = 0 }
+                        else if (Settings.tv) episodesPage.backFocused = true
+                        break
                     case Qt.Key_Down: if (root.seasonIndex < count - 1) { root.seasonIndex++; episodeList.currentIndex = 0 } break
                     case Qt.Key_Right:
                     case Qt.Key_Return:
@@ -803,7 +816,10 @@ FocusScope {
 
             Keys.onPressed: (e) => {
                 switch (e.key) {
-                case Qt.Key_Up: if (currentIndex > 0) currentIndex--; break
+                case Qt.Key_Up:
+                    if (currentIndex > 0) currentIndex--
+                    else if (Settings.tv) { episodesPage.backFocused = true; seasonList.forceActiveFocus() }   // the back arrow
+                    break
                 case Qt.Key_Down: if (currentIndex < count - 1) currentIndex++; break
                 case Qt.Key_PageUp: currentIndex = Math.max(0, currentIndex - 5); break
                 case Qt.Key_PageDown: currentIndex = Math.min(count - 1, currentIndex + 5); break
@@ -811,7 +827,9 @@ FocusScope {
                 case Qt.Key_Return:
                 case Qt.Key_Enter: if (root.episodes[currentIndex]) root.playEpisode(root.episodes[currentIndex]); break
                 case Qt.Key_Right: if (root.episodes[currentIndex]) root.playEpisode(root.episodes[currentIndex], true); break
+                case Qt.Key_Red:    // the remote's: as W
                 case Qt.Key_W: if (root.episodes[currentIndex]) root.toggleWatched(root.episodes[currentIndex]); break
+                case Qt.Key_Yellow: // the remote's: as Q
                 case Qt.Key_Q: if (root.episodes[currentIndex]) root.addToQueue(root.episodes[currentIndex].index); break
                 case Qt.Key_F: root.toggleFavorite(); break
                 case Qt.Key_Backspace: episodesPage.hide(); break
@@ -928,7 +946,8 @@ FocusScope {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.margins: 18
-            text: qsTr("Enter: play   ·   Q: add to queue   ·   ← seasons   ·   W: watched   ·   Esc: back")
+            text: Settings.tv ? qsTr("OK: play   ·   Yellow: add to queue   ·   ← seasons   ·   Red: watched   ·   Back")
+                              : qsTr("Enter: play   ·   Q: add to queue   ·   ← seasons   ·   W: watched   ·   Esc: back")
             color: Theme.textMuted
             font.pixelSize: Theme.fontSmall
         }
@@ -936,7 +955,21 @@ FocusScope {
             anchors.top: parent.top
             anchors.right: parent.right
             anchors.margins: 24
+            visible: !Settings.tv
             label: qsTr("Back")
+            onClicked: episodesPage.hide()
+        }
+        // A TV's: an arrow at the top left, which Up from the first season reaches.
+        BarButton {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.margins: 24
+            visible: Settings.tv
+            focused: episodesPage.backFocused
+            size: 48
+            icon: Icons.back
+            label: qsTr("Back")
+            showLabel: false
             onClicked: episodesPage.hide()
         }
     }

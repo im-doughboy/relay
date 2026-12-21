@@ -103,7 +103,7 @@ FocusScope {
     function toggleCategoryLock(i) {
         const c = Vod.categories[i]
         if (!c || !c.id.startsWith("c:")) { message(qsTr("Only categories from your provider can be locked")); return }
-        if (!Parental.hasPin) { message(qsTr("Set a parental PIN in Settings (S) first")); return }
+        if (!Parental.hasPin) { message(Settings.tv ? qsTr("Set a parental PIN in Settings first") : qsTr("Set a parental PIN in Settings (S) first")); return }
         const doIt = () => {
             const locked = Parental.toggleCategoryLock(Vod.section, c.id.substring(2))
             message(locked ? qsTr("Category locked") : qsTr("Category unlocked"))
@@ -229,6 +229,7 @@ FocusScope {
 
         CloseButton {
             id: closeButton
+            visible: !Settings.tv       // a TV has the back arrow beside the tabs
             anchors.right: parent.right
             anchors.rightMargin: 32
             anchors.verticalCenter: parent.verticalCenter

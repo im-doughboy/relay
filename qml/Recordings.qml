@@ -154,6 +154,7 @@ FocusScope {
         }
         CloseButton {
             id: closeButton
+            visible: !Settings.tv       // a TV has the back arrow beside the tabs
             anchors.right: parent.right
             anchors.rightMargin: 32
             anchors.verticalCenter: parent.verticalCenter
@@ -262,13 +263,14 @@ FocusScope {
             case Qt.Key_Left: sections.forceActiveFocus(); break
             case Qt.Key_Return:
             case Qt.Key_Enter: root.activate(currentIndex); break
+            case Qt.Key_Red:        // the remote's: as Delete
             case Qt.Key_Delete: root.removeAt(currentIndex); break
             case Qt.Key_Tab: root.tabRequested("foryou"); break
             case Qt.Key_Escape:
             case Qt.Key_Backspace: root.close(); break
             default: return
             }
-            if (e.key !== Qt.Key_Delete) root.confirmId = ""
+            if (e.key !== Qt.Key_Delete && e.key !== Qt.Key_Red) root.confirmId = ""
             positionViewAtIndex(currentIndex, ListView.Contain)
             e.accepted = true
         }
@@ -343,7 +345,12 @@ FocusScope {
         width: Math.min(560, list.width - 40)
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
-        text: root.section === 0 ? qsTr("No recordings yet. In the guide, press R on a show to record it, or Ctrl+R while watching.")
+        text: Settings.tv
+            ? (root.section === 0 ? qsTr("No recordings yet. In the guide, press Red on a show, then choose Record.")
+              : root.section === 1 ? qsTr("Nothing scheduled. In the guide, press Red on a future show, then choose Record.")
+              : root.section === 2 ? qsTr("No series. In the guide, press Red on a show, then choose Record every episode.")
+              : qsTr("No reminders. In the guide, press Red on a future show, then choose Remind me."))
+            : root.section === 0 ? qsTr("No recordings yet. In the guide, press R on a show to record it, or Ctrl+R while watching.")
             : root.section === 1 ? qsTr("Nothing scheduled. Press R on a future show in the guide.")
             : root.section === 2 ? qsTr("No series. In the guide, press Shift+R on a show to record every episode on that channel.")
             : qsTr("No reminders. Press M on a future show in the guide.")
@@ -356,7 +363,8 @@ FocusScope {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 18
-        text: qsTr("Enter play   ·   Delete remove (twice for a recording)   ·   Tab Movies   ·   Esc back to TV")
+        text: Settings.tv ? qsTr("OK play   ·   Red remove (twice for a recording)   ·   ◀◀ ▶▶ other pages   ·   Back to TV")
+                          : qsTr("Enter play   ·   Delete remove (twice for a recording)   ·   Tab Movies   ·   Esc back to TV")
         color: Theme.textMuted
         font.pixelSize: Theme.fontSmall
     }

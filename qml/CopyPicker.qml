@@ -218,7 +218,9 @@ FocusScope {
             Text {
                 width: parent.width
                 wrapMode: Text.Wrap
-                text: root.linking ? qsTr("Enter: link it   ·   Esc: back")
+                text: Settings.tv ? (root.linking ? qsTr("OK: link it   ·   Back")
+                                                  : qsTr("OK: play it   ·   ←: not the same channel   ·   Back: close"))
+                                  : root.linking ? qsTr("Enter: link it   ·   Esc: back")
                                    : qsTr("Enter: play it   ·   ←: not the same channel   ·   Esc: close")
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSmall

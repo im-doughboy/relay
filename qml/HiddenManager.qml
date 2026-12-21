@@ -59,8 +59,10 @@ FocusScope {
             width: parent.width
             wrapMode: Text.Wrap
             text: root.items.length
-                  ? qsTr("Hidden items don't appear in the channel list, the guide or channel up/down. Select one and press Enter to show it again.")
-                  : qsTr("Nothing is hidden. Press H on a channel or group in the channel list to hide it.")
+                  ? (Settings.tv ? qsTr("Hidden items don't appear in the channel list, the guide or channel up/down. Select one and press OK to show it again.")
+                                 : qsTr("Hidden items don't appear in the channel list, the guide or channel up/down. Select one and press Enter to show it again."))
+                  : (Settings.tv ? qsTr("Nothing is hidden. Choose Hide in a channel's or group's options in the channel list.")
+                                 : qsTr("Nothing is hidden. Press H on a channel or group in the channel list to hide it."))
             color: Theme.textSecondary
             font.pixelSize: Theme.fontBody
         }

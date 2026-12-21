@@ -125,7 +125,8 @@ FocusScope {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.margins: 14
-            text: qsTr("Enter switch  ·  1–9 quick pick  ·  S manage in Settings  ·  Esc close")
+            text: Settings.tv ? qsTr("OK switch  ·  1–9 quick pick  ·  Back close")
+                              : qsTr("Enter switch  ·  1–9 quick pick  ·  S manage in Settings  ·  Esc close")
             color: Theme.textMuted
             font.pixelSize: Theme.fontSmall
         }

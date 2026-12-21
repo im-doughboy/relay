@@ -138,7 +138,8 @@ FocusScope {
             }
             Item { width: 1; height: 6 }
             Text {
-                text: qsTr("↑ ↓ choose   ·   Enter: play from there   ·   Esc: close")
+                text: Settings.tv ? qsTr("↑ ↓ choose   ·   OK: play from there   ·   Back: close")
+                                  : qsTr("↑ ↓ choose   ·   Enter: play from there   ·   Esc: close")
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSmall
             }

@@ -63,7 +63,7 @@ Rectangle {
         Row {
             spacing: 8
             topPadding: 6
-            ActionButton { text: qsTr("Watch  (Enter)"); primary: true; focusPolicy: Qt.NoFocus; onClicked: root.watch() }
+            ActionButton { text: Settings.tv ? qsTr("Watch  (OK)") : qsTr("Watch  (Enter)"); primary: true; focusPolicy: Qt.NoFocus; onClicked: root.watch() }
             ActionButton { text: qsTr("Dismiss"); focusPolicy: Qt.NoFocus; onClicked: root.dismiss() }
         }
     }

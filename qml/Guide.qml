@@ -900,7 +900,7 @@ FocusScope {
                     Text {
                         x: 14
                         anchors.verticalCenter: parent.verticalCenter
-                        text: qsTr("🔒 Locked · Enter and type the PIN to watch")
+                        text: Settings.tv ? qsTr("🔒 Locked · OK and type the PIN to watch") : qsTr("🔒 Locked · Enter and type the PIN to watch")
                         color: Theme.textMuted
                         font.pixelSize: Theme.fontSmall
                     }

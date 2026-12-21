@@ -290,7 +290,8 @@ FocusScope {
             anchors.bottom: parent.bottom
             anchors.margins: 20
             wrapMode: Text.Wrap
-            text: qsTr("↑ ↓ choose  ·  ← → change  ·  Esc close\nPicture shape, lip-sync and deinterlacing are remembered.")
+            text: Settings.tv ? qsTr("↑ ↓ choose  ·  ← → change  ·  Back close\nPicture shape, lip-sync and deinterlacing are remembered.")
+                              : qsTr("↑ ↓ choose  ·  ← → change  ·  Esc close\nPicture shape, lip-sync and deinterlacing are remembered.")
             color: Theme.textMuted
             font.pixelSize: Theme.fontSmall
             lineHeight: 1.25

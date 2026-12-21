@@ -12,6 +12,11 @@ under **What's new** when it offers the update. Write it for the people using Re
   Remote pointer is now a back arrow in the top-left corner, like the other screens. On the TV the
   guide has the same arrow, and the remote's arrows reach it (Up from "Search settings" in
   Settings; Up or Left from the bell in the guide).
+- **Movies & series, Recordings and the episodes page have the back arrow on the TV too.** The X is
+  gone there; Left from the first tab (or Up from the first season or episode) reaches the arrow.
+  On Recordings, Red removes the selected item; on an episode list, Red marks it watched and
+  Yellow adds it to the queue. Hints and messages on a dozen more screens name the remote's
+  buttons (OK, Back, the colours) instead of keyboard keys.
 - **Settings and Remote help speak the remote on the TV.** Settings no longer says "press V",
   "press Enter" or "K in the channel list" on a TV: it says OK, Back and the channel's options.
   The keyboard-only "Keys while watching" setting is hidden there. **Remote help** (in the quick

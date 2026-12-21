@@ -167,7 +167,7 @@ FocusScope {
     }
     function removeSelected() {
         if (selected >= tiles.count) return
-        if (tiles.count <= 1) { message(qsTr("Esc leaves multi-view")); return }
+        if (tiles.count <= 1) { message(Settings.tv ? qsTr("Back leaves multi-view") : qsTr("Esc leaves multi-view")); return }
         tiles.remove(selected)
         selected = Math.min(selected, tiles.count - 1)
         saveKeys()
@@ -437,7 +437,7 @@ FocusScope {
                     visible: !tile.canPlay
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
-                    text: tile.isLocked ? qsTr("🔒 Locked · select it and press Enter for the PIN")
+                    text: tile.isLocked ? (Settings.tv ? qsTr("🔒 Locked · select it and press OK for the PIN") : qsTr("🔒 Locked · select it and press Enter for the PIN"))
                         : tile.loadState === "loading" ? qsTr("Loading %1…").arg(root.playlistName(tile.pid))
                         : tile.loadState === "failed" ? qsTr("Couldn't load %1: %2").arg(root.playlistName(tile.pid)).arg(OtherPlaylists.error(tile.pid))
                         : qsTr("This channel isn't in the playlist any more")

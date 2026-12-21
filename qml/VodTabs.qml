@@ -39,16 +39,30 @@ FocusScope {
     onActiveFocusChanged: if (activeFocus) at = searchOpen ? 0 : sectionTab
     Keys.onPressed: (e) => {
         switch (e.key) {
-        case Qt.Key_Left: at = Math.max(0, at - 1); break
+        case Qt.Key_Left: at = Math.max(Settings.tv ? -1 : 0, at - 1); break    // a TV: -1 is the back arrow
         case Qt.Key_Right: at = Math.min(tabs.length + 1, at + 1); break
         case Qt.Key_Return:
-        case Qt.Key_Enter: openTab(at); break
-        case Qt.Key_Down: if (at >= tabs.length) at = searchOpen ? 0 : sectionTab; downPressed(); break
+        case Qt.Key_Enter: if (at < 0) backPressed(); else openTab(at); break
+        case Qt.Key_Down: if (at < 0 || at >= tabs.length) at = searchOpen ? 0 : sectionTab; downPressed(); break
         case Qt.Key_Escape:
         case Qt.Key_Backspace: backPressed(); break
         default: return
         }
         e.accepted = true
+    }
+
+    // A TV: a back arrow at the left edge. Left from the first tab reaches it; OK leaves.
+    BarButton {
+        visible: Settings.tv
+        x: 24 - bar.x
+        y: (bar.height - height) / 2
+        size: 44
+        icon: Icons.back
+        showLabel: false
+        label: qsTr("Back")
+        color: hovered ? "#3DFFFFFF" : "#26FFFFFF"
+        focused: bar.activeFocus && bar.at === -1
+        onClicked: bar.backPressed()
     }
 
     Bell {

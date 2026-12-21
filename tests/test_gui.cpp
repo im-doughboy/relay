@@ -104,6 +104,26 @@ private slots:
         QVERIFY(guide.contains(QStringLiteral("CloseButton { size: 40; visible: !Settings.tv")));
     }
 
+    // Recordings, Movies & series and the episodes page have the back arrow on the TV (no X), and
+    // what only a keyboard key did (remove a recording, mark an episode watched or queue it) has a
+    // coloured button.
+    void tv_screens_have_back_arrow_and_colour_buttons()
+    {
+        auto read = [](const char *file) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(file));
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        const QString tabs = read("VodTabs.qml");
+        QVERIFY(tabs.contains(QStringLiteral("focused: bar.activeFocus && bar.at === -1")));
+        QVERIFY(read("Recordings.qml").contains(QStringLiteral("visible: !Settings.tv       // a TV has the back arrow")));
+        QVERIFY(read("VodBrowser.qml").contains(QStringLiteral("visible: !Settings.tv       // a TV has the back arrow")));
+        QVERIFY(read("Recordings.qml").contains(QStringLiteral("case Qt.Key_Red:")));
+        const QString details = read("VodDetails.qml");
+        QVERIFY(details.contains(QStringLiteral("focused: episodesPage.backFocused")));
+        QVERIFY(details.contains(QStringLiteral("case Qt.Key_Red:")));
+        QVERIFY(details.contains(QStringLiteral("case Qt.Key_Yellow:")));
+    }
+
     // OK on the remote presses a button: it shrinks while held and springs back, the press itself
     // is at once, and Reduce motion takes every Theme timing down to nothing.
     void buttons_press_and_reduce_motion()
