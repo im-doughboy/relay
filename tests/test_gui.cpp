@@ -87,6 +87,23 @@ private slots:
             QVERIFY2(body.contains(QStringLiteral("guide.%1()").arg(QLatin1String(call))), call);
     }
 
+    // Settings and the guide have a back arrow on the TV, and the remote's arrows reach it
+    // (Settings: Up from "Search settings"; the guide: Up or Left from the bell).
+    void tv_back_arrows_are_reachable_by_remote()
+    {
+        auto read = [](const char *file) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(file));
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        const QString setup = read("SetupScreen.qml");
+        QVERIFY(setup.contains(QStringLiteral("focused: backFocus.activeFocus")));
+        QVERIFY(setup.contains(QStringLiteral("backFocus.forceActiveFocus()")));
+        const QString guide = read("Guide.qml");
+        QVERIFY(guide.contains(QStringLiteral("focused: backFocus.activeFocus")));
+        QVERIFY(guide.contains(QStringLiteral("backFocus.forceActiveFocus()")));
+        QVERIFY(guide.contains(QStringLiteral("CloseButton { size: 40; visible: !Settings.tv")));
+    }
+
     // OK on the remote presses a button: it shrinks while held and springs back, the press itself
     // is at once, and Reduce motion takes every Theme timing down to nothing.
     void buttons_press_and_reduce_motion()

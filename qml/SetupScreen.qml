@@ -2598,6 +2598,7 @@ FocusScope {
             text: qsTr("Search settings")
             onClicked: root.openSearch()
             Keys.onDownPressed: sectionList.forceActiveFocus()
+            Keys.onUpPressed: if (backButton.visible) backFocus.forceActiveFocus()
         }
         ListView {
             id: sectionList
@@ -2682,7 +2683,17 @@ FocusScope {
         color: hovered ? "#3DFFFFFF" : "#26FFFFFF"
         visible: !keysDialog.opened && (root.canClose || root.showHidden || (root.newPlaylist && Settings.hasSource))
         label: root.showHidden || root.newPlaylist ? qsTr("Back") : qsTr("Close settings")
+        // The remote's arrows reach it from the top of the section list (Up).
+        focused: backFocus.activeFocus
         onClicked: root.goBack()
+    }
+    Item {
+        id: backFocus
+        Keys.onPressed: (e) => {
+            if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Select) { root.goBack(); e.accepted = true }
+            else if (e.key === Qt.Key_Down || e.key === Qt.Key_Right) { root.focusStart(); e.accepted = true }
+            else if (e.key === Qt.Key_Up || e.key === Qt.Key_Left) e.accepted = true
+        }
     }
 
     KeysDialog {

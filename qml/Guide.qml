@@ -495,6 +495,7 @@ FocusScope {
                         guide.groupFocused = true
                         groupChip.forceActiveFocus()
                     } else if (e.key === Qt.Key_Right) profileButton.forceActiveFocus()
+                    else if (Settings.tv && (e.key === Qt.Key_Left || e.key === Qt.Key_Up)) backFocus.forceActiveFocus()
                     else if (e.key !== Qt.Key_Up && e.key !== Qt.Key_Left) return
                     e.accepted = true
                 }
@@ -512,14 +513,42 @@ FocusScope {
                     e.accepted = true
                 }
             }
-            CloseButton { size: 40; onClicked: guide.close() }
+            CloseButton { size: 40; visible: !Settings.tv; onClicked: guide.close() }
+        }
+
+        // A TV: a back arrow in the corner, like Settings (the remote's Up from
+        // the bell, the profile or the group chip gets to it).
+        BarButton {
+            id: backButton
+            visible: Settings.tv
+            x: 20; y: 20
+            size: 44
+            icon: Icons.back
+            showLabel: false
+            shortcut: "Esc"
+            label: qsTr("Close the guide")
+            color: hovered ? "#3DFFFFFF" : "#26FFFFFF"
+            focused: backFocus.activeFocus
+            onClicked: guide.close()
+        }
+        Item {
+            id: backFocus
+            Keys.onPressed: (e) => {
+                if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Select) guide.close()
+                else if (e.key === Qt.Key_Right) bellButton.forceActiveFocus()
+                else if (e.key === Qt.Key_Down || e.key === Qt.Key_Back || e.key === Qt.Key_Escape || e.key === Qt.Key_Backspace) {
+                    guide.groupFocused = true
+                    groupChip.forceActiveFocus()
+                } else if (e.key !== Qt.Key_Up && e.key !== Qt.Key_Left) return
+                e.accepted = true
+            }
         }
 
         Column {
             id: about
-            x: 32
+            x: Settings.tv ? 84 : 32
             y: 28
-            width: preview.x - 64
+            width: preview.x - about.x - 32
             spacing: 8
 
             Text {

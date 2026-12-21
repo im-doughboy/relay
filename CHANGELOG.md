@@ -9,7 +9,9 @@ under **What's new** when it offers the update. Write it for the people using Re
   it (or every episode), set a reminder, watch it from the start, add the channel to Favorites or
   hide it, so none of that needs a keyboard any more. It's listed in Remote help.
 - **Settings has a back arrow, not an X.** The way out of Settings with the mouse or the Magic
-  Remote pointer is now a back arrow in the top-left corner, like the other screens.
+  Remote pointer is now a back arrow in the top-left corner, like the other screens. On the TV the
+  guide has the same arrow, and the remote's arrows reach it (Up from "Search settings" in
+  Settings; Up or Left from the bell in the guide).
 - **Settings and Remote help speak the remote on the TV.** Settings no longer says "press V",
   "press Enter" or "K in the channel list" on a TV: it says OK, Back and the channel's options.
   The keyboard-only "Keys while watching" setting is hidden there. **Remote help** (in the quick
