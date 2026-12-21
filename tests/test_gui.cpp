@@ -122,6 +122,11 @@ private slots:
         QVERIFY(details.contains(QStringLiteral("focused: episodesPage.backFocused")));
         QVERIFY(details.contains(QStringLiteral("case Qt.Key_Red:")));
         QVERIFY(details.contains(QStringLiteral("case Qt.Key_Yellow:")));
+        // Picture and sound, Remote help and the credits page: arrow on a TV, no X, no key caps.
+        QVERIFY(read("PlayerOptions.qml").contains(QStringLiteral("focused: root.onBack")));
+        QVERIFY(read("PlayerOptions.qml").contains(QStringLiteral("visible: !Settings.tv && !!modelData.key")));
+        QVERIFY(read("ShortcutsPanel.qml").contains(QStringLiteral("focused: root.onBack")));
+        QVERIFY(read("VodCredits.qml").contains(QStringLiteral("focused: root.at === -1")));
     }
 
     // OK on the remote presses a button: it shrinks while held and springs back, the press itself
@@ -300,7 +305,12 @@ private slots:
         stub("Settings", "property bool tv: true");
         stub("Profiles", "property bool kidsLook: false");
         stub("Keymap", "function label(k) { return k } function keyOf(k) { return 0 }");
-        stub("Icons", "property string help: ''\n property string keyboard: ''");
+        stub("Icons", "property string help: ''\n property string keyboard: ''\n property string back: ''");
+        QFile barButton(dir.filePath(QStringLiteral("BarButton.qml")));
+        QVERIFY(barButton.open(QIODevice::WriteOnly));
+        barButton.write("import QtQuick\nItem { signal clicked(); property string icon; property string label; property bool showLabel;"
+                        " property int size; property color color; property bool focused; readonly property bool hovered: false }\n");
+        barButton.close();
         QFile icon(dir.filePath(QStringLiteral("Icon.qml")));
         QVERIFY(icon.open(QIODevice::WriteOnly));
         icon.write("import QtQuick\nItem { property string path; property color color }\n");

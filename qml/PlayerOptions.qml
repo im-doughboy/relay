@@ -22,6 +22,7 @@ FocusScope {
     property var audioTracks: []
     property var subTracks: []
     property int current: 0
+    property bool onBack: false         // a TV: the remote's arrows are on the back arrow
 
     readonly property bool movie: Player.vodActive && Player.vod.kind !== "catchup"
     readonly property var shapes: [
@@ -47,6 +48,7 @@ FocusScope {
     function open() {
         refreshTracks()
         current = 0
+        onBack = false
         opened = true
         forceActiveFocus()
     }
@@ -157,8 +159,18 @@ FocusScope {
     z: 22
 
     Keys.onPressed: (e) => {
+        if (onBack) {
+            if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Select) close()
+            else if (e.key === Qt.Key_Down) onBack = false
+            else if (e.key === Qt.Key_Escape || e.key === Qt.Key_Back || e.key === Qt.Key_Backspace) close()
+            e.accepted = true
+            return
+        }
         switch (e.key) {
-        case Qt.Key_Up: current = (current - 1 + rows.length) % rows.length; break
+        case Qt.Key_Up:
+            if (Settings.tv && current === 0) onBack = true
+            else current = (current - 1 + rows.length) % rows.length
+            break
         case Qt.Key_Down: current = (current + 1) % rows.length; break
         case Qt.Key_Left: change(rows[current].id, -1); break
         case Qt.Key_Right:
@@ -189,7 +201,7 @@ FocusScope {
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
 
         Row {
-            x: 24; y: 22
+            x: Settings.tv ? 76 : 24; y: 22
             spacing: 12
             Icon { anchors.verticalCenter: parent.verticalCenter; width: 22; height: 22; path: Icons.options; color: Theme.accent }
             Text {
@@ -204,6 +216,19 @@ FocusScope {
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.margins: 12
+            visible: !Settings.tv
+            onClicked: root.close()
+        }
+        // A TV's: a back arrow on the left (Up from the first row reaches it).
+        BarButton {
+            x: 16; y: 14
+            visible: Settings.tv
+            size: 44
+            icon: Icons.back
+            showLabel: false
+            label: qsTr("Back")
+            color: hovered ? "#3DFFFFFF" : "#26FFFFFF"
+            focused: root.onBack
             onClicked: root.close()
         }
 
@@ -218,7 +243,7 @@ FocusScope {
                     id: rowItem
                     readonly property int rowIndex: index
                     readonly property string rowId: modelData.id
-                    readonly property bool sel: index === root.current
+                    readonly property bool sel: index === root.current && !root.onBack
                     width: parent.width
                     height: 68
                     radius: 8
@@ -240,7 +265,7 @@ FocusScope {
                             color: Theme.textSecondary
                             font.pixelSize: Theme.fontSmall + 1
                         }
-                        KeyCap { anchors.verticalCenter: parent.verticalCenter; visible: !!modelData.key; text: modelData.key || "" }
+                        KeyCap { anchors.verticalCenter: parent.verticalCenter; visible: !Settings.tv && !!modelData.key; text: modelData.key || "" }
                     }
                     Text {
                         x: 14

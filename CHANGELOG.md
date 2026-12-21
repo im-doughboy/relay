@@ -16,7 +16,9 @@ under **What's new** when it offers the update. Write it for the people using Re
   gone there; Left from the first tab (or Up from the first season or episode) reaches the arrow.
   On Recordings, Red removes the selected item; on an episode list, Red marks it watched and
   Yellow adds it to the queue. Hints and messages on a dozen more screens name the remote's
-  buttons (OK, Back, the colours) instead of keyboard keys.
+  buttons (OK, Back, the colours) instead of keyboard keys. Picture and sound, Remote help and the
+  credits page have the arrow too (Up reaches it), and Picture and sound no longer shows keyboard
+  letters on the TV.
 - **Settings and Remote help speak the remote on the TV.** Settings no longer says "press V",
   "press Enter" or "K in the channel list" on a TV: it says OK, Back and the channel's options.
   The keyboard-only "Keys while watching" setting is hidden there. **Remote help** (in the quick

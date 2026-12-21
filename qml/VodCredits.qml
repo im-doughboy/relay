@@ -45,8 +45,11 @@ FocusScope {
     visible: opened
     Keys.onPressed: (e) => {
         switch (e.key) {
-        case Qt.Key_Up: at = Math.max(0, at - 1); break
+        case Qt.Key_Up: at = Math.max(Settings.tv ? -1 : 0, at - 1); break     // a TV: -1 is the back arrow
         case Qt.Key_Down: at = Math.min(sections.length - 1, at + 1); break
+        case Qt.Key_Return:
+        case Qt.Key_Enter:
+        case Qt.Key_Select: if (at >= 0) return; close(); break
         case Qt.Key_Escape:
         case Qt.Key_Back:
         case Qt.Key_Backspace:
@@ -68,7 +71,7 @@ FocusScope {
     Column {
         id: sideCol
         x: root.side
-        y: Math.round(root.height * 0.08)
+        y: Math.max(Math.round(root.height * 0.08), Settings.tv ? 84 : 0)   // under a TV's back arrow
         width: Math.min(root.width * 0.3, 420)
         spacing: Math.round(root.font1 * 0.6)
         TitleArt {
@@ -159,7 +162,21 @@ FocusScope {
         anchors.top: parent.top
         anchors.right: parent.right
         anchors.margins: 24
+        visible: !Settings.tv
         label: qsTr("Back")
+        onClicked: root.close()
+    }
+    // A TV's: an arrow at the top left, which Up from the first section reaches.
+    BarButton {
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.margins: 24
+        visible: Settings.tv
+        focused: root.at === -1
+        size: 48
+        icon: Icons.back
+        label: qsTr("Back")
+        showLabel: false
         onClicked: root.close()
     }
 }

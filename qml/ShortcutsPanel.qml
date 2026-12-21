@@ -10,7 +10,8 @@ FocusScope {
     property bool opened: false
     signal closed()
 
-    function open() { opened = true; flick.contentY = 0; forceActiveFocus() }
+    property bool onBack: false         // a TV: the remote's arrows are on the back arrow
+    function open() { opened = true; onBack = false; flick.contentY = 0; forceActiveFocus() }
     function close() {
         if (!opened) return
         opened = false
@@ -23,6 +24,14 @@ FocusScope {
 
     Keys.onPressed: (e) => {
         if (e.key === Keymap.keyOf("help")) { root.close(); e.accepted = true; return }
+        if (onBack) {
+            if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Select
+                    || e.key === Qt.Key_Back || e.key === Qt.Key_Escape || e.key === Qt.Key_Backspace) root.close()
+            else if (e.key === Qt.Key_Down) onBack = false
+            e.accepted = true
+            return
+        }
+        if (Settings.tv && e.key === Qt.Key_Up && flick.contentY <= 0) { onBack = true; e.accepted = true; return }
         switch (e.key) {
         case Qt.Key_Escape:
         case Qt.Key_Back:
@@ -70,6 +79,8 @@ FocusScope {
         { title: qsTr("Movies, series and recordings"), rows: [
             ["Arrows  OK", qsTr("Move around · open")],
             ["⏪  ⏩", qsTr("Movies · series · recordings · for you")],
+            ["Red", qsTr("Remove a recording · mark an episode watched")],
+            ["Yellow", qsTr("Add an episode to the queue")],
             ["Green", qsTr("Undo what you just deleted")],
             ["Back", qsTr("Back one step")],
         ]},
@@ -191,7 +202,7 @@ FocusScope {
             width: parent.width
             height: mouseTips.y + mouseTips.height + 16
             Row {
-                x: 28; y: 24
+                x: Settings.tv ? 84 : 28; y: 24
                 spacing: 12
                 Icon { anchors.verticalCenter: parent.verticalCenter; width: 24; height: 24; path: Settings.tv ? Icons.help : Icons.keyboard; color: Theme.accent }
                 Text {
@@ -204,8 +215,8 @@ FocusScope {
             }
             Text {
                 id: mouseTips
-                x: 28; y: 62
-                width: parent.width - 56
+                x: Settings.tv ? 84 : 28; y: 62
+                width: parent.width - x - 28
                 wrapMode: Text.Wrap
                 text: Settings.tv ? qsTr("On the Magic Remote the pointer works too: point and click, scroll for volume. Back always goes back one step.")
                                   : qsTr("With the mouse: move it over the picture for the menu bar · click the picture for the channel list · double-click for full screen · right-click for what's on · scroll for volume")
@@ -217,6 +228,19 @@ FocusScope {
                 anchors.right: parent.right
                 anchors.top: parent.top
                 anchors.margins: 16
+                visible: !Settings.tv
+                onClicked: root.close()
+            }
+            // A TV's: a back arrow on the left (Up at the top reaches it).
+            BarButton {
+                x: 24; y: 20
+                visible: Settings.tv
+                size: 44
+                icon: Icons.back
+                showLabel: false
+                label: qsTr("Back")
+                color: hovered ? "#3DFFFFFF" : "#26FFFFFF"
+                focused: root.onBack
                 onClicked: root.close()
             }
         }
