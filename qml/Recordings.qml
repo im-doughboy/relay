@@ -239,6 +239,7 @@ FocusScope {
     // ---- Items -------------------------------------------------------------------------
     ListView {
         id: list
+        readonly property bool holdOptions: true       // holding OK on the remote opens the options (TvRemote)
         anchors.top: header.bottom
         anchors.bottom: hint.top
         anchors.left: sections.right
@@ -263,7 +264,8 @@ FocusScope {
             case Qt.Key_Left: sections.forceActiveFocus(); break
             case Qt.Key_Return:
             case Qt.Key_Enter: root.activate(currentIndex); break
-            case Qt.Key_Red:        // the remote's: as Delete
+            case Qt.Key_Context1: root.openOptions(); break       // holding OK on the remote
+            case Qt.Key_Red:        // a colour button: as Delete
             case Qt.Key_Delete: root.removeAt(currentIndex); break
             case Qt.Key_Tab: root.tabRequested("foryou"); break
             case Qt.Key_Escape:
@@ -346,10 +348,10 @@ FocusScope {
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
         text: Settings.tv
-            ? (root.section === 0 ? qsTr("No recordings yet. In the guide, press Red on a show, then choose Record.")
-              : root.section === 1 ? qsTr("Nothing scheduled. In the guide, press Red on a future show, then choose Record.")
-              : root.section === 2 ? qsTr("No series. In the guide, press Red on a show, then choose Record every episode.")
-              : qsTr("No reminders. In the guide, press Red on a future show, then choose Remind me."))
+            ? (root.section === 0 ? qsTr("No recordings yet. In the guide, hold OK on a show, then choose Record.")
+              : root.section === 1 ? qsTr("Nothing scheduled. In the guide, hold OK on a future show, then choose Record.")
+              : root.section === 2 ? qsTr("No series. In the guide, hold OK on a show, then choose Record every episode.")
+              : qsTr("No reminders. In the guide, hold OK on a future show, then choose Remind me."))
             : root.section === 0 ? qsTr("No recordings yet. In the guide, press R on a show to record it, or Ctrl+R while watching.")
             : root.section === 1 ? qsTr("Nothing scheduled. Press R on a future show in the guide.")
             : root.section === 2 ? qsTr("No series. In the guide, press Shift+R on a show to record every episode on that channel.")
@@ -363,22 +365,36 @@ FocusScope {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 18
-        text: Settings.tv ? qsTr("OK play   ·   Red remove (twice for a recording)   ·   ◀◀ ▶▶ other pages   ·   Back to TV")
+        text: Settings.tv ? qsTr("OK play   ·   Hold OK: options (remove)   ·   Back to TV")
                           : qsTr("Enter play   ·   Delete remove (twice for a recording)   ·   Tab Movies   ·   Esc back to TV")
         color: Theme.textMuted
         font.pixelSize: Theme.fontSmall
     }
 
+    // Holding OK on the remote (or Menu): what Delete, a click and a right-click do, in a menu beside the row.
+    function openOptions() {
+        const row = list.currentItem
+        if (!row || !rows[list.currentIndex]) return
+        itemMenu.target = rows[list.currentIndex]
+        const p = row.mapToItem(root, Math.min(row.width / 2, root.width - 300), 0)
+        itemMenu.popup(root, p.x, p.y)
+        itemMenu.currentIndex = 0
+    }
     RelayMenu {
         id: itemMenu
         property var target: ({})
+        onClosed: list.forceActiveFocus()
         RelayMenuItem {
             text: qsTr("Play")
+            visible: root.section < 2
+            height: visible ? implicitHeight : 0
             enabled: itemMenu.target.status === "done" || itemMenu.target.status === "recording"
             onTriggered: root.activate(list.currentIndex)
         }
         RelayMenuItem {
-            text: itemMenu.target.status === "recording" ? qsTr("Stop recording")
+            text: root.section === 2 ? qsTr("Stop recording every episode")
+                : root.section === 3 ? qsTr("Remove reminder")
+                : itemMenu.target.status === "recording" ? qsTr("Stop recording")
                 : itemMenu.target.status === "scheduled" ? qsTr("Cancel") : qsTr("Delete")
             onTriggered: {
                 if (itemMenu.target.status === "done") root.confirmId = itemMenu.target.id   // the menu is the confirmation

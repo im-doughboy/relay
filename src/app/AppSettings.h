@@ -91,6 +91,16 @@ class AppSettings : public QObject
     // "Are you still watching?" after three episodes in a row that started by
     // themselves with nobody pressing anything. Off: "Play without asking again".
     Q_PROPERTY(bool askStillWatching READ askStillWatching WRITE setAskStillWatching NOTIFY askStillWatchingChanged)
+    // This remote has sent a colour button at least once (LG's 2025 Magic Remote has none of its own):
+    // only then do the TV's hints name colours. Holding OK always opens a row's options.
+    Q_PROPERTY(bool colourButtons READ colourButtons NOTIFY colourButtonsChanged)
+    bool colourButtons() const { return m_s.value(QStringLiteral("remote/colourButtons"), false).toBool(); }
+    Q_INVOKABLE void noteColourButton()
+    {
+        if (colourButtons()) return;
+        m_s.setValue(QStringLiteral("remote/colourButtons"), true);
+        emit colourButtonsChanged();
+    }
     // A channel, movie or episode that dies carries on from another copy (Failover).
     Q_PROPERTY(bool switchCopies READ switchCopies WRITE setSwitchCopies NOTIFY switchCopiesChanged)
     // A second picture (multi-view, picture-in-picture). On the TV the main one
@@ -290,6 +300,7 @@ public:
 
 signals:
     void askStillWatchingChanged();
+    void colourButtonsChanged();
     void switchCopiesChanged();
     void timeshiftMbChanged();
     void optionsChanged();

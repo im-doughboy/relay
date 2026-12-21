@@ -129,6 +129,39 @@ private slots:
         QVERIFY(read("VodCredits.qml").contains(QStringLiteral("focused: root.at === -1")));
     }
 
+    // Holding OK (LG's 2025 Magic Remote has no colour buttons) opens the options of the highlighted
+    // row: the lists mark themselves, the remote's filter sends Menu there, and each list answers
+    // Menu with a menu that covers what the colour buttons do. Hints name a colour only once one
+    // has been sent (Settings.colourButtons).
+    void hold_ok_opens_options_without_colour_buttons()
+    {
+        auto read = [](const char *file) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR) + QLatin1String(file));
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        const QString mark = QStringLiteral("readonly property bool holdOptions: true");
+        QVERIFY(read("/qml/Guide.qml").contains(mark));
+        QCOMPARE(read("/qml/ChannelPanel.qml").count(mark), 2);          // channels and groups
+        QVERIFY(read("/qml/Recordings.qml").contains(mark));
+        QVERIFY(read("/qml/VodDetails.qml").contains(mark));
+        const QString remote = read("/platform/webos/app/TvRemote.cpp");
+        QVERIFY(remote.contains(QStringLiteral("\"holdOptions\"")));
+        QVERIFY(remote.contains(QStringLiteral("send(Qt::Key_Context1)")));
+        // Each answers Menu, and its menu has what the colours did.
+        const QString guide = read("/qml/Guide.qml");
+        QVERIFY(guide.contains(QStringLiteral("guide.focusGroups()")));
+        QVERIFY(guide.contains(QStringLiteral("case Qt.Key_Context1: guide.openOptions()")));
+        const QString recordings = read("/qml/Recordings.qml");
+        QVERIFY(recordings.contains(QStringLiteral("case Qt.Key_Context1: root.openOptions()")));
+        const QString details = read("/qml/VodDetails.qml");
+        QVERIFY(details.contains(QStringLiteral("case Qt.Key_Context1: episodesPage.openEpisodeOptions()")));
+        for (const char *item : {"Mark as watched", "Add to the queue"})
+            QVERIFY2(details.contains(QStringLiteral("qsTr(\"%1\")").arg(QLatin1String(item))), item);
+        // No hint names a colour on its own.
+        for (const char *file : {"/qml/Guide.qml", "/qml/Recordings.qml", "/qml/VodDetails.qml"})
+            QVERIFY2(!read(file).contains(QRegularExpression(QStringLiteral("qsTr\\(\"[^\"]*(?<!or )\\b(Red|Yellow|Green|Blue):"))), file);
+    }
+
     // OK on the remote presses a button: it shrinks while held and springs back, the press itself
     // is at once, and Reduce motion takes every Theme timing down to nothing.
     void buttons_press_and_reduce_motion()
@@ -302,7 +335,7 @@ private slots:
             QVERIFY(f.open(QIODevice::WriteOnly));
             f.write(QByteArray("pragma Singleton\nimport QtQuick\nQtObject {\n") + body + "\n}\n");
         };
-        stub("Settings", "property bool tv: true");
+        stub("Settings", "property bool tv: true\n property bool colourButtons: false");
         stub("Profiles", "property bool kidsLook: false");
         stub("Keymap", "function label(k) { return k } function keyOf(k) { return 0 }");
         stub("Icons", "property string help: ''\n property string keyboard: ''\n property string back: ''");
@@ -541,7 +574,7 @@ private slots:
 
         QVERIFY(QMetaObject::invokeMethod(panel, "open"));
         QTRY_COMPARE(panel->property("x").toReal(), 0.0);
-        key(Qt::Key_Right);                             // on a channel
+        key(Qt::Key_Context1);                             // hold OK: on a channel
         QTRY_COMPARE(lit(), QStringLiteral("Add to Favorites"));
         key(Qt::Key_Down);
         QCOMPARE(lit(), QStringLiteral("Favorites lists…"));
@@ -557,7 +590,7 @@ private slots:
         QTRY_COMPARE(lit(), QString());
 
         key(Qt::Key_Left);                              // to the groups
-        key(Qt::Key_Left);                              // on a group
+        key(Qt::Key_Context1);                              // hold OK: on a group
         QTRY_COMPARE(lit(), QStringLiteral("New favorites list…"));
         key(Qt::Key_Down);
         key(Qt::Key_Return);
@@ -572,19 +605,19 @@ private slots:
         key(Qt::Key_Escape);
         QTRY_COMPARE(lit(), QString());
         key(Qt::Key_Right);                             // still into the channels
-        key(Qt::Key_Right);
+        key(Qt::Key_Context1);
         QTRY_COMPARE(lit(), QStringLiteral("Add to Favorites"));
         key(Qt::Key_Escape);
         QTRY_COMPARE(lit(), QString());
 
         // Hiding a channel from its menu destroys its row: the arrows must live on.
-        key(Qt::Key_Right);
+        key(Qt::Key_Context1);
         QTRY_COMPARE(lit(), QStringLiteral("Add to Favorites"));
         key(Qt::Key_Down);
         key(Qt::Key_Down);
         key(Qt::Key_Return);                            // Hide channel
         QTRY_COMPARE(w->property("did").toString(), QStringLiteral("hidden 0"));
-        key(Qt::Key_Right);
+        key(Qt::Key_Context1);
         QTRY_COMPARE(lit(), QStringLiteral("Add to Favorites"));
         key(Qt::Key_Escape);
         QTRY_COMPARE(lit(), QString());
@@ -595,7 +628,7 @@ private slots:
         key(Qt::Key_Red);
         QCOMPARE(lit(), QString());
         key(Qt::Key_Left);                              // still to the groups
-        key(Qt::Key_Left);
+        key(Qt::Key_Context1);
         key(Qt::Key_Red);
         QCOMPARE(lit(), QString());
     }

@@ -58,30 +58,25 @@ FocusScope {
             ["←", qsTr("Channel list")],
             ["→", qsTr("What's on (again: more details)")],
             ["Back", qsTr("Quick menu (Movies, guide, settings…)")],
-            ["Blue  Yellow", qsTr("Multi-view · picture-in-picture")],
-        ]},
+        ].concat(Settings.colourButtons ? [["Blue  Yellow", qsTr("Multi-view · picture-in-picture")]] : [])},
+        // Colour buttons are shortcuts: LG's 2025 Magic Remote has none, so Hold OK comes first and
+        // a colour is named only once this remote has sent one (Settings.colourButtons).
         { title: qsTr("Channel list"), rows: [
             ["OK", qsTr("Watch")],
-            ["→  Red", qsTr("A channel's options")],
-            ["←  Red", qsTr("A group's options")],
-            ["Green", qsTr("Undo what you just deleted")],
+            ["Hold OK", qsTr("The options of the highlighted channel or group")],
             ["Back", qsTr("Close")],
         ]},
         { title: qsTr("TV guide"), rows: [
             ["Arrows", qsTr("Move around")],
             ["OK", qsTr("Watch (past shows: catch-up)")],
-            ["Red", qsTr("Record · remind · favorite · hide")],
-            ["Guide", qsTr("Choose the group")],
+            ["Hold OK", qsTr("Options: record, remind, favorite, hide, channel groups")],
             ["Home", qsTr("Back to now")],
-            ["Green", qsTr("Undo a cancelled recording or reminder")],
             ["Back", qsTr("Close")],
         ]},
         { title: qsTr("Movies, series and recordings"), rows: [
             ["Arrows  OK", qsTr("Move around · open")],
             ["⏪  ⏩", qsTr("Movies · series · recordings · for you")],
-            ["Red", qsTr("Remove a recording · mark an episode watched")],
-            ["Yellow", qsTr("Add an episode to the queue")],
-            ["Green", qsTr("Undo what you just deleted")],
+            ["Hold OK", qsTr("A recording's or episode's options: remove, watched, queue")],
             ["Back", qsTr("Back one step")],
         ]},
         { title: qsTr("Playing a movie or episode"), rows: [
@@ -92,7 +87,15 @@ FocusScope {
             ["Play  Pause", qsTr("Pause / play")],
             ["Back", qsTr("Stop and go back")],
         ]},
-    ]
+    ].concat(!Settings.colourButtons ? [] : [
+        // Named only once this remote has sent a colour button.
+        { title: qsTr("Colour buttons (shortcuts)"), rows: [
+            ["Red", qsTr("Options in the guide and channel lists · remove a recording · mark an episode watched")],
+            ["Yellow", qsTr("Add an episode to the queue · picture-in-picture")],
+            ["Blue", qsTr("Multi-view")],
+            ["Green", qsTr("Undo what you just deleted")],
+        ]},
+    ])
 
     readonly property var sections: Settings.tv ? remoteSections : keyboardSections
     readonly property var keyboardSections: [

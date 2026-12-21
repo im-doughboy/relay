@@ -430,6 +430,7 @@ FocusScope {
 
         ListView {
             id: groupList
+            readonly property bool holdOptions: true       // holding OK on the remote opens the options (TvRemote)
             anchors.top: groupsTitle.bottom
             anchors.topMargin: 14
             anchors.bottom: parent.bottom
@@ -451,7 +452,7 @@ FocusScope {
                 else if (!ctrl && e.key === Qt.Key_Up) { root.selectGroup(groupList.currentIndex - 1, true); e.accepted = true }
                 else if (e.key === Qt.Key_PageDown) { root.selectGroup(Math.min(groupList.count - 1, groupList.currentIndex + 8), true); e.accepted = true }
                 else if (e.key === Qt.Key_PageUp) { root.selectGroup(Math.max(0, groupList.currentIndex - 8), true); e.accepted = true }
-                else if (e.key === Qt.Key_Left || e.key === Qt.Key_Red || e.key === Qt.Key_Menu) { root.openGroupMenu(); e.accepted = true }
+                else if ((e.key === Qt.Key_Left && !Settings.tv) || e.key === Qt.Key_Red || e.key === Qt.Key_Menu || e.key === Qt.Key_Context1) { root.openGroupMenu(); e.accepted = true }
                 else if (e.key === Qt.Key_Backspace) { root.close(); e.accepted = true }
                 else if (e.key === Qt.Key_H) { root.hideGroupAt(groupList.currentIndex); e.accepted = true }
                 else if (e.key === Qt.Key_Delete) { root.deleteListAt(groupList.currentIndex); e.accepted = true }
@@ -545,6 +546,7 @@ FocusScope {
 
         ListView {
             id: channelList
+            readonly property bool holdOptions: true       // holding OK on the remote opens the options (TvRemote)
             anchors.top: channelsTitle.bottom
             anchors.topMargin: 14
             anchors.bottom: parent.bottom
@@ -565,7 +567,7 @@ FocusScope {
             Keys.onPressed: (e) => {
                 if (e.key === Qt.Key_PageDown) { root.pageMove(channelList, 8); e.accepted = true }
                 else if (e.key === Qt.Key_PageUp) { root.pageMove(channelList, -8); e.accepted = true }
-                else if (e.key === Qt.Key_Right || e.key === Qt.Key_Red || e.key === Qt.Key_Menu) { root.openChannelMenu(); e.accepted = true }
+                else if ((e.key === Qt.Key_Right && !Settings.tv) || e.key === Qt.Key_Red || e.key === Qt.Key_Menu || e.key === Qt.Key_Context1) { root.openChannelMenu(); e.accepted = true }
                 else if (e.key === Qt.Key_Backspace) { root.close(); e.accepted = true }
                 else if (e.key === Qt.Key_F && (e.modifiers & Qt.ShiftModifier)) { root.listsRow(currentIndex); e.accepted = true }
                 else if (e.key === Qt.Key_F) { root.toggleFavoriteRow(currentIndex); e.accepted = true }
@@ -735,7 +737,7 @@ FocusScope {
         anchors.bottom: parent.bottom
         anchors.margins: 10
         anchors.rightMargin: 20
-        text: groupList.activeFocus ? qsTr("◀ or Red: group options") : qsTr("▶ or Red: channel options")
+        text: groupList.activeFocus ? (Settings.colourButtons ? qsTr("Hold OK or Red: group options") : qsTr("Hold OK: group options")) : (Settings.colourButtons ? qsTr("Hold OK or Red: channel options") : qsTr("Hold OK: channel options"))
         color: Theme.textMuted
         font.pixelSize: Theme.fontSmall
     }

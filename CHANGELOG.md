@@ -19,6 +19,13 @@ under **What's new** when it offers the update. Write it for the people using Re
   buttons (OK, Back, the colours) instead of keyboard keys. Picture and sound, Remote help and the
   credits page have the arrow too (Up reaches it), and Picture and sound no longer shows keyboard
   letters on the TV.
+- **Hold OK for a row's options on the TV.** In the guide, the channel list (channels and groups),
+  Recordings and an episode list, holding OK opens the options of the highlighted row: record,
+  remind, favorite, hide, remove, mark watched, add to the queue. The guide's menu also has
+  Channel groups. This is the way in for remotes without colour buttons, such as LG's 2025 Magic
+  Remote, so ◀ and ▶ in the channel list no longer open menus. Hints and Remote help say "Hold OK";
+  a colour button is named only after your remote has sent one. Elsewhere holding OK still opens
+  the guide.
 - **Settings and Remote help speak the remote on the TV.** Settings no longer says "press V",
   "press Enter" or "K in the channel list" on a TV: it says OK, Back and the channel's options.
   The keyboard-only "Keys while watching" setting is hidden there. **Remote help** (in the quick

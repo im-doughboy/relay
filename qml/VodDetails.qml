@@ -721,6 +721,26 @@ FocusScope {
             episodeList.forceActiveFocus()
             episodeList.positionViewAtIndex(episodeList.currentIndex, ListView.Center)
         }
+        // Holding OK on the remote: what the colour buttons and the arrows do, in a menu beside the episode.
+        function openEpisodeOptions() {
+            const row = episodeList.currentItem
+            if (!row || !root.episodes[episodeList.currentIndex]) return
+            const p = row.mapToItem(episodesPage, Math.min(row.width / 2, episodesPage.width - 300), 0)
+            episodeMenu.popup(episodesPage, p.x, p.y)
+            episodeMenu.currentIndex = 0
+        }
+        RelayMenu {
+            id: episodeMenu
+            readonly property var episode: root.episodes[episodeList.currentIndex]
+            onClosed: Qt.callLater(() => { if (episodesPage.opened) episodeList.forceActiveFocus() })
+            RelayMenuItem { text: qsTr("Play"); onTriggered: if (episodeMenu.episode) root.playEpisode(episodeMenu.episode) }
+            RelayMenuItem { text: qsTr("Play from the beginning"); onTriggered: if (episodeMenu.episode) root.playEpisode(episodeMenu.episode, true) }
+            RelayMenuItem {
+                text: episodeMenu.episode && episodeMenu.episode.watched ? qsTr("Mark as not watched") : qsTr("Mark as watched")
+                onTriggered: if (episodeMenu.episode) root.toggleWatched(episodeMenu.episode)
+            }
+            RelayMenuItem { text: qsTr("Add to the queue"); onTriggered: if (episodeMenu.episode) root.addToQueue(episodeMenu.episode.index) }
+        }
         function hide() {
             opened = false
             backFocused = false
@@ -800,6 +820,7 @@ FocusScope {
 
         ListView {
             id: episodeList
+            readonly property bool holdOptions: true       // holding OK on the remote opens the options (TvRemote)
             anchors.left: seasonCol.right
             anchors.leftMargin: root.side
             anchors.right: parent.right
@@ -827,7 +848,8 @@ FocusScope {
                 case Qt.Key_Return:
                 case Qt.Key_Enter: if (root.episodes[currentIndex]) root.playEpisode(root.episodes[currentIndex]); break
                 case Qt.Key_Right: if (root.episodes[currentIndex]) root.playEpisode(root.episodes[currentIndex], true); break
-                case Qt.Key_Red:    // the remote's: as W
+                case Qt.Key_Context1: episodesPage.openEpisodeOptions(); break     // holding OK on the remote
+                case Qt.Key_Red:    // a colour button: as W
                 case Qt.Key_W: if (root.episodes[currentIndex]) root.toggleWatched(root.episodes[currentIndex]); break
                 case Qt.Key_Yellow: // the remote's: as Q
                 case Qt.Key_Q: if (root.episodes[currentIndex]) root.addToQueue(root.episodes[currentIndex].index); break
@@ -946,7 +968,7 @@ FocusScope {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.margins: 18
-            text: Settings.tv ? qsTr("OK: play   ·   Yellow: add to queue   ·   ← seasons   ·   Red: watched   ·   Back")
+            text: Settings.tv ? qsTr("OK: play   ·   Hold OK: options (watched, queue)   ·   ← seasons   ·   Back")
                               : qsTr("Enter: play   ·   Q: add to queue   ·   ← seasons   ·   W: watched   ·   Esc: back")
             color: Theme.textMuted
             font.pixelSize: Theme.fontSmall
