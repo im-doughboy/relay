@@ -527,7 +527,7 @@ private slots:
             "  function groupLabel(g) { return groups[g].name } function groupName(g) { return groups[g].name }\n"
             "  function hideGroup(n) { did = 'hide ' + n; groups = groups.filter(g => g.name !== n); currentGroup = 2 } function hideChannel(i) { did = 'hidden ' + i; remove(i) } function createList(n) { return -1 }\n}\n"));
         QVERIFY(write(QStringLiteral("Relay/Core/Player.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property int currentIndex: 0; function tune(i, g) {} }\n"));
-        QVERIFY(write(QStringLiteral("Relay/Core/Settings.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool tv: true; property bool twoPictures: false }\n"));
+        QVERIFY(write(QStringLiteral("Relay/Core/Settings.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool tv: true; property bool twoPictures: false; property bool colourButtons: false }\n"));
         QVERIFY(write(QStringLiteral("Relay/Core/Parental.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property int revision; property bool hasPin; property bool unlocked\n"
                       "  function isChannelLocked(i) { return false } }\n"));
         QVERIFY(write(QStringLiteral("Relay/Core/Health.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property int revision; property bool running; function deadIn(g) { return 0 } }\n"));
@@ -655,7 +655,7 @@ private slots:
         // Relay's own parts, as far as the player's controls look at them.
         QVERIFY(write(QStringLiteral("Relay/Core/Player.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool vodActive: true\n"
                       "  property var vod: ({ title: 'A film', subtitle: '', kind: 'movie', sourceCount: 1 })\n  function seekCatchup(p) {} }\n"));
-        QVERIFY(write(QStringLiteral("Relay/Core/Settings.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool tv: true; property bool twoPictures: false }\n"));
+        QVERIFY(write(QStringLiteral("Relay/Core/Settings.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool tv: true; property bool twoPictures: false; property bool colourButtons: false }\n"));
         QVERIFY(write(QStringLiteral("Relay/Core/Cast.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool active: false }\n"));
         QVERIFY(write(QStringLiteral("Relay/Core/Keymap.qml"), "pragma Singleton\nimport QtQuick\nQtObject { function label(a) { return a } }\n"));
         QVERIFY(write(QStringLiteral("Relay/Core/qmldir"), "module Relay.Core\nsingleton Player 1.0 Player.qml\nsingleton Settings 1.0 Settings.qml\n"
