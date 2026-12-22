@@ -297,7 +297,7 @@ private slots:
             QVERIFY(toast.open(QIODevice::ReadOnly));
             QString text = QString::fromUtf8(toast.readAll());
             QVERIFY2(text.contains(QStringLiteral("import Relay.Core")), "Toast reads Settings, so it needs this import");
-            text.remove(QStringLiteral("import Relay.Core\n"));
+            text.remove(QRegularExpression(QStringLiteral("import Relay.Core\\r?\\n")));   // CRLF on a Windows checkout
             QFile out(dir.filePath(QStringLiteral("Toast.qml")));
             QVERIFY(out.open(QIODevice::WriteOnly));
             out.write(text.toUtf8());
