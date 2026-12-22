@@ -123,14 +123,23 @@ FocusScope {
     }
     // What was just cancelled can be brought back (Ctrl+Z, Green on the TV remote, or the toast's button).
     property var undoFn: null
+    // On the TV the highlighted show says so ("Reminder removed · OK to undo") for a while, and OK undoes it
+    // (the remote has no Undo button of its own); another show, or the time running out, ends it.
+    property string undoText: ""
+    property string undoKey: ""
+    readonly property string selectionKey: list.currentItem && selected ? list.currentItem.globalIndex + ":" + selected.start : ""
+    readonly property bool undoHere: undoText !== "" && undoKey === selectionKey
+    Timer { id: undoTimer; interval: 8000; onTriggered: guide.undoText = "" }
     function offerUndo(text) {
         const fn = () => {
             if (guide.undoFn !== fn) return
             guide.undoFn = null
+            guide.undoText = ""
             if (Schedule.undo()) message(qsTr("Brought back"))
         }
         undoFn = fn
         undoable(text, fn)
+        if (Settings.tv) { undoText = text; undoKey = selectionKey; undoTimer.restart() }
     }
     function undoLast() { if (!undoFn) return false; undoFn(); return true }
     // R: record the selected show (again: cancel / stop).
@@ -578,6 +587,7 @@ FocusScope {
                     const p = guide.selected
                     if (!p) return ""
                     const parts = [guide.dayText(p.start) + "  " + guide.timeText(p.start) + " – " + guide.timeText(p.stop)]
+                    if (guide.undoHere) parts.push(qsTr("%1 · OK to undo").arg(guide.undoText))
                     if (p.placeholder) parts.push(qsTr("No guide listings"))
                     if (p.episode) parts.push(p.episode)
                     if (p.category) parts.push(p.category)
@@ -768,7 +778,7 @@ FocusScope {
             case Qt.Key_R: if (e.modifiers & Qt.ShiftModifier) guide.toggleSeries(); else guide.toggleRecording(); break
             case Qt.Key_M: guide.toggleReminder(); break
             case Qt.Key_Return:
-            case Qt.Key_Enter: guide.tuneCurrent(); break
+            case Qt.Key_Enter: if (guide.undoHere) guide.undoLast(); else guide.tuneCurrent(); break
             default: return
             }
             positionViewAtIndex(currentIndex, ListView.Contain)

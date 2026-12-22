@@ -64,12 +64,14 @@ FocusScope {
         { title: qsTr("Channel list"), rows: [
             ["OK", qsTr("Watch")],
             ["Hold OK", qsTr("The options of the highlighted channel or group")],
+            ["OK", qsTr("Right after a removal: undo it")],
             ["Back", qsTr("Close")],
         ]},
         { title: qsTr("TV guide"), rows: [
             ["Arrows", qsTr("Move around")],
             ["OK", qsTr("Watch (past shows: catch-up)")],
             ["Hold OK", qsTr("Options: record, remind, favorite, hide, channel groups")],
+            ["OK", qsTr("Right after cancelling a recording or reminder: undo it")],
             ["Home", qsTr("Back to now")],
             ["Back", qsTr("Close")],
         ]},
@@ -77,6 +79,7 @@ FocusScope {
             ["Arrows  OK", qsTr("Move around · open")],
             ["⏪  ⏩", qsTr("Movies · series · recordings · for you")],
             ["Hold OK", qsTr("A recording's or episode's options: remove, watched, queue")],
+            ["OK", qsTr("Right after a removal: undo it")],
             ["Back", qsTr("Back one step")],
         ]},
         { title: qsTr("Playing a movie or episode"), rows: [

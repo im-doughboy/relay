@@ -9,6 +9,7 @@ FocusScope {
     id: root
     property bool opened: false
     property int section: 0              // 0 recorded, 1 scheduled, 2 series, 3 reminders
+    onSectionChanged: clearGhost()
     property string confirmId: ""        // Delete pressed once on this item
     signal profileRequested()
     signal noticesRequested()
@@ -25,8 +26,29 @@ FocusScope {
     readonly property var reminders: all.filter(i => i.type === "reminder").reverse()
     readonly property var seriesRules: (Schedule.revision, Schedule.series)
     readonly property var rows: section === 0 ? recorded : section === 1 ? scheduled : section === 2 ? seriesRules : reminders
+    // On the TV a removal leaves its row behind as "Removed · OK to undo" until its time is up (or you move off it):
+    // the remote has no Undo button of its own. `shown` is the rows with that one placed where the item was.
+    property var ghost: ({ at: -1, text: "" })
+    readonly property var shown: {
+        if (ghost.at < 0) return rows
+        const copy = rows.slice()
+        copy.splice(Math.min(ghost.at, copy.length), 0, { ghost: true, title: ghost.text, id: "(removed)", channelName: "", status: "ghost" })
+        return copy
+    }
+    function isGhost(i) { return ghost.at >= 0 && i === ghost.at }
+    // The row of `rows` behind a row of the list (the ghost is not one: null).
+    function itemAt(i) { return isGhost(i) ? null : rows[ghost.at >= 0 && i > ghost.at ? i - 1 : i] }
+    function clearGhost() {
+        if (ghost.at < 0) return
+        const g = ghost.at, ci = list.currentIndex
+        ghost = ({ at: -1, text: "" })
+        ghostTimer.stop()
+        list.currentIndex = Math.max(0, Math.min(ci > g ? ci - 1 : ci, rows.length - 1))
+    }
+    Timer { id: ghostTimer; interval: 8000; onTriggered: root.clearGhost() }
 
     function open(sec) {
+        clearGhost()
         if (sec !== undefined) section = sec
         opened = true
         confirmId = ""
@@ -67,7 +89,8 @@ FocusScope {
         return ""
     }
     function activate(i) {
-        const it = rows[i]
+        if (isGhost(i)) { undoLast(); return }
+        const it = itemAt(i)
         if (!it) return
         if (it.type === "recording" && (it.status === "done" || it.status === "recording")) {
             if (it.globalIndex >= 0 && Parental.blocked(it.globalIndex)) {
@@ -86,19 +109,26 @@ FocusScope {
         const fn = () => {
             if (root.undoFn !== fn) return
             root.undoFn = null
+            root.clearGhost()
             if (Schedule.undo()) { message(qsTr("Brought back")); list.currentIndex = Math.max(0, Math.min(at, rows.length - 1)) }
         }
         undoFn = fn
         undoable(text, fn)
+        if (Settings.tv) {      // the removed row stays, offering Undo with OK
+            ghost = ({ at: Math.min(at, rows.length), text: qsTr("%1 · OK to undo").arg(text) })
+            list.currentIndex = ghost.at
+            ghostTimer.restart()
+        }
     }
     function undoLast() { if (!undoFn) return false; undoFn(); return true }
     function removeAt(i) {
-        const it = rows[i]
+        if (isGhost(i)) return
+        const it = itemAt(i)
         if (!it) return
         if (section === 2) {
             Schedule.removeSeries(it.id)
-            offerUndo(qsTr("No longer recording every episode of %1").arg(it.title), i)
             list.currentIndex = Math.max(0, Math.min(i, rows.length - 1))
+            offerUndo(qsTr("No longer recording every episode of %1").arg(it.title), i)
             return
         }
         if (it.status === "recording") {
@@ -113,9 +143,9 @@ FocusScope {
         }
         confirmId = ""
         Schedule.remove(it.id, true)
+        list.currentIndex = Math.min(i, rows.length - 1)
         offerUndo(it.type === "reminder" ? qsTr("Reminder removed")
                   : it.status === "scheduled" ? qsTr("Recording cancelled") : qsTr("Recording deleted"), i)
-        list.currentIndex = Math.min(i, rows.length - 1)
     }
 
     visible: opened
@@ -247,12 +277,14 @@ FocusScope {
         anchors.right: parent.right
         anchors.rightMargin: 32
         clip: true
-        model: root.rows
+        model: root.shown
         keyNavigationEnabled: false
         highlightMoveDuration: 0
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
         onCountChanged: if (currentIndex >= count) currentIndex = count - 1
+        // Moving off the "Removed" row drops it: the rows after it close up.
+        onCurrentIndexChanged: if (root.ghost.at >= 0 && currentIndex !== root.ghost.at) root.clearGhost()
 
         Keys.onPressed: (e) => {
             switch (e.key) {
@@ -308,14 +340,15 @@ FocusScope {
                 Text {
                     width: parent.width
                     text: it.title
-                    color: it.status === "failed" || it.status === "missed" ? Theme.textMuted : Theme.text
+                    color: it.ghost ? Theme.accent : it.status === "failed" || it.status === "missed" ? Theme.textMuted : Theme.text
                     font.pixelSize: Theme.fontBody + 1
                     font.weight: Font.Medium
                     elide: Text.ElideRight
                 }
                 Text {
                     width: parent.width
-                    text: root.section === 2
+                    visible: !it.ghost
+                    text: it.ghost ? "" : root.section === 2
                           ? it.channelName + "   ·   " + (it.upcoming > 0
                                 ? (it.upcoming === 1 ? qsTr("1 episode scheduled") : qsTr("%1 episodes scheduled").arg(it.upcoming)) + "   ·   " + qsTr("next: %1").arg(root.whenText({ start: it.next, stop: it.next }).split("–")[0])
                                 : qsTr("No episodes in the guide right now"))
@@ -334,7 +367,8 @@ FocusScope {
                 onClicked: (m) => {
                     list.currentIndex = index
                     list.forceActiveFocus()
-                    if (m.button === Qt.RightButton && root.section !== 2) { itemMenu.target = it; itemMenu.popup() }
+                    if (it.ghost) root.undoLast()
+                    else if (m.button === Qt.RightButton && root.section !== 2) { itemMenu.target = it; itemMenu.popup() }
                 }
                 onDoubleClicked: root.activate(index)
             }
@@ -343,7 +377,7 @@ FocusScope {
 
     Text {
         anchors.centerIn: list
-        visible: list.count === 0
+        visible: list.count === 0 && root.ghost.at < 0
         width: Math.min(560, list.width - 40)
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
@@ -374,11 +408,11 @@ FocusScope {
     // Holding OK on the remote (or Menu): what Delete, a click and a right-click do, in a menu beside the row.
     function openOptions() {
         const row = list.currentItem
-        if (!row || !rows[list.currentIndex]) return
-        itemMenu.target = rows[list.currentIndex]
+        if (!row || !itemAt(list.currentIndex)) { if (isGhost(list.currentIndex)) undoLast(); return }
+        itemMenu.target = itemAt(list.currentIndex)
         const p = row.mapToItem(root, Math.min(row.width / 2, root.width - 300), 0)
         itemMenu.popup(root, p.x, p.y)
-        itemMenu.currentIndex = 0
+        itemMenu.currentIndex = root.section < 2 ? 0 : 1      // Play is hidden on Series and Reminders
     }
     RelayMenu {
         id: itemMenu
@@ -388,7 +422,7 @@ FocusScope {
             text: qsTr("Play")
             visible: root.section < 2
             height: visible ? implicitHeight : 0
-            enabled: itemMenu.target.status === "done" || itemMenu.target.status === "recording"
+            enabled: visible && (itemMenu.target.status === "done" || itemMenu.target.status === "recording")
             onTriggered: root.activate(list.currentIndex)
         }
         RelayMenuItem {

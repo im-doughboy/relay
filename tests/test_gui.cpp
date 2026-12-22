@@ -162,6 +162,25 @@ private slots:
             QVERIFY2(!read(file).contains(QRegularExpression(QStringLiteral("qsTr\\(\"[^\"]*(?<!or )\\b(Red|Yellow|Green|Blue):"))), file);
     }
 
+    // The remote has no Undo button: after a removal the row (Recordings), the highlighted show (guide) or a bar
+    // (channel list) says "· OK to undo" and OK brings it back.
+    void undo_with_ok_after_a_removal()
+    {
+        auto read = [](const char *file) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR) + QLatin1String(file));
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        const QString recordings = read("/qml/Recordings.qml");
+        QVERIFY(recordings.contains(QStringLiteral("OK to undo")));
+        QVERIFY(recordings.contains(QStringLiteral("if (isGhost(i)) { undoLast(); return }")));    // OK on the "Removed" row
+        QVERIFY(recordings.contains(QStringLiteral("model: root.shown")));
+        const QString guide = read("/qml/Guide.qml");
+        QVERIFY(guide.contains(QStringLiteral("if (guide.undoHere) guide.undoLast(); else guide.tuneCurrent()")));
+        const QString panel = read("/qml/ChannelPanel.qml");
+        QVERIFY(panel.contains(QStringLiteral("id: undoBar")));
+        QVERIFY(panel.contains(QStringLiteral("root.undoLast()")));
+    }
+
     // Multi-view on the TV: holding OK opens the options (every button of the bar), and the channel
     // picker has the groups of the playlist beside its channels, reachable with the arrows.
     void multiview_is_reachable_by_remote()

@@ -38,6 +38,7 @@ FocusScope {
         if (!opened) return
         groupSwitch.stop()   // a group only moved to, not gone into: the channels stay as they were
         pendingGroup = -1
+        dropUndo(false)
         opened = false
         closed()
     }
@@ -106,14 +107,31 @@ FocusScope {
     }
     // A list or a channel taken off one can be brought back (Ctrl+Z, Green on the TV remote, or the toast's button).
     property var undoFn: null
-    function offerUndo(text) {
+    // On the TV a removal also leaves a bar ("Removed from Sports · OK to undo") that has the keys for a
+    // while: OK brings it back, any other button drops it and goes on in the list it came from.
+    property string undoText: ""
+    property Item undoBack: null
+    function dropUndo(refocus) {
+        undoTimer.stop()
+        undoText = ""
+        if (refocus && opened && undoBar.activeFocus && undoBack) undoBack.forceActiveFocus()
+    }
+    Timer { id: undoTimer; interval: 8000; onTriggered: root.dropUndo(true) }
+    function offerUndo(text, back) {
         const fn = () => {
             if (root.undoFn !== fn) return
             root.undoFn = null
+            root.dropUndo(true)
             if (Channels.undoList()) message(qsTr("Brought back"))
         }
         undoFn = fn
         undoable(text, fn)
+        if (Settings.tv && back) {
+            undoText = text
+            undoBack = back
+            undoTimer.restart()
+            undoBar.forceActiveFocus()
+        }
     }
     function undoLast() { if (!undoFn) return false; undoFn(); return true }
     Keys.onPressed: (e) => {
@@ -126,7 +144,7 @@ FocusScope {
         const label = Channels.groupLabel(Channels.currentGroup)
         Channels.setInList(idx, Channels.groupName(Channels.currentGroup), false)
         channelList.currentIndex = Math.max(0, Math.min(row, channelList.count - 1))
-        offerUndo(qsTr("Removed from %1").arg(label))
+        offerUndo(qsTr("Removed from %1").arg(label), channelList)
     }
     function newList() {
         renameTarget = { kind: "newlist" }
@@ -148,7 +166,7 @@ FocusScope {
         }
         deleteArmed = -1
         Channels.deleteList(index)
-        offerUndo(qsTr("List \"%1\" deleted").arg(label))
+        offerUndo(qsTr("List \"%1\" deleted").arg(label), groupList)
     }
     function hideGroupAt(index) {
         if (index <= Channels.allGroup || Profiles.kids) return   // Favorites and All channels can't be hidden
@@ -731,6 +749,45 @@ FocusScope {
     }
 
     // The remote's way to the menus.
+    // The way back after a removal, with the keys while it shows (TV).
+    Rectangle {
+        id: undoBar
+        visible: Settings.tv && root.undoText !== ""
+        focus: false
+        anchors.right: parent.right
+        anchors.rightMargin: 20
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 40
+        width: undoLabel.implicitWidth + 40
+        height: 48
+        radius: 8
+        color: Theme.focus
+        border.width: 2
+        border.color: Theme.accent
+        Text {
+            id: undoLabel
+            anchors.centerIn: parent
+            text: qsTr("%1 · OK to undo").arg(root.undoText)
+            color: Theme.text
+            font.pixelSize: Theme.fontBody
+            font.weight: Font.Medium
+        }
+        MouseArea { anchors.fill: parent; onClicked: root.undoLast() }
+        Keys.onPressed: (e) => {
+            const back = root.undoBack
+            if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Select || e.key === Qt.Key_Context1) {
+                root.undoLast()
+            } else {
+                root.dropUndo(true)
+                // Up and Down carry on in the list it came from; Back only drops the bar.
+                if (back && e.key === Qt.Key_Up) back.currentIndex = Math.max(0, back.currentIndex - 1)
+                else if (back && e.key === Qt.Key_Down) back.currentIndex = Math.min(back.count - 1, back.currentIndex + 1)
+                else if (e.key === Qt.Key_Left && back === channelList) groupList.forceActiveFocus()
+            }
+            e.accepted = true
+        }
+    }
+
     Text {
         visible: Settings.tv && root.menus && (groupList.activeFocus || channelList.activeFocus)
         anchors.right: parent.right
