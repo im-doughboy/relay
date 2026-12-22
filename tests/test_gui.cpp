@@ -162,6 +162,24 @@ private slots:
             QVERIFY2(!read(file).contains(QRegularExpression(QStringLiteral("qsTr\\(\"[^\"]*(?<!or )\\b(Red|Yellow|Green|Blue):"))), file);
     }
 
+    // Multi-view on the TV: holding OK opens the options (every button of the bar), and the channel
+    // picker has the groups of the playlist beside its channels, reachable with the arrows.
+    void multiview_is_reachable_by_remote()
+    {
+        auto read = [](const char *file) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR) + QLatin1String(file));
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        const QString mv = read("/qml/MultiView.qml");
+        QVERIFY(mv.contains(QStringLiteral("readonly property bool holdOptions: true")));
+        QVERIFY(mv.contains(QStringLiteral("case Qt.Key_Context1: root.openTileMenu()")));
+        for (const char *item : {"Change channel", "Next channel", "Add a channel", "Remove this picture", "Watch full screen", "Pause / play"})
+            QVERIFY2(mv.contains(QStringLiteral("qsTr(\"%1\")").arg(QLatin1String(item))), item);
+        QVERIFY(mv.contains(QStringLiteral("id: groupList")));
+        QVERIFY(mv.contains(QStringLiteral("Keys.onLeftPressed: picker.nextPlaylist(-1)")));   // the playlist chips, by arrows
+        QVERIFY(mv.contains(QStringLiteral("case Qt.Key_Left: if (picker.groupsVisible) groupList.forceActiveFocus()")));
+    }
+
     // OK on the remote presses a button: it shrinks while held and springs back, the press itself
     // is at once, and Reduce motion takes every Theme timing down to nothing.
     void buttons_press_and_reduce_motion()

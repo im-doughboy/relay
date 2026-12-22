@@ -233,6 +233,7 @@ Done when:
 - [x] In the Movies & series player on the TV, Down reaches the buttons under the seek bar, OK presses them and Up returns to seeking.
 - [ ] Every screen was walked through on the TV with LG's 2025 Magic Remote, by the arrows and by the pointer: every button is reachable with the arrows, the focus always shows, Back always goes back, and no hint or help names a keyboard key.
 - [ ] Holding OK on a show, channel, group, recording or episode opens its options, Undo works with OK, and nothing in Relay needs a colour, number or playback button.
+- [ ] In multi-view on the TV, every button is reachable (holding OK on a picture opens Change channel, Add, Remove, Layout, Mute and Full screen), and adding or changing a channel finds it by its group (Favorites, Recently watched, the categories) and by playlist, not only by typing.
 - [ ] Buttons press and spring back, the tab highlight slides, screens slide in from the side they lead to, and any animation gives way at once to the next press.
 - [ ] Loading shows skeletons that fade into the content, an error shakes once and says what's wrong, and a deleted item leaves and comes back to its place with Undo.
 - [ ] On a webOS 5 TV every animation keeps the full frame rate or is left out, and **Reduce motion** turns them all off.

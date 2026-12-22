@@ -5,6 +5,9 @@ import Relay.Video
 
 // Several channels at once (up to four). The selected tile has the sound.
 //
+// On the TV, holding OK opens the options (change, add, remove, layout, mute, full screen); the channel
+// picker has the playlist's groups beside its channels, so a channel is found by where it lives.
+//
 // Keys: arrows select a tile, Enter changes its channel (on the empty slot:
 // adds one), Insert adds, Delete removes, Page Up/Down zaps the selected
 // tile, L changes the layout, F or Esc goes back to watching the selected
@@ -311,9 +314,11 @@ FocusScope {
         anchors.fill: parent
         anchors.margins: 6
         focus: true
+        readonly property bool holdOptions: true       // holding OK on the remote opens the options (TvRemote)
 
         Keys.onPressed: (e) => {
             switch (e.key) {
+            case Qt.Key_Context1: root.openTileMenu(); break    // holding OK on the remote
             case Qt.Key_Left: root.move(-1, 0); break
             case Qt.Key_Right: root.move(1, 0); break
             case Qt.Key_Up: root.move(0, -1); break
@@ -532,7 +537,7 @@ FocusScope {
         color: "#E6141820"
         border.width: 1
         border.color: Theme.border
-        opacity: (shown || hintHover.hovered) && !picker.opened ? 1 : 0
+        opacity: (shown || hintHover.hovered) && !picker.opened && !Settings.tv ? 1 : 0
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: Theme.animNormal } }
         HoverHandler { id: hintHover }
@@ -583,6 +588,110 @@ FocusScope {
         Timer { id: hintTimer; interval: 4000; onTriggered: hints.shown = false }
         function flash() { shown = true; hintTimer.restart() }
     }
+    // The TV's remote: what its buttons do here (the bar above is for the pointer and the keyboard).
+    Rectangle {
+        visible: Settings.tv && hints.shown && !picker.opened
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 20
+        width: tvHintText.implicitWidth + 40
+        height: 48
+        radius: 24
+        color: "#E6141820"
+        border.width: 1
+        border.color: Theme.border
+        Text {
+            id: tvHintText
+            anchors.centerIn: parent
+            text: qsTr("OK: change channel   ·   Hold OK: options   ·   Back: watch full screen")
+            color: Theme.textSecondary
+            font.pixelSize: Theme.fontSmall
+        }
+    }
+
+    // Holding OK on the remote (TvRemote sends Key_Context1): everything the bar and the keys do.
+    function openTileMenu() {
+        const item = selected < tiles.count ? tileRepeater.itemAt(selected) : null
+        const p = item ? item.mapToItem(root, Math.max(0, item.width / 2 - 140), 40) : Qt.point(Math.max(0, root.width / 2 - 140), 40)
+        tileMenu.rev++
+        tileMenu.popup(root, p.x, Math.max(8, p.y))
+        tileMenu.currentIndex = 0
+    }
+    RelayMenu {
+        id: tileMenu
+        property int rev: 0
+        readonly property bool hasTile: (rev, tiles.count, root.selected < tiles.count)
+        readonly property bool vod: (rev, hasTile && root.isVod(tiles.get(root.selected).pid))
+        onClosed: Qt.callLater(() => { if (root.opened && !picker.opened) grid.forceActiveFocus() })
+        RelayMenuItem {
+            text: qsTr("Change channel")
+            visible: tileMenu.hasTile && !tileMenu.vod
+            enabled: visible
+            height: visible ? implicitHeight : 0
+            onTriggered: root.changeTile()
+        }
+        RelayMenuItem {
+            text: qsTr("Next channel")
+            visible: tileMenu.hasTile && !tileMenu.vod
+            enabled: visible
+            height: visible ? implicitHeight : 0
+            onTriggered: root.zap(1)
+        }
+        RelayMenuItem {
+            text: qsTr("Previous channel")
+            visible: tileMenu.hasTile && !tileMenu.vod
+            enabled: visible
+            height: visible ? implicitHeight : 0
+            onTriggered: root.zap(-1)
+        }
+        RelayMenuItem {
+            text: qsTr("Pause / play")
+            visible: tileMenu.vod
+            enabled: visible
+            height: visible ? implicitHeight : 0
+            onTriggered: { const v = root.selectedVodItem(); if (v) v.togglePause() }
+        }
+        RelayMenuItem {
+            text: qsTr("Back 30 seconds")
+            visible: tileMenu.vod
+            enabled: visible
+            height: visible ? implicitHeight : 0
+            onTriggered: { const v = root.selectedVodItem(); if (v) v.seekBy(-30) }
+        }
+        RelayMenuItem {
+            text: qsTr("Forward 30 seconds")
+            visible: tileMenu.vod
+            enabled: visible
+            height: visible ? implicitHeight : 0
+            onTriggered: { const v = root.selectedVodItem(); if (v) v.seekBy(30) }
+        }
+        RelayMenuItem {
+            text: qsTr("Add a channel")
+            visible: (tileMenu.rev, tiles.count < root.maxTiles)
+            enabled: visible
+            height: visible ? implicitHeight : 0
+            onTriggered: root.addTile()
+        }
+        RelayMenuItem {
+            text: qsTr("Remove this picture")
+            visible: tileMenu.hasTile && tiles.count > 1
+            enabled: visible
+            height: visible ? implicitHeight : 0
+            onTriggered: root.removeSelected()
+        }
+        RelayMenuItem {
+            text: qsTr("Layout: %1").arg(root.layoutName(root.layout))
+            onTriggered: root.cycleLayout()
+        }
+        RelayMenuItem {
+            text: (tileMenu.rev, root.mainVideo && root.mainVideo.muted) ? qsTr("Sound on") : qsTr("Mute")
+            onTriggered: { root.mainVideo.toggleMute(); root.message(root.mainVideo.muted ? qsTr("Muted") : qsTr("Sound on")) }
+        }
+        RelayMenuItem {
+            text: qsTr("Watch full screen")
+            onTriggered: root.close()
+        }
+    }
 
     // ---- Channel picker -------------------------------------------------------------
     FocusScope {
@@ -591,6 +700,12 @@ FocusScope {
         property int target: -1            // tile to change; -1 = new tile
         property var results: []
         property string pid                // playlist to pick from
+        property int group: 0              // the group shown (this playlist: favorites, recently watched, a category…)
+        property bool syncing: false
+        // The groups beside the channels: only for the playlist in use (the others list their channels flat).
+        readonly property bool groupsVisible: opened && root.isActive(pid)
+        // Holding OK here does nothing (it must not open the TV guide over the picker).
+        readonly property bool holdOptions: true
         readonly property bool multiple: Settings.playlists.length > 1
         readonly property string loadState: (OtherPlaylists.revision, root.isActive(pid) ? "ready" : OtherPlaylists.state(pid))
         visible: opened
@@ -600,9 +715,17 @@ FocusScope {
             target = t
             pid = t >= 0 && t < tiles.count && !root.isVod(tiles.get(t).pid) ? tiles.get(t).pid : Settings.activeId
             field.text = ""
-            refresh()
+            // Start on Favorites (when there are some), else all channels.
+            group = Channels.groupCounts[Channels.favoritesGroup] > 0 ? Channels.favoritesGroup : Channels.allGroup
             opened = true
-            field.forceActiveFocus()
+            syncing = true
+            groupList.currentIndex = group
+            syncing = false
+            groupList.positionViewAtIndex(Math.max(0, group), ListView.Contain)
+            refresh()
+            // The TV has no keyboard: start on the channels (Up reaches the search); elsewhere typing finds a channel.
+            if (Settings.tv) (results.length ? list : (groupsVisible ? groupList : field)).forceActiveFocus()
+            else field.forceActiveFocus()
         }
         // Tab (or a click on its name) picks the playlist to choose from.
         function setPlaylist(id) {
@@ -610,11 +733,12 @@ FocusScope {
             if (!root.isActive(id)) OtherPlaylists.ensure(id)
             refresh()
         }
-        function nextPlaylist() {
-            const list = Settings.playlists
-            if (list.length < 2) return
-            let i = list.findIndex(p => p.id === pid)
-            setPlaylist(list[(i + 1) % list.length].id)
+        function nextPlaylist(delta) {
+            const all = Settings.playlists
+            if (all.length < 2) return
+            const step = delta === undefined ? 1 : delta
+            let i = all.findIndex(p => p.id === pid)
+            setPlaylist(all[(i + step + all.length) % all.length].id)
         }
         Connections {
             target: OtherPlaylists
@@ -632,8 +756,7 @@ FocusScope {
             } else if (q.length) {
                 results = Channels.searchChannels(q, 60)
             } else {
-                const favs = Channels.listGroup(Channels.favoritesGroup, 300)
-                results = favs.length ? favs : Channels.listGroup(Channels.allGroup, 300)
+                results = Channels.listGroup(group, 300)
             }
             list.currentIndex = results.length ? 0 : -1
         }
@@ -655,7 +778,7 @@ FocusScope {
         }
         Rectangle {
             anchors.centerIn: parent
-            width: Math.min(620, parent.width - 64)
+            width: Math.min(900, parent.width - 64)
             height: Math.min(parent.height - 80, 560)
             radius: 12
             color: Theme.panelSolid
@@ -674,6 +797,14 @@ FocusScope {
             Row {
                 id: chips
                 visible: picker.multiple
+                // The playlist, by the arrows (Up from the search reaches it).
+                Keys.onLeftPressed: picker.nextPlaylist(-1)
+                Keys.onRightPressed: picker.nextPlaylist(1)
+                Keys.onDownPressed: field.forceActiveFocus()
+                Keys.onReturnPressed: field.forceActiveFocus()
+                Keys.onEnterPressed: field.forceActiveFocus()
+                Keys.onEscapePressed: picker.close()
+                Keys.onBackPressed: picker.close()
                 anchors.right: parent.right
                 anchors.rightMargin: 20
                 y: 14
@@ -686,6 +817,8 @@ FocusScope {
                         width: Math.min(150, chipText.implicitWidth + 24)
                         radius: 15
                         color: current ? Theme.accent : Theme.raised
+                        border.width: chips.activeFocus && current ? 3 : 0
+                        border.color: Theme.text
                         Text {
                             id: chipText
                             anchors.centerIn: parent
@@ -717,7 +850,12 @@ FocusScope {
                     border.color: field.activeFocus ? Theme.accent : Theme.border
                 }
                 onTextChanged: searchTimer.restart()
-                Keys.onDownPressed: if (picker.results.length) list.forceActiveFocus()
+                Keys.onDownPressed: {
+                    if (picker.groupsVisible) groupList.forceActiveFocus()
+                    else if (picker.results.length) list.forceActiveFocus()
+                }
+                Keys.onUpPressed: if (picker.multiple) chips.forceActiveFocus()
+                Keys.onBackPressed: picker.close()
                 Keys.onReturnPressed: { searchTimer.stop(); picker.refresh(); picker.choose(0) }
                 Keys.onEnterPressed: { searchTimer.stop(); picker.refresh(); picker.choose(0) }
                 Keys.onEscapePressed: picker.close()
@@ -725,32 +863,105 @@ FocusScope {
             }
             Timer { id: searchTimer; interval: 180; onTriggered: picker.refresh() }
             Text {
-                x: 24; y: 118
-                width: parent.width - 48
+                x: list.x + 16; y: 118
+                width: parent.width - list.x - 32
                 visible: picker.results.length === 0
                 wrapMode: Text.Wrap
                 text: picker.loadState === "loading" ? qsTr("Loading %1's channels…").arg(root.playlistName(picker.pid))
                     : picker.loadState === "failed" ? qsTr("Couldn't load %1: %2").arg(root.playlistName(picker.pid)).arg(OtherPlaylists.error(picker.pid))
-                    : field.text.trim().length ? qsTr("Nothing found") : ""
+                    : field.text.trim().length ? qsTr("Nothing found")
+                    : picker.groupsVisible ? qsTr("Nothing in this group") : ""
                 color: picker.loadState === "failed" ? Theme.danger : Theme.textSecondary
                 font.pixelSize: Theme.fontBody
             }
             Text {
-                visible: picker.multiple
+                visible: Settings.tv || picker.multiple
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 anchors.margins: 10
-                text: qsTr("Tab: other playlist")
+                text: Settings.tv ? qsTr("◀ ▶ groups and channels   ·   OK choose   ·   Up: search and playlists   ·   Back")
+                                  : qsTr("Tab: other playlist")
                 color: Theme.textMuted
-                font.pixelSize: 11
+                font.pixelSize: Settings.tv ? Theme.fontSmall : 11
+            }
+
+            // The groups of the playlist in use (Favorites, Recently watched, the categories…): moving
+            // through them shows their channels, so a channel is found by where it lives, not by name.
+            ListView {
+                id: groupList
+                visible: picker.groupsVisible
+                x: 8
+                y: 108
+                width: 250
+                height: parent.height - y - 36
+                clip: true
+                model: Channels.groups
+                keyNavigationEnabled: false
+                highlightMoveDuration: 0
+                boundsBehavior: Flickable.StopAtBounds
+                onCurrentIndexChanged: if (picker.opened && !picker.syncing && currentIndex >= 0) {
+                    picker.group = currentIndex
+                    searchTimer.restart()
+                }
+                Keys.onPressed: (e) => {
+                    switch (e.key) {
+                    case Qt.Key_Down: if (currentIndex < count - 1) currentIndex++; break
+                    case Qt.Key_Up: if (currentIndex > 0) currentIndex--; else field.forceActiveFocus(); break
+                    case Qt.Key_PageDown: currentIndex = Math.min(count - 1, currentIndex + 8); break
+                    case Qt.Key_PageUp: currentIndex = Math.max(0, currentIndex - 8); break
+                    case Qt.Key_Right:
+                    case Qt.Key_Return:
+                    case Qt.Key_Enter: searchTimer.stop(); picker.refresh(); if (picker.results.length) list.forceActiveFocus(); break
+                    case Qt.Key_Escape:
+                    case Qt.Key_Back: picker.close(); break
+                    case Qt.Key_Tab: picker.nextPlaylist(); break
+                    default: return
+                    }
+                    positionViewAtIndex(currentIndex, ListView.Contain)
+                    e.accepted = true
+                }
+                delegate: Rectangle {
+                    readonly property bool current: ListView.isCurrentItem
+                    width: groupList.width
+                    height: 44
+                    radius: 6
+                    color: current ? (groupList.activeFocus ? Theme.focus : Theme.raised) : "transparent"
+                    border.width: current && groupList.activeFocus ? 2 : 0
+                    border.color: Theme.accent
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 12
+                        anchors.right: groupCount.left
+                        anchors.rightMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: (modelData.locked ? "🔒 " : "") + (modelData.list ? "★ " : "") + modelData.name
+                        elide: Text.ElideRight
+                        color: parent.current ? Theme.text : Theme.textSecondary
+                        font.pixelSize: Theme.fontBody
+                        font.weight: parent.current ? Font.Medium : Font.Normal
+                    }
+                    Text {
+                        id: groupCount
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: Channels.groupCounts[index] !== undefined ? Channels.groupCounts[index] : ""
+                        color: Theme.textMuted
+                        font.pixelSize: Theme.fontSmall
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: { groupList.currentIndex = index; groupList.forceActiveFocus() }
+                    }
+                }
             }
 
             ListView {
                 id: list
-                x: 8
+                x: picker.groupsVisible ? 264 : 8
                 y: 108
-                width: parent.width - 16
-                height: parent.height - y - 12
+                width: parent.width - x - 8
+                height: parent.height - y - 36
                 clip: true
                 model: picker.results
                 keyNavigationEnabled: false
@@ -764,7 +975,9 @@ FocusScope {
                     case Qt.Key_PageUp: currentIndex = Math.max(0, currentIndex - 8); break
                     case Qt.Key_Return:
                     case Qt.Key_Enter: picker.choose(currentIndex); break
-                    case Qt.Key_Escape: picker.close(); break
+                    case Qt.Key_Left: if (picker.groupsVisible) groupList.forceActiveFocus(); else return; break
+                    case Qt.Key_Escape:
+                    case Qt.Key_Back: picker.close(); break
                     case Qt.Key_Tab: picker.nextPlaylist(); break
                     default:
                         if (e.text.length && e.text.charCodeAt(0) > 32) {
