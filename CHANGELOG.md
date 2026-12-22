@@ -28,6 +28,9 @@ under **What's new** when it offers the update. Write it for the people using Re
   the guide. In multi-view the same hold opens Change channel, Add, Remove, Layout, Mute and Full
   screen, and the channel picker shows your groups (Favorites, Recently watched, the categories)
   beside the channels, with the playlists one arrow away, so a channel is found by where it lives.
+- **A channel your provider refuses is no longer asked for every second.** When a provider answers a
+  channel with "proxy requires authentication", "not found" or a wrong-login error, Relay stops
+  asking at once and waits before trying again, instead of opening a new connection each second.
 - **Settings and Remote help speak the remote on the TV.** Settings no longer says "press V",
   "press Enter" or "K in the channel list" on a TV: it says OK, Back and the channel's options.
   The keyboard-only "Keys while watching" setting is hidden there. **Remote help** (in the quick

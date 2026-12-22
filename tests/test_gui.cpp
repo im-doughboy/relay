@@ -291,11 +291,21 @@ private slots:
     {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
-        for (const char *f : {"Theme.qml", "Toast.qml"})
-            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        // Toast.qml must import the app's Settings (Relay.Core); the stub module sits beside it here instead.
+        {
+            QFile toast(QStringLiteral(RELAY_SOURCE_DIR "/qml/Toast.qml"));
+            QVERIFY(toast.open(QIODevice::ReadOnly));
+            QString text = QString::fromUtf8(toast.readAll());
+            QVERIFY2(text.contains(QStringLiteral("import Relay.Core")), "Toast reads Settings, so it needs this import");
+            text.remove(QStringLiteral("import Relay.Core\n"));
+            QFile out(dir.filePath(QStringLiteral("Toast.qml")));
+            QVERIFY(out.open(QIODevice::WriteOnly));
+            out.write(text.toUtf8());
+        }
+        QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/Theme.qml"), dir.filePath(QStringLiteral("Theme.qml"))));
         QFile stub(dir.filePath(QStringLiteral("Settings.qml")));      // the app's Settings: only what the toast reads
         QVERIFY(stub.open(QIODevice::WriteOnly));
-        stub.write("pragma Singleton\nimport QtQuick\nQtObject { property bool tv: false }\n");
+        stub.write("pragma Singleton\nimport QtQuick\nQtObject { property bool tv: false; property bool colourButtons: false }\n");
         stub.close();
         QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
         QVERIFY(qmldir.open(QIODevice::WriteOnly));
@@ -572,8 +582,8 @@ private slots:
         QVERIFY(QTest::qWaitForWindowActive(window));
         QObject *panel = w->property("panel").value<QObject *>();
         auto key = [window](Qt::Key k) {
-            if (k != Qt::Key_Red) { QTest::keyClick(window, k); return; }
-            // QTest can't type the remote's colour buttons (Qt 6.8 stops at them).
+            if (k != Qt::Key_Red && k != Qt::Key_Context1) { QTest::keyClick(window, k); return; }
+            // QTest can't type the remote's colour buttons or its held OK (Key_Context1) (Qt 6.8 stops at them).
             for (const QEvent::Type type : {QEvent::KeyPress, QEvent::KeyRelease}) {
                 QKeyEvent event(type, k, Qt::NoModifier);
                 QCoreApplication::sendEvent(window, &event);

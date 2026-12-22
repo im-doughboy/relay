@@ -1,4 +1,5 @@
 import QtQuick
+import Relay.Core
 
 // Short-lived message at the top of the screen (volume, errors, hints).
 Rectangle {
@@ -47,7 +48,7 @@ Rectangle {
         visible: !!root.undoAction
         anchors.verticalCenter: parent.verticalCenter
         x: label.x + label.implicitWidth + 24
-        text: Settings.tv ? qsTr("Undo · Green") : qsTr("Undo · Ctrl+Z")
+        text: Settings.tv ? (Settings.colourButtons ? qsTr("Undo · Green") : qsTr("Undo")) : qsTr("Undo · Ctrl+Z")
         color: Theme.accent
         font.pixelSize: Theme.fontBody
         font.bold: true

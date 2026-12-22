@@ -684,7 +684,12 @@ void CastRelay::serveShared(QTcpSocket *socket, const QString &token, const QByt
     h += "Cache-Control: no-cache\r\nConnection: close\r\n\r\n";
     socket->write(h);
     if (method == "HEAD") { socket->disconnectFromHost(); return; }
-    if (!e.feed && e.feedFailures > 5) { e.feedFailures = 0; startFeed(token); }   // it had given up: try again for this request
+    // It had given up: try again for this request, but not at once and not every second (a TV asks
+    // again and again while a provider keeps refusing, and each try is a new connection with a handshake).
+    if (!e.feed && e.feedFailures > 5 && QDateTime::currentMSecsSinceEpoch() - e.gaveUpAt > 20000) {
+        e.feedFailures = 0;
+        startFeed(token);
+    }
     // From the newest key frame, then live.
     socket->write(e.segmenter->joinData());
     e.listeners.append(QPointer<QTcpSocket>(socket));
@@ -757,8 +762,15 @@ void CastRelay::startFeed(const QString &token)
         const qint64 lasted = (QDateTime::currentMSecsSinceEpoch() - began) / 1000;
         seg->discontinuity();
         if (lasted >= 30) e->feedFailures = 0;   // it had been flowing: a fresh set of tries
-        if (++e->feedFailures > 5) {
-            qWarning().noquote() << "Cast: the provider keeps closing the channel; giving up";
+        // Some answers never change by asking again (a proxy wanting a sign-in, a wrong login, a channel
+        // that isn't there): give up at once instead of reconnecting every second.
+        const int status = feed->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        const bool final = status == 401 || status == 404 || status == 407 || status == 410;
+        if (final || ++e->feedFailures > 5) {
+            qWarning().noquote() << (final ? QStringLiteral("Cast: the provider answered %1 for the channel; not asking again for a while").arg(status)
+                                           : QStringLiteral("Cast: the provider keeps closing the channel; giving up"));
+            e->feedFailures = 6;
+            e->gaveUpAt = QDateTime::currentMSecsSinceEpoch();
             closeListeners(*e);
             return;
         }

@@ -100,6 +100,7 @@ private:
         std::shared_ptr<TsSegmenter> segmenter;
         QPointer<QNetworkReply> feed;            // the one provider connection (HLS output, shared live)
         int feedFailures = 0;
+        qint64 gaveUpAt = 0;               // when the feed gave up (ms): a TV that keeps asking does not restart it for a while
         QList<QPointer<QTcpSocket>> listeners;   // shared live: the TV's open requests
         QList<QPointer<QTcpSocket>> piped;       // other requests being answered: closed with the stream
         int logged = 0;                          // requests written to the log
