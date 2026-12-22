@@ -195,6 +195,8 @@ private slots:
         for (const char *item : {"Change channel", "Next channel", "Add a channel", "Remove this picture", "Watch full screen", "Pause / play"})
             QVERIFY2(mv.contains(QStringLiteral("qsTr(\"%1\")").arg(QLatin1String(item))), item);
         QVERIFY(mv.contains(QStringLiteral("id: groupList")));
+        QVERIFY(mv.contains(QStringLiteral("OtherPlaylists.groups(pid)")));              // other playlists get groups too
+        QVERIFY(mv.contains(QStringLiteral("OtherPlaylists.channels(pid, q, q.length ? 60 : 300, q.length ? \"\" : otherGroup)")));
         QVERIFY(mv.contains(QStringLiteral("Keys.onLeftPressed: picker.nextPlaylist(-1)")));   // the playlist chips, by arrows
         QVERIFY(mv.contains(QStringLiteral("case Qt.Key_Left: if (picker.groupsVisible) groupList.forceActiveFocus()")));
     }

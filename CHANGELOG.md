@@ -28,6 +28,7 @@ under **What's new** when it offers the update. Write it for the people using Re
   the guide. In multi-view the same hold opens Change channel, Add, Remove, Layout, Mute and Full
   screen, and the channel picker shows your groups (Favorites, Recently watched, the categories)
   beside the channels, with the playlists one arrow away, so a channel is found by where it lives.
+  Another playlist shows the groups it lists its channels under the same way.
 - **Undo with OK on the TV.** After you remove a recording, reminder, series rule, or a channel from a
   favorites list, the row says "… · OK to undo" for a few seconds (in the guide, the highlighted show
   does) and OK brings it back. The remote needs no Undo or Green button.

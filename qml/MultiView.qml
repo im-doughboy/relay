@@ -702,8 +702,16 @@ FocusScope {
         property string pid                // playlist to pick from
         property int group: 0              // the group shown (this playlist: favorites, recently watched, a category…)
         property bool syncing: false
-        // The groups beside the channels: only for the playlist in use (the others list their channels flat).
-        readonly property bool groupsVisible: opened && root.isActive(pid)
+        // The groups beside the channels. This playlist's own (Favorites, Recently watched, the categories…) or,
+        // for another playlist once it has loaded, the groups it lists its channels under.
+        readonly property bool groupsVisible: opened && (root.isActive(pid) || loadState === "ready")
+        property string otherGroup: ""     // another playlist's group shown ("" = all its channels)
+        readonly property var otherGroups: {
+            OtherPlaylists.revision
+            const out = opened && !root.isActive(pid) ? OtherPlaylists.groups(pid) : []
+            if (out.length) out[0] = { name: qsTr("All channels"), count: out[0].count }
+            return out
+        }
         // Holding OK here does nothing (it must not open the TV guide over the picker).
         readonly property bool holdOptions: true
         readonly property bool multiple: Settings.playlists.length > 1
@@ -717,11 +725,12 @@ FocusScope {
             field.text = ""
             // Start on Favorites (when there are some), else all channels.
             group = Channels.groupCounts[Channels.favoritesGroup] > 0 ? Channels.favoritesGroup : Channels.allGroup
+            otherGroup = ""
             opened = true
             syncing = true
-            groupList.currentIndex = group
+            groupList.currentIndex = root.isActive(pid) ? group : 0
             syncing = false
-            groupList.positionViewAtIndex(Math.max(0, group), ListView.Contain)
+            groupList.positionViewAtIndex(Math.max(0, groupList.currentIndex), ListView.Contain)
             refresh()
             // The TV has no keyboard: start on the channels (Up reaches the search); elsewhere typing finds a channel.
             if (Settings.tv) (results.length ? list : (groupsVisible ? groupList : field)).forceActiveFocus()
@@ -730,6 +739,10 @@ FocusScope {
         // Tab (or a click on its name) picks the playlist to choose from.
         function setPlaylist(id) {
             pid = id
+            otherGroup = ""
+            syncing = true
+            groupList.currentIndex = root.isActive(id) ? group : 0
+            syncing = false
             if (!root.isActive(id)) OtherPlaylists.ensure(id)
             refresh()
         }
@@ -752,7 +765,7 @@ FocusScope {
         function refresh() {
             const q = field.text.trim()
             if (!root.isActive(pid)) {
-                results = OtherPlaylists.channels(pid, q, q.length ? 60 : 300)
+                results = OtherPlaylists.channels(pid, q, q.length ? 60 : 300, q.length ? "" : otherGroup)
             } else if (q.length) {
                 results = Channels.searchChannels(q, 60)
             } else {
@@ -895,12 +908,13 @@ FocusScope {
                 width: 250
                 height: parent.height - y - 36
                 clip: true
-                model: Channels.groups
+                model: root.isActive(picker.pid) ? Channels.groups : picker.otherGroups
                 keyNavigationEnabled: false
                 highlightMoveDuration: 0
                 boundsBehavior: Flickable.StopAtBounds
                 onCurrentIndexChanged: if (picker.opened && !picker.syncing && currentIndex >= 0) {
-                    picker.group = currentIndex
+                    if (root.isActive(picker.pid)) picker.group = currentIndex
+                    else picker.otherGroup = currentIndex > 0 && currentIndex < picker.otherGroups.length ? picker.otherGroups[currentIndex].name : ""
                     searchTimer.restart()
                 }
                 Keys.onPressed: (e) => {
@@ -945,7 +959,8 @@ FocusScope {
                         anchors.right: parent.right
                         anchors.rightMargin: 12
                         anchors.verticalCenter: parent.verticalCenter
-                        text: Channels.groupCounts[index] !== undefined ? Channels.groupCounts[index] : ""
+                        text: root.isActive(picker.pid) ? (Channels.groupCounts[index] !== undefined ? Channels.groupCounts[index] : "")
+                                                        : (modelData.count !== undefined ? modelData.count : "")
                         color: Theme.textMuted
                         font.pixelSize: Theme.fontSmall
                     }

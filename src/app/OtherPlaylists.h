@@ -38,7 +38,11 @@ public:
     Q_INVOKABLE QString state(const QString &playlistId) const;
     Q_INVOKABLE QString error(const QString &playlistId) const;
     // [{key, number, name, group, logo, locked}]; empty query = all (up to limit).
-    Q_INVOKABLE QVariantList channels(const QString &playlistId, const QString &query, int limit = 300) const;
+    // `group` (when not empty) keeps only the channels of that group.
+    Q_INVOKABLE QVariantList channels(const QString &playlistId, const QString &query, int limit = 300,
+                                      const QString &group = QString()) const;
+    // [{name, count}]: first every channel (name ""), then each group in the order the playlist lists them.
+    Q_INVOKABLE QVariantList groups(const QString &playlistId) const;
     // {key, number, name, group, logo, url, userAgent, referrer, locked}; {} if unknown.
     Q_INVOKABLE QVariantMap info(const QString &playlistId, const QString &key) const;
     // Key of the next/previous channel in that playlist, skipping `skip`

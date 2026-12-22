@@ -197,7 +197,7 @@ QVariantMap OtherPlaylists::toMap(const Entry &e, int i, bool withUrl) const
     return m;
 }
 
-QVariantList OtherPlaylists::channels(const QString &id, const QString &query, int limit) const
+QVariantList OtherPlaylists::channels(const QString &id, const QString &query, int limit, const QString &group) const
 {
     QVariantList out;
     const auto it = m_entries.constFind(id);
@@ -208,6 +208,7 @@ QVariantList OtherPlaylists::channels(const QString &id, const QString &query, i
     const int number = query.trimmed().toInt(&isNumber);
     QVector<int> exact, starts, rest;
     for (int i = 0; i < it->channels.size(); ++i) {
+        if (!group.isEmpty() && it->channels[i].group != group) continue;
         if (words.isEmpty()) { rest.append(i); if (rest.size() >= limit) break; continue; }
         if (isNumber && it->channels[i].number == number) { exact.append(i); continue; }
         bool match = true;
@@ -220,6 +221,24 @@ QVariantList OtherPlaylists::channels(const QString &id, const QString &query, i
             if (out.size() >= limit) return out;
             out.append(toMap(*it, i, false));
         }
+    return out;
+}
+
+QVariantList OtherPlaylists::groups(const QString &id) const
+{
+    QVariantList out;
+    const auto it = m_entries.constFind(id);
+    if (it == m_entries.constEnd() || it->state != QLatin1String("ready")) return out;
+    QStringList order;
+    QHash<QString, int> counts;
+    for (const Channel &c : it->channels) {
+        if (c.group.isEmpty()) continue;
+        if (!counts.contains(c.group)) order.append(c.group);
+        ++counts[c.group];
+    }
+    out.append(QVariantMap{{QStringLiteral("name"), QString()}, {QStringLiteral("count"), int(it->channels.size())}});
+    for (const QString &g : order)
+        out.append(QVariantMap{{QStringLiteral("name"), g}, {QStringLiteral("count"), counts.value(g)}});
     return out;
 }
 
