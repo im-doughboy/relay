@@ -2030,6 +2030,59 @@ FocusScope {
                 font.pixelSize: Theme.fontTitle
                 font.weight: Font.DemiBold
             }
+            // Remotes, game controllers and the phone remote
+            Column {
+                id: phoneBlock
+                width: card.width
+                spacing: 8
+                Text {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: qsTr("Remotes and controllers: TV-style PC remotes and media keys work as they are (OK, Back, Home, Menu, Guide…).") + " "
+                          + (!Gamepads.available ? qsTr("This copy of Relay was built without game controller support.")
+                             : Gamepads.connected.length ? qsTr("Controller connected: %1.").arg(Gamepads.connected.join(", "))
+                             : qsTr("Game controllers (Xbox, PlayStation, Switch) work when connected, by cable or Bluetooth."))
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall
+                }
+                Text {
+                    visible: Gamepads.available
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: qsTr("Controller: A OK · B back · X menu · Y guide · LB/RB back/forward 30 s · LT/RT page · right stick volume · Start play/pause · View what's on · Xbox/PS button home")
+                    color: Theme.textMuted
+                    font.pixelSize: Theme.fontSmall
+                }
+                Row {
+                    spacing: 8
+                    topPadding: 4
+                    ActionButton {
+                        text: Phone.enabled ? qsTr("Phone remote: on") : qsTr("Phone remote: off")
+                        primary: Phone.enabled
+                        onClicked: Phone.enabled = !Phone.enabled
+                    }
+                    ActionButton {
+                        visible: Phone.paired > 0
+                        text: qsTr("Forget paired phones (%1)").arg(Phone.paired)
+                        onClicked: Phone.forgetPhones()
+                    }
+                }
+                Text {
+                    visible: !Phone.enabled
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: qsTr("Use a phone on the same Wi-Fi as a remote: no app to install, it opens in the phone's browser.")
+                    color: Theme.textMuted
+                    font.pixelSize: Theme.fontSmall
+                }
+                PhonePairing {
+                    id: pairingBox
+                    visible: Phone.running
+                    width: card.width
+                    note: Settings.tv ? qsTr("Only phones on your home network that know this code can use it.")
+                                      : qsTr("Only phones on your home network that know this code can use it. If Windows asks whether Relay may use the network, allow private networks.")
+                }
+            }
             ChoiceRow {
                 caption: qsTr("Interface size (text, lists and buttons)")
                 choices: [ { label: "85%", value: 85 }, { label: "100%", value: 100 }, { label: "115%", value: 115 },
@@ -2111,60 +2164,6 @@ FocusScope {
                 title: qsTr("Choose the other player's program")
                 nameFilters: Qt.platform.os === "windows" ? [qsTr("Programs (*.exe)"), qsTr("All files (*)")] : [qsTr("All files (*)")]
                 onAccepted: Settings.externalPlayer = selectedFile.toString()
-            }
-
-            // Remotes, game controllers and the phone remote
-            Column {
-                id: phoneBlock
-                width: card.width
-                spacing: 8
-                Text {
-                    width: parent.width
-                    wrapMode: Text.Wrap
-                    text: qsTr("Remotes and controllers: TV-style PC remotes and media keys work as they are (OK, Back, Home, Menu, Guide…).") + " "
-                          + (!Gamepads.available ? qsTr("This copy of Relay was built without game controller support.")
-                             : Gamepads.connected.length ? qsTr("Controller connected: %1.").arg(Gamepads.connected.join(", "))
-                             : qsTr("Game controllers (Xbox, PlayStation, Switch) work when connected, by cable or Bluetooth."))
-                    color: Theme.textSecondary
-                    font.pixelSize: Theme.fontSmall
-                }
-                Text {
-                    visible: Gamepads.available
-                    width: parent.width
-                    wrapMode: Text.Wrap
-                    text: qsTr("Controller: A OK · B back · X menu · Y guide · LB/RB back/forward 30 s · LT/RT page · right stick volume · Start play/pause · View what's on · Xbox/PS button home")
-                    color: Theme.textMuted
-                    font.pixelSize: Theme.fontSmall
-                }
-                Row {
-                    spacing: 8
-                    topPadding: 4
-                    ActionButton {
-                        text: Phone.enabled ? qsTr("Phone remote: on") : qsTr("Phone remote: off")
-                        primary: Phone.enabled
-                        onClicked: Phone.enabled = !Phone.enabled
-                    }
-                    ActionButton {
-                        visible: Phone.paired > 0
-                        text: qsTr("Forget paired phones (%1)").arg(Phone.paired)
-                        onClicked: Phone.forgetPhones()
-                    }
-                }
-                Text {
-                    visible: !Phone.enabled
-                    width: parent.width
-                    wrapMode: Text.Wrap
-                    text: qsTr("Use a phone on the same Wi-Fi as a remote: no app to install, it opens in the phone's browser.")
-                    color: Theme.textMuted
-                    font.pixelSize: Theme.fontSmall
-                }
-                PhonePairing {
-                    id: pairingBox
-                    visible: Phone.running
-                    width: card.width
-                    note: Settings.tv ? qsTr("Only phones on your home network that know this code can use it.")
-                                      : qsTr("Only phones on your home network that know this code can use it. If Windows asks whether Relay may use the network, allow private networks.")
-                }
             }
 
         }

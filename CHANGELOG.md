@@ -5,7 +5,7 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 1.0.0
 
-- **Small fixes for the TV remote.** In TV and remote settings the phone's QR code now scrolls fully
+- **Small fixes for the TV remote.** In TV and remote settings the phone remote's QR code is the first thing on the page, and
   into view. In "Add to a list", Down from the name box reaches Create list and Cancel. The Cast,
   list and guide pop-ups no longer show an X on the TV (Back closes them), and in multi-view the
   hint no longer covers the lower picture's label.
