@@ -84,7 +84,7 @@ FocusScope {
                         font.weight: Font.DemiBold
                     }
                 }
-                CloseButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; onClicked: root.close() }
+                CloseButton { visible: !Settings.tv; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; onClicked: root.close() }
             }
 
             Rectangle {   // casting now

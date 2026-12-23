@@ -467,14 +467,22 @@ FocusScope {
             function onActiveFocusItemChanged() {
                 const item = root.Window.window ? root.Window.window.activeFocusItem : null
                 if (!item || !root.visible) return
-                let inside = false
-                for (let it = item; it; it = it.parent) if (it === scroller.contentItem) { inside = true; break }
+                let inside = false, inPhone = false
+                for (let it = item; it; it = it.parent) {
+                    if (it === phoneBlock) inPhone = true
+                    if (it === scroller.contentItem) { inside = true; break }
+                }
                 if (!inside) return
                 const p = item.mapToItem(scroller.contentItem, 0, 0)
+                // The phone remote's QR code sits below its buttons and can't take focus:
+                // keep it on screen with them.
+                let bottom = p.y + item.height
+                if (inPhone && pairingBox.visible)
+                    bottom = Math.max(bottom, pairingBox.mapToItem(scroller.contentItem, 0, pairingBox.height).y)
                 if (p.y < scroller.contentY + 24) scroller.contentY = Math.max(0, p.y - 24)
-                else if (p.y + item.height > scroller.contentY + scroller.height - 24)
-                    scroller.contentY = Math.min(scroller.contentHeight - scroller.height,
-                                                 p.y + item.height - scroller.height + 24)
+                else if (bottom > scroller.contentY + scroller.height - 24)
+                    scroller.contentY = Math.max(0, Math.min(scroller.contentHeight - scroller.height,
+                                                             Math.min(bottom - scroller.height + 24, p.y - 24)))
             }
         }
 
@@ -2107,6 +2115,7 @@ FocusScope {
 
             // Remotes, game controllers and the phone remote
             Column {
+                id: phoneBlock
                 width: card.width
                 spacing: 8
                 Text {
@@ -2150,6 +2159,7 @@ FocusScope {
                     font.pixelSize: Theme.fontSmall
                 }
                 PhonePairing {
+                    id: pairingBox
                     visible: Phone.running
                     width: card.width
                     note: Settings.tv ? qsTr("Only phones on your home network that know this code can use it.")

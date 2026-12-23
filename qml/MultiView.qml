@@ -592,8 +592,8 @@ FocusScope {
     Rectangle {
         visible: Settings.tv && hints.shown && !picker.opened
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 20
+        anchors.top: parent.top      // the pictures' labels sit along the bottom edges
+        anchors.topMargin: 20
         width: tvHintText.implicitWidth + 40
         height: 48
         radius: 24

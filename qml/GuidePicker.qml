@@ -91,6 +91,7 @@ FocusScope {
             elide: Text.ElideRight
         }
         CloseButton {
+            visible: !Settings.tv
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.margins: 12

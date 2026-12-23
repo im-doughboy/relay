@@ -5,6 +5,10 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 1.0.0
 
+- **Small fixes for the TV remote.** In TV and remote settings the phone's QR code now scrolls fully
+  into view. In "Add to a list", Down from the name box reaches Create list and Cancel. The Cast,
+  list and guide pop-ups no longer show an X on the TV (Back closes them), and in multi-view the
+  hint no longer covers the lower picture's label.
 - **The TV guide has an options menu for the remote.** Press Red on a show in the guide to record
   it (or every episode), set a reminder, watch it from the start, add the channel to Favorites or
   hide it, so none of that needs a keyboard any more. It's listed in Remote help.

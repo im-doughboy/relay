@@ -109,7 +109,7 @@ FocusScope {
                         elide: Text.ElideRight
                     }
                 }
-                CloseButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; onClicked: root.close() }
+                CloseButton { visible: !Settings.tv; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; onClicked: root.close() }
             }
 
             ListView {
@@ -189,12 +189,28 @@ FocusScope {
                 label: qsTr("Name of the new list")
                 placeholder: qsTr("Sports, Kids, News…")
                 onAccepted: root.createList()
+                // The remote's Down goes from the name to the buttons below it.
+                onKeyPressed: (e) => {
+                    if (e.key === Qt.Key_Down) { createButton.forceActiveFocus(Qt.TabFocusReason); e.accepted = true }
+                }
             }
             Row {
                 visible: root.naming
                 spacing: 10
-                ActionButton { text: qsTr("Create list"); primary: true; onClicked: root.createList() }
-                ActionButton { text: qsTr("Cancel"); onClicked: root.cancelNaming() }
+                ActionButton {
+                    id: createButton
+                    text: qsTr("Create list"); primary: true
+                    KeyNavigation.up: input.field
+                    KeyNavigation.right: cancelButton
+                    onClicked: root.createList()
+                }
+                ActionButton {
+                    id: cancelButton
+                    text: qsTr("Cancel")
+                    KeyNavigation.up: input.field
+                    KeyNavigation.left: createButton
+                    onClicked: root.cancelNaming()
+                }
             }
             Text {
                 visible: !root.naming
