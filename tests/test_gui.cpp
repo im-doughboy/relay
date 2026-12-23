@@ -87,6 +87,19 @@ private slots:
             QVERIFY2(body.contains(QStringLiteral("guide.%1()").arg(QLatin1String(call))), call);
     }
 
+    // Screens slide in from the side they lead to, and the episodes page shows grey rows while loading.
+    void screens_slide_and_episodes_show_skeletons()
+    {
+        auto read = [](const char *file) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + QLatin1String(file));
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        const QString main = read("qml/Main.qml");
+        for (const char *s : {"guide", "vodBrowser", "recordings", "multiView", "search"})
+            QVERIFY2(main.contains(QStringLiteral("OpenSlide { screen: %1; opened: %1.opened }").arg(QLatin1String(s))), s);
+        QVERIFY(read("qml/VodDetails.qml").contains(QStringLiteral("id: episodeSkeleton")));
+    }
+
     // Settings and the guide have a back arrow on the TV, and the remote's arrows reach it
     // (Settings: Up from "Search settings"; the guide: Up or Left from the bell).
     void tv_back_arrows_are_reachable_by_remote()

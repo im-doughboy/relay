@@ -957,11 +957,29 @@ FocusScope {
                 }
             }
         }
-        BusyIndicator {
-            visible: root.loading
-            running: visible
-            anchors.centerIn: episodeList
-            palette.dark: Theme.accent
+        // While the episodes load: grey rows where they will be, fading out as they arrive.
+        Column {
+            id: episodeSkeleton
+            x: episodeList.x
+            y: episodeList.y + 8
+            width: episodeList.width
+            spacing: 14
+            opacity: root.loading ? 1 : 0
+            visible: opacity > 0
+            Behavior on opacity { NumberAnimation { duration: Theme.animNormal } }
+            Repeater {
+                model: 5
+                Row {
+                    spacing: 16
+                    Skeleton { width: 176; height: 99 }
+                    Column {
+                        spacing: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        Skeleton { width: 260; height: 18 }
+                        Skeleton { width: 420; height: 12 }
+                    }
+                }
+            }
         }
         Text {
             anchors.right: parent.right

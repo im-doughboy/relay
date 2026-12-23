@@ -1845,6 +1845,7 @@ Window {
         onPinRequested: (reason, ok) => win.requestPin(reason, ok)
     }
 
+    OpenSlide { screen: multiView; opened: multiView.opened }
     MultiView {
         id: multiView
         anchors.fill: parent
@@ -1906,6 +1907,7 @@ Window {
         }
     }
 
+    OpenSlide { screen: search; opened: search.opened }
     Search {
         id: search
         anchors.fill: parent
