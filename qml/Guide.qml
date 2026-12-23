@@ -259,8 +259,7 @@ FocusScope {
         optionsMenu.gi = at.globalIndex
         optionsMenu.prog = selected
         optionsMenu.rev++          // re-read the labels
-        const p = at.mapToItem(guide, Math.min(at.width / 2, guide.width - 300), 0)
-        optionsMenu.popup(guide, p.x, p.y)
+        optionsMenu.openOver(at, guide)
         optionsMenu.currentIndex = 0
     }
     RelayMenu {

@@ -410,8 +410,7 @@ FocusScope {
         const row = list.currentItem
         if (!row || !itemAt(list.currentIndex)) { if (isGhost(list.currentIndex)) undoLast(); return }
         itemMenu.target = itemAt(list.currentIndex)
-        const p = row.mapToItem(root, Math.min(row.width / 2, root.width - 300), 0)
-        itemMenu.popup(root, p.x, p.y)
+        itemMenu.openOver(row, root)
         itemMenu.currentIndex = root.section < 2 ? 0 : 1      // Play is hidden on Series and Reminders
     }
     RelayMenu {

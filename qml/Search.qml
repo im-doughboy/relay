@@ -176,6 +176,22 @@ FocusScope {
             root.results = [{ kind: "note", label: message }]
         }
     }
+    // Holding OK (or Menu) on a result: add it to Favorites, or take it out again.
+    property int favRev: 0
+    property string favNote: ""
+    function isFav(r) { return r && r.globalIndex !== undefined && (r.kind === "channel" || r.kind === "show") && (favRev, Channels.isFavorite(r.globalIndex)) }
+    function toggleFavoriteAt(i) {
+        const r = results[i]
+        if (!r || r.kind === "header" || r.kind === "note" || r.kind === "ask") return
+        let now
+        if (r.kind === "movie" || r.kind === "series") now = Vod.toggleFavorite(r.kind, r.id)
+        else if (r.globalIndex !== undefined) now = Channels.toggleFavorite(r.globalIndex)
+        else return
+        favRev++
+        favNote = now ? qsTr("Added to Favorites") : qsTr("Removed from Favorites")
+        favNoteTimer.restart()
+    }
+    Timer { id: favNoteTimer; interval: 2500; onTriggered: root.favNote = "" }
     function activate(i) {
         const r = results[i]
         if (!r || r.kind === "header" || r.kind === "note") return
@@ -276,6 +292,17 @@ FocusScope {
             }
         }
 
+        // What holding OK does, then what it did.
+        Text {
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 10
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: Settings.tv && root.results.length > 0 || root.favNote.length > 0
+            text: root.favNote.length ? root.favNote : qsTr("OK: watch · Hold OK: add or remove Favorites · Back: close")
+            color: root.favNote.length ? Theme.accent : Theme.textMuted
+            font.pixelSize: Theme.fontSmall
+        }
+
         Text {
             anchors.top: header.bottom
             x: 24
@@ -289,13 +316,15 @@ FocusScope {
             id: list
             anchors.top: header.bottom
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 12
+            anchors.bottomMargin: 36
             width: parent.width
             clip: true
             model: root.results
             highlightMoveDuration: 0
             boundsBehavior: Flickable.StopAtBounds
             keyNavigationEnabled: false
+            // The TV's held OK arrives as Context1 (TvRemote): it favorites the row.
+            readonly property bool holdOptions: true
 
             Keys.onPressed: (e) => {
                 if (e.key === Qt.Key_Down) {
@@ -307,6 +336,8 @@ FocusScope {
                     else field.forceActiveFocus()
                 } else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) {
                     root.activate(currentIndex)
+                } else if (e.key === Qt.Key_Context1 || e.key === Qt.Key_Menu) {
+                    root.toggleFavoriteAt(currentIndex)
                 } else if (e.key === Qt.Key_Escape) {
                     root.close()
                 } else if (e.text.length && e.text.charCodeAt(0) >= 32) {
@@ -390,7 +421,7 @@ FocusScope {
                     }
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width - 52 - 56 - 28
+                        width: parent.width - 52 - 56 - 28 - 34
                         spacing: 3
                         Text {
                             width: parent.width
@@ -415,6 +446,14 @@ FocusScope {
                             font.pixelSize: Theme.fontSmall
                             elide: Text.ElideRight
                         }
+                    }
+                    Icon {   // a favorite channel
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 20; height: 20
+                        visible: root.isFav(modelData)
+                        path: Icons.heart
+                        filled: true
+                        color: Theme.accent
                     }
                 }
 

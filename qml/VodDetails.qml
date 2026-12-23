@@ -725,8 +725,7 @@ FocusScope {
         function openEpisodeOptions() {
             const row = episodeList.currentItem
             if (!row || !root.episodes[episodeList.currentIndex]) return
-            const p = row.mapToItem(episodesPage, Math.min(row.width / 2, episodesPage.width - 300), 0)
-            episodeMenu.popup(episodesPage, p.x, p.y)
+            episodeMenu.openOver(row, episodesPage)
             episodeMenu.currentIndex = 0
         }
         RelayMenu {

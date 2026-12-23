@@ -195,6 +195,17 @@ private slots:
         for (const char *item : {"Change channel", "Next channel", "Add a channel", "Remove this picture", "Watch full screen", "Pause / play"})
             QVERIFY2(mv.contains(QStringLiteral("qsTr(\"%1\")").arg(QLatin1String(item))), item);
         QVERIFY(mv.contains(QStringLiteral("id: groupList")));
+        QVERIFY(mv.contains(QStringLiteral("function toggleFavorite(i)")));                  // hold OK on a channel: Favorites
+        QVERIFY(mv.contains(QStringLiteral("case Qt.Key_Context1:")));
+        QVERIFY(mv.contains(QStringLiteral("modelData.nowTitle")));                           // the mini guide shows what is on now
+        const QString search = read("/qml/Search.qml");
+        QVERIFY(search.contains(QStringLiteral("toggleFavoriteAt(currentIndex)")));
+        QVERIFY(search.contains(QStringLiteral("readonly property bool holdOptions: true")));
+        QVERIFY(!search.contains(QStringLiteral("\"\u2315\"")));                                  // a character the TV font lacks
+        const QString menu = read("/qml/RelayMenu.qml");
+        QVERIFY(menu.contains(QStringLiteral("function openOver(item, host)")));
+        for (const char *f : {"Guide", "Recordings", "VodDetails", "MultiView", "ChannelPanel"})
+            QVERIFY2(read((QStringLiteral("/qml/") + QLatin1String(f) + QStringLiteral(".qml")).toUtf8().constData()).contains(QStringLiteral(".openOver(")), f);
         QVERIFY(mv.contains(QStringLiteral("OtherPlaylists.groups(pid)")));              // other playlists get groups too
         QVERIFY(mv.contains(QStringLiteral("OtherPlaylists.channels(pid, q, q.length ? 60 : 300, q.length ? \"\" : otherGroup)")));
         QVERIFY(mv.contains(QStringLiteral("Keys.onLeftPressed: picker.nextPlaylist(-1)")));   // the playlist chips, by arrows

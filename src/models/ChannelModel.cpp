@@ -1134,9 +1134,10 @@ QVariantList ChannelModel::searchChannels(const QString &query, int limit) const
     for (int k = 0; k < hits.size() && k < limit; ++k) {
         const Channel &c = m_all[hits[k].index];
         QString now;
+        qint64 nowStart = 0, nowStop = 0;
         if (m_epg && !c.epgId.isEmpty()) {
             const auto nn = m_epg->nowNext(c.epgId);
-            if (nn.hasNow) now = nn.now.title;
+            if (nn.hasNow) { now = nn.now.title; nowStart = nn.now.start; nowStop = nn.now.stop; }
         }
         out.append(QVariantMap{
             {QStringLiteral("globalIndex"), hits[k].index},
@@ -1146,6 +1147,8 @@ QVariantList ChannelModel::searchChannels(const QString &query, int limit) const
             {QStringLiteral("logo"), logoAt(hits[k].index)},
             {QStringLiteral("logoFallback"), logoFallbackAt(hits[k].index)},
             {QStringLiteral("nowTitle"), now},
+            {QStringLiteral("nowStart"), nowStart},
+            {QStringLiteral("nowStop"), nowStop},
         });
     }
     return out;
@@ -1255,9 +1258,10 @@ QVariantMap ChannelModel::info(int globalIndex) const
     const Channel *c = channel(globalIndex);
     if (!c) return {};
     QString now;
+    qint64 nowStart = 0, nowStop = 0;
     if (m_epg && !c->epgId.isEmpty()) {
         const auto nn = m_epg->nowNext(c->epgId);
-        if (nn.hasNow) now = nn.now.title;
+        if (nn.hasNow) { now = nn.now.title; nowStart = nn.now.start; nowStop = nn.now.stop; }
     }
     return {
         {QStringLiteral("globalIndex"), globalIndex},
@@ -1267,6 +1271,8 @@ QVariantMap ChannelModel::info(int globalIndex) const
         {QStringLiteral("logo"), logoAt(globalIndex)},
         {QStringLiteral("logoFallback"), logoFallbackAt(globalIndex)},
         {QStringLiteral("nowTitle"), now},
+        {QStringLiteral("nowStart"), nowStart},
+        {QStringLiteral("nowStop"), nowStop},
         {QStringLiteral("url"), c->url},
         {QStringLiteral("userAgent"), c->userAgent},
         {QStringLiteral("referrer"), c->referrer},

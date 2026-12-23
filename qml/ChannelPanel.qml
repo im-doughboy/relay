@@ -263,8 +263,7 @@ FocusScope {
     // The menu belongs to the panel, not to the row: hiding removes the row,
     // and a menu that went with it took the keys along.
     function popupBeside(menu, at) {
-        const p = at.mapToItem(root, at.width / 2, 0)
-        menu.popup(root, p.x, p.y)
+        menu.openOver(at, root)
     }
     // What a menu does can rebuild the lists (hiding a group), and the keys
     // are then left with nothing: the column takes them back once it closes,

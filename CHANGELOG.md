@@ -29,6 +29,10 @@ under **What's new** when it offers the update. Write it for the people using Re
   screen, and the channel picker shows your groups (Favorites, Recently watched, the categories)
   beside the channels, with the playlists one arrow away, so a channel is found by where it lives.
   Another playlist shows the groups it lists its channels under the same way.
+- **Menus you open by holding OK look the same everywhere and open over the row you held**, with larger
+  rows and an outlined highlight. Multi-view's **Change channel** is a small guide: each channel shows what
+  is on now, with its time and how far through it is. Holding OK on a channel there, or on a search
+  result, adds it to Favorites or takes it out.
 - **Tidier on the TV.** The search box has a drawn magnifier instead of an empty box on the TV. In Playlist
   settings the Hidden, Tidy my channels and Edit on a phone buttons, and the guide's Update guide button,
   sit on their own line and no longer run off the screen. The quick menu names Blue and Yellow only once

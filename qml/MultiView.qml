@@ -612,9 +612,8 @@ FocusScope {
     // Holding OK on the remote (TvRemote sends Key_Context1): everything the bar and the keys do.
     function openTileMenu() {
         const item = selected < tiles.count ? tileRepeater.itemAt(selected) : null
-        const p = item ? item.mapToItem(root, Math.max(0, item.width / 2 - 140), 40) : Qt.point(Math.max(0, root.width / 2 - 140), 40)
         tileMenu.rev++
-        tileMenu.popup(root, p.x, Math.max(8, p.y))
+        tileMenu.openOver(item || root, root)
         tileMenu.currentIndex = 0
     }
     RelayMenu {
@@ -706,6 +705,16 @@ FocusScope {
         // for another playlist once it has loaded, the groups it lists its channels under.
         readonly property bool groupsVisible: opened && (root.isActive(pid) || loadState === "ready")
         property string otherGroup: ""     // another playlist's group shown ("" = all its channels)
+        property int favRev: 0
+        // Holding OK on a channel: add it to Favorites or take it out (the playlist in use has them).
+        function toggleFavorite(i) {
+            const c = results[i]
+            if (!c) return
+            if (!root.isActive(pid) || c.globalIndex === undefined) { root.message(qsTr("Favorites are kept for the playlist in use")); return }
+            const now = Channels.toggleFavorite(c.globalIndex)
+            favRev++
+            root.message(now ? qsTr("%1 added to Favorites").arg(c.name) : qsTr("%1 removed from Favorites").arg(c.name))
+        }
         readonly property var otherGroups: {
             OtherPlaylists.revision
             const out = opened && !root.isActive(pid) ? OtherPlaylists.groups(pid) : []
@@ -791,7 +800,7 @@ FocusScope {
         }
         Rectangle {
             anchors.centerIn: parent
-            width: Math.min(900, parent.width - 64)
+            width: Math.min(980, parent.width - 64)
             height: Math.min(parent.height - 80, 560)
             radius: 12
             color: Theme.panelSolid
@@ -892,7 +901,7 @@ FocusScope {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 anchors.margins: 10
-                text: Settings.tv ? qsTr("◀ ▶ groups and channels   ·   OK choose   ·   Up: search and playlists   ·   Back")
+                text: Settings.tv ? qsTr("◀ ▶ groups and channels   ·   OK choose   ·   Hold OK: Favorites   ·   Up: search and playlists   ·   Back")
                                   : qsTr("Tab: other playlist")
                 color: Theme.textMuted
                 font.pixelSize: Settings.tv ? Theme.fontSmall : 11
@@ -990,6 +999,8 @@ FocusScope {
                     case Qt.Key_PageUp: currentIndex = Math.max(0, currentIndex - 8); break
                     case Qt.Key_Return:
                     case Qt.Key_Enter: picker.choose(currentIndex); break
+                    case Qt.Key_Context1:
+                    case Qt.Key_Menu: picker.toggleFavorite(currentIndex); break
                     case Qt.Key_Left: if (picker.groupsVisible) groupList.forceActiveFocus(); else return; break
                     case Qt.Key_Escape:
                     case Qt.Key_Back: picker.close(); break
@@ -1005,40 +1016,111 @@ FocusScope {
                     positionViewAtIndex(currentIndex, ListView.Contain)
                     e.accepted = true
                 }
-                delegate: Rectangle {
+                // A mini guide: the guide's channel cell, and what is on now in the guide's programme block.
+                delegate: Item {
+                    id: pickRow
                     readonly property bool sel: ListView.isCurrentItem && list.activeFocus
+                    readonly property bool hasNow: !!modelData.nowTitle
+                    readonly property bool span: hasNow && modelData.nowStop > modelData.nowStart   // a real time span
+                    readonly property bool fav: modelData.globalIndex !== undefined && (picker.favRev, root.isActive(picker.pid) && Channels.isFavorite(modelData.globalIndex))
                     width: list.width
-                    height: 52
-                    radius: 6
-                    color: sel ? Theme.focus : (pickMouse.containsMouse ? Theme.raised : "transparent")
-                    border.width: sel ? 2 : 0
-                    border.color: Theme.accent
-                    Row {
-                        x: 12
+                    height: 64
+                    Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.raised }
+                    Rectangle {
+                        visible: pickRow.sel
+                        width: 3; height: parent.height - 16
                         anchors.verticalCenter: parent.verticalCenter
-                        spacing: 12
+                        color: Theme.accent
+                    }
+                    Item {   // channel cell
+                        width: 276
+                        height: parent.height
                         Text {
-                            width: 48
-                            horizontalAlignment: Text.AlignRight
+                            x: 8; width: 44
                             anchors.verticalCenter: parent.verticalCenter
+                            horizontalAlignment: Text.AlignRight
                             text: modelData.number
                             color: Theme.textMuted
                             font.pixelSize: Theme.fontBody
+                            font.weight: Font.Medium
                         }
                         ChannelLogo {
-                            width: 48; height: 32
+                            x: 62
+                            width: 52; height: 36
                             anchors.verticalCenter: parent.verticalCenter
                             source: modelData.logo || ""
                             fallbackSource: modelData.logoFallback || ""
                             name: modelData.name
                         }
                         Text {
-                            width: list.width - 160
+                            x: 124
+                            width: parent.width - x - 22
                             anchors.verticalCenter: parent.verticalCenter
-                            text: modelData.name + (modelData.nowTitle ? "   ·   " + modelData.nowTitle : "")
-                            color: Theme.text
-                            font.pixelSize: Theme.fontBody
+                            text: modelData.name
+                            color: pickRow.sel ? Theme.text : Theme.textSecondary
+                            font.pixelSize: Theme.fontBody - 1
+                            font.weight: pickRow.sel ? Font.Medium : Font.Normal
                             elide: Text.ElideRight
+                            maximumLineCount: 2
+                            wrapMode: Text.Wrap
+                        }
+                        Icon {
+                            visible: pickRow.fav
+                            x: parent.width - 20
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 14; height: 14
+                            path: Icons.heart
+                            filled: true
+                            color: Theme.accent
+                        }
+                        Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.border }
+                    }
+                    Rectangle {   // what is on now
+                        x: 280; y: 4
+                        width: parent.width - x - 2
+                        height: parent.height - 8
+                        radius: 4
+                        color: pickRow.sel ? Theme.focus : (pickMouse.containsMouse || pickRow.hasNow ? Theme.raised : Theme.panelSolid)
+                        border.width: pickRow.sel ? 2 : 0
+                        border.color: Theme.accent
+                        Column {
+                            x: 12
+                            width: parent.width - 24
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 2
+                            Text {
+                                width: parent.width
+                                text: pickRow.hasNow ? modelData.nowTitle : qsTr("On now")
+                                color: pickRow.hasNow ? (pickRow.sel ? Theme.text : Theme.textSecondary) : Theme.textMuted
+                                font.pixelSize: Theme.fontBody - 1
+                                font.weight: pickRow.sel ? Font.Medium : Font.Normal
+                                elide: Text.ElideRight
+                            }
+                            Text {
+                                width: parent.width
+                                visible: pickRow.span
+                                text: pickRow.span
+                                      ? Qt.formatTime(new Date(modelData.nowStart), "HH:mm") + " – " + Qt.formatTime(new Date(modelData.nowStop), "HH:mm") : ""
+                                color: Theme.textMuted
+                                font.pixelSize: 12
+                                elide: Text.ElideRight
+                            }
+                        }
+                        Rectangle {   // how far through it is
+                            visible: pickRow.span
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: 4
+                            x: 12
+                            height: 3
+                            radius: 1.5
+                            width: parent.width - 24
+                            color: Theme.border
+                            Rectangle {
+                                height: parent.height
+                                radius: parent.radius
+                                color: Theme.accent
+                                width: parent.width * Math.max(0, Math.min(1, (Date.now() - modelData.nowStart) / Math.max(1, modelData.nowStop - modelData.nowStart)))
+                            }
                         }
                     }
                     MouseArea {
