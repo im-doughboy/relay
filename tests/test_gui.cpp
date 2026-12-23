@@ -98,6 +98,9 @@ private slots:
         for (const char *s : {"guide", "vodBrowser", "recordings", "multiView", "search"})
             QVERIFY2(main.contains(QStringLiteral("OpenSlide { screen: %1; opened: %1.opened }").arg(QLatin1String(s))), s);
         QVERIFY(read("qml/VodDetails.qml").contains(QStringLiteral("id: episodeSkeleton")));
+        const QString home = read("qml/VodHome.qml");
+        QVERIFY(home.contains(QStringLiteral("shown: root.waiting")));
+        QVERIFY(home.contains(QStringLiteral("heroH: root.heroH")));
     }
 
     // Settings and the guide have a back arrow on the TV, and the remote's arrows reach it

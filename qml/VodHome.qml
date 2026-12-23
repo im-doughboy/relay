@@ -45,6 +45,10 @@ FocusScope {
     readonly property int cardW: Math.round(cardH * 2 / 3)
     readonly property int wideW: Math.round(cardH * 16 / 9)
     readonly property int heroH: Math.round(Math.max(230, Math.min(760, viewH * 0.72)))
+    // Nothing to show yet, but the rows are coming: the catalogue is loading or
+    // the page is about to be built (a short wait after something changed).
+    readonly property bool waiting: shelves.length === 0
+                                    && (Vod.loading || reloadTimer.running)
     readonly property int chipH: Math.round(Math.max(46, Math.min(96, viewH * 0.1)))
     readonly property int font1: Math.round(Math.max(Theme.fontSmall, Math.min(22, viewH * 0.024)))
 
@@ -502,14 +506,16 @@ FocusScope {
         // While the rows load: their shape in grey, fading out as they arrive.
         SkeletonRows {
             anchors.fill: parent
-            shown: root.shelves.length === 0 && Vod.loading
+            shown: root.waiting
             cardW: root.cardW
             cardH: root.cardH
+            side: root.side
+            heroH: root.heroH
         }
         // Nothing to show (still loading, or an empty catalogue).
         Text {
             anchors.centerIn: parent
-            visible: root.shelves.length === 0 && !Vod.loading
+            visible: root.shelves.length === 0 && !root.waiting
             width: parent.width - 80
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap

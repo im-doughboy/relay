@@ -71,7 +71,7 @@ under **What's new** when it offers the update. Write it for the people using Re
   on the TV's remote too) and spring back, the light under the Movies & series tabs slides from tab
   to tab, and the guide, Movies & series, Recordings, Search and multi-view slide in from the right. **Reduce motion**
   (Settings → TV and remote) turns every animation off; use it if Relay feels slow on your TV.
-  Movies & series and a series' episode list show grey stand-ins while they load, posters fade in, and an error line (a
+  Movies & series shows the shape of its page (the spotlight card and the rows) in grey from the moment it opens until the rows arrive, a series' episode list does the same, posters fade in, and an error line (a
   playlist that won't load, a failed backup) shakes once so you notice it.
 - **Beta updates.** Settings → Updates has **Updates: Stable / Beta**. Beta offers new versions a
   few days early (their names end like `-beta.1`); Stable only offers finished ones. Choosing
