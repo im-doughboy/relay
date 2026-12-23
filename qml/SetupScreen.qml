@@ -2040,6 +2040,19 @@ FocusScope {
                 color: Theme.textSecondary
                 font.pixelSize: Theme.fontSmall
             }
+            ActionButton {
+                visible: Settings.tv        // other remotes (Android TV, Fire TV) will have their own options
+                text: Settings.colourButtons ? qsTr("My remote has colour buttons: on") : qsTr("My remote has colour buttons: off")
+                onClicked: Settings.colourButtons = !Settings.colourButtons
+            }
+            Text {
+                visible: Settings.tv
+                width: card.width
+                wrapMode: Text.Wrap
+                text: qsTr("On: hints name the Red, Green, Yellow and Blue buttons as shortcuts. Holding OK opens a row's options either way. Relay switches this on by itself the first time a colour button is pressed.")
+                color: Theme.textSecondary
+                font.pixelSize: Theme.fontSmall
+            }
             Row {
                 visible: Settings.uiScale !== card.startScale
                 spacing: 12

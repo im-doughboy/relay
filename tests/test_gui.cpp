@@ -202,6 +202,9 @@ private slots:
         QVERIFY(search.contains(QStringLiteral("toggleFavoriteAt(currentIndex)")));
         QVERIFY(search.contains(QStringLiteral("readonly property bool holdOptions: true")));
         QVERIFY(!search.contains(QStringLiteral("\"\u2315\"")));                                  // a character the TV font lacks
+        const QString setup = read("/qml/SetupScreen.qml");   // the colour-buttons switch, on the TV only
+        QVERIFY(setup.contains(QStringLiteral("Settings.colourButtons = !Settings.colourButtons")));
+        QVERIFY(read("/src/app/AppSettings.h").contains(QStringLiteral("WRITE setColourButtons")));
         const QString menu = read("/qml/RelayMenu.qml");
         QVERIFY(menu.contains(QStringLiteral("function openOver(item, host)")));
         for (const char *f : {"Guide", "Recordings", "VodDetails", "MultiView", "ChannelPanel"})

@@ -92,9 +92,15 @@ class AppSettings : public QObject
     // themselves with nobody pressing anything. Off: "Play without asking again".
     Q_PROPERTY(bool askStillWatching READ askStillWatching WRITE setAskStillWatching NOTIFY askStillWatchingChanged)
     // This remote has sent a colour button at least once (LG's 2025 Magic Remote has none of its own):
-    // only then do the TV's hints name colours. Holding OK always opens a row's options.
-    Q_PROPERTY(bool colourButtons READ colourButtons NOTIFY colourButtonsChanged)
+    // only then do the TV's hints name colours (or it was switched on in Settings). Holding OK always opens a row's options.
+    Q_PROPERTY(bool colourButtons READ colourButtons WRITE setColourButtons NOTIFY colourButtonsChanged)
     bool colourButtons() const { return m_s.value(QStringLiteral("remote/colourButtons"), false).toBool(); }
+    void setColourButtons(bool on)
+    {
+        if (colourButtons() == on) return;
+        m_s.setValue(QStringLiteral("remote/colourButtons"), on);
+        emit colourButtonsChanged();
+    }
     Q_INVOKABLE void noteColourButton()
     {
         if (colourButtons()) return;

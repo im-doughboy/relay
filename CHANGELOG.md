@@ -29,6 +29,9 @@ under **What's new** when it offers the update. Write it for the people using Re
   screen, and the channel picker shows your groups (Favorites, Recently watched, the categories)
   beside the channels, with the playlists one arrow away, so a channel is found by where it lives.
   Another playlist shows the groups it lists its channels under the same way.
+- **A switch for colour buttons on the TV.** Settings → TV and remote has **My remote has colour
+  buttons**. Relay still switches it on the first time a colour button is pressed, and now you can turn it
+  off (or on) yourself; hints name the colours only while it is on.
 - **Menus you open by holding OK look the same everywhere and open over the row you held**, with larger
   rows and an outlined highlight. Multi-view's **Change channel** is a small guide: each channel shows what
   is on now, with its time and how far through it is. Holding OK on a channel there, or on a search
