@@ -29,6 +29,12 @@ under **What's new** when it offers the update. Write it for the people using Re
   screen, and the channel picker shows your groups (Favorites, Recently watched, the categories)
   beside the channels, with the playlists one arrow away, so a channel is found by where it lives.
   Another playlist shows the groups it lists its channels under the same way.
+- **Tidier on the TV.** The search box has a drawn magnifier instead of an empty box on the TV. In Playlist
+  settings the Hidden, Tidy my channels and Edit on a phone buttons, and the guide's Update guide button,
+  sit on their own line and no longer run off the screen. The quick menu names Blue and Yellow only once
+  your remote has sent one. Quick menu has **Swap pictures** while picture-in-picture is on. Starting a
+  channel check closes the corner picture instead of leaving it over a black screen; the check says
+  once that it has started, and says how far it got if it is stopped.
 - **Undo with OK on the TV.** After you remove a recording, reminder, series rule, or a channel from a
   favorites list, the row says "… · OK to undo" for a few seconds (in the guide, the highlighted show
   does) and OK brings it back. The remote needs no Undo or Green button.

@@ -165,7 +165,8 @@ Window {
         if (!Player.hasChannel) return
         pip.open(Player.currentIndex)
         if (Player.vodActive) { toast.show(qsTr("%1 in the corner · W closes it").arg(Player.currentName)); return }
-        toast.show(qsTr("%1 in the corner · pick a channel to watch · X swaps").arg(Player.currentName))
+        toast.show(Settings.tv ? qsTr("%1 in the corner · pick a channel to watch · Swap pictures is in the quick menu").arg(Player.currentName)
+                               : qsTr("%1 in the corner · pick a channel to watch · X swaps").arg(Player.currentName))
         infoBar.hide()
         channelPanel.open()
     }
@@ -427,6 +428,8 @@ Window {
         if (!liveAway) { liveBack.restart(); return }
         liveBack.stop()
         if (!Settings.tv && (video.paused || video.liveBehind > 10)) return
+        // The corner picture would play on alone over a black screen.
+        if (pip.active && Health.running) { pip.close(); toast.show(qsTr("Picture-in-picture closed for the channel check")) }
         Failover.cancel()
         video.letGo()
     }
@@ -472,10 +475,13 @@ Window {
     // The channel health check: how it's going, and what it found.
     Connections {
         target: Health
-        function onProgress() { if (Health.running && Health.done % 5 === 0) toast.show(qsTr("Checking channels: %1 of %2 · live TV is paused").arg(Health.done).arg(Health.total)) }
+        // Said once at the start; the end (or an interruption) says so too.
+        function onProgress() { if (Health.running && Health.done === 0) toast.show(qsTr("Checking %1 channels · live TV is paused until it's done").arg(Health.total)) }
         function onFinished(working, slow, dead, busy) {
+            const cut = Health.done < Health.total
             toast.show(busy ? qsTr("Checking stopped: your provider has no connection to spare")
-                            : qsTr("Checked: %1 working, %2 slow, %3 not working").arg(working).arg(slow).arg(dead), busy || dead > 0)
+                            : cut ? qsTr("Checking stopped at %1 of %2: %3 working, %4 slow, %5 not working").arg(Health.done).arg(Health.total).arg(working).arg(slow).arg(dead)
+                                  : qsTr("Checked: %1 working, %2 slow, %3 not working").arg(working).arg(slow).arg(dead), busy || cut || dead > 0)
         }
     }
 
@@ -1657,6 +1663,8 @@ Window {
             list.push({ id: "picture", group: here, name: qsTr("Picture & sound"), icon: Icons.tv })
             if (Settings.twoPictures) list.push({ id: "pip", group: here, name: qsTr("Picture-in-picture"), icon: Icons.pip, dot: "yellow",
                                                   state: pip.active ? qsTr("On") : qsTr("Off") })
+            if (Settings.twoPictures && pip.active && !Player.vodActive)
+                list.push({ id: "pipswap", group: here, name: qsTr("Swap pictures"), icon: Icons.pip, state: qsTr("Corner and big picture") })
             list.push({ id: "mute", group: here, name: qsTr("Mute"), icon: video.muted ? Icons.muted : Icons.volume,
                         state: video.muted ? qsTr("Muted") : qsTr("Sound is on") })
             const fav = Player.currentIndex >= 0 && Channels.isFavorite(Player.currentIndex)
@@ -1705,6 +1713,7 @@ Window {
         case "search": win.openSearch(); break
         case "picture": win.openPlayerOptions(); break
         case "pip": win.togglePip(); break
+        case "pipswap": win.swapPip(); break
         case "versions": copyPicker.open(Player.currentIndex, Player.currentName); break
         case "check": win.toggleHealthCheck(); break
         case "dead": win.hideDeadChannels(); break
@@ -1728,6 +1737,7 @@ Window {
     QuickMenu {
         id: quickMenu
         z: 23
+        showColours: !Settings.tv || Settings.colourButtons
         readonly property var now: Player.nowProgram
         readonly property bool guided: opened && now.valid === true
         tiles: opened ? win.quickTiles() : []
@@ -1781,8 +1791,9 @@ Window {
             onTriggered: win.openPlayerOptions()
         }
         // The TV's remote reaches them here (and with blue and yellow); a TV has nothing to cast to.
-        RelayMenuItem { text: Settings.tv ? qsTr("Multi-view (blue)") : qsTr("Multi-view"); visible: Settings.twoPictures; enabled: visible && Player.hasChannel; onTriggered: win.openMultiView() }
-        RelayMenuItem { text: (pip.active ? qsTr("Close picture-in-picture") : qsTr("Picture-in-picture")) + (Settings.tv ? qsTr(" (yellow)") : ""); visible: Settings.twoPictures; enabled: visible && Player.hasChannel; onTriggered: win.togglePip() }
+        RelayMenuItem { text: Settings.tv && Settings.colourButtons ? qsTr("Multi-view (blue)") : qsTr("Multi-view"); visible: Settings.twoPictures; enabled: visible && Player.hasChannel; onTriggered: win.openMultiView() }
+        RelayMenuItem { text: (pip.active ? qsTr("Close picture-in-picture") : qsTr("Picture-in-picture")) + (Settings.tv && Settings.colourButtons ? qsTr(" (yellow)") : ""); visible: Settings.twoPictures; enabled: visible && Player.hasChannel; onTriggered: win.togglePip() }
+        RelayMenuItem { text: qsTr("Swap pictures"); visible: Settings.twoPictures && pip.active && !Player.vodActive; height: visible ? implicitHeight : 0; onTriggered: win.swapPip() }
         RelayMenuItem { text: Cast.active ? qsTr("Casting…") : qsTr("Cast to a TV…"); visible: !Settings.tv; enabled: visible; onTriggered: castPicker.open() }
         RelayMenuItem {
             text: Player.currentIndex >= 0 && Channels.isFavorite(Player.currentIndex) ? qsTr("Remove from Favorites") : qsTr("Add to Favorites")

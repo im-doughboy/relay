@@ -17,6 +17,8 @@ FocusScope {
     property string timeLeft
     property real progress: -1          // 0–1; below 0: no guide, no line
     // The line at the bottom: the colour buttons, when their tiles are there.
+    // Colours are named only once the remote has sent one (Main sets this).
+    property bool showColours: true
     readonly property bool blueHint: tiles.some(t => t.id === "multiview")
     readonly property bool yellowHint: tiles.some(t => t.id === "pip")
 
@@ -303,7 +305,7 @@ FocusScope {
                         border.color: tile.sel ? Theme.accent : Theme.border
                     }
                     Rectangle {
-                        visible: !!modelData.dot
+                        visible: !!modelData.dot && root.showColours
                         anchors.top: parent.top
                         anchors.right: parent.right
                         anchors.margins: Theme.radius
@@ -431,8 +433,8 @@ FocusScope {
         anchors.bottomMargin: Theme.fontTitle + 9
         spacing: Theme.fontLarge
         Repeater {
-            model: [ { on: root.blueHint, dot: Theme.remoteBlue, does: qsTr("Multi-view") },
-                     { on: root.yellowHint, dot: Theme.remoteYellow, does: qsTr("Picture-in-picture") } ]
+            model: [ { on: root.showColours && root.blueHint, dot: Theme.remoteBlue, does: qsTr("Multi-view") },
+                     { on: root.showColours && root.yellowHint, dot: Theme.remoteYellow, does: qsTr("Picture-in-picture") } ]
             delegate: Row {
                 visible: modelData.on
                 spacing: Theme.radius - 1

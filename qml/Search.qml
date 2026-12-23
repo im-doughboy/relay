@@ -261,12 +261,12 @@ FocusScope {
                     border.width: field.activeFocus ? 2 : 1
                     border.color: field.activeFocus ? Theme.accent : Theme.border
                 }
-                Text {   // magnifier
+                Icon {   // magnifier (a drawn icon: the TV's font has no such character)
                     x: 14
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "⌕"
+                    width: 20; height: 20
+                    path: Icons.search
                     color: Theme.textMuted
-                    font.pixelSize: 22
                 }
                 onTextChanged: debounce.restart()
                 Keys.onDownPressed: if (root.results.length) { list.forceActiveFocus(); list.currentIndex = root.firstSelectable(0, 1) }

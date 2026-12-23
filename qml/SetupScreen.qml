@@ -923,13 +923,12 @@ FocusScope {
             }
 
             // What was loaded, and what the user has hidden
-            Row {
+            Column {
                 visible: Session.ready && Session.summary.length > 0
                 width: card.width
                 spacing: 12
                 Text {
-                    width: parent.width - hiddenButton.width - 12
-                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width
                     wrapMode: Text.Wrap
                     text: qsTr("Playlist: ") + Session.summary
                           + ((Subscriptions.due, Subscriptions.untilText(Settings.activeId)).length
@@ -937,18 +936,23 @@ FocusScope {
                     color: Theme.textSecondary
                     font.pixelSize: Theme.fontSmall
                 }
-                ActionButton {
-                    id: hiddenButton
-                    text: qsTr("Hidden (%1)").arg(Channels.hiddenGroups.length + Channels.hiddenChannels.length)
-                    onClicked: root.showHidden = true
-                }
-                ActionButton {
-                    text: qsTr("Tidy my channels…")
-                    onClicked: root.tourRequested()
-                }
-                ActionButton {
-                    text: qsTr("Edit channels on a phone…")
-                    onClicked: root.editorRequested()
+                // The buttons wrap onto another line rather than run off the screen.
+                Flow {
+                    width: parent.width
+                    spacing: 12
+                    ActionButton {
+                        id: hiddenButton
+                        text: qsTr("Hidden (%1)").arg(Channels.hiddenGroups.length + Channels.hiddenChannels.length)
+                        onClicked: root.showHidden = true
+                    }
+                    ActionButton {
+                        text: qsTr("Tidy my channels…")
+                        onClicked: root.tourRequested()
+                    }
+                    ActionButton {
+                        text: qsTr("Edit channels on a phone…")
+                        onClicked: root.editorRequested()
+                    }
                 }
             }
 
@@ -978,13 +982,12 @@ FocusScope {
                 font.weight: Font.DemiBold
             }
             // Guide status
-            Row {
+            Column {
                 visible: Session.ready
                 width: card.width
                 spacing: 12
                 Text {
-                    width: parent.width - guideButton.width - 12
-                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width
                     wrapMode: Text.Wrap
                     text: qsTr("Guide: ") + root.guideStatusText()
                     color: Epg.lastError && !Epg.busy ? Theme.danger : Theme.textSecondary
