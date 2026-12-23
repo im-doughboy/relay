@@ -49,6 +49,9 @@ FocusScope {
     // the page is about to be built (a short wait after something changed).
     readonly property bool waiting: shelves.length === 0
                                     && (Vod.loading || reloadTimer.running)
+    // The room under each row for what the selected title is (a line or two): every row keeps it,
+    // so rows never change height as the selection moves.
+    readonly property int infoH: Math.round((font1 - 1) * 1.3 * 2) + 12
     readonly property int chipH: Math.round(Math.max(46, Math.min(96, viewH * 0.1)))
     readonly property int font1: Math.round(Math.max(Theme.fontSmall, Math.min(22, viewH * 0.024)))
 
@@ -72,7 +75,7 @@ FocusScope {
         return Settings.tv ? Vod.picture(url, cardW) : url
     }
     // A row of posters' height (not the selected row), for rows still being made.
-    property real shelfH: cardH + 80
+    property real shelfH: cardH + 40 + infoH
     function keyOf(item) { return item ? item.kind + ":" + item.id : "" }
     function infoOf(item) { return item ? root.infos[keyOf(item)] || null : null }
 
@@ -890,9 +893,11 @@ FocusScope {
                     readonly property bool sel: shelf.keys && index === shelf.at
                     readonly property bool wide: sel && !isMore && root.settled
                     readonly property var info: wide ? root.infoOf(item) : null
-                    width: wide ? root.wideW : root.cardW
+                    // The row's layout never changes: the selected card's picture grows to the right over
+                    // the next ones (they stay where they are), so nothing in the row jumps.
+                    width: root.cardW
                     height: root.cardH
-                    Behavior on width { NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } }
+                    z: sel ? 5 : 0
                     function claim() { if (wide) root.trailerHost = frame; else if (root.trailerHost === frame) root.trailerHost = null }
                     onWideChanged: claim()
                     Component.onCompleted: claim()
@@ -900,7 +905,9 @@ FocusScope {
 
                     Rectangle {
                         id: frame
-                        anchors.fill: parent
+                        width: card.wide ? root.wideW : card.width
+                        height: parent.height
+                        Behavior on width { NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } }
                         radius: 8
                         color: card.wide && root.trailerShowing && root.trailerHost === frame ? "transparent" : Theme.raised
                         layer.enabled: card.wide && root.canRound
@@ -908,7 +915,8 @@ FocusScope {
 
                         Image {
                             id: poster
-                            anchors.fill: parent
+                            width: card.width      // keeps its shape while the card widens
+                            height: parent.height
                             visible: !card.isMore
                             source: root.cardPicture(card.item)
                             fillMode: Image.PreserveAspectCrop
@@ -1020,7 +1028,7 @@ FocusScope {
                     }
                     // The selected card's outline.
                     Rectangle {
-                        anchors.fill: parent
+                        anchors.fill: frame
                         anchors.margins: -3
                         radius: 11
                         color: "transparent"
@@ -1050,13 +1058,14 @@ FocusScope {
             // What the selected title is, under the row.
             Item {
                 width: parent.width
-                height: shelf.keys && shelf.current ? infoCol.implicitHeight + 6 : 0
+                height: root.infoH
                 clip: true
-                Behavior on height { NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } }
                 Column {
                     id: infoCol
                     x: root.side
                     y: 4
+                    opacity: shelf.keys && shelf.current ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
                     width: Math.min(root.wideW * 1.3, parent.width - 2 * root.side)
                     spacing: 4
                     Text {   // an episode in progress
@@ -1085,7 +1094,7 @@ FocusScope {
                         font.pixelSize: root.font1 - 1
                         lineHeight: 1.15
                         wrapMode: Text.Wrap
-                        maximumLineCount: 2
+                        maximumLineCount: 1
                         elide: Text.ElideRight
                     }
                 }

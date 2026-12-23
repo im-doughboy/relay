@@ -5,6 +5,7 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 1.0.0
 
+- **Movies & series holds still while you browse.** The selected poster now grows to the right over the next ones instead of pushing them along, the rows keep the same height so nothing shifts up or down as you move between them, and the line under the selected title has a fixed place.
 - **Small fixes for the TV remote.** In TV and remote settings the phone remote's QR code is now
   the first thing on the page, with no scrolling needed. In "Add to a list", Down from the name box reaches Create list and Cancel. The Cast,
   list and guide pop-ups no longer show an X on the TV (Back closes them), and in multi-view the

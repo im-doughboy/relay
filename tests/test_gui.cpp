@@ -101,6 +101,8 @@ private slots:
         const QString home = read("qml/VodHome.qml");
         QVERIFY(home.contains(QStringLiteral("shown: root.waiting")));
         QVERIFY(home.contains(QStringLiteral("heroH: root.heroH")));
+        QVERIFY(home.contains(QStringLiteral("height: root.infoH")));          // rows keep one height
+        QVERIFY(home.contains(QStringLiteral("width: card.wide ? root.wideW : card.width")));   // the picture grows, the layout does not
     }
 
     // Settings and the guide have a back arrow on the TV, and the remote's arrows reach it
