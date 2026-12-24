@@ -1173,7 +1173,7 @@ FocusScope {
                             Rectangle { width: parent.width * (card.item ? Math.max(0, card.item.progress) : 0); height: parent.height; color: Theme.accent }
                         }
                         Rectangle {   // watched
-                            visible: !card.isMore && card.item && card.item.watched
+                            visible: !card.isMore && !!(card.item && card.item.watched)
                             anchors.top: parent.top
                             anchors.right: parent.right
                             anchors.margins: 8
