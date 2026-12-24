@@ -251,11 +251,11 @@ FocusScope {
                 font.pixelSize: Theme.fontBody - 1
                 font.weight: parent.current ? Font.DemiBold : Font.Normal
             }
-            Text {
+            CountText {
                 anchors.right: parent.right
                 anchors.rightMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
-                text: modelData.count
+                value: modelData.count
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSmall
             }

@@ -586,7 +586,7 @@ private slots:
         QVERIFY(dir.isValid());
         const QString src = QStringLiteral(RELAY_SOURCE_DIR "/qml/");
         QVERIFY(QDir().mkpath(dir.filePath(QStringLiteral("Relay/Core"))));
-        for (const char *f : {"Theme.qml", "RelayMenu.qml", "RelayMenuItem.qml", "ChannelPanel.qml"})
+        for (const char *f : {"Theme.qml", "RelayMenu.qml", "RelayMenuItem.qml", "ChannelPanel.qml", "CountText.qml"})
             QVERIFY(QFile::copy(src + QLatin1String(f), dir.filePath(QLatin1String(f))));
         auto write = [&](const QString &name, const char *text) {
             QFile f(dir.filePath(name));
@@ -599,7 +599,7 @@ private slots:
         QVERIFY(write(QStringLiteral("RenameDialog.qml"), "import QtQuick\nItem { signal saved(string name); signal finished(); function open(a, b, c, d) {} }\n"));
         QVERIFY(write(QStringLiteral("qmldir"), "singleton Theme 1.0 Theme.qml\nRelayMenu 1.0 RelayMenu.qml\nRelayMenuItem 1.0 RelayMenuItem.qml\n"
                       "ChannelPanel 1.0 ChannelPanel.qml\nChannelLogo 1.0 ChannelLogo.qml\nGuidePicker 1.0 GuidePicker.qml\n"
-                      "ListPicker 1.0 ListPicker.qml\nRenameDialog 1.0 RenameDialog.qml\n"));
+                      "ListPicker 1.0 ListPicker.qml\nRenameDialog 1.0 RenameDialog.qml\nCountText 1.0 CountText.qml\n"));
         QVERIFY(write(QStringLiteral("Relay/Core/Channels.qml"),
             "pragma Singleton\nimport QtQuick\nListModel {\n"
             "  readonly property int favoritesGroup: 0; readonly property int allGroup: 2; readonly property int recentGroup: 1\n"
@@ -1153,6 +1153,78 @@ private slots:
         QVERIFY(browser.contains(QStringLiteral("Grow.seedOf(cell.picture)")));
         QVERIFY(browser.contains(QStringLiteral("details.open(kind, id, preview || ({}), null)")));
         QVERIFY(read(QStringLiteral("qml/Poster.qml")).contains(QStringLiteral("property alias picture: img")));
+    }
+
+    void numbers_count_up_to_new_values()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "CountText.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("singleton Theme 1.0 Theme.qml\nCountText 1.0 CountText.qml\n");
+        qmldir.close();
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError")));
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { width: 400; height: 200; visible: true\n"
+                  "  property bool reduce: false\n"
+                  "  property alias n: n; property alias unknown: unknown\n"
+                  "  Binding { target: Theme; property: \"reduceMotion\"; value: reduce }\n"
+                  "  CountText { id: n; value: 120; template: \"%1 channels\" }\n"
+                  "  CountText { id: unknown; y: 50; empty: \"-\" } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness5.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QObject *n = w->property("n").value<QObject *>();
+        QObject *unknown = w->property("unknown").value<QObject *>();
+
+        // The first value shows at once; an unknown one shows the placeholder.
+        QCOMPARE(n->property("text").toString(), QStringLiteral("120 channels"));
+        QCOMPARE(unknown->property("text").toString(), QStringLiteral("-"));
+        unknown->setProperty("value", 7);                              // the first real value is not counted to
+        QCOMPARE(unknown->property("text").toString(), QStringLiteral("7"));
+
+        // A new value counts: it passes through numbers in between, and ends exactly on it.
+        n->setProperty("value", 1120);
+        QVERIFY(n->property("counting").toBool());
+        int midway = 0;
+        QTRY_VERIFY_WITH_TIMEOUT((midway = n->property("shown").toInt(), midway > 120 && midway < 1120), 1500);
+        QTRY_VERIFY_WITH_TIMEOUT(!n->property("counting").toBool(), 3000);
+        QCOMPARE(n->property("shown").toDouble(), 1120.0);
+        QCOMPARE(n->property("text").toString(), QStringLiteral("1120 channels").replace(QStringLiteral("1120"), QLocale().toString(1120)));
+
+        // A change in mid-count carries on from where it is, never from the old start.
+        n->setProperty("value", 2000);
+        QTRY_VERIFY_WITH_TIMEOUT(n->property("shown").toDouble() > 1120.0, 1500);
+        const double at = n->property("shown").toDouble();
+        n->setProperty("value", 100);
+        QVERIFY(n->property("shown").toDouble() <= at + 300);
+        QTRY_VERIFY_WITH_TIMEOUT(!n->property("counting").toBool(), 3000);
+        QCOMPARE(n->property("shown").toDouble(), 100.0);
+
+        // Reduce motion: every change at once.
+        w->setProperty("reduce", true);
+        n->setProperty("value", 5000);
+        QVERIFY(!n->property("counting").toBool());
+        QCOMPARE(n->property("shown").toDouble(), 5000.0);
+
+        auto read = [](const QString &rel) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + rel);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        const QString panel = read(QStringLiteral("qml/ChannelPanel.qml"));
+        QVERIFY(panel.contains(QStringLiteral("CountText {")));
+        QVERIFY(read(QStringLiteral("qml/SetupTour.qml")).contains(QStringLiteral("CountText {")));
+        QVERIFY(read(QStringLiteral("qml/Recordings.qml")).contains(QStringLiteral("CountText {")));
+        QVERIFY(read(QStringLiteral("qml/VodBrowser.qml")).contains(QStringLiteral("CountText {")));
+        QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/CountText.qml")));
     }
 
     void remote_back_reaches_shortcuts()

@@ -180,8 +180,9 @@ FocusScope {
                                 Text { anchors.centerIn: parent; visible: keep; text: "✓"; color: Theme.accentText; font.pixelSize: Theme.fontSmall; font.weight: Font.Bold }
                             }
                             Text { text: name; color: Theme.text; font.pixelSize: Theme.fontBody }
-                            Text {
-                                text: qsTr("%1 channels").arg(Number(count).toLocaleString(Qt.locale(), "f", 0))
+                            CountText {
+                                value: count
+                                template: qsTr("%1 channels")
                                 color: Theme.textSecondary
                                 font.pixelSize: Theme.fontSmall
                                 anchors.verticalCenter: parent.verticalCenter

@@ -515,12 +515,12 @@ FocusScope {
                     font.pixelSize: Theme.fontBody
                     font.weight: selected ? Font.Medium : Font.Normal
                 }
-                Text {
+                CountText {
                     id: count
                     anchors.right: parent.right
                     anchors.rightMargin: 26
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Channels.groupCounts[index] !== undefined ? Channels.groupCounts[index] : ""
+                    value: Channels.groupCounts[index] !== undefined ? Channels.groupCounts[index] : NaN
                     color: index === Channels.favoritesGroup ? Theme.accent : Theme.textMuted
                     font.pixelSize: Theme.fontSmall
                 }

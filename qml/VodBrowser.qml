@@ -397,11 +397,11 @@ FocusScope {
                 font.weight: parent.current ? Font.DemiBold : Font.Normal
                 elide: Text.ElideRight
             }
-            Text {
+            CountText {
                 anchors.right: parent.right
                 anchors.rightMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
-                text: Number(modelData.count).toLocaleString(Qt.locale(), "f", 0)
+                value: Number(modelData.count)
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSmall
             }
