@@ -246,11 +246,11 @@ private slots:
     {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
-        for (const char *f : {"Theme.qml", "ActionButton.qml"})
+        for (const char *f : {"Theme.qml", "GlideRing.qml", "FocusTrail.qml", "ActionButton.qml"})
             QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
         QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
         QVERIFY(qmldir.open(QIODevice::WriteOnly));
-        qmldir.write("singleton Theme 1.0 Theme.qml\nActionButton 1.0 ActionButton.qml\n");
+        qmldir.write("singleton Theme 1.0 Theme.qml\nActionButton 1.0 ActionButton.qml\nGlideRing 1.0 GlideRing.qml\nsingleton FocusTrail 1.0 FocusTrail.qml\n");
         qmldir.close();
 
         QQmlEngine engine;
@@ -467,11 +467,11 @@ private slots:
     {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
-        for (const char *f : {"Theme.qml", "ActionButton.qml", "FieldInput.qml", "Tick.qml"})
+        for (const char *f : {"Theme.qml", "GlideRing.qml", "FocusTrail.qml", "ActionButton.qml", "FieldInput.qml", "Tick.qml"})
             QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
         QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
         QVERIFY(qmldir.open(QIODevice::WriteOnly));
-        qmldir.write("singleton Theme 1.0 Theme.qml\nActionButton 1.0 ActionButton.qml\nFieldInput 1.0 FieldInput.qml\nTick 1.0 Tick.qml\n");
+        qmldir.write("singleton Theme 1.0 Theme.qml\nActionButton 1.0 ActionButton.qml\nGlideRing 1.0 GlideRing.qml\nsingleton FocusTrail 1.0 FocusTrail.qml\nFieldInput 1.0 FieldInput.qml\nTick 1.0 Tick.qml\n");
         qmldir.close();
 
         QQmlEngine engine;
@@ -729,7 +729,7 @@ private slots:
         QVERIFY(dir.isValid());
         const QString src = QStringLiteral(RELAY_SOURCE_DIR "/qml/");
         QVERIFY(QDir().mkpath(dir.filePath(QStringLiteral("Relay/Core"))));
-        for (const char *f : {"Theme.qml", "Icons.qml", "KeyCap.qml", "BarButton.qml", "CloseButton.qml", "RelayMenu.qml",
+        for (const char *f : {"Theme.qml", "GlideRing.qml", "FocusTrail.qml", "Icons.qml", "KeyCap.qml", "BarButton.qml", "CloseButton.qml", "RelayMenu.qml",
                               "RelayMenuItem.qml", "VodOsd.qml", "PointerLean.qml"})
             QVERIFY(QFile::copy(src + QLatin1String(f), dir.filePath(QLatin1String(f))));
         auto write = [&](const QString &name, const char *text) {
@@ -738,7 +738,7 @@ private slots:
         };
         QVERIFY(write(QStringLiteral("Icon.qml"), "import QtQuick\nItem { property string path; property color color; property bool filled; property bool animate }\n"));
         QVERIFY(write(QStringLiteral("qmldir"), "singleton Theme 1.0 Theme.qml\nsingleton Icons 1.0 Icons.qml\nIcon 1.0 Icon.qml\n"
-                      "KeyCap 1.0 KeyCap.qml\nBarButton 1.0 BarButton.qml\nCloseButton 1.0 CloseButton.qml\n"
+                      "KeyCap 1.0 KeyCap.qml\nBarButton 1.0 BarButton.qml\nGlideRing 1.0 GlideRing.qml\nsingleton FocusTrail 1.0 FocusTrail.qml\nCloseButton 1.0 CloseButton.qml\n"
                       "RelayMenu 1.0 RelayMenu.qml\nRelayMenuItem 1.0 RelayMenuItem.qml\nVodOsd 1.0 VodOsd.qml\nPointerLean 1.0 PointerLean.qml\n"));
         // Relay's own parts, as far as the player's controls look at them.
         QVERIFY(write(QStringLiteral("Relay/Core/Player.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool vodActive: true\n"
@@ -814,11 +814,11 @@ private slots:
     {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
-        for (const char *f : {"Theme.qml", "ActionButton.qml", "HoldFill.qml", "HoldButton.qml"})
+        for (const char *f : {"Theme.qml", "GlideRing.qml", "FocusTrail.qml", "ActionButton.qml", "HoldFill.qml", "HoldButton.qml"})
             QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
         QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
         QVERIFY(qmldir.open(QIODevice::WriteOnly));
-        qmldir.write("singleton Theme 1.0 Theme.qml\nActionButton 1.0 ActionButton.qml\nHoldFill 1.0 HoldFill.qml\nHoldButton 1.0 HoldButton.qml\n");
+        qmldir.write("singleton Theme 1.0 Theme.qml\nActionButton 1.0 ActionButton.qml\nGlideRing 1.0 GlideRing.qml\nsingleton FocusTrail 1.0 FocusTrail.qml\nHoldFill 1.0 HoldFill.qml\nHoldButton 1.0 HoldButton.qml\n");
         qmldir.close();
 
         QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError")));
@@ -1143,7 +1143,7 @@ private slots:
         QVERIFY(read(QStringLiteral("qml/Theme.qml")).contains(QStringLiteral("animGrow: reduceMotion ? 0")));
         QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/PictureGrow.qml")));
         QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/Grow.qml")));
-        QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/Grow.qml PROPERTIES QT_QML_SINGLETON_TYPE")));
+        QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/Grow.qml qml/FocusTrail.qml PROPERTIES QT_QML_SINGLETON_TYPE")));
         QVERIFY(read(QStringLiteral("platform/webos/app/CMakeLists.txt")).contains(QStringLiteral("${RELAY}/qml/Grow.qml")));   // the TV's own list of singletons
         // A click takes the card's picture before the row moves.
         const int click = home.indexOf(QStringLiteral("Grow.seedOf(card.picture)"));
@@ -1383,11 +1383,11 @@ private slots:
     {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
-        for (const char *f : {"Theme.qml", "ActionButton.qml", "FieldInput.qml", "Tick.qml"})
+        for (const char *f : {"Theme.qml", "GlideRing.qml", "FocusTrail.qml", "ActionButton.qml", "FieldInput.qml", "Tick.qml"})
             QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
         QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
         QVERIFY(qmldir.open(QIODevice::WriteOnly));
-        qmldir.write("singleton Theme 1.0 Theme.qml\nActionButton 1.0 ActionButton.qml\nFieldInput 1.0 FieldInput.qml\nTick 1.0 Tick.qml\n");
+        qmldir.write("singleton Theme 1.0 Theme.qml\nActionButton 1.0 ActionButton.qml\nGlideRing 1.0 GlideRing.qml\nsingleton FocusTrail 1.0 FocusTrail.qml\nFieldInput 1.0 FieldInput.qml\nTick 1.0 Tick.qml\n");
         qmldir.close();
 
         QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError|Invalid|Cannot")));
@@ -1480,6 +1480,94 @@ private slots:
         int open = 0;
         for (QChar c : page) if (c == QLatin1Char('{')) ++open; else if (c == QLatin1Char('}')) --open;
         QCOMPARE(open, 0);
+    }
+
+    void focus_ring_glides_between_controls()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "GlideRing.qml", "FocusTrail.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("singleton Theme 1.0 Theme.qml\nsingleton FocusTrail 1.0 FocusTrail.qml\nGlideRing 1.0 GlideRing.qml\n");
+        qmldir.close();
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError|Invalid|Cannot")));
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { width: 400; height: 200; visible: true\n"
+                  "  property bool reduce: false\n"
+                  "  property alias a: a; property alias b: b; property alias ra: ra; property alias rb: rb\n"
+                  "  Binding { target: Theme; property: \"reduceMotion\"; value: reduce }\n"
+                  "  Rectangle { id: a; x: 20; y: 40; width: 100; height: 50; radius: 8; color: \"#333\"\n"
+                  "    GlideRing { id: ra; anchors.fill: parent; radius: parent.radius } }\n"
+                  "  Rectangle { id: b; x: 240; y: 100; width: 120; height: 60; radius: 12; color: \"#333\"\n"
+                  "    GlideRing { id: rb; anchors.fill: parent; radius: parent.radius } } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness11.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QObject *ra = w->property("ra").value<QObject *>();
+        QObject *rb = w->property("rb").value<QObject *>();
+        auto ringOf = [](QObject *r) { return qobject_cast<QQuickItem *>(r)->childItems().first(); };
+        QQuickItem *ringA = ringOf(ra), *ringB = ringOf(rb);
+
+        // The first ring has nowhere to glide from: it appears in place.
+        ra->setProperty("on", true);
+        QTRY_VERIFY_WITH_TIMEOUT(ringA->opacity() > 0.99, 1500);
+        QCOMPARE(ringA->x(), 0.0);
+        QCOMPARE(ringA->y(), 0.0);
+
+        // Focus moves straight on: the new ring starts where the last one was (200 left, 60 up) at its size, and glides.
+        ra->setProperty("on", false);
+        rb->setProperty("on", true);
+        QTRY_VERIFY_WITH_TIMEOUT(ringB->x() < -50, 1000);
+        QVERIFY(ringB->y() < 0);
+        QVERIFY(ringB->width() < 110);                       // still about the first one's width
+        QTRY_COMPARE_WITH_TIMEOUT(ringB->x(), 0.0, 2000);    // arrives at its own control
+        QTRY_COMPARE_WITH_TIMEOUT(ringB->width(), 120.0, 2000);
+        QTRY_COMPARE_WITH_TIMEOUT(ringB->height(), 60.0, 2000);
+        QVERIFY(!ringA->isVisible());
+        QCOMPARE(ringA->opacity(), 0.0);
+
+        // A press while it is on its way takes over at once.
+        rb->setProperty("on", false);
+        ra->setProperty("on", true);
+        QTRY_VERIFY_WITH_TIMEOUT(ringA->x() > 50, 1000);
+        rb->setProperty("on", true);
+        ra->setProperty("on", false);
+        QTRY_COMPARE_WITH_TIMEOUT(ringB->x() <= 0.0 && ringB->x() > -250.0, true, 1000);
+        QTRY_COMPARE_WITH_TIMEOUT(ringB->x(), 0.0, 2000);
+
+        // Later than a blink it just appears.
+        rb->setProperty("on", false);
+        QTest::qWait(600);
+        ra->setProperty("on", true);
+        QTest::qWait(30);
+        QCOMPARE(ringA->x(), 0.0);
+        QCOMPARE(ringA->width(), 100.0);
+
+        // Reduce motion: it jumps.
+        ra->setProperty("on", false);
+        w->setProperty("reduce", true);
+        rb->setProperty("on", true);
+        QTest::qWait(40);
+        QCOMPARE(ringB->x(), 0.0);
+        QCOMPARE(ringB->width(), 120.0);
+
+        auto read = [](const QString &rel) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + rel);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        // The remote's focus on the shared buttons is this ring, and both builds know the trail.
+        QVERIFY(read(QStringLiteral("qml/BarButton.qml")).contains(QStringLiteral("GlideRing {")));
+        QVERIFY(read(QStringLiteral("qml/ActionButton.qml")).contains(QStringLiteral("GlideRing {")));
+        QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/GlideRing.qml")));
+        QVERIFY(read(QStringLiteral("platform/webos/app/CMakeLists.txt")).contains(QStringLiteral("qml/FocusTrail.qml")));
     }
 
     void first_start_steps_share_one_line()
@@ -1669,14 +1757,14 @@ private slots:
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
         QVERIFY(QDir().mkpath(dir.filePath(QStringLiteral("Relay/Core"))));
-        for (const char *f : {"Theme.qml", "BarButton.qml", "KeyCap.qml", "PointerLean.qml"})
+        for (const char *f : {"Theme.qml", "GlideRing.qml", "FocusTrail.qml", "BarButton.qml", "KeyCap.qml", "PointerLean.qml"})
             QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
         auto write = [&](const QString &name, const char *text) {
             QFile f(dir.filePath(name));
             return f.open(QIODevice::WriteOnly) && f.write(text) > 0;
         };
         QVERIFY(write(QStringLiteral("Icon.qml"), "import QtQuick\nItem { property string path; property color color; property bool filled; property bool animate }\n"));
-        QVERIFY(write(QStringLiteral("qmldir"), "singleton Theme 1.0 Theme.qml\nIcon 1.0 Icon.qml\nKeyCap 1.0 KeyCap.qml\nBarButton 1.0 BarButton.qml\nPointerLean 1.0 PointerLean.qml\n"));
+        QVERIFY(write(QStringLiteral("qmldir"), "singleton Theme 1.0 Theme.qml\nIcon 1.0 Icon.qml\nKeyCap 1.0 KeyCap.qml\nBarButton 1.0 BarButton.qml\nGlideRing 1.0 GlideRing.qml\nsingleton FocusTrail 1.0 FocusTrail.qml\nPointerLean 1.0 PointerLean.qml\n"));
         QVERIFY(write(QStringLiteral("Relay/Core/Settings.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool tv: true }\n"));
         QVERIFY(write(QStringLiteral("Relay/Core/qmldir"), "module Relay.Core\nsingleton Settings 1.0 Settings.qml\n"));
 
@@ -1767,14 +1855,14 @@ private slots:
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
         const QString src = QStringLiteral(RELAY_SOURCE_DIR "/qml/");
-        const char *files[] = {"Theme.qml", "Icons.qml", "Icon.qml", "Avatar.qml", "ActionButton.qml", "ErrorText.qml", "FieldInput.qml",
+        const char *files[] = {"Theme.qml", "GlideRing.qml", "FocusTrail.qml", "Icons.qml", "Icon.qml", "Avatar.qml", "ActionButton.qml", "ErrorText.qml", "FieldInput.qml",
                                "HoldFill.qml", "RenameDialog.qml", "ProfilePicker.qml", "ProfileEditor.qml", "PictureChooser.qml",
                                "ProfileWatching.qml", "Tick.qml"};
         QByteArray qmldir;
         for (const char *f : files) {
             QVERIFY(QFile::copy(src + QLatin1String(f), dir.filePath(QLatin1String(f))));
             const QByteArray name = QByteArray(f).chopped(4);
-            qmldir += (name == "Theme" || name == "Icons" ? "singleton " : "") + name + " 1.0 " + f + "\n";
+            qmldir += (name == "Theme" || name == "Icons" || name == "FocusTrail" ? "singleton " : "") + name + " 1.0 " + f + "\n";
         }
         QFile list(dir.filePath(QStringLiteral("qmldir")));
         QVERIFY(list.open(QIODevice::WriteOnly) && list.write(qmldir) > 0);

@@ -36,8 +36,8 @@ Rectangle {
     radius: size / 2
     color: accent ? (mouse.pressed ? Qt.darker(Theme.accent, 1.2) : (hovered ? Qt.lighter(Theme.accent, 1.08) : Theme.accent))
                   : mouse.pressed ? Theme.focus : (hovered ? "#2EFFFFFF" : (active ? "#1FF2A33A" : "transparent"))
-    border.width: focused ? 2 : !accent && (hovered || active) ? 1 : 0
-    border.color: focused ? (accent ? Theme.text : Theme.accent) : active ? Theme.accent : "#33FFFFFF"
+    border.width: !accent && (hovered || active) ? 1 : 0
+    border.color: active ? Theme.accent : "#33FFFFFF"
     Behavior on color { ColorAnimation { duration: Theme.animFast } }
     // Not available right now (e.g. forward while already live).
     opacity: enabled ? 1 : 0.35
@@ -46,6 +46,8 @@ Rectangle {
     Behavior on scale { NumberAnimation { duration: Theme.animPress; easing.type: Easing.OutBack } }
 
     PointerLean { button: root; area: mouse }
+    // The remote's focus: a ring that glides here from the last control it was on.
+    GlideRing { anchors.fill: parent; on: root.focused; radius: root.radius; color: root.accent ? Theme.text : Theme.accent }
 
     Row {
         id: content

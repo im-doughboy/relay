@@ -43,7 +43,8 @@ Button {
                ? (control.down ? Qt.darker(Theme.accent, 1.15) : Theme.accent)
                : (control.down || control.hovered ? Theme.focus : Theme.raised)
         opacity: control.enabled ? 1 : 0.5
-        border.width: control.activeFocus ? 2 : (control.primary ? 0 : 1)
-        border.color: control.activeFocus ? (control.primary ? Theme.text : Theme.accent) : Theme.border
+        border.width: control.primary ? 0 : 1
+        border.color: Theme.border
+        GlideRing { anchors.fill: parent; on: control.activeFocus; radius: parent.radius; color: control.primary ? Theme.text : Theme.accent }
     }
 }
