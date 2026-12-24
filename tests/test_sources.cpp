@@ -2326,6 +2326,24 @@ private slots:
             QCOMPARE(model.globalIndexAt(0), 4);
             QCOMPARE(model.moveChannel(1, -1), 0);
             QCOMPARE(model.globalIndexAt(0), 2);
+            // A channel taken out of a list and put back is told as one row leaving and one arriving, not a reset.
+            QSignalSpy gone(&model, &QAbstractItemModel::rowsRemoved);
+            QSignalSpy back(&model, &QAbstractItemModel::rowsInserted);
+            resets.clear();
+            const int before = model.count();
+            model.toggleFavorite(2);
+            QCOMPARE(model.count(), before - 1);
+            QCOMPARE(gone.size(), 1);
+            QCOMPARE(gone.first().at(1).toInt(), 0);       // the row that was first
+            QCOMPARE(resets.size(), 0);
+            QCOMPARE(model.globalIndexAt(0), 4);
+            model.toggleFavorite(2);
+            QCOMPARE(model.count(), before);
+            QCOMPARE(back.size(), 1);
+            QCOMPARE(resets.size(), 0);
+            QCOMPARE(model.globalIndexAt(1), 2);           // back at the end of the favorites
+            QCOMPARE(model.moveChannel(1, -1), 0);          // and up again, as the rest of the test expects
+            QCOMPARE(model.globalIndexAt(0), 2);
 
             // All channels can't be reordered.
             model.setCurrentGroup(ChannelModel::AllGroup);

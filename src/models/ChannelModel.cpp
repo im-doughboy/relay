@@ -1,5 +1,6 @@
 #include "ChannelModel.h"
 #include <QJsonArray>
+#include <QSet>
 #include "Parallel.h"
 
 #include "sources/ChannelNames.h"
@@ -470,6 +471,7 @@ void ChannelModel::rebuild()
     if (newCurrent < 0) newCurrent = AllGroup;
 
     bool viewChanged = newCurrent != m_currentGroup || members[newCurrent] != oldVisible;
+    bool countChangedByRows = false;
     // The same channels in another order (a move, a sort): the rows are moved, one by one, so the list
     // can slide them to their new places instead of redrawing. Long lists are simply redrawn.
     bool reordered = false;
@@ -479,6 +481,50 @@ void ChannelModel::rebuild()
         std::sort(a.begin(), a.end());
         std::sort(b.begin(), b.end());
         reordered = a == b;
+    }
+    // A few channels taken out or put back (a removal and its Undo, a Favorite switched): the rows are
+    // removed or inserted one by one, so the list can let them leave and arrive and the others close up
+    // or make room. Anything bigger (or mixed) is simply redrawn.
+    int removedRows = 0, insertedRows = 0;
+    if (viewChanged && !reordered && newCurrent == m_currentGroup && oldVisible.size() <= 20000) {
+        const QVector<int> &now = members[newCurrent];
+        const int diff = now.size() - oldVisible.size();
+        if (diff != 0 && qAbs(diff) <= 8) {
+            const QVector<int> &big = diff < 0 ? oldVisible : now;
+            const QVector<int> &small = diff < 0 ? now : oldVisible;
+            int k = 0;      // `small` must be `big` with some rows left out, in the same order
+            for (int i = 0; i < big.size() && k < small.size(); ++i)
+                if (big[i] == small[k]) ++k;
+            if (k == small.size()) { if (diff < 0) removedRows = -diff; else insertedRows = diff; }
+        }
+    }
+    if (removedRows || insertedRows) {
+        const QVector<int> target = members[newCurrent];
+        QVector<int> shown = oldVisible;
+        m_groupNames = names;
+        m_members = members;
+        m_members[newCurrent] = shown;
+        if (removedRows) {
+            const QSet<int> keep(target.begin(), target.end());
+            for (int i = shown.size() - 1; i >= 0; --i) {
+                if (keep.contains(shown[i])) continue;
+                beginRemoveRows(QModelIndex(), i, i);
+                shown.removeAt(i);
+                m_members[newCurrent] = shown;
+                endRemoveRows();
+            }
+        } else {
+            for (int i = 0; i < target.size(); ++i) {
+                if (i < shown.size() && shown[i] == target[i]) continue;
+                beginInsertRows(QModelIndex(), i, i);
+                shown.insert(i, target[i]);
+                m_members[newCurrent] = shown;
+                endInsertRows();
+            }
+        }
+        m_members[newCurrent] = target;
+        viewChanged = false;
+        countChangedByRows = true;
     }
     if (reordered) {
         const QVector<int> target = members[newCurrent];
@@ -499,7 +545,7 @@ void ChannelModel::rebuild()
         viewChanged = false;
     }
     if (viewChanged) beginResetModel();
-    if (!reordered) {
+    if (!reordered && !countChangedByRows) {
         m_groupNames = names;
         m_members = members;
     }
@@ -512,7 +558,7 @@ void ChannelModel::rebuild()
     if (names != oldNames || newLabels != oldLabels) emit groupsChanged();
     emit countsChanged();
     if (groupChanged) emit currentGroupChanged();
-    if (viewChanged) emit countChanged();
+    if (viewChanged || countChangedByRows) emit countChanged();
     emit hiddenChanged();
 }
 

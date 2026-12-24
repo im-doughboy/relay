@@ -62,10 +62,11 @@ FocusScope {
             model: Settings.playlists
             keyNavigationEnabled: false
             highlightMoveDuration: 0
+            EdgeGive { id: playlistGive; list: view }
             Keys.onPressed: (e) => {
                 switch (e.key) {
-                case Qt.Key_Up: if (currentIndex > 0) currentIndex--; break
-                case Qt.Key_Down: if (currentIndex < count - 1) currentIndex++; break
+                case Qt.Key_Up: if (currentIndex > 0) currentIndex--; else playlistGive.give(-1); break
+                case Qt.Key_Down: if (currentIndex < count - 1) currentIndex++; else playlistGive.give(1); break
                 case Qt.Key_Return:
                 case Qt.Key_Enter: root.choose(currentIndex); break
                 case Qt.Key_S: root.close(); root.manageRequested(); break

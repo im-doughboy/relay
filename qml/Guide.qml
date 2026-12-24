@@ -750,13 +750,14 @@ FocusScope {
         cacheBuffer: rowHeight * 4
         keyNavigationEnabled: false
 
+        EdgeGive { id: rowsGive; list: list }
         Keys.onPressed: (e) => {
             switch (e.key) {
             case Qt.Key_Up:
                 if (currentIndex === 0) { guide.groupFocused = true; groupChip.forceActiveFocus() }
                 else currentIndex -= 1
                 break
-            case Qt.Key_Down: if (currentIndex < count - 1) currentIndex += 1; break
+            case Qt.Key_Down: if (currentIndex < count - 1) currentIndex += 1; else rowsGive.give(1); break
             // The controller's LB / RB, the phone's ⏪ ⏩: the group before / after.
             case Qt.Key_AudioRewind: guide.stepGroup(-1); break
             case Qt.Key_AudioForward: guide.stepGroup(1); break

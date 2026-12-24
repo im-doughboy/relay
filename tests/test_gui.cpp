@@ -586,7 +586,7 @@ private slots:
         QVERIFY(dir.isValid());
         const QString src = QStringLiteral(RELAY_SOURCE_DIR "/qml/");
         QVERIFY(QDir().mkpath(dir.filePath(QStringLiteral("Relay/Core"))));
-        for (const char *f : {"Theme.qml", "RelayMenu.qml", "RelayMenuItem.qml", "ChannelPanel.qml", "CountText.qml"})
+        for (const char *f : {"Theme.qml", "RelayMenu.qml", "RelayMenuItem.qml", "ChannelPanel.qml", "CountText.qml", "EdgeGive.qml"})
             QVERIFY(QFile::copy(src + QLatin1String(f), dir.filePath(QLatin1String(f))));
         auto write = [&](const QString &name, const char *text) {
             QFile f(dir.filePath(name));
@@ -599,7 +599,7 @@ private slots:
         QVERIFY(write(QStringLiteral("RenameDialog.qml"), "import QtQuick\nItem { signal saved(string name); signal finished(); function open(a, b, c, d) {} }\n"));
         QVERIFY(write(QStringLiteral("qmldir"), "singleton Theme 1.0 Theme.qml\nRelayMenu 1.0 RelayMenu.qml\nRelayMenuItem 1.0 RelayMenuItem.qml\n"
                       "ChannelPanel 1.0 ChannelPanel.qml\nChannelLogo 1.0 ChannelLogo.qml\nGuidePicker 1.0 GuidePicker.qml\n"
-                      "ListPicker 1.0 ListPicker.qml\nRenameDialog 1.0 RenameDialog.qml\nCountText 1.0 CountText.qml\n"));
+                      "ListPicker 1.0 ListPicker.qml\nRenameDialog 1.0 RenameDialog.qml\nCountText 1.0 CountText.qml\nEdgeGive 1.0 EdgeGive.qml\n"));
         QVERIFY(write(QStringLiteral("Relay/Core/Channels.qml"),
             "pragma Singleton\nimport QtQuick\nListModel {\n"
             "  readonly property int favoritesGroup: 0; readonly property int allGroup: 2; readonly property int recentGroup: 1\n"
@@ -1227,6 +1227,68 @@ private slots:
         QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/CountText.qml")));
     }
 
+    void list_ends_give_and_spring_back()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "EdgeGive.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("singleton Theme 1.0 Theme.qml\nEdgeGive 1.0 EdgeGive.qml\n");
+        qmldir.close();
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError|Invalid|Cannot")));
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { width: 300; height: 200; visible: true\n"
+                  "  property bool reduce: false\n"
+                  "  property alias give: give; property alias list: list\n"
+                  "  Binding { target: Theme; property: \"reduceMotion\"; value: reduce }\n"
+                  "  ListView { id: list; anchors.fill: parent; model: 3; delegate: Rectangle { width: 300; height: 40 }\n"
+                  "    EdgeGive { id: give; list: list } } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness7.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QObject *give = w->property("give").value<QObject *>();
+        QObject *list = w->property("list").value<QObject *>();
+        QVERIFY(give);
+        QVERIFY(list);
+
+        // At rest nothing is shifted. A give at the end pulls the picture towards the start, then it returns.
+        QCOMPARE(give->property("offset").toDouble(), 0.0);
+        QMetaObject::invokeMethod(give, "give", Q_ARG(QVariant, 1));
+        QVERIFY(give->property("running").toBool());
+        QTRY_VERIFY_WITH_TIMEOUT(give->property("offset").toDouble() < -5.0, 1000);
+        QTRY_VERIFY_WITH_TIMEOUT(!give->property("running").toBool(), 2000);
+        QCOMPARE(give->property("offset").toDouble(), 0.0);
+
+        // The list's own position never moves, only its picture; the first end gives the other way.
+        QCOMPARE(list->property("contentY").toDouble(), 0.0);
+        QMetaObject::invokeMethod(give, "give", Q_ARG(QVariant, -1));
+        QTRY_VERIFY_WITH_TIMEOUT(give->property("offset").toDouble() > 5.0, 1000);
+        QTRY_VERIFY_WITH_TIMEOUT(!give->property("running").toBool(), 2000);
+        QCOMPARE(give->property("offset").toDouble(), 0.0);
+
+        // Reduce motion: nothing moves.
+        w->setProperty("reduce", true);
+        QMetaObject::invokeMethod(give, "give", Q_ARG(QVariant, 1));
+        QVERIFY(!give->property("running").toBool());
+        QCOMPARE(give->property("offset").toDouble(), 0.0);
+
+        auto read = [](const QString &rel) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + rel);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        for (const char *screen : {"ChannelPanel", "Guide", "Recordings", "PlaylistPicker"})
+            QVERIFY2(read(QStringLiteral("qml/") + QLatin1String(screen) + QStringLiteral(".qml")).contains(QStringLiteral("EdgeGive {")), screen);
+        QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/EdgeGive.qml")));
+    }
+
     void icons_change_shape_into_the_next()
     {
         QTemporaryDir dir;
@@ -1326,6 +1388,27 @@ private slots:
         // The model says "moved" (not "reset") when only the order changed, so the list has rows to slide.
         const QString model = read(QStringLiteral("src/models/ChannelModel.cpp"));
         QVERIFY(model.contains(QStringLiteral("beginMoveRows(QModelIndex(), j, j, QModelIndex(), i)")));
+    }
+
+    void removed_channels_leave_and_come_back()
+    {
+        auto read = [](const QString &rel) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + rel);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        const QString panel = read(QStringLiteral("qml/ChannelPanel.qml"));
+        const int list = panel.indexOf(QStringLiteral("reuseItems: true"));
+        QVERIFY(list > 0);
+        const QString around = panel.mid(list, 6000);
+        QVERIFY(around.contains(QStringLiteral("remove: Transition")));
+        QVERIFY(around.contains(QStringLiteral("add: Transition")));
+        QVERIFY(around.contains(QStringLiteral("displaced: Transition")));
+        QVERIFY(!around.contains(QStringLiteral("duration: 2")));             // every duration is Theme's, so Reduce motion makes them 0
+        QVERIFY(around.contains(QStringLiteral("ListView.onReused")));       // a recycled row that left faded starts whole again
+        // The model says "removed" / "inserted" for a few rows, so the list has rows to let leave and arrive.
+        const QString model = read(QStringLiteral("src/models/ChannelModel.cpp"));
+        QVERIFY(model.contains(QStringLiteral("beginRemoveRows(QModelIndex(), i, i)")));
+        QVERIFY(model.contains(QStringLiteral("beginInsertRows(QModelIndex(), i, i)")));
     }
 
     void focused_buttons_show_their_label()

@@ -460,13 +460,19 @@ FocusScope {
             keyNavigationEnabled: false
             onModelChanged: Qt.callLater(root.syncGroupList)
 
+            EdgeGive { id: groupGive; list: groupList }
             Keys.onRightPressed: { root.applyGroup(); channelList.forceActiveFocus() }
             Keys.onReturnPressed: { root.applyGroup(); channelList.forceActiveFocus() }
             Keys.onEnterPressed: { root.applyGroup(); channelList.forceActiveFocus() }
             Keys.onPressed: (e) => {
                 const ctrl = e.modifiers & Qt.ControlModifier
-                if (!ctrl && e.key === Qt.Key_Down) { root.selectGroup(groupList.currentIndex + 1, true); e.accepted = true }
-                else if (!ctrl && e.key === Qt.Key_Up) { root.selectGroup(groupList.currentIndex - 1, true); e.accepted = true }
+                if (!ctrl && e.key === Qt.Key_Down) {
+                    if (groupList.currentIndex >= groupList.count - 1) groupGive.give(1)
+                    root.selectGroup(groupList.currentIndex + 1, true); e.accepted = true
+                } else if (!ctrl && e.key === Qt.Key_Up) {
+                    if (groupList.currentIndex <= 0) groupGive.give(-1)
+                    root.selectGroup(groupList.currentIndex - 1, true); e.accepted = true
+                }
                 else if (e.key === Qt.Key_PageDown) { root.selectGroup(Math.min(groupList.count - 1, groupList.currentIndex + 8), true); e.accepted = true }
                 else if (e.key === Qt.Key_PageUp) { root.selectGroup(Math.max(0, groupList.currentIndex - 8), true); e.accepted = true }
                 else if ((e.key === Qt.Key_Left && !Settings.tv) || e.key === Qt.Key_Red || e.key === Qt.Key_Menu || e.key === Qt.Key_Context1) { root.openGroupMenu(); e.accepted = true }
@@ -580,11 +586,31 @@ FocusScope {
             // A channel moved or the group sorted: the rows slide to their places, and the ones they pass make room.
             move: Transition { NumberAnimation { properties: "y"; duration: Theme.animNormal; easing.type: Easing.OutCubic } }
             moveDisplaced: Transition { NumberAnimation { properties: "y"; duration: Theme.animNormal; easing.type: Easing.OutCubic } }
+            // A channel taken out of the list leaves (and Undo, or a Favorite put back, brings it in again at its place);
+            // the rows below close up or make room. Reduce motion makes every duration 0.
+            remove: Transition {
+                ParallelAnimation {
+                    NumberAnimation { property: "opacity"; to: 0; duration: Theme.animNormal; easing.type: Easing.OutCubic }
+                    NumberAnimation { property: "scale"; to: 0.9; duration: Theme.animNormal; easing.type: Easing.OutCubic }
+                }
+            }
+            add: Transition {
+                ParallelAnimation {
+                    NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.animNormal; easing.type: Easing.OutCubic }
+                    NumberAnimation { property: "scale"; from: 0.9; to: 1; duration: Theme.animNormal; easing.type: Easing.OutCubic }
+                }
+            }
+            displaced: Transition { NumberAnimation { properties: "y"; duration: Theme.animNormal; easing.type: Easing.OutCubic } }
 
             Keys.onLeftPressed: groupList.forceActiveFocus()
             Keys.onReturnPressed: root.tuneRow(currentIndex)
             Keys.onEnterPressed: root.tuneRow(currentIndex)
+            EdgeGive { id: channelGive; list: channelList }
             Keys.onPressed: (e) => {
+                if (!(e.modifiers & Qt.ControlModifier)) {
+                    if (e.key === Qt.Key_Down && currentIndex >= count - 1) channelGive.give(1)
+                    else if (e.key === Qt.Key_Up && currentIndex <= 0) channelGive.give(-1)
+                }
                 if (e.key === Qt.Key_PageDown) { root.pageMove(channelList, 8); e.accepted = true }
                 else if (e.key === Qt.Key_PageUp) { root.pageMove(channelList, -8); e.accepted = true }
                 else if ((e.key === Qt.Key_Right && !Settings.tv) || e.key === Qt.Key_Red || e.key === Qt.Key_Menu || e.key === Qt.Key_Context1) { root.openChannelMenu(); e.accepted = true }
@@ -606,6 +632,8 @@ FocusScope {
             delegate: Item {
                 width: channelList.width
                 height: Theme.rowHeight + 8
+                // A row that left faded and shrunk comes back from the pool as a new one.
+                ListView.onReused: { opacity = 1; scale = 1 }
                 readonly property string channelName: model.name
                 readonly property bool selected: ListView.isCurrentItem
                 readonly property bool playing: model.globalIndex === Player.currentIndex

@@ -5,6 +5,8 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 1.0.0
 
+- **A list's end gives a little.** Press Down on the last channel (or group, guide row, recording or playlist), or Up on the first, and the list gives a little and springs back, so the press still answers. With Reduce motion on it stays still.
+- **Channels leave and come back.** Taking a channel out of a list, a Favorite or a group, or putting it back (Undo, or the heart again), now lets its row fade out while the rows below close up, and fade in at its place while they make room. With Reduce motion on they change at once.
 - **Moved channels slide.** Moving a channel up or down in Favorites, a list or a group, or sorting a group A–Z, slides the rows to their new places and the ones they pass make room, instead of the list redrawing. With Reduce motion on they change at once.
 - **Buttons with only an icon show their name when you land on them.** Move the remote's focus onto one (or rest the mouse on it) and its name fades in under it, above it when the button is at the bottom of the screen. With Reduce motion on it appears at once.
 - **Icons change shape.** Play turns into pause and back, and the speaker keeps its shape while its waves turn into a cross (and back) when you mute. Other buttons whose icon changes dissolve into the new one. With Reduce motion on they change at once.

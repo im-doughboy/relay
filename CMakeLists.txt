@@ -239,6 +239,7 @@ set(RELAY_QML_FILES
     qml/OpenSlide.qml
     qml/PictureGrow.qml
     qml/CountText.qml
+    qml/EdgeGive.qml
     qml/Grow.qml
     qml/Skeleton.qml
     qml/SkeletonRows.qml

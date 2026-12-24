@@ -285,6 +285,7 @@ FocusScope {
         onCountChanged: if (currentIndex >= count) currentIndex = count - 1
         // Moving off the "Removed" row drops it: the rows after it close up.
         onCurrentIndexChanged: if (root.ghost.at >= 0 && currentIndex !== root.ghost.at) root.clearGhost()
+        EdgeGive { id: rowsGive; list: list }
 
         Keys.onPressed: (e) => {
             switch (e.key) {
@@ -292,7 +293,7 @@ FocusScope {
                 if (currentIndex > 0) currentIndex--
                 else tabBar.forceActiveFocus()
                 break
-            case Qt.Key_Down: if (currentIndex < count - 1) currentIndex++; break
+            case Qt.Key_Down: if (currentIndex < count - 1) currentIndex++; else rowsGive.give(1); break
             case Qt.Key_Left: sections.forceActiveFocus(); break
             case Qt.Key_Return:
             case Qt.Key_Enter: root.activate(currentIndex); break
