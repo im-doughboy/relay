@@ -469,10 +469,40 @@ void ChannelModel::rebuild()
     int newCurrent = names.indexOf(currentName);
     if (newCurrent < 0) newCurrent = AllGroup;
 
-    const bool viewChanged = newCurrent != m_currentGroup || members[newCurrent] != oldVisible;
+    bool viewChanged = newCurrent != m_currentGroup || members[newCurrent] != oldVisible;
+    // The same channels in another order (a move, a sort): the rows are moved, one by one, so the list
+    // can slide them to their new places instead of redrawing. Long lists are simply redrawn.
+    bool reordered = false;
+    if (viewChanged && newCurrent == m_currentGroup && members[newCurrent].size() == oldVisible.size()
+        && oldVisible.size() <= 400) {
+        QVector<int> a = oldVisible, b = members[newCurrent];
+        std::sort(a.begin(), a.end());
+        std::sort(b.begin(), b.end());
+        reordered = a == b;
+    }
+    if (reordered) {
+        const QVector<int> target = members[newCurrent];
+        QVector<int> shown = oldVisible;
+        m_groupNames = names;
+        m_members = members;
+        m_members[newCurrent] = shown;
+        for (int i = 0; i < target.size(); ++i) {
+            if (shown[i] == target[i]) continue;
+            const int j = shown.indexOf(target[i], i + 1);
+            if (j < 0) break;
+            beginMoveRows(QModelIndex(), j, j, QModelIndex(), i);
+            shown.move(j, i);
+            m_members[newCurrent] = shown;
+            endMoveRows();
+        }
+        m_members[newCurrent] = target;
+        viewChanged = false;
+    }
     if (viewChanged) beginResetModel();
-    m_groupNames = names;
-    m_members = members;
+    if (!reordered) {
+        m_groupNames = names;
+        m_members = members;
+    }
     const bool groupChanged = newCurrent != m_currentGroup;
     m_currentGroup = newCurrent;
     if (viewChanged) endResetModel();

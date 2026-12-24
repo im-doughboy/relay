@@ -577,6 +577,9 @@ FocusScope {
             boundsBehavior: Flickable.StopAtBounds
             reuseItems: true
             cacheBuffer: 600
+            // A channel moved or the group sorted: the rows slide to their places, and the ones they pass make room.
+            move: Transition { NumberAnimation { properties: "y"; duration: Theme.animNormal; easing.type: Easing.OutCubic } }
+            moveDisplaced: Transition { NumberAnimation { properties: "y"; duration: Theme.animNormal; easing.type: Easing.OutCubic } }
 
             Keys.onLeftPressed: groupList.forceActiveFocus()
             Keys.onReturnPressed: root.tuneRow(currentIndex)

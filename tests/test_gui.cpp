@@ -1310,6 +1310,24 @@ private slots:
         QVERIFY(read(QStringLiteral("qml/TimeshiftBar.qml")).contains(QStringLiteral("animate: true")));
     }
 
+    void moved_channels_slide_to_their_places()
+    {
+        auto read = [](const QString &rel) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + rel);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        const QString panel = read(QStringLiteral("qml/ChannelPanel.qml"));
+        const int list = panel.indexOf(QStringLiteral("reuseItems: true"));
+        QVERIFY(list > 0);
+        const QString around = panel.mid(list, 900);
+        QVERIFY(around.contains(QStringLiteral("move: Transition")));
+        QVERIFY(around.contains(QStringLiteral("moveDisplaced: Transition")));
+        QVERIFY(around.contains(QStringLiteral("duration: Theme.animNormal")));       // Reduce motion makes it 0
+        // The model says "moved" (not "reset") when only the order changed, so the list has rows to slide.
+        const QString model = read(QStringLiteral("src/models/ChannelModel.cpp"));
+        QVERIFY(model.contains(QStringLiteral("beginMoveRows(QModelIndex(), j, j, QModelIndex(), i)")));
+    }
+
     void focused_buttons_show_their_label()
     {
         QTemporaryDir dir;

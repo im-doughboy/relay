@@ -2305,12 +2305,19 @@ private slots:
             // Reorder channels inside Sports, then sort A–Z and reset.
             model.setCurrentGroup(model.groupIndex(QStringLiteral("Sports")));
             QCOMPARE(model.globalIndexAt(0), 1);      // Sports Zeta first (playlist order)
+            // A move or a sort is told to the list as rows moved (so it can slide them), not as a reset.
+            QSignalSpy resets(&model, &QAbstractItemModel::modelReset);
+            QSignalSpy moves(&model, &QAbstractItemModel::rowsMoved);
             QCOMPARE(model.moveChannel(1, -1), 0);
             QCOMPARE(model.globalIndexAt(0), 3);
+            QCOMPARE(moves.size(), 1);
+            QCOMPARE(resets.size(), 0);
             model.resetGroupOrder(model.currentGroup());
             QCOMPARE(model.globalIndexAt(0), 1);
+            QVERIFY(moves.size() >= 2);
             model.sortGroup(model.currentGroup());
             QCOMPARE(model.globalIndexAt(0), 3);      // Alpha before Zeta
+            QCOMPARE(resets.size(), 0);
 
             // Favorites order.
             model.toggleFavorite(4);
