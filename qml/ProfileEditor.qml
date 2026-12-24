@@ -15,6 +15,15 @@ FocusScope {
     property bool kids: false
     property string note
     property int at: 0
+    // Removing a profile can't be taken back: OK is held while the row fills (HoldFill). The remote's key filter
+    // (platform/webos/app/TvRemote.cpp) lets OK through as it is when this says so, and a button that can't
+    // hold (the phone remote, a controller) gets remoteTap(): OK twice.
+    readonly property bool holdConfirm: opened && (rows[at] || ({})).id === "remove"
+    property bool keyHeld: false
+    property bool removeTapped: false
+    property bool removeArmed: false
+    readonly property string removeHint: removeArmed ? qsTr("OK again to remove")
+                                       : removeTapped ? (Settings.tv ? qsTr("Hold OK") : qsTr("Hold")) : ""
     signal pinRequested(string mode, string reason, var onOk, string profileId)
     signal contentRequested(string profileId)
     signal pictureRequested(string picture, bool kids)
@@ -113,6 +122,20 @@ FocusScope {
         close()
         if (forKids) root.contentRequested(id)
     }
+    function removeProfile() {
+        // Its PIN was asked on the way in.
+        if (Profiles.remove(profileId)) close()
+    }
+    function remoteTap() {
+        if (!holdConfirm) return
+        if (removeArmed) { removeArmed = false; removeProfile() }
+        else { removeArmed = true; armTimer.restart() }
+    }
+    onAtChanged: { keyHeld = false; removeArmed = false; removeTapped = false }
+    onOpenedChanged: { keyHeld = false; removeArmed = false; removeTapped = false }
+    onActiveFocusChanged: if (!activeFocus) { keyHeld = false; removeArmed = false }
+    Timer { id: armTimer; interval: 4000; onTriggered: root.removeArmed = false }
+    Timer { id: tapTimer; interval: 2200; onTriggered: root.removeTapped = false }
     function press(i) {
         const r = rows[i]
         if (!r) return
@@ -147,10 +170,7 @@ FocusScope {
             if (hasPin) root.pinRequested("profile", "", () => Profiles.setPin(id, ""), id)
             else root.pinRequested("profileset", "", null, id)
             break
-        case "remove":
-            // Its PIN was asked on the way in.
-            if (Profiles.remove(id)) close()
-            break
+        case "remove": break    // held, not pressed (the Remove row's HoldFill)
         case "done": finish(); break
         }
     }
@@ -172,11 +192,21 @@ FocusScope {
         case Qt.Key_Down: at = Math.min(rows.length - 1, at + 1); break
         case Qt.Key_Return:
         case Qt.Key_Enter:
-        case Qt.Key_Select: if (!e.isAutoRepeat) press(at); break
+        case Qt.Key_Select:
+            if (e.isAutoRepeat) break
+            if (holdConfirm) keyHeld = true
+            else press(at)
+            break
         case Qt.Key_Escape:
         case Qt.Key_Back:
         case Qt.Key_Backspace: if (!first) close(); break
         }
+    }
+
+    Keys.onReleased: (e) => {
+        // (A key held down repeats as release + press pairs on some systems: not the key coming up.)
+        if (e.isAutoRepeat) return
+        if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Select) keyHeld = false
     }
 
     Rectangle {
@@ -223,12 +253,23 @@ FocusScope {
                 color: lit ? Theme.focus : Theme.raised
                 border.width: lit ? 2 : 1
                 border.color: lit ? Theme.accent : Theme.border
+                HoldFill {
+                    id: removeFill
+                    anchors.fill: parent
+                    anchors.margins: 2
+                    radius: Theme.radius - 2
+                    visible: line.modelData.id === "remove"
+                    held: visible && line.lit && (root.keyHeld || area.containsPress)
+                    onConfirmed: root.removeProfile()
+                    onCancelled: { root.removeTapped = true; tapTimer.restart() }
+                }
                 Text {
                     id: label
                     x: Theme.fontBody
                     anchors.verticalCenter: parent.verticalCenter
                     text: line.modelData.label
-                    color: line.modelData.id === "remove" ? Theme.danger : Theme.text
+                    // (the words stay readable over the fill)
+                    color: line.modelData.id === "remove" && !removeFill.holding && removeFill.progress < 0.02 ? Theme.danger : Theme.text
                     font.pixelSize: Theme.fontBody
                 }
                 Text {
@@ -238,13 +279,15 @@ FocusScope {
                     anchors.leftMargin: Theme.fontBody
                     anchors.verticalCenter: parent.verticalCenter
                     horizontalAlignment: Text.AlignRight
-                    text: line.modelData.value || ""
+                    text: line.modelData.id === "remove" ? root.removeHint : (line.modelData.value || "")
                     color: Theme.textSecondary
                     font.pixelSize: Theme.fontBody
                     elide: Text.ElideRight
                 }
                 MouseArea {
+                    id: area
                     anchors.fill: parent
+                    onPressed: if (line.modelData.id === "remove") root.at = line.index
                     onClicked: root.press(line.index)
                 }
             }

@@ -228,6 +228,8 @@ set(RELAY_QML_FILES
     qml/Toast.qml
     qml/FieldInput.qml
     qml/ActionButton.qml
+    qml/HoldFill.qml
+    qml/HoldButton.qml
     qml/ChannelLogo.qml
     qml/Guide.qml
     qml/RelayMenu.qml

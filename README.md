@@ -244,7 +244,7 @@ Shift+scroll to move through time. Browsing goes 2 days back and 7 days ahead.
 
 - Settings (S) lists your playlists. **+ Add another playlist** opens an empty form (name, M3U
   link or Xtream login, optional guide address); it's saved once it loads, and becomes the one
-  you're watching. Switch, reorder (↑) or remove playlists from the list (Remove asks twice).
+  you're watching. Switch, reorder (↑) or remove playlists from the list (hold Remove: it fills while you hold OK or the mouse button).
   The form below the list edits the playlist you're watching, including its name.
 - Press **P** while watching for a quick switcher (Enter, or 1–9).
 - Each playlist keeps its own channels, guide, favorites, hidden and locked channels, custom

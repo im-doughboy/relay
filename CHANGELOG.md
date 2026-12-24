@@ -74,6 +74,12 @@ under **What's new** when it offers the update. Write it for the people using Re
   (Settings → TV and remote) turns every animation off; use it if Relay feels slow on your TV.
   Movies & series shows the shape of its page (the spotlight card and the rows) in grey from the moment it opens until the rows arrive, a series' episode list does the same, posters fade in, and an error line (a
   playlist that won't load, a failed backup) shakes once so you notice it.
+- **Removing something takes holding the button.** Removing a playlist, a profile, a saved key
+  (TMDB, OpenSubtitles, AI, updates), a source in Your own media, or the phones paired to the remote can't be
+  taken back, so instead of pressing twice you hold OK (or the mouse button) while the button
+  fills, and letting go too soon cancels it. A tap shakes the button and says "Hold OK". The phone
+  remote and controllers, which can't hold a button, still press OK twice ("Sure?"). Recordings and
+  your own lists keep their Delete and Undo.
 - **Beta updates.** Settings → Updates has **Updates: Stable / Beta**. Beta offers new versions a
   few days early (their names end like `-beta.1`); Stable only offers finished ones. Choosing
   Stable again keeps what you have and waits for the next stable version.

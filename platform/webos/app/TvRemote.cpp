@@ -13,6 +13,11 @@
 // has no colour buttons of its own, so this is the way in; a colour button, once
 // the remote has sent one, is remembered (AppSettings::colourButtons) and only
 // then do hints name colours.
+//
+// A control that has to be held to confirm a deletion (HoldButton, the profile editor's Remove row) marks
+// itself with a "holdConfirm" property. OK on one of those isn't held back: its real press goes through at
+// once and its real release when the button comes up, so the control sees how long it was held. The
+// remote's repeats of it are still dropped, and no hold opens options or the guide while it's pressed.
 
 #include "app/AppSettings.h"
 
@@ -56,17 +61,28 @@ protected:
             m_down = true;
             m_window = static_cast<QWindow *>(watched);
             m_fired = false;
+            m_direct = holdsConfirm();
+            if (m_direct) return false;   // its own press, as it comes
             m_timer.start();
             return true;
         }
         if (!m_down) return false;
         m_timer.stop();
         m_down = false;
+        if (m_direct) { m_direct = false; return false; }   // and its own release
         if (!m_fired) send(Qt::Key_Return);   // a short press: OK as usual
         return true;
     }
 
 private:
+    // The focused control (or what holds it) wants OK held to confirm a deletion.
+    bool holdsConfirm() const
+    {
+        auto *window = qobject_cast<QQuickWindow *>(m_window.data());
+        for (QQuickItem *item = window ? window->activeFocusItem() : nullptr; item; item = item->parentItem())
+            if (item->property("holdConfirm").toBool()) return true;
+        return false;
+    }
     // A list that has options for its highlighted row (the guide, the channel list and its groups,
     // Recordings, an episode list) marks itself with a "holdOptions" property: holding OK there is
     // its Menu key, which opens them. Anywhere else the hold is the guide.
@@ -102,6 +118,7 @@ private:
     QTimer m_timer;
     QPointer<QWindow> m_window;
     bool m_down = false;
+    bool m_direct = false;   // this press goes to a hold-to-confirm control as it is
     bool m_fired = false;
     bool m_replaying = false;
     bool m_colourSeen = false;

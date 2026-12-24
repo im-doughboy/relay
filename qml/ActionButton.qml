@@ -15,16 +15,21 @@ Button {
 
     // OK on the remote presses it too (no mouse button goes down): shown shrinking until it's let go.
     property bool keyDown: false
-    Keys.onReturnPressed: (e) => { if (!e.isAutoRepeat) keyDown = true; clicked() }
-    Keys.onEnterPressed: (e) => { if (!e.isAutoRepeat) keyDown = true; clicked() }
-    Keys.onReleased: keyDown = false
+    // Holding the key doesn't click again and again.
+    Keys.onReturnPressed: (e) => { if (e.isAutoRepeat) return; keyDown = true; clicked() }
+    Keys.onEnterPressed: (e) => { if (e.isAutoRepeat) return; keyDown = true; clicked() }
+    // (Holding a key repeats as release + press pairs on some systems: those aren't the key coming up.)
+    Keys.onReleased: (e) => { if (!e.isAutoRepeat) keyDown = false }
     onActiveFocusChanged: if (!activeFocus) keyDown = false
     // Press: shrinks a little and springs back. Never makes the press wait (clicked() is at once).
     scale: (control.down || control.keyDown) ? Theme.pressScale : 1
     Behavior on scale { NumberAnimation { duration: Theme.animPress; easing.type: Easing.OutBack } }
 
+    // What the button says (HoldButton says something else while it's held or was tapped).
+    property string shownText: text
+
     contentItem: Text {
-        text: control.busy ? qsTr("Loading…") : control.text
+        text: control.busy ? qsTr("Loading…") : control.shownText
         font: control.font
         color: control.primary ? Theme.accentText
                                : (control.enabled ? Theme.text : Theme.textMuted)

@@ -7,6 +7,8 @@ QtObject {
     // Kids experience: Main turns it on for a kids profile that has it. The
     // same names with brighter colours, rounder corners and bigger things.
     property bool kidsLook: false
+    // Running on a TV, where hints name the remote's buttons (Main sets it from Settings).
+    property bool tv: false
 
     // Surfaces
     readonly property color kidsBackground: "#1C1454"
@@ -73,4 +75,7 @@ QtObject {
     readonly property int animPress: reduceMotion ? 0 : 110     // a press shrinking, and springing back
     readonly property int animShake: reduceMotion ? 0 : 60      // one step of an error's shake
     readonly property real pressScale: 0.96
+    // How long OK (or the mouse button) is held to confirm a deletion. Not an animation, so Reduce motion
+    // leaves it as it is: a hold of 0 ms would turn a tap into a deletion.
+    readonly property int holdTime: 900
 }

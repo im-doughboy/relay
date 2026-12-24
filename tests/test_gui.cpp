@@ -804,6 +804,169 @@ private slots:
         QVERIFY(osd->property("shown").toBool());
     }
 
+    // A removal can't be taken back, so it takes holding OK (or the mouse button) while the button fills:
+    // a tap or too short a hold does nothing, a full hold confirms once, and a key's own repeating (release +
+    // press pairs on some systems) is not the key coming up. Reduce motion stills the fill, not the hold.
+    void holding_confirms_a_removal()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "ActionButton.qml", "HoldFill.qml", "HoldButton.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("singleton Theme 1.0 Theme.qml\nActionButton 1.0 ActionButton.qml\nHoldFill 1.0 HoldFill.qml\nHoldButton 1.0 HoldButton.qml\n");
+        qmldir.close();
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError")));
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { width: 400; height: 300; visible: true\n"
+                  "  property bool reduce: false; property int confirms: 0; property int clicks: 0; property int plain: 0\n"
+                  "  property alias hold: b; property alias other: o; property int holdTime: Theme.holdTime\n"
+                  "  Binding { target: Theme; property: \"reduceMotion\"; value: reduce }\n"
+                  "  Flickable { id: f; anchors.fill: parent; contentWidth: 400; contentHeight: 900; objectName: \"flick\"\n"
+                  "    HoldButton { id: b; x: 20; y: 20; text: \"Remove\"; focus: true; onConfirmed: confirms++; onClicked: clicks++ }\n"
+                  "    ActionButton { id: o; x: 20; y: 120; text: \"Other\"; onClicked: plain++ } } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness3.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        auto *button = w->property("hold").value<QQuickItem *>();
+        auto *other = w->property("other").value<QQuickItem *>();
+        QVERIFY(button->hasActiveFocus());
+        const int hold = w->property("holdTime").toInt();
+        QVERIFY(hold >= 600);
+        auto confirms = [&w] { return w->property("confirms").toInt(); };
+        auto shown = [button] { return button->property("shownText").toString(); };
+        auto autoRepeat = [window](QEvent::Type type) {
+            QKeyEvent e(type, Qt::Key_Return, Qt::NoModifier, QString(), true);
+            QCoreApplication::sendEvent(window, &e);
+        };
+
+        // The marker the remote's key filter and the phone remote look for.
+        QVERIFY(button->property("holdConfirm").toBool());
+
+        // A tap: nothing, it says to hold, then goes back to its word.
+        QTest::keyClick(window, Qt::Key_Return);
+        QTest::qWait(hold + 300);
+        QCOMPARE(confirms(), 0);
+        QVERIFY(shown() != QStringLiteral("Remove"));
+        QTRY_COMPARE_WITH_TIMEOUT(shown(), QStringLiteral("Remove"), 3000);
+
+        // Let go too soon: nothing, however long it's left after.
+        QTest::keyPress(window, Qt::Key_Return);
+        QTest::qWait(hold / 3);
+        QTest::keyRelease(window, Qt::Key_Return);
+        QTest::qWait(hold + 300);
+        QCOMPARE(confirms(), 0);
+
+        // Held to the end: once, however long OK stays down, and the key repeating (release + press) on the way
+        // doesn't cancel it or confirm twice.
+        QTest::keyPress(window, Qt::Key_Return);
+        for (int i = 0; i < 4; ++i) {
+            QTest::qWait(hold / 5);
+            autoRepeat(QEvent::KeyRelease);
+            autoRepeat(QEvent::KeyPress);
+        }
+        QCOMPARE(confirms(), 0);
+        QTRY_COMPARE_WITH_TIMEOUT(confirms(), 1, hold);
+        QTest::qWait(300);
+        QTest::keyRelease(window, Qt::Key_Return);
+        QTest::qWait(300);
+        QCOMPARE(confirms(), 1);
+
+        // Reduce motion stills the fill, not the wait: a tap still confirms nothing, a hold still does.
+        w->setProperty("reduce", true);
+        QTest::keyClick(window, Qt::Key_Return);
+        QTest::qWait(hold + 300);
+        QCOMPARE(confirms(), 1);
+        QTest::keyPress(window, Qt::Key_Return);
+        QTest::qWait(150);
+        QCOMPARE(shown(), QStringLiteral("Holding…"));
+        QTRY_COMPARE_WITH_TIMEOUT(confirms(), 2, hold + 500);
+        QTest::keyRelease(window, Qt::Key_Return);
+        w->setProperty("reduce", false);
+
+        // The mouse: held to the end confirms, let go early doesn't, and sliding off the button lets go.
+        const QPoint centre = button->mapToScene(QPointF(button->width() / 2, button->height() / 2)).toPoint();
+        QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, centre);
+        QTest::qWait(hold / 3);
+        QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, centre);
+        QTest::qWait(hold + 300);
+        QCOMPARE(confirms(), 2);
+        QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, centre);
+        QTest::qWait(hold / 3);
+        QTest::mouseMove(window, centre + QPoint(0, 90));          // off the button, still down (and the Flickable's scroll stays put)
+        QTest::qWait(hold + 300);
+        QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, centre + QPoint(0, 90));
+        QCOMPARE(confirms(), 2);
+        // A shaking hand (a Magic Remote's pointer) on the way: the scrolling area under it doesn't take the press.
+        auto *flick = w->findChild<QQuickItem *>(QStringLiteral("flick"));
+        QVERIFY(flick);
+        QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, centre);
+        for (int i = 1; i <= 4; ++i) {
+            QTest::qWait(60);
+            QTest::mouseMove(window, centre + QPoint(i * 3, i * 3));
+        }
+        QVERIFY(!flick->property("interactive").toBool());          // still while it's held
+        QTRY_COMPARE_WITH_TIMEOUT(confirms(), 3, hold + 500);
+        QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, centre + QPoint(12, 12));
+        QCOMPARE(confirms(), 3);
+        QVERIFY(flick->property("interactive").toBool());           // and scrolls again after
+        QCOMPARE(flick->property("contentY").toInt(), 0);
+
+        // Taps from where OK can't be held (the phone, a controller): the first asks, the second confirms.
+        RemoteInput remote;
+        remote.trigger(QStringLiteral("ok"));
+        QCOMPARE(shown(), QStringLiteral("Sure?"));
+        QCOMPARE(confirms(), 3);
+        remote.trigger(QStringLiteral("ok"));
+        QCOMPARE(confirms(), 4);
+        QVERIFY(shown() != QStringLiteral("Sure?"));
+        remote.trigger(QStringLiteral("ok"));                       // asks again, and asking is let go of
+        QCOMPARE(shown(), QStringLiteral("Sure?"));
+        other->forceActiveFocus();
+        QVERIFY(shown() != QStringLiteral("Sure?"));
+        QCOMPARE(confirms(), 4);
+
+        // An ordinary button clicks once however long the key stays down; where a HoldButton isn't asking for a
+        // hold (needHold off) it is an ordinary button.
+        QTest::keyPress(window, Qt::Key_Return);
+        autoRepeat(QEvent::KeyRelease);
+        autoRepeat(QEvent::KeyPress);
+        autoRepeat(QEvent::KeyPress);
+        QTest::keyRelease(window, Qt::Key_Return);
+        QCOMPARE(w->property("plain").toInt(), 1);
+        button->forceActiveFocus();
+        button->setProperty("needHold", false);
+        QVERIFY(!button->property("holdConfirm").toBool());
+        const int clicks = w->property("clicks").toInt();
+        QTest::keyClick(window, Qt::Key_Return);
+        QCOMPARE(w->property("clicks").toInt(), clicks + 1);
+        QCOMPARE(confirms(), 4);
+
+        // Where it's used: the TV remote's key filter and the phone remote look for `holdConfirm`, and every
+        // removal that can't be undone is held, not pressed twice.
+        auto read = [](const char *file) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR) + QLatin1String(file));
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        QVERIFY(read("/platform/webos/app/TvRemote.cpp").contains(QStringLiteral("\"holdConfirm\"")));
+        QVERIFY(read("/src/app/RemoteInput.cpp").contains(QStringLiteral("\"holdConfirm\"")));
+        const QString setup = read("/qml/SetupScreen.qml");
+        QVERIFY(!setup.contains(QStringLiteral("confirmRemove")));
+        QCOMPARE(setup.count(QStringLiteral("HoldButton {")), 7);   // playlist, TMDB, OpenSubtitles, media, AI, phones, update token
+        QVERIFY(!setup.contains(QStringLiteral("onClicked: Settings.setTmdbKey")));
+        const QString editor = read("/qml/ProfileEditor.qml");
+        QVERIFY(editor.contains(QStringLiteral("readonly property bool holdConfirm")));
+        QVERIFY(editor.contains(QStringLiteral("HoldFill {")));
+        QVERIFY(editor.contains(QStringLiteral("function remoteTap()")));
+    }
+
     // A controller's or the phone's Back reaches shortcuts, as a keyboard's
     // does, even when what has the keys takes every key (a notice closes).
     void remote_back_reaches_shortcuts()
@@ -842,7 +1005,7 @@ private slots:
         QVERIFY(dir.isValid());
         const QString src = QStringLiteral(RELAY_SOURCE_DIR "/qml/");
         const char *files[] = {"Theme.qml", "Icons.qml", "Icon.qml", "Avatar.qml", "ActionButton.qml", "ErrorText.qml", "FieldInput.qml",
-                               "RenameDialog.qml", "ProfilePicker.qml", "ProfileEditor.qml", "PictureChooser.qml",
+                               "HoldFill.qml", "RenameDialog.qml", "ProfilePicker.qml", "ProfileEditor.qml", "PictureChooser.qml",
                                "ProfileWatching.qml"};
         QByteArray qmldir;
         for (const char *f : files) {

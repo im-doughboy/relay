@@ -94,9 +94,22 @@ void RemoteInput::sendKey(int key, int modifiers)
     Wsi::handleKeyEvent<Wsi::SynchronousDelivery>(w, QEvent::KeyRelease, key, mods);
 }
 
+// A control that wants OK held to confirm a deletion (it says `holdConfirm`) can't be held by a button
+// that is only ever tapped (the phone remote, a controller's A, a Select key): it gets remoteTap() instead,
+// which asks twice ("Sure?").
+static bool tapOnHoldControl()
+{
+    auto *window = qobject_cast<QQuickWindow *>(QGuiApplication::focusWindow());
+    for (QQuickItem *item = window ? window->activeFocusItem() : nullptr; item; item = item->parentItem())
+        if (item->property("holdConfirm").toBool())
+            return QMetaObject::invokeMethod(item, "remoteTap");
+    return false;
+}
+
 void RemoteInput::trigger(const QString &name)
 {
     emit triggered(name);
+    if (name == QLatin1String("ok") && tapOnHoldControl()) return;
     if (const int key = keyFor(name)) { sendKey(key); return; }
     if (!name.isEmpty()) emit action(name);
 }

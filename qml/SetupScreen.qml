@@ -14,7 +14,6 @@ FocusScope {
     // Adding another playlist (the form is empty and makes a new one).
     property bool newPlaylist: false
     readonly property bool editing: Settings.hasSource && !newPlaylist
-    property string confirmRemove: ""     // playlist id: Remove pressed once
     property string backupStatus: ""
     property bool backupFailed: false
     property string confirmRestore: ""    // backup file chosen, waiting for "Restore and restart"
@@ -311,17 +310,11 @@ FocusScope {
         newPlaylist = false
         prepare()
     }
-    function removePlaylist(id) {
-        if (confirmRemove !== id) { confirmRemove = id; return }
-        confirmRemove = ""
-        Session.removePlaylistById(id)
-    }
 
     function prepare() {
         if (!Playlists.busy) Session.clearError()
         newPlaylist = false
         phoneOpen = false
-        confirmRemove = ""
         mode = savedIsPortal ? 2 : Settings.sourceType === "xtream" ? 1 : 0
         nameField.text = Settings.activeName
         m3uField.text = Settings.m3uLocation
@@ -672,11 +665,11 @@ FocusScope {
                                 text: "↑"
                                 onClicked: Settings.movePlaylist(modelData.id, -1)
                             }
-                            ActionButton {
+                            HoldButton {   // held, not pressed: a removal can't be taken back
                                 implicitWidth: 86
                                 implicitHeight: 38
-                                text: root.confirmRemove === modelData.id ? qsTr("Sure?") : qsTr("Remove")
-                                onClicked: root.removePlaylist(modelData.id)
+                                text: qsTr("Remove")
+                                onConfirmed: Session.removePlaylistById(modelData.id)
                             }
                         }
                     }
@@ -1320,11 +1313,11 @@ FocusScope {
                         enabled: !tmdbBox.checking && tmdbField.text.trim().length > 0
                         onClicked: tmdbBox.save()
                     }
-                    ActionButton {
+                    HoldButton {
                         anchors.bottom: parent.bottom
                         visible: Settings.tmdbKey.length > 0
                         text: qsTr("Remove")
-                        onClicked: { Settings.setTmdbKey(""); tmdbBox.note = qsTr("Removed. Posters already shown stay until Relay restarts."); tmdbBox.noteBad = false }
+                        onConfirmed: { Settings.setTmdbKey(""); tmdbBox.note = qsTr("Removed. Posters already shown stay until Relay restarts."); tmdbBox.noteBad = false }
                     }
                 }
                 Text {
@@ -1413,11 +1406,13 @@ FocusScope {
                         echoMode: TextInput.Password
                         onAccepted: { Settings.setOpenSubtitlesKey(text.trim()); text = "" }
                     }
-                    ActionButton {
+                    HoldButton {   // saves a key, or (with none typed) removes the saved one: held for that
                         anchors.bottom: parent.bottom
-                        text: osField.text.trim().length || !Settings.openSubtitlesKey.length ? qsTr("Save key") : qsTr("Remove key")
+                        needHold: !osField.text.trim().length && Settings.openSubtitlesKey.length > 0
+                        text: needHold ? qsTr("Remove key") : qsTr("Save key")
                         enabled: osField.text.trim().length > 0 || Settings.openSubtitlesKey.length > 0
-                        onClicked: { Settings.setOpenSubtitlesKey(osField.text.trim()); osField.text = "" }
+                        onClicked: if (!needHold) { Settings.setOpenSubtitlesKey(osField.text.trim()); osField.text = "" }
+                        onConfirmed: Settings.setOpenSubtitlesKey("")
                     }
                 }
                 Text {
@@ -1602,10 +1597,10 @@ FocusScope {
                             font.pixelSize: Theme.fontSmall
                         }
                     }
-                    ActionButton {
+                    HoldButton {
                         anchors.verticalCenter: parent.verticalCenter
                         text: qsTr("Remove")
-                        onClicked: Media.remove(modelData.id)
+                        onConfirmed: Media.remove(modelData.id)
                     }
                 }
             }
@@ -1780,11 +1775,11 @@ FocusScope {
                         enabled: !Ai.busy && aiKeyField.text.trim().length > 0
                         onClicked: Ai.setKey(aiKeyField.text)
                     }
-                    ActionButton {
+                    HoldButton {
                         anchors.bottom: parent.bottom
                         visible: Ai.hasKey
                         text: qsTr("Remove")
-                        onClicked: Ai.removeKey()
+                        onConfirmed: Ai.removeKey()
                     }
                 }
                 Connections {
@@ -2061,10 +2056,10 @@ FocusScope {
                         primary: Phone.enabled
                         onClicked: Phone.enabled = !Phone.enabled
                     }
-                    ActionButton {
+                    HoldButton {
                         visible: Phone.paired > 0
                         text: qsTr("Forget paired phones (%1)").arg(Phone.paired)
-                        onClicked: Phone.forgetPhones()
+                        onConfirmed: Phone.forgetPhones()
                     }
                 }
                 Text {
@@ -2424,11 +2419,11 @@ FocusScope {
                         enabled: updateToken.text.trim().length > 0
                         onClicked: { Updates.setToken(updateToken.text); updateToken.text = "" }
                     }
-                    ActionButton {
+                    HoldButton {
                         anchors.bottom: parent.bottom
                         visible: Updates.hasToken
                         text: qsTr("Remove")
-                        onClicked: Updates.setToken("")
+                        onConfirmed: Updates.setToken("")
                     }
                 }
             }
