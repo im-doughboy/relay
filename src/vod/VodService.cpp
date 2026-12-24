@@ -652,6 +652,52 @@ void VodService::publish(const QVariantMap &dIn)
     });
 }
 
+void VodService::requestBackdrop(const QString &kind, const QString &id)
+{
+    const QString key = kind + QLatin1Char(':') + id;
+    // A title only another playlist has: found in that playlist's catalogue, asked of TMDB from here
+    // (one cache for all), and answered under the id the page knows it by.
+    if (id.startsWith(QLatin1Char('@'))) {
+        const QString pid = id.mid(1).section(QLatin1Char(':'), 0, 0), theirs = id.mid(1).section(QLatin1Char(':'), 1);
+        if (!m_tmdb->active() || m_askingBackdrop.contains(key)) return;
+        for (const Extra &e : std::as_const(m_extras)) {
+            if (e.playlistId != pid) continue;
+            const VodItem *item = e.svc->find(kind, theirs);
+            if (!item || item->title.isEmpty()) return;
+            m_askingBackdrop.insert(key);
+            const quint64 gen = m_generation;
+            m_tmdb->lookup(kind, item->title, item->year, this, [this, gen, kind, id, key](const QVariantMap &info) {
+                m_askingBackdrop.remove(key);
+                if (gen != m_generation) return;
+                const QString url = info.value(QStringLiteral("backdrop")).toString();
+                if (!url.isEmpty()) emit backdropReady(kind, id, url);
+            });
+            return;
+        }
+        return;
+    }
+    // Details seen lately already have it.
+    const auto recent = m_recentDetails.constFind(key);
+    if (recent != m_recentDetails.constEnd()) {
+        const QString url = recent->second.value(QStringLiteral("backdrop")).toString();
+        if (!url.isEmpty()) {
+            QMetaObject::invokeMethod(this, [this, kind, id, url] { emit backdropReady(kind, id, url); }, Qt::QueuedConnection);
+            return;
+        }
+    }
+    if (!m_tmdb->active() || m_askingBackdrop.contains(key)) return;
+    const VodItem *item = find(kind, id);
+    if (!item || item->title.isEmpty()) return;
+    m_askingBackdrop.insert(key);
+    const quint64 gen = m_generation;
+    m_tmdb->lookup(kind, item->title, item->year, this, [this, gen, kind, id, key](const QVariantMap &info) {
+        m_askingBackdrop.remove(key);
+        if (gen != m_generation) return;
+        const QString url = info.value(QStringLiteral("backdrop")).toString();
+        if (!url.isEmpty()) emit backdropReady(kind, id, url);
+    });
+}
+
 QStringList VodService::sortNames() const
 {
     return {tr("Default order"), tr("Recently added"), tr("A–Z"), tr("Top rated"), tr("Newest")};

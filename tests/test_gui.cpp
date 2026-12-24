@@ -101,6 +101,8 @@ private slots:
         const QString home = read("qml/VodHome.qml");
         QVERIFY(home.contains(QStringLiteral("shown: root.waiting")));
         QVERIFY(home.contains(QStringLiteral("heroH: root.heroH")));
+        QVERIFY(home.contains(QStringLiteral("Vod.requestBackdrop(item.kind, item.id)")));   // the big card's picture is asked for at once
+        QVERIFY(home.contains(QStringLiteral("function onBackdropReady")));
         QVERIFY(home.contains(QStringLiteral("height: root.infoH")));          // rows keep one height
         QVERIFY(home.contains(QStringLiteral("width: card.width + card.extra")));   // the picture grows, the list's layout does not
         QVERIFY(home.contains(QStringLiteral("property real amp")));            // the first card opens once, then the row only slides

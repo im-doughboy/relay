@@ -5,7 +5,7 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 1.0.0
 
-- **Movies & series holds still while you browse.** The first poster of a row opens out into the big card once, pushing the rest over. After that, moving along the row only slides the posters: the next one goes into the big card's place while the one before closes behind it, and the posters beside keep their distance, so nothing shrinks and pushes again. Rows keep the same height as you move between them, and the line under the selected title has a fixed place.
+- **Movies & series holds still while you browse.** The first poster of a row opens out into the big card once, pushing the rest over. After that, moving along the row only slides the posters: the next one goes into the big card's place while the one before closes behind it, and the posters beside keep their distance, so nothing shrinks and pushes again. Rows keep the same height as you move between them, and the line under the selected title has a fixed place. The big card's picture now shows almost at once: Relay asks for it as soon as you land on a title, and fetches the next few ahead of you, instead of waiting for the title's details first. Nothing is drawn over the card until its picture is there.
 - **Small fixes for the TV remote.** In TV and remote settings the phone remote's QR code is now
   the first thing on the page, with no scrolling needed. In "Add to a list", Down from the name box reaches Create list and Cancel. The Cast,
   list and guide pop-ups no longer show an X on the TV (Back closes them), and in multi-view the

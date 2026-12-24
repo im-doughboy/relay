@@ -253,6 +253,10 @@ public:
     // kind, id, key, favorite, pos, dur, watched, resumeIndex (series),
     // and per episode key, pos, dur, watched.
     Q_INVOKABLE void requestDetails(const QString &kind, const QString &id);
+    // Just the wide picture for a title's big card on the browse home, ahead of its details (which
+    // wait for the provider and then TMDB): TMDB's search alone, kept like the rest, so most answers
+    // are already here. Answers with backdropReady(kind, id, url); nothing when TMDB has none.
+    Q_INVOKABLE void requestBackdrop(const QString &kind, const QString &id);
     Q_INVOKABLE QVariantMap rowAt(int row) const;
     // The browse home's rows for the current section: [{id, label, count, items:
     // [{id, kind, title, poster, year, rating, progress, watched, subtitle}]}],
@@ -371,6 +375,7 @@ signals:
     void filterChanged();
     void sortChanged();
     void detailsReady(const QVariantMap &details);
+    void backdropReady(const QString &kind, const QString &id, const QString &url);
     void nextEpisodeFound(const QVariantMap &next);   // {} when there's none
     void continueChanged();                           // Continue watching gained the next episode
     void detailsFailed(const QString &kind, const QString &id, const QString &message);
@@ -494,6 +499,7 @@ private:
     TrailerFinder m_trailerFinder;
     QHash<QString, QString> m_serverTrailers;          // movie id: its server's trailer ("" none)
     QSet<QString> m_askingTrailer;
+    QSet<QString> m_askingBackdrop;   // "kind:id" being looked up for requestBackdrop()
     QStringList movieUrls(const QString &id) const;
     QTimer *m_mergeTimer = nullptr;
     // Shows the titles as they are now; false when the combined ones are

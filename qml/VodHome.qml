@@ -78,6 +78,31 @@ FocusScope {
     property real shelfH: cardH + 40 + infoH
     function keyOf(item) { return item ? item.kind + ":" + item.id : "" }
     function infoOf(item) { return item ? root.infos[keyOf(item)] || null : null }
+    // The wide picture for a card, as soon as it's known: from its details, or from TMDB's search alone
+    // (Vod.requestBackdrop), which comes long before the details do.
+    property var backdrops: ({})
+    function backdropOf(item) {
+        if (!item) return ""
+        // TMDB's search answer first: it's there before the details, and keeping to the same
+        // address means the picture doesn't change (and load again) when the details arrive.
+        const i = root.infos[keyOf(item)]
+        return root.backdrops[keyOf(item)] || (i && i.backdrop) || ""
+    }
+    // The cards after the selected one get theirs asked for too, so moving along finds them ready.
+    function warmRow() {
+        const e = entries[rows.currentIndex]
+        if (!e || e.type !== "shelf" || !visible) return
+        const c = rows.col(rows.currentIndex)
+        const wanted = [c + 1, c + 2, c + 3, c - 1, c + 4, c + 5].map(i => e.shelf.items[i])
+        // And the card each row beside this one will open on, for moving up or down.
+        for (const r of [rows.currentIndex + 1, rows.currentIndex - 1]) {
+            const o = entries[r]
+            if (o && o.type === "shelf") wanted.push(o.shelf.items[rows.col(r)])
+        }
+        for (const it of wanted)
+            if (it && it.kind !== "live" && !backdrops[keyOf(it)]) Vod.requestBackdrop(it.kind, it.id)
+    }
+    Timer { id: warmTimer; interval: 200; onTriggered: root.warmRow() }
 
     // Live TV on now that matches For you's threads (Martial arts, Anime…).
     // Searching the whole guide takes seconds on a TV: asked for in the
@@ -178,13 +203,14 @@ FocusScope {
         stopTrailer()
         clip.forget()
         if (item) detailsTimer.restart()
+        if (item) { Vod.requestBackdrop(item.kind, item.id); warmTimer.restart() }
         // On a TV the selected card widens (with its backdrop, logo and badges)
         // once the remote rests on it, as TV apps do: moving through the
         // titles only slides the posters, which a TV draws smoothly.
         if (Settings.tv) { settled = false; settleTimer.restart() }
     }
     property bool settled: true
-    Timer { id: settleTimer; interval: 350; onTriggered: root.settled = true }
+    Timer { id: settleTimer; interval: 200; onTriggered: root.settled = true }
     // A title's page, or a live channel tuned.
     function openItem(item) {
         if (!item) return
@@ -248,12 +274,19 @@ FocusScope {
     }
     onActiveChanged: if (!active) stopTrailer()
 
-    Timer { id: detailsTimer; interval: 250; onTriggered: if (root.selected && root.visible && root.selected.kind !== "live") Vod.requestDetails(root.selected.kind, root.selected.id) }
+    Timer { id: detailsTimer; interval: 150; onTriggered: if (root.selected && root.visible && root.selected.kind !== "live") Vod.requestDetails(root.selected.kind, root.selected.id) }
     Timer { id: trailerTimer; interval: 800; onTriggered: root.startTrailer() }
     Timer { id: reloadTimer; interval: 150; onTriggered: if (root.visible) root.reload() }
 
     Connections {
         target: Vod
+        function onBackdropReady(kind, id, url) {
+            const k = kind + ":" + id
+            if (root.backdrops[k] === url) return
+            const all = Object.keys(root.backdrops).length > 300 ? ({}) : Object.assign({}, root.backdrops)
+            all[k] = url
+            root.backdrops = all
+        }
         function onDetailsReady(d) {
             const k = d.kind + ":" + d.id
             const all = Object.keys(root.infos).length > 120 ? ({}) : Object.assign({}, root.infos)
@@ -295,7 +328,7 @@ FocusScope {
         id: tint
         anchors.fill: parent
         readonly property var info: root.infoOf(root.selected) || root.infoOf(root.featured)
-        readonly property string wanted: info && info.backdrop ? info.backdrop : (root.selected ? root.selected.poster || "" : "")
+        readonly property string wanted: root.backdropOf(root.selected) || (info && info.backdrop) || (root.selected ? root.selected.poster || "" : "")
         property bool useA: true
         onWantedChanged: {
             if (useA) tintB.source = wanted; else tintA.source = wanted
@@ -833,6 +866,22 @@ FocusScope {
             Timer { id: aheadTimer; interval: 500; onTriggered: shelf.ahead = shelf.keys }
             Item {
                 visible: false
+                // The next cards' wide pictures, fetched now (and kept on disk) so they open at once:
+                // decoded tiny, since this is only to have them here.
+                Repeater {
+                    // The next three, and (in the rows above and below the one the keys are on) the
+                    // card that row opens on.
+                    model: shelf.keys ? 3 : (Math.abs(shelf.row - rows.currentIndex) === 1 ? 1 : 0)
+                    Image {
+                        required property int index
+                        asynchronous: true
+                        sourceSize.width: 16
+                        source: {
+                            const u = root.backdropOf(shelf.items[shelf.at + (shelf.keys ? 1 : 0) + index])
+                            return u === "" ? "" : Settings.tv ? Vod.picture(u, root.wideW) : u
+                        }
+                    }
+                }
                 Repeater {
                     model: shelf.ahead ? 8 : 0
                     Image {
@@ -916,6 +965,12 @@ FocusScope {
                     readonly property bool sel: shelf.keys && index === shelf.at
                     readonly property bool wide: sel && !isMore && root.settled
                     readonly property var info: wide ? root.infoOf(item) : null
+                    // Its wide picture, loading from the moment it's selected (not once it has rested), and
+                    // what shows over it only once it's there: no title and badges on a bare card.
+                    readonly property string backdropUrl: sel && !isMore ? root.backdropOf(item) : ""
+                    property bool giveUp: false
+                    readonly property bool pictured: backdrop.status === Image.Ready || giveUp || (!!info && backdropUrl === "")
+                    Timer { id: giveUpTimer; interval: 2500; onTriggered: card.giveUp = true }
                     // The row's layout never changes: the selected card's picture grows to the right over
                     // the next ones (they stay where they are), so nothing in the row jumps.
                     width: root.cardW
@@ -927,7 +982,7 @@ FocusScope {
                     // The cards after the wide one are moved over by that room.
                     transform: Translate { x: (root.wideW - root.cardW) * shelf.amp * Math.max(0, Math.min(1, card.index - shelf.pos)) }
                     function claim() { if (wide) root.trailerHost = frame; else if (root.trailerHost === frame) root.trailerHost = null }
-                    onWideChanged: claim()
+                    onWideChanged: { giveUp = false; if (wide) giveUpTimer.restart(); else giveUpTimer.stop(); claim() }
                     Component.onCompleted: claim()
                     Component.onDestruction: if (root.trailerHost === frame) root.trailerHost = null
 
@@ -962,15 +1017,15 @@ FocusScope {
                             // Fixed: a resize doesn't reload every poster. (A TV's
                             // comes at 300 wide, and isn't resized again here.)
                             sourceSize.width: Settings.tv ? 300 : 380
-                            opacity: card.wide && backdrop.status === Image.Ready ? 0 : 1
+                            opacity: card.sel && backdrop.status === Image.Ready ? 0 : 1
                             Behavior on opacity { NumberAnimation { duration: Theme.animNormal } }
                         }
                         // Widened: the title's backdrop (16:9), then its trailer.
                         Image {
                             id: backdrop
                             anchors.fill: parent
-                            source: !(card.wide && card.info && card.info.backdrop) ? ""
-                                    : Settings.tv ? Vod.picture(card.info.backdrop, root.wideW) : card.info.backdrop
+                            source: card.backdropUrl === "" ? ""
+                                    : Settings.tv ? Vod.picture(card.backdropUrl, root.wideW) : card.backdropUrl
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                             // A TV gets it at the card's size (TMDB's 780 wide), not larger.
@@ -997,7 +1052,7 @@ FocusScope {
                         // making (and hiding) them slowed each new row.
                         Loader {
                             anchors.fill: parent
-                            active: card.wide
+                            active: card.wide && card.pictured
                             sourceComponent: Item {
                                 PreviewTag {
                                     anchors.top: parent.top
