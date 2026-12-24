@@ -728,7 +728,7 @@ private slots:
         const QString src = QStringLiteral(RELAY_SOURCE_DIR "/qml/");
         QVERIFY(QDir().mkpath(dir.filePath(QStringLiteral("Relay/Core"))));
         for (const char *f : {"Theme.qml", "Icons.qml", "KeyCap.qml", "BarButton.qml", "CloseButton.qml", "RelayMenu.qml",
-                              "RelayMenuItem.qml", "VodOsd.qml"})
+                              "RelayMenuItem.qml", "VodOsd.qml", "PointerLean.qml"})
             QVERIFY(QFile::copy(src + QLatin1String(f), dir.filePath(QLatin1String(f))));
         auto write = [&](const QString &name, const char *text) {
             QFile f(dir.filePath(name));
@@ -737,7 +737,7 @@ private slots:
         QVERIFY(write(QStringLiteral("Icon.qml"), "import QtQuick\nItem { property string path; property color color; property bool filled; property bool animate }\n"));
         QVERIFY(write(QStringLiteral("qmldir"), "singleton Theme 1.0 Theme.qml\nsingleton Icons 1.0 Icons.qml\nIcon 1.0 Icon.qml\n"
                       "KeyCap 1.0 KeyCap.qml\nBarButton 1.0 BarButton.qml\nCloseButton 1.0 CloseButton.qml\n"
-                      "RelayMenu 1.0 RelayMenu.qml\nRelayMenuItem 1.0 RelayMenuItem.qml\nVodOsd 1.0 VodOsd.qml\n"));
+                      "RelayMenu 1.0 RelayMenu.qml\nRelayMenuItem 1.0 RelayMenuItem.qml\nVodOsd 1.0 VodOsd.qml\nPointerLean 1.0 PointerLean.qml\n"));
         // Relay's own parts, as far as the player's controls look at them.
         QVERIFY(write(QStringLiteral("Relay/Core/Player.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool vodActive: true\n"
                       "  property var vod: ({ title: 'A film', subtitle: '', kind: 'movie', sourceCount: 1 })\n  function seekCatchup(p) {} }\n"));
@@ -1289,6 +1289,76 @@ private slots:
         QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/EdgeGive.qml")));
     }
 
+    void tour_burst_and_pointer_lean()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "Burst.qml", "PointerLean.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("singleton Theme 1.0 Theme.qml\nBurst 1.0 Burst.qml\nPointerLean 1.0 PointerLean.qml\n");
+        qmldir.close();
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError|Invalid|Cannot")));
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { width: 400; height: 300; visible: true\n"
+                  "  property bool reduce: false\n"
+                  "  property alias burst: burst; property alias lean: lean; property alias btn: btn; property alias mouse: mouse\n"
+                  "  Binding { target: Theme; property: \"reduceMotion\"; value: reduce }\n"
+                  "  Burst { id: burst; x: 200; y: 150 }\n"
+                  "  Rectangle { id: btn; x: 20; y: 20; width: 120; height: 40; color: \"gray\"\n"
+                  "    PointerLean { id: lean; button: btn; area: mouse }\n"
+                  "    MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true } } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness8.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QObject *burst = w->property("burst").value<QObject *>();
+        QObject *lean = w->property("lean").value<QObject *>();
+
+        // The burst flies out and is gone; nothing shows at rest.
+        QVERIFY(!burst->property("visible").toBool());
+        QMetaObject::invokeMethod(burst, "play");
+        QVERIFY(burst->property("running").toBool());
+        QTRY_VERIFY_WITH_TIMEOUT(burst->property("t").toDouble() > 0.3, 1500);
+        QTRY_VERIFY_WITH_TIMEOUT(!burst->property("running").toBool(), 3000);
+        QCOMPARE(burst->property("t").toDouble(), 0.0);
+        w->setProperty("reduce", true);
+        QMetaObject::invokeMethod(burst, "play");
+        QVERIFY(!burst->property("running").toBool());
+        w->setProperty("reduce", false);
+
+        // At rest the button is still. With the pointer over its right half it leans that way.
+        QCOMPARE(lean->property("shiftX").toDouble(), 0.0);
+        QTest::mouseMove(window, QPoint(20 + 110, 20 + 20));
+        QTRY_VERIFY_WITH_TIMEOUT(lean->property("shiftX").toDouble() > 1.0, 1500);
+        QVERIFY(lean->property("active").toBool());
+        QTest::mouseMove(window, QPoint(300, 250));         // off the button: it settles
+        QTRY_COMPARE_WITH_TIMEOUT(lean->property("shiftX").toDouble(), 0.0, 1500);
+        // Reduce motion: no lean.
+        w->setProperty("reduce", true);
+        QTest::mouseMove(window, QPoint(20 + 110, 20 + 20));
+        QTest::qWait(100);
+        QCOMPARE(lean->property("shiftX").toDouble(), 0.0);
+
+        auto read = [](const QString &rel) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + rel);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        const QString main = read(QStringLiteral("qml/Main.qml"));
+        QVERIFY(main.contains(QStringLiteral("tourBurst.play()")));
+        QVERIFY(read(QStringLiteral("qml/BarButton.qml")).contains(QStringLiteral("PointerLean {")));
+        QVERIFY(read(QStringLiteral("qml/PillButton.qml")).contains(QStringLiteral("PointerLean {")));
+        const QString cmake = read(QStringLiteral("CMakeLists.txt"));
+        QVERIFY(cmake.contains(QStringLiteral("qml/Burst.qml")));
+        QVERIFY(cmake.contains(QStringLiteral("qml/PointerLean.qml")));
+    }
+
     void icons_change_shape_into_the_next()
     {
         QTemporaryDir dir;
@@ -1416,14 +1486,14 @@ private slots:
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
         QVERIFY(QDir().mkpath(dir.filePath(QStringLiteral("Relay/Core"))));
-        for (const char *f : {"Theme.qml", "BarButton.qml", "KeyCap.qml"})
+        for (const char *f : {"Theme.qml", "BarButton.qml", "KeyCap.qml", "PointerLean.qml"})
             QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
         auto write = [&](const QString &name, const char *text) {
             QFile f(dir.filePath(name));
             return f.open(QIODevice::WriteOnly) && f.write(text) > 0;
         };
         QVERIFY(write(QStringLiteral("Icon.qml"), "import QtQuick\nItem { property string path; property color color; property bool filled; property bool animate }\n"));
-        QVERIFY(write(QStringLiteral("qmldir"), "singleton Theme 1.0 Theme.qml\nIcon 1.0 Icon.qml\nKeyCap 1.0 KeyCap.qml\nBarButton 1.0 BarButton.qml\n"));
+        QVERIFY(write(QStringLiteral("qmldir"), "singleton Theme 1.0 Theme.qml\nIcon 1.0 Icon.qml\nKeyCap 1.0 KeyCap.qml\nBarButton 1.0 BarButton.qml\nPointerLean 1.0 PointerLean.qml\n"));
         QVERIFY(write(QStringLiteral("Relay/Core/Settings.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool tv: true }\n"));
         QVERIFY(write(QStringLiteral("Relay/Core/qmldir"), "module Relay.Core\nsingleton Settings 1.0 Settings.qml\n"));
 

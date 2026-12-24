@@ -2098,6 +2098,8 @@ Window {
     }
 
     Toast { id: toast; z: 30 }
+    // Finishing the set-up tour (Apply) is marked with a small burst from the middle.
+    Burst { id: tourBurst; x: parent.width / 2; y: parent.height / 2; z: 60 }
 
     // ---- Several playlists have this movie or episode --------------------------------------
     Connections {
@@ -2234,8 +2236,9 @@ Window {
         id: setupTour
         z: 49
         onMessage: (text) => toast.show(text)
-        onFinished: {
+        onFinished: (applied) => {
             win.restoreFocusAfterPin()
+            if (applied) tourBurst.play()
             if (!Backup.saved) Qt.callLater(() => backupOffer.open(false))
         }
     }

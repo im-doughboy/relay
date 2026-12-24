@@ -25,6 +25,8 @@ Rectangle {
     scale: mouse.pressed ? Theme.pressScale : 1
     Behavior on scale { NumberAnimation { duration: Theme.animPress; easing.type: Easing.OutBack } }
 
+    PointerLean { button: root; area: mouse; lean: root.wide ? 0 : 3 }
+
     Row {
         id: content
         x: root.wide ? Math.round(root.fontSize * 1.1) : Math.round((root.width - implicitWidth) / 2)

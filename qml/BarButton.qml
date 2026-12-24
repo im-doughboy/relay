@@ -45,6 +45,8 @@ Rectangle {
     scale: mouse.pressed ? Theme.pressScale : 1
     Behavior on scale { NumberAnimation { duration: Theme.animPress; easing.type: Easing.OutBack } }
 
+    PointerLean { button: root; area: mouse }
+
     Row {
         id: content
         anchors.centerIn: parent

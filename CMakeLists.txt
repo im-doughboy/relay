@@ -240,6 +240,8 @@ set(RELAY_QML_FILES
     qml/PictureGrow.qml
     qml/CountText.qml
     qml/EdgeGive.qml
+    qml/Burst.qml
+    qml/PointerLean.qml
     qml/Grow.qml
     qml/Skeleton.qml
     qml/SkeletonRows.qml
