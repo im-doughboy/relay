@@ -61,6 +61,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 16; height: 16
                 path: root.video.paused ? Icons.pause : Icons.play
+                animate: true
                 filled: true
                 color: Theme.accent
             }

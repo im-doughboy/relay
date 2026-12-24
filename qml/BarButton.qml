@@ -55,6 +55,7 @@ Rectangle {
             width: root.size >= 40 ? 20 : 18
             height: width
             path: root.icon
+            animate: true
             rotation: root.iconRotation
             filled: root.iconFilled
             visible: root.icon.length > 0

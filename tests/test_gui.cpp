@@ -432,7 +432,7 @@ private slots:
         barButton.close();
         QFile icon(dir.filePath(QStringLiteral("Icon.qml")));
         QVERIFY(icon.open(QIODevice::WriteOnly));
-        icon.write("import QtQuick\nItem { property string path; property color color }\n");
+        icon.write("import QtQuick\nItem { property string path; property color color; property bool animate }\n");
         icon.close();
         QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
         QVERIFY(qmldir.open(QIODevice::WriteOnly));
@@ -513,7 +513,7 @@ private slots:
             return f.open(QIODevice::WriteOnly) && f.write(text) > 0;
         };
         // The drawn icon needs Relay's settings; its look isn't under test.
-        QVERIFY(write("Icon.qml", "import QtQuick\nItem { property string path; property color color; property bool filled }\n"));
+        QVERIFY(write("Icon.qml", "import QtQuick\nItem { property string path; property color color; property bool filled; property bool animate }\n"));
         QVERIFY(write("Avatar.qml", "import QtQuick\nItem { property string picture; property string name; height: width }\n"));
         QVERIFY(write("qmldir", "singleton Theme 1.0 Theme.qml\nsingleton Icons 1.0 Icons.qml\nIcon 1.0 Icon.qml\n"
                                 "KeyCap 1.0 KeyCap.qml\nAvatar 1.0 Avatar.qml\nQuickMenu 1.0 QuickMenu.qml\n"));
@@ -734,7 +734,7 @@ private slots:
             QFile f(dir.filePath(name));
             return f.open(QIODevice::WriteOnly) && f.write(text) > 0;
         };
-        QVERIFY(write(QStringLiteral("Icon.qml"), "import QtQuick\nItem { property string path; property color color; property bool filled }\n"));
+        QVERIFY(write(QStringLiteral("Icon.qml"), "import QtQuick\nItem { property string path; property color color; property bool filled; property bool animate }\n"));
         QVERIFY(write(QStringLiteral("qmldir"), "singleton Theme 1.0 Theme.qml\nsingleton Icons 1.0 Icons.qml\nIcon 1.0 Icon.qml\n"
                       "KeyCap 1.0 KeyCap.qml\nBarButton 1.0 BarButton.qml\nCloseButton 1.0 CloseButton.qml\n"
                       "RelayMenu 1.0 RelayMenu.qml\nRelayMenuItem 1.0 RelayMenuItem.qml\nVodOsd 1.0 VodOsd.qml\n"));
@@ -1225,6 +1225,89 @@ private slots:
         QVERIFY(read(QStringLiteral("qml/Recordings.qml")).contains(QStringLiteral("CountText {")));
         QVERIFY(read(QStringLiteral("qml/VodBrowser.qml")).contains(QStringLiteral("CountText {")));
         QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/CountText.qml")));
+    }
+
+    void icons_change_shape_into_the_next()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QVERIFY(QDir().mkpath(dir.filePath(QStringLiteral("Relay/Core"))));
+        for (const char *f : {"Theme.qml", "Icons.qml", "Icon.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        auto write = [&](const QString &name, const char *text) {
+            QFile f(dir.filePath(name));
+            return f.open(QIODevice::WriteOnly) && f.write(text) > 0;
+        };
+        QVERIFY(write(QStringLiteral("qmldir"), "singleton Theme 1.0 Theme.qml\nsingleton Icons 1.0 Icons.qml\nIcon 1.0 Icon.qml\n"));
+        QVERIFY(write(QStringLiteral("Relay/Core/Settings.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool tv: false }\n"));
+        QVERIFY(write(QStringLiteral("Relay/Core/qmldir"), "module Relay.Core\nsingleton Settings 1.0 Settings.qml\n"));
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError|Invalid|Cannot")));
+        QQmlEngine engine;
+        engine.addImportPath(dir.path());
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { width: 200; height: 100; visible: true\n"
+                  "  property bool reduce: false\n"
+                  "  property alias a: a; property alias still: still\n"
+                  "  Binding { target: Theme; property: \"reduceMotion\"; value: reduce }\n"
+                  "  Icon { id: a; width: 40; height: 40; animate: true; filled: true; path: Icons.play }\n"
+                  "  Icon { id: still; x: 60; width: 40; height: 40; filled: true; path: Icons.play } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness6.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QObject *a = w->property("a").value<QObject *>();
+        QObject *still = w->property("still").value<QObject *>();
+        const QString play = QStringLiteral("M8 5v14l11-7z");
+        const QString pause = QStringLiteral("M7 5h3.5v14H7z M13.5 5H17v14h-3.5z");
+        const QString volume = QStringLiteral("M4 9h4l5-4v14l-5-4H4z M16.5 8.5a5 5 0 0 1 0 7 M19 6a8.5 8.5 0 0 1 0 12");
+        const QString muted = QStringLiteral("M4 9h4l5-4v14l-5-4H4z M16 9.5l5 5 M21 9.5l-5 5");
+        QCOMPARE(a->property("path").toString(), play);
+        QVERIFY(!a->property("changing").toBool());
+
+        // Play into pause: the shapes move through the points between, then settle on the real icon.
+        a->setProperty("path", pause);
+        QVERIFY(a->property("changing").toBool());
+        QVERIFY(a->property("morphPath").toString().startsWith(QLatin1Char('M')));
+        QVERIFY(a->property("morphPath").toString() != QStringLiteral("M0 0"));
+        QString first = a->property("morphPath").toString();
+        QTest::qWait(60);
+        QVERIFY(a->property("morphPath").toString() != first);
+        QTRY_VERIFY_WITH_TIMEOUT(!a->property("changing").toBool(), 1500);
+        QCOMPARE(a->property("mainPath").toString(), pause);
+
+        // The speaker stays whole while the waves turn into a cross.
+        a->setProperty("path", volume);
+        QTRY_VERIFY_WITH_TIMEOUT(!a->property("changing").toBool(), 1500);
+        a->setProperty("path", muted);
+        QVERIFY(a->property("changing").toBool());
+        QCOMPARE(a->property("commonPath").toString(), QStringLiteral("M4 9h4l5-4v14l-5-4H4z"));
+        QVERIFY(a->property("outPath").toString().contains(QStringLiteral("a5 5")));
+        QVERIFY(a->property("inPath").toString().contains(QStringLiteral("l5 5")));
+        // A press during it takes over at once.
+        a->setProperty("path", volume);
+        QVERIFY(a->property("changing").toBool());
+        QTRY_VERIFY_WITH_TIMEOUT(!a->property("changing").toBool(), 1500);
+        QCOMPARE(a->property("mainPath").toString(), volume);
+
+        // An icon that isn't asked to animate, and Reduce motion, change at once.
+        still->setProperty("path", pause);
+        QVERIFY(!still->property("changing").toBool());
+        w->setProperty("reduce", true);
+        a->setProperty("path", play);
+        QVERIFY(!a->property("changing").toBool());
+        QCOMPARE(a->property("mainPath").toString(), play);
+
+        auto read = [](const QString &rel) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + rel);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        QVERIFY(read(QStringLiteral("qml/BarButton.qml")).contains(QStringLiteral("animate: true")));
+        QVERIFY(read(QStringLiteral("qml/PillButton.qml")).contains(QStringLiteral("animate: true")));
+        QVERIFY(read(QStringLiteral("qml/TimeshiftBar.qml")).contains(QStringLiteral("animate: true")));
     }
 
     void remote_back_reaches_shortcuts()

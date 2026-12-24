@@ -36,6 +36,7 @@ Rectangle {
             width: Math.round(root.fontSize * 1.25)
             height: width
             path: root.icon
+            animate: true
             filled: root.iconFilled
             color: root.bright ? Theme.background : Theme.text
         }

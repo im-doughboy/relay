@@ -53,4 +53,20 @@ QtObject {
     readonly property var fillable: [heart, info, movies, guide, recordings, search, multiview, captions, help, tv,
                                      lock, bell, options, pip, now, thumbUp, thumbDown, edit]
     readonly property string keyboard: "M3 6h18v12H3z M7 10h0.01 M11 10h0.01 M15 10h0.01 M17 14H7"
+    // Play and pause as the same two four-cornered shapes, so one can turn into the other:
+    // two bars on one side, the triangle cut down its middle on the other.
+    function shapeOf(p) {
+        if (p === play) return [[8, 5, 12.1, 7.6, 12.1, 16.4, 8, 19], [11.9, 7.5, 19, 12, 19, 12, 11.9, 16.5]]
+        if (p === pause) return [[7, 5, 10.5, 5, 10.5, 19, 7, 19], [13.5, 5, 17, 5, 17, 19, 13.5, 19]]
+        return null
+    }
+    function lerpShape(a, b, t) {
+        let out = ""
+        for (let s = 0; s < a.length; ++s) {
+            for (let i = 0; i < 8; i += 2)
+                out += (i ? "L" : "M") + (a[s][i] + (b[s][i] - a[s][i]) * t) + " " + (a[s][i + 1] + (b[s][i + 1] - a[s][i + 1]) * t)
+            out += "z "
+        }
+        return out
+    }
 }
