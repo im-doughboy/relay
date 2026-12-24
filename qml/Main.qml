@@ -16,9 +16,19 @@ Window {
                                        || noticesPanel.opened
     // The first playlist is in: once its channels have loaded, offer a backup.
     property bool backupAfterSetup: false
+    // The steps of a first start (adding the playlist, loading its channels, the set-up tour, the backup) share
+    // one line along the top edge: it grows from step to step and fades when the last is done.
+    property bool firstRunFlow: false
+    readonly property real flowProgress: {
+        if (setupTour.opened) return 0.45 + 0.4 * (setupTour.step + 1) / Math.max(1, setupTour.steps.length)
+        if (backupOffer.opened) return 0.93
+        if (showSetup) return 0.12
+        if (backupAfterSetup || Playlists.busy || !Session.ready) return 0.3
+        return 1
+    }
     readonly property var setupScreen: setupLoader.item   // null until Settings has been made
     onShowSetupChanged: {
-        if (showSetup) setupLoader.need()
+        if (showSetup) { firstRunFlow = true; setupLoader.need() }
         else if (setupScreen && setupScreen.firstRun) { setupScreen.firstRun = false; backupAfterSetup = true }
     }
     readonly property bool backupOfferDue: backupAfterSetup && Session.ready && !Playlists.busy && !showSetup && !dialogOpen
@@ -27,6 +37,7 @@ Window {
         // The set-up tour first, so the backup has the tidied list.
         if (Settings.hasSource && !Tour.done()) setupTour.open()
         else if (Settings.hasSource && !Backup.saved) backupOffer.open(false)
+        else firstRunFlow = false
     }
 
     width: 1280
@@ -39,6 +50,7 @@ Window {
          : Player.hasChannel ? Player.currentName + " — Relay" : "Relay"
 
     Component.onCompleted: {
+        firstRunFlow = showSetup
         if (startFullscreen) win.visibility = Window.FullScreen
         // A new Relay asks for a profile first; more than one profile: who's watching?
         if (!Settings.hasSource && !Profiles.named()) profileEditor.openFirst()
@@ -2098,6 +2110,7 @@ Window {
     }
 
     Toast { id: toast; z: 30 }
+    FlowLine { id: flowLine; width: parent.width; z: 58; progress: win.flowProgress; active: win.firstRunFlow }
     // Finishing the set-up tour (Apply) is marked: a tick pops in the middle, rings spread, confetti flies.
     // A few less pieces on the TV, whose graphics have less to spare.
     Burst {
@@ -2246,6 +2259,7 @@ Window {
             win.restoreFocusAfterPin()
             if (applied) tourBurst.play()
             if (!Backup.saved) Qt.callLater(() => backupOffer.open(false))
+            else win.firstRunFlow = false
         }
     }
     ChannelEditorOffer {
@@ -2256,7 +2270,7 @@ Window {
     BackupOffer {
         id: backupOffer
         z: 49
-        onFinished: win.restoreFocusAfterPin()
+        onFinished: { win.firstRunFlow = false; win.restoreFocusAfterPin() }
         onMessage: (text) => toast.show(text)
     }
     ReportOffer {

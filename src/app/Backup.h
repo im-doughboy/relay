@@ -38,6 +38,8 @@ public:
     Q_INVOKABLE QVariantMap describe(const QString &file, const QString &passphrase = QString()) const;
     // What's wrong with a passphrase for a new backup, or "".
     Q_INVOKABLE static QString passphraseProblem(const QString &passphrase);
+    // How many characters it needs at least, for the check that shows it passing as it's typed.
+    Q_INVOKABLE static int shortestPassphrase();
     // Close Relay and start it again (after restoreFrom).
     Q_INVOKABLE void restart();
     // How to start again where the system has its own way (the TV's app manager).

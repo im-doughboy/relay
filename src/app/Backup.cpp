@@ -141,6 +141,7 @@ void Backup::markSaved()
 }
 
 QString Backup::passphraseProblem(const QString &passphrase) { return BackupLock::problem(passphrase); }
+int Backup::shortestPassphrase() { return BackupLock::kShortest; }
 
 QByteArray Backup::contents(const QString &passphrase)
 {

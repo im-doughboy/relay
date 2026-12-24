@@ -242,6 +242,8 @@ set(RELAY_QML_FILES
     qml/EdgeGive.qml
     qml/Burst.qml
     qml/PointerLean.qml
+    qml/Tick.qml
+    qml/FlowLine.qml
     qml/Grow.qml
     qml/Skeleton.qml
     qml/SkeletonRows.qml

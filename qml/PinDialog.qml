@@ -181,10 +181,16 @@ FocusScope {
                 Repeater {
                     model: 4
                     delegate: Rectangle {
+                        readonly property bool filled: index < root.current.length
                         width: 18; height: 18; radius: 9
-                        color: index < root.current.length ? Theme.accent : "transparent"
+                        color: filled ? Theme.accent : "transparent"
                         border.width: 2
-                        border.color: index < root.current.length ? Theme.accent : Theme.textMuted
+                        border.color: filled ? Theme.accent : Theme.textMuted
+                        // A digit typed: its dot fills and pops; one taken back, or a wrong PIN cleared, empties it.
+                        scale: filled ? 1 : 0.85
+                        Behavior on scale { NumberAnimation { duration: Theme.animPress; easing.type: Easing.OutBack; easing.overshoot: 3 } }
+                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                        Behavior on border.color { ColorAnimation { duration: Theme.animFast } }
                     }
                 }
             }

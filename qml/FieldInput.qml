@@ -26,6 +26,15 @@ Column {
     // Every key, before the text box uses it (set e.accepted to keep it).
     signal keyPressed(var event)
 
+    // Checks that turn on as what is typed satisfies them: [{ text: "…", ok: <bool> }, …], given as one
+    // binding. The rows stay put while their state changes, so each tick pops in as it passes.
+    property var checks: []
+    readonly property int passed: {
+        let n = 0
+        for (let i = 0; i < checks.length; ++i) if (checks[i].ok) ++n
+        return n
+    }
+
     spacing: 6
     width: parent ? parent.width : 400
 
@@ -104,6 +113,44 @@ Column {
             text: root.revealed ? qsTr("Hide") : qsTr("Show")
             onClicked: root.revealed = !root.revealed
             onActiveFocusChanged: if (!activeFocus) Qt.callLater(root.rehide)
+        }
+    }
+
+    // What the text has to be, ticked off as it gets there.
+    Column {
+        visible: root.checks.length > 0
+        width: parent.width
+        spacing: 4
+        Repeater {
+            model: root.checks.length
+            delegate: Row {
+                id: check
+                readonly property bool ok: !!(root.checks[index] && root.checks[index].ok)
+                spacing: 8
+                Rectangle {
+                    width: 16; height: 16; radius: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: check.ok ? Theme.accent : "transparent"
+                    border.width: 1.5
+                    border.color: check.ok ? Theme.accent : Theme.textMuted
+                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                    Behavior on border.color { ColorAnimation { duration: Theme.animFast } }
+                    Tick {
+                        anchors.fill: parent
+                        color: Theme.accentText
+                        weight: 2
+                        scale: check.ok ? 1 : 0
+                        Behavior on scale { NumberAnimation { duration: Theme.animPress; easing.type: Easing.OutBack } }
+                    }
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: root.checks[index] ? root.checks[index].text : ""
+                    color: check.ok ? Theme.text : Theme.textMuted
+                    font.pixelSize: Theme.fontSmall
+                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                }
+            }
         }
     }
 }

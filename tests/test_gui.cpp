@@ -19,6 +19,7 @@
 #include <QSettings>
 #include <QtTest>
 
+#include <functional>
 #include <memory>
 
 // What needs a window (the rest is in test_sources, without one).
@@ -465,11 +466,11 @@ private slots:
     {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
-        for (const char *f : {"Theme.qml", "ActionButton.qml", "FieldInput.qml"})
+        for (const char *f : {"Theme.qml", "ActionButton.qml", "FieldInput.qml", "Tick.qml"})
             QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
         QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
         QVERIFY(qmldir.open(QIODevice::WriteOnly));
-        qmldir.write("singleton Theme 1.0 Theme.qml\nActionButton 1.0 ActionButton.qml\nFieldInput 1.0 FieldInput.qml\n");
+        qmldir.write("singleton Theme 1.0 Theme.qml\nActionButton 1.0 ActionButton.qml\nFieldInput 1.0 FieldInput.qml\nTick 1.0 Tick.qml\n");
         qmldir.close();
 
         QQmlEngine engine;
@@ -1293,11 +1294,11 @@ private slots:
     {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
-        for (const char *f : {"Theme.qml", "Burst.qml", "PointerLean.qml"})
+        for (const char *f : {"Theme.qml", "Burst.qml", "PointerLean.qml", "Tick.qml"})
             QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
         QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
         QVERIFY(qmldir.open(QIODevice::WriteOnly));
-        qmldir.write("singleton Theme 1.0 Theme.qml\nBurst 1.0 Burst.qml\nPointerLean 1.0 PointerLean.qml\n");
+        qmldir.write("singleton Theme 1.0 Theme.qml\nBurst 1.0 Burst.qml\nPointerLean 1.0 PointerLean.qml\nTick 1.0 Tick.qml\n");
         qmldir.close();
 
         QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError|Invalid|Cannot")));
@@ -1375,6 +1376,138 @@ private slots:
         const QString cmake = read(QStringLiteral("CMakeLists.txt"));
         QVERIFY(cmake.contains(QStringLiteral("qml/Burst.qml")));
         QVERIFY(cmake.contains(QStringLiteral("qml/PointerLean.qml")));
+    }
+
+    void fields_show_their_checks_pass()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "ActionButton.qml", "FieldInput.qml", "Tick.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("singleton Theme 1.0 Theme.qml\nActionButton 1.0 ActionButton.qml\nFieldInput 1.0 FieldInput.qml\nTick 1.0 Tick.qml\n");
+        qmldir.close();
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError|Invalid|Cannot")));
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { width: 500; height: 300; visible: true\n"
+                  "  property bool reduce: false\n"
+                  "  property alias box: box\n"
+                  "  Binding { target: Theme; property: \"reduceMotion\"; value: reduce }\n"
+                  "  FieldInput { id: box; width: 400\n"
+                  "    checks: [ { text: \"Starts with http\", ok: /^https?:\\/\\//.test(text) },\n"
+                  "              { text: \"Long enough\", ok: text.length >= 12 } ] } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness9.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QObject *box = w->property("box").value<QObject *>();
+        auto *item = qobject_cast<QQuickItem *>(box);
+
+        // The two checks are there from the start, none passing; each ticks as the text gets there.
+        std::function<void(QQuickItem *, QList<QQuickItem *> &)> walk = [&](QQuickItem *at, QList<QQuickItem *> &out) {
+            for (QQuickItem *child : at->childItems()) {
+                if (child->property("weight").isValid()) out << child;      // only a Tick has a weight
+                walk(child, out);
+            }
+        };
+        auto ticks = [&] { QList<QQuickItem *> out; walk(item, out); return out; };
+        QCOMPARE(box->property("passed").toInt(), 0);
+        QCOMPARE(ticks().size(), 2);
+        for (QQuickItem *t : ticks()) QCOMPARE(t->scale(), 0.0);
+        box->setProperty("text", QStringLiteral("http://"));
+        QCOMPARE(box->property("passed").toInt(), 1);
+        QTRY_VERIFY_WITH_TIMEOUT(ticks().at(0)->scale() > 0.9, 1500);       // popped in
+        QCOMPARE(ticks().at(1)->scale(), 0.0);
+        box->setProperty("text", QStringLiteral("http://example.org"));
+        QCOMPARE(box->property("passed").toInt(), 2);
+        QTRY_VERIFY_WITH_TIMEOUT(ticks().at(1)->scale() > 0.9, 1500);
+        // Typing it away again takes them back.
+        box->setProperty("text", QStringLiteral("ht"));
+        QCOMPARE(box->property("passed").toInt(), 0);
+        QTRY_COMPARE_WITH_TIMEOUT(ticks().at(0)->scale(), 0.0, 1500);
+        // Reduce motion: at once.
+        w->setProperty("reduce", true);
+        box->setProperty("text", QStringLiteral("http://example.org"));
+        QCOMPARE(ticks().at(0)->scale(), 1.0);
+
+        auto read = [](const QString &rel) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + rel);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        // The playlist link, the portal and the MAC address, the backup passphrase and the PIN's dots use them.
+        const QString setup = read(QStringLiteral("qml/SetupScreen.qml"));
+        QVERIFY(setup.indexOf(QStringLiteral("checks:")) > 0);
+        QCOMPARE(setup.count(QStringLiteral("checks: [")), 4);
+        QVERIFY(read(QStringLiteral("qml/BackupOffer.qml")).count(QStringLiteral("checks: [")) == 2);
+        const QString pin = read(QStringLiteral("qml/PinDialog.qml"));
+        QVERIFY(pin.contains(QStringLiteral("Behavior on scale")));
+        QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/Tick.qml")));
+    }
+
+    void first_start_steps_share_one_line()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "FlowLine.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("singleton Theme 1.0 Theme.qml\nFlowLine 1.0 FlowLine.qml\n");
+        qmldir.close();
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError|Invalid|Cannot")));
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { width: 400; height: 200; visible: true\n"
+                  "  property bool reduce: false\n"
+                  "  property alias line: line\n"
+                  "  Binding { target: Theme; property: \"reduceMotion\"; value: reduce }\n"
+                  "  FlowLine { id: line; width: parent.width } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness10.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QObject *line = w->property("line").value<QObject *>();
+
+        // Not shown until a first start is on; then it grows from one step to the next, never back to the start.
+        QVERIFY(!line->property("visible").toBool());
+        line->setProperty("active", true);
+        line->setProperty("progress", 0.12);
+        QTRY_COMPARE_WITH_TIMEOUT(qRound(line->property("shown").toDouble() * 100), 12, 1500);
+        line->setProperty("progress", 0.5);
+        QTRY_VERIFY_WITH_TIMEOUT(line->property("shown").toDouble() > 0.2, 1500);      // on its way
+        QVERIFY(line->property("shown").toDouble() >= 0.12);
+        QTRY_COMPARE_WITH_TIMEOUT(qRound(line->property("shown").toDouble() * 100), 50, 1500);
+        // The last step fills it, and it fades away.
+        line->setProperty("progress", 1.0);
+        line->setProperty("active", false);
+        QTRY_VERIFY_WITH_TIMEOUT(!line->property("visible").toBool(), 3000);
+        // Reduce motion: it jumps.
+        w->setProperty("reduce", true);
+        line->setProperty("active", true);
+        line->setProperty("progress", 0.3);
+        QCOMPARE(qRound(line->property("shown").toDouble() * 100), 30);
+
+        auto read = [](const QString &rel) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + rel);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        // One line for the playlist, its channels, the tour's own steps and the backup; started at the first start.
+        const QString main = read(QStringLiteral("qml/Main.qml"));
+        QVERIFY(main.contains(QStringLiteral("FlowLine {")));
+        QVERIFY(main.contains(QStringLiteral("setupTour.step + 1")));
+        QVERIFY(main.contains(QStringLiteral("backupOffer.opened) return")));
+        QVERIFY(main.contains(QStringLiteral("firstRunFlow = showSetup")));
+        QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/FlowLine.qml")));
     }
 
     void icons_change_shape_into_the_next()
@@ -1604,7 +1737,7 @@ private slots:
         const QString src = QStringLiteral(RELAY_SOURCE_DIR "/qml/");
         const char *files[] = {"Theme.qml", "Icons.qml", "Icon.qml", "Avatar.qml", "ActionButton.qml", "ErrorText.qml", "FieldInput.qml",
                                "HoldFill.qml", "RenameDialog.qml", "ProfilePicker.qml", "ProfileEditor.qml", "PictureChooser.qml",
-                               "ProfileWatching.qml"};
+                               "ProfileWatching.qml", "Tick.qml"};
         QByteArray qmldir;
         for (const char *f : files) {
             QVERIFY(QFile::copy(src + QLatin1String(f), dir.filePath(QLatin1String(f))));

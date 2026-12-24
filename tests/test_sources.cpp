@@ -4430,6 +4430,10 @@ private slots:
             // Two backups of the same things have nothing in common, and a changed one doesn't open.
             QJsonObject o = QJsonDocument::fromJson(bytes).object();
             bool wrong = false;
+            // The shortest passphrase the checks under the box say, and what the lock accepts, are the same.
+            QCOMPARE(Backup::shortestPassphrase(), BackupLock::kShortest);
+            QVERIFY(!Backup::passphraseProblem(QString(BackupLock::kShortest - 1, QLatin1Char('a'))).isEmpty());
+            QVERIFY(Backup::passphraseProblem(QString(BackupLock::kShortest, QLatin1Char('a'))).isEmpty());
             QVERIFY(BackupLock::lock("x", pass, "now") != BackupLock::lock("x", pass, "now"));
             QCOMPARE(BackupLock::unlock(QJsonDocument::fromJson(BackupLock::lock("x", pass, "now")).object(), pass.normalized(QString::NormalizationForm_D), &wrong), QByteArray("x"));
             for (const char *k : {"data", "created", "salt", "nonce"}) {

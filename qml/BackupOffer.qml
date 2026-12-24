@@ -111,6 +111,8 @@ FocusScope {
                     width: parent.width
                     label: qsTr("Passphrase")
                     echoMode: TextInput.Password
+                    checks: [{ text: qsTr("At least %1 characters").arg(Backup.shortestPassphrase()),
+                               ok: text.length > 0 && Backup.passphraseProblem(text).length === 0 }]
                     field.KeyNavigation.down: passTwo.field
                     onAccepted: passTwo.field.forceActiveFocus()
                 }
@@ -120,6 +122,7 @@ FocusScope {
                     width: parent.width
                     label: qsTr("The same again")
                     echoMode: TextInput.Password
+                    checks: [{ text: qsTr("The same as the first"), ok: text.length > 0 && text === passOne.text }]
                     field.KeyNavigation.up: passOne.field
                     field.KeyNavigation.down: saveButton
                     onAccepted: saveButton.clicked()

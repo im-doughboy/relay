@@ -277,6 +277,15 @@ FocusScope {
                  + Qt.formatTime(Epg.lastUpdated, Qt.locale().timeFormat(Locale.ShortFormat).replace(":ss", "")))
     }
 
+    // The checks shown under the address boxes as they are typed.
+    function isAddress(t, withFile) {
+        const s = t.trim()
+        return /^https?:\/\//i.test(s) || (withFile && /^(file:|[A-Za-z]:[\\\/]|\/)/i.test(s))
+    }
+    function hasServer(t, withFile) {
+        const s = t.trim()
+        return /^https?:\/\/[^\s\/?#]+/i.test(s) || (withFile && isAddress(s, true) && !/^https?:/i.test(s))
+    }
     function submit() {
         if (Playlists.busy) return
         const output = hlsToggle.checked ? "m3u8" : "ts"
@@ -737,6 +746,10 @@ FocusScope {
                     width: card.width
                     label: qsTr("Playlist URL or file")
                     placeholder: "http://provider.example/get.php?…"
+                    checks: [
+                        { text: qsTr("Starts with http:// or https://, or is a file"), ok: root.isAddress(text, true) },
+                        { text: qsTr("Has a server name"), ok: root.hasServer(text, true) }
+                    ]
                     onAccepted: root.submit()
                     KeyNavigation.tab: Settings.tv ? submitButton : browseButton
                 }
@@ -759,6 +772,10 @@ FocusScope {
                     id: portalField
                     label: qsTr("Portal address")
                     placeholder: "http://provider.example:8080/c/"
+                    checks: [
+                        { text: qsTr("Starts with http:// or https://"), ok: root.isAddress(text, false) },
+                        { text: qsTr("Has a server name"), ok: root.hasServer(text, false) }
+                    ]
                     onAccepted: macField.field.forceActiveFocus()
                     KeyNavigation.tab: macField.field
                 }
@@ -766,6 +783,10 @@ FocusScope {
                     id: macField
                     label: qsTr("MAC address (the one registered with your provider)")
                     placeholder: "00:1A:79:00:00:00"
+                    checks: [
+                        { text: qsTr("Six pairs of letters and numbers, like 00:1A:79:00:00:00"),
+                          ok: /^([0-9A-F]{2}[:\-]){5}[0-9A-F]{2}$/i.test(text.trim()) }
+                    ]
                     onAccepted: root.submit()
                     KeyNavigation.tab: submitButton
                 }
@@ -789,6 +810,10 @@ FocusScope {
                     secretLink: true
                     label: qsTr("Server address · or paste the provider's whole get.php link")
                     placeholder: "http://provider.example:8080"
+                    checks: [
+                        { text: qsTr("Starts with http:// or https://"), ok: root.isAddress(text, false) },
+                        { text: qsTr("Has a server name"), ok: root.hasServer(text, false) }
+                    ]
                     onAccepted: userField.field.forceActiveFocus()
                     // The whole link: server, username and password from it.
                     onTextChanged: {

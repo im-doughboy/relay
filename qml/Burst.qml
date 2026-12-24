@@ -115,23 +115,7 @@ Item {
         scale: root.outBack(root.clamp(root.t / 0.12)) * (1 + 0.25 * out)
         opacity: 1 - out
         visible: opacity > 0 && root.t > 0
-        // The tick: a short arm and a long one, drawn as two rounded bars.
-        readonly property real u: d / 24 * 0.85           // one unit of Icons.check's 24-wide drawing
-        readonly property real weight: d * 0.1
-        Rectangle {
-            width: 6.4 * badge.u + badge.weight * 0.6; height: badge.weight; radius: height / 2
-            x: badge.d / 2 + (-4.75) * badge.u - width / 2
-            y: badge.d / 2 + 2.75 * badge.u - height / 2
-            rotation: 45
-            color: Theme.accentText
-        }
-        Rectangle {
-            width: 13.4 * badge.u + badge.weight * 0.6; height: badge.weight; radius: height / 2
-            x: badge.d / 2 + 2.25 * badge.u - width / 2
-            y: badge.d / 2 + 0.25 * badge.u - height / 2
-            rotation: -45
-            color: Theme.accentText
-        }
+        Tick { anchors.fill: parent; color: Theme.accentText }
     }
 
     NumberAnimation {

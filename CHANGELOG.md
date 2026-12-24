@@ -5,6 +5,8 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 1.0.0
 
+- **Boxes show their checks passing as you type.** Under the playlist link, the portal address and its MAC address, and the backup passphrase and its repeat, short checks ("Starts with http://", "Has a server name", "At least 8 characters", "The same as the first") tick off one by one as what you type gets there, and the PIN's four dots fill and pop as you press each digit. With Reduce motion on they change at once.
+- **A first start has one progress line.** Adding your first playlist, loading its channels, the set-up tour's three steps and the backup offer share one thin line along the top of the screen that grows from step to step and fades when the last is done.
 - **Buttons lean toward the pointer.** With a mouse or the Magic Remote's pointer, a button leans a few pixels toward it and a soft spot lights up under it. The remote's arrows are unchanged. With Reduce motion on they stay still.
 - **Finishing the set-up tour feels like a win.** When you apply the tour's choices, a round tick pops in the middle of the screen, two rings spread from it, and confetti shoots up from both bottom corners and pops from the tick, tumbles and falls away. Skipping the tour gets none, and with Reduce motion on there is none.
 - **A list's end gives a little.** Press Down on the last channel (or group, guide row, recording or playlist), or Up on the first, and the list gives a little and springs back, so the press still answers. With Reduce motion on it stays still.
