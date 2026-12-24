@@ -79,8 +79,10 @@ Column {
             background: Rectangle {
                 radius: Theme.radius
                 color: Theme.raised
-                border.width: field.activeFocus ? 2 : 1
-                border.color: field.activeFocus ? Theme.accent : Theme.border
+                border.width: 1
+                border.color: Theme.border
+                // The focus: a ring that glides here from the last control it was on.
+                GlideRing { anchors.fill: parent; on: field.activeFocus; radius: parent.radius }
             }
 
             // Covers the box's own text and cursor while the password is hidden.

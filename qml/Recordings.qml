@@ -376,9 +376,9 @@ FocusScope {
         }
     }
 
-    Text {
+    EmptyNote {
         anchors.centerIn: list
-        visible: list.count === 0 && root.ghost.at < 0
+        shown: list.count === 0 && root.ghost.at < 0
         width: Math.min(560, list.width - 40)
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap

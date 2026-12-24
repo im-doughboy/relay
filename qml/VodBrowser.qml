@@ -345,7 +345,9 @@ FocusScope {
         clip: true
         model: Vod.categories
         keyNavigationEnabled: false
-        highlightMoveDuration: 0
+        highlight: RowHighlight { list: categories; ring: true }
+        highlightMoveDuration: Theme.animFast
+        highlightMoveVelocity: -1
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
@@ -383,9 +385,7 @@ FocusScope {
             width: categories.width - 12
             height: 46
             radius: 6
-            color: current ? (categories.activeFocus ? Theme.focus : Theme.raised) : "transparent"
-            border.width: current && categories.activeFocus ? 2 : 0
-            border.color: Theme.accent
+            color: "transparent"
             Text {
                 x: 14
                 width: parent.width - 80

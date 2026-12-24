@@ -245,6 +245,8 @@ set(RELAY_QML_FILES
     qml/Tick.qml
     qml/FlowLine.qml
     qml/GlideRing.qml
+    qml/RowHighlight.qml
+    qml/EmptyNote.qml
     qml/FocusTrail.qml
     qml/Grow.qml
     qml/Skeleton.qml

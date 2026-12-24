@@ -455,7 +455,9 @@ FocusScope {
             width: parent.width
             clip: true
             model: Channels.groups
-            highlightMoveDuration: 0
+            highlight: RowHighlight { list: groupList; hInset: 12 }
+            highlightMoveDuration: Theme.animFast
+            highlightMoveVelocity: -1
             boundsBehavior: Flickable.StopAtBounds
             keyNavigationEnabled: false
             onModelChanged: Qt.callLater(root.syncGroupList)
@@ -495,20 +497,6 @@ FocusScope {
                 height: 48
                 readonly property bool selected: ListView.isCurrentItem
 
-                Rectangle {
-                    anchors.fill: parent
-                    anchors.leftMargin: 12
-                    anchors.rightMargin: 12
-                    radius: 6
-                    color: selected ? (groupList.activeFocus ? Theme.focus : Theme.raised) : "transparent"
-                    Rectangle {
-                        visible: selected && groupList.activeFocus
-                        width: 3; height: parent.height - 16
-                        anchors.verticalCenter: parent.verticalCenter
-                        radius: 2
-                        color: Theme.accent
-                    }
-                }
                 Text {
                     anchors.left: parent.left
                     anchors.leftMargin: 28
@@ -579,7 +567,9 @@ FocusScope {
             // Only while showing (or sliding away): closed, its rows would
             // still be rebuilt on every change to the channels.
             model: (root.opened || root.visible) ? Channels : null
-            highlightMoveDuration: 0
+            highlight: RowHighlight { list: channelList; hInset: 12; vInset: 4 }
+            highlightMoveDuration: Theme.animFast
+            highlightMoveVelocity: -1
             boundsBehavior: Flickable.StopAtBounds
             reuseItems: true
             cacheBuffer: 600
@@ -637,22 +627,6 @@ FocusScope {
                 readonly property string channelName: model.name
                 readonly property bool selected: ListView.isCurrentItem
                 readonly property bool playing: model.globalIndex === Player.currentIndex
-
-                Rectangle {
-                    anchors.fill: parent
-                    anchors.margins: 4
-                    anchors.leftMargin: 12
-                    anchors.rightMargin: 12
-                    radius: 6
-                    color: selected ? (channelList.activeFocus ? Theme.focus : Theme.raised) : "transparent"
-                    Rectangle {
-                        visible: selected && channelList.activeFocus
-                        width: 3; height: parent.height - 16
-                        anchors.verticalCenter: parent.verticalCenter
-                        radius: 2
-                        color: Theme.accent
-                    }
-                }
 
                 Row {
                     anchors.left: parent.left
@@ -759,12 +733,12 @@ FocusScope {
                 }
             }
 
-            Text {
+            EmptyNote {
                 anchors.centerIn: parent
                 width: parent.width - 80
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
-                visible: channelList.count === 0
+                shown: channelList.count === 0
                 text: Channels.currentGroup === Channels.favoritesGroup
                       ? (Settings.tv ? qsTr("No favorites yet.\nAdd one from a channel's options.")
                                      : qsTr("No favorites yet.\nSelect a channel and press F, or right-click it."))

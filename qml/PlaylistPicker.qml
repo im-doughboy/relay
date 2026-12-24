@@ -61,7 +61,9 @@ FocusScope {
             clip: true
             model: Settings.playlists
             keyNavigationEnabled: false
-            highlightMoveDuration: 0
+            highlight: RowHighlight { list: view; radius: 8; ring: true }
+            highlightMoveDuration: Theme.animFast
+            highlightMoveVelocity: -1
             EdgeGive { id: playlistGive; list: view }
             Keys.onPressed: (e) => {
                 switch (e.key) {
@@ -84,9 +86,7 @@ FocusScope {
                 width: view.width
                 height: 60
                 radius: 8
-                color: sel ? Theme.focus : (rowMouse.containsMouse ? Theme.raised : "transparent")
-                border.width: sel ? 2 : 0
-                border.color: Theme.accent
+                color: !sel && rowMouse.containsMouse ? Theme.raised : "transparent"
                 Text {
                     id: num
                     x: 14

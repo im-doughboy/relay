@@ -66,8 +66,8 @@ FocusScope {
                 if (e.key === Qt.Key_Down && results.count > 0) { results.forceActiveFocus(); e.accepted = true }
             }
         }
-        Text {
-            visible: root.words.length > 0 && results.count === 0
+        EmptyNote {
+            shown: root.words.length > 0 && results.count === 0
             width: parent.width
             wrapMode: Text.Wrap
             text: qsTr("Nothing in Settings has those words.")

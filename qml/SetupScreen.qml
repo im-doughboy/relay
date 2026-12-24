@@ -2656,6 +2656,9 @@ FocusScope {
             model: root.sections
             currentIndex: Math.max(0, root.sections.findIndex(s => s.id === root.section))
             keyNavigationEnabled: false
+            highlight: RowHighlight { list: sectionList; radius: 8; ring: true }
+            highlightMoveDuration: Theme.animFast
+            highlightMoveVelocity: -1
             boundsBehavior: Flickable.StopAtBounds
             Keys.onUpPressed: { if (currentIndex > 0) root.showSection(root.sections[currentIndex - 1].id); else searchButton.forceActiveFocus() }
             Keys.onDownPressed: if (currentIndex < count - 1) root.showSection(root.sections[currentIndex + 1].id)
@@ -2670,9 +2673,7 @@ FocusScope {
                 width: sectionList.width
                 height: 48
                 radius: 8
-                color: current ? (sectionList.activeFocus ? Theme.focus : Theme.raised) : (rowMouse.containsMouse ? "#14FFFFFF" : "transparent")
-                border.width: current && sectionList.activeFocus ? 2 : 0
-                border.color: Theme.accent
+                color: !current && rowMouse.containsMouse ? "#14FFFFFF" : "transparent"
                 Icon {
                     x: 14
                     anchors.verticalCenter: parent.verticalCenter

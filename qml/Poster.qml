@@ -19,8 +19,6 @@ Item {
         radius: 8
         color: Theme.raised
         clip: true
-        border.width: root.selected ? 3 : 0
-        border.color: Theme.accent
 
         // Lettered fallback while loading or when there's no poster.
         Column {
@@ -51,7 +49,6 @@ Item {
         Image {
             id: img
             anchors.fill: parent
-            anchors.margins: root.selected ? 3 : 0
             // On a TV, at the size shown (TMDB has posters at 220 and 300
             // wide too): a fraction of the download and the decoding.
             source: Settings.tv ? Vod.picture(root.source, root.width > 220 ? 300 : 220) : root.source
@@ -71,7 +68,6 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.margins: root.selected ? 3 : 0
             height: 5
             color: "#B0000000"
             Rectangle {
@@ -114,6 +110,9 @@ Item {
             }
         }
     }
+
+    // The selection: a ring round the picture that glides here from the poster the remote was on.
+    GlideRing { anchors.fill: frame; on: root.selected; radius: frame.radius; ringWidth: 3 }
 
     scale: root.selected ? 1.04 : 1
     Behavior on scale { NumberAnimation { duration: Theme.animFast } }

@@ -303,10 +303,10 @@ FocusScope {
             font.pixelSize: Theme.fontSmall
         }
 
-        Text {
+        EmptyNote {
             anchors.top: header.bottom
             x: 24
-            visible: field.text.trim().length > 0 && root.results.length === 0 && !debounce.running && !root.asking
+            shown: field.text.trim().length > 0 && root.results.length === 0 && !debounce.running && !root.asking
             text: qsTr("Nothing found for \"%1\"").arg(field.text.trim())
             color: Theme.textMuted
             font.pixelSize: Theme.fontBody

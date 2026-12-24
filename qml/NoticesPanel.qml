@@ -156,8 +156,8 @@ FocusScope {
             font.pixelSize: Theme.fontTitle
             font.weight: Font.DemiBold
         }
-        Text {
-            visible: root.rows.length === 0
+        EmptyNote {
+            shown: root.rows.length === 0
             anchors.centerIn: parent
             text: qsTr("Nothing new")
             color: Theme.textMuted

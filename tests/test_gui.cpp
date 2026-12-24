@@ -588,7 +588,7 @@ private slots:
         QVERIFY(dir.isValid());
         const QString src = QStringLiteral(RELAY_SOURCE_DIR "/qml/");
         QVERIFY(QDir().mkpath(dir.filePath(QStringLiteral("Relay/Core"))));
-        for (const char *f : {"Theme.qml", "RelayMenu.qml", "RelayMenuItem.qml", "ChannelPanel.qml", "CountText.qml", "EdgeGive.qml"})
+        for (const char *f : {"Theme.qml", "RelayMenu.qml", "RelayMenuItem.qml", "ChannelPanel.qml", "CountText.qml", "EdgeGive.qml", "RowHighlight.qml", "EmptyNote.qml"})
             QVERIFY(QFile::copy(src + QLatin1String(f), dir.filePath(QLatin1String(f))));
         auto write = [&](const QString &name, const char *text) {
             QFile f(dir.filePath(name));
@@ -601,7 +601,7 @@ private slots:
         QVERIFY(write(QStringLiteral("RenameDialog.qml"), "import QtQuick\nItem { signal saved(string name); signal finished(); function open(a, b, c, d) {} }\n"));
         QVERIFY(write(QStringLiteral("qmldir"), "singleton Theme 1.0 Theme.qml\nRelayMenu 1.0 RelayMenu.qml\nRelayMenuItem 1.0 RelayMenuItem.qml\n"
                       "ChannelPanel 1.0 ChannelPanel.qml\nChannelLogo 1.0 ChannelLogo.qml\nGuidePicker 1.0 GuidePicker.qml\n"
-                      "ListPicker 1.0 ListPicker.qml\nRenameDialog 1.0 RenameDialog.qml\nCountText 1.0 CountText.qml\nEdgeGive 1.0 EdgeGive.qml\n"));
+                      "ListPicker 1.0 ListPicker.qml\nRenameDialog 1.0 RenameDialog.qml\nCountText 1.0 CountText.qml\nEdgeGive 1.0 EdgeGive.qml\nRowHighlight 1.0 RowHighlight.qml\nEmptyNote 1.0 EmptyNote.qml\n"));
         QVERIFY(write(QStringLiteral("Relay/Core/Channels.qml"),
             "pragma Singleton\nimport QtQuick\nListModel {\n"
             "  readonly property int favoritesGroup: 0; readonly property int allGroup: 2; readonly property int recentGroup: 1\n"
@@ -1568,6 +1568,132 @@ private slots:
         QVERIFY(read(QStringLiteral("qml/ActionButton.qml")).contains(QStringLiteral("GlideRing {")));
         QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/GlideRing.qml")));
         QVERIFY(read(QStringLiteral("platform/webos/app/CMakeLists.txt")).contains(QStringLiteral("qml/FocusTrail.qml")));
+    }
+
+    void row_highlight_slides_between_rows()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "RowHighlight.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("singleton Theme 1.0 Theme.qml\nRowHighlight 1.0 RowHighlight.qml\n");
+        qmldir.close();
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError|Invalid|Cannot")));
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { width: 300; height: 400; visible: true\n"
+                  "  property bool reduce: false\n"
+                  "  property alias list: v\n"
+                  "  Binding { target: Theme; property: \"reduceMotion\"; value: reduce }\n"
+                  "  ListView { id: v; anchors.fill: parent; model: 8; focus: true\n"
+                  "    highlight: RowHighlight { list: v; hInset: 12; vInset: 4 }\n"
+                  "    highlightMoveDuration: Theme.animFast; highlightMoveVelocity: -1\n"
+                  "    delegate: Item { width: v.width; height: 40 } } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness12.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QObject *list = w->property("list").value<QObject *>();
+        auto highlight = [&]() { return list->property("highlightItem").value<QQuickItem *>(); };
+        QTRY_VERIFY_WITH_TIMEOUT(highlight() != nullptr, 1000);
+        QCOMPARE(highlight()->y(), 0.0);
+        QCOMPARE(highlight()->height(), 40.0);
+
+        // It slides to the next row instead of jumping, and the next press takes over where it is.
+        list->setProperty("currentIndex", 3);
+        QTRY_VERIFY_WITH_TIMEOUT(highlight()->y() > 0.0 && highlight()->y() < 120.0, 1000);
+        list->setProperty("currentIndex", 5);
+        QTRY_COMPARE_WITH_TIMEOUT(highlight()->y(), 200.0, 2000);
+
+        // Bright with the focus on the list, quiet without it.
+        auto fill = [&]() { return qobject_cast<QQuickItem *>(highlight()->childItems().first()); };
+        auto colour = [&]() { return fill()->property("color").value<QColor>(); };
+        QQuickItem *outside = window->contentItem();
+        Q_UNUSED(outside);
+        QCOMPARE(list->property("activeFocus").toBool(), true);
+        QTRY_COMPARE_WITH_TIMEOUT(colour(), QColor(QStringLiteral("#262E3C")), 1000);   // Theme.focus
+        QVERIFY(fill()->x() == 12.0);                                                    // its margin
+
+        // Reduce motion: it jumps.
+        w->setProperty("reduce", true);
+        list->setProperty("currentIndex", 1);
+        QTest::qWait(30);
+        QCOMPARE(highlight()->y(), 40.0);
+
+        auto read = [](const QString &rel) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + rel);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        // The channel and group lists, the settings sections, the categories and the playlist picker use it, with
+        // rows that no longer draw a fill of their own; both builds know the file.
+        for (const char *f : {"qml/ChannelPanel.qml", "qml/SetupScreen.qml", "qml/VodBrowser.qml", "qml/PlaylistPicker.qml"})
+            QVERIFY2(read(QLatin1String(f)).contains(QStringLiteral("highlight: RowHighlight {")), f);
+        QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/RowHighlight.qml")));
+        QVERIFY(read(QStringLiteral("qml/Poster.qml")).contains(QStringLiteral("GlideRing {")));
+        QVERIFY(read(QStringLiteral("qml/FieldInput.qml")).contains(QStringLiteral("GlideRing {")));
+    }
+
+    void empty_note_waits_for_the_last_row()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "EmptyNote.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("singleton Theme 1.0 Theme.qml\nEmptyNote 1.0 EmptyNote.qml\n");
+        qmldir.close();
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError|Invalid|Cannot")));
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { width: 300; height: 200; visible: true\n"
+                  "  property bool reduce: false\n"
+                  "  property alias note: n\n"
+                  "  Binding { target: Theme; property: \"reduceMotion\"; value: reduce }\n"
+                  "  EmptyNote { id: n; text: \"Nothing here\"; color: \"white\"; anchors.centerIn: parent } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness13.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QObject *note = w->property("note").value<QObject *>();
+        auto item = qobject_cast<QQuickItem *>(note);
+
+        QVERIFY(!item->isVisible());
+        // It waits for the last row to finish leaving, then fades in.
+        note->setProperty("shown", true);
+        QTest::qWait(40);
+        QVERIFY(item->opacity() < 0.05);
+        QTRY_VERIFY_WITH_TIMEOUT(item->opacity() > 0.2 && item->opacity() < 0.99, 1500);
+        QTRY_COMPARE_WITH_TIMEOUT(item->opacity(), 1.0, 2000);
+        // It goes the other way quickly.
+        note->setProperty("shown", false);
+        QTRY_VERIFY_WITH_TIMEOUT(!item->isVisible(), 1000);
+        // Reduce motion: at once, both ways.
+        w->setProperty("reduce", true);
+        note->setProperty("shown", true);
+        QTest::qWait(30);
+        QCOMPARE(item->opacity(), 1.0);
+        note->setProperty("shown", false);
+        QTest::qWait(30);
+        QVERIFY(!item->isVisible());
+
+        auto read = [](const QString &rel) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + rel);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        for (const char *f : {"qml/ChannelPanel.qml", "qml/Recordings.qml", "qml/NoticesPanel.qml", "qml/Search.qml", "qml/SettingsSearch.qml"})
+            QVERIFY2(read(QLatin1String(f)).contains(QStringLiteral("EmptyNote {")), f);
+        QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/EmptyNote.qml")));
     }
 
     void first_start_steps_share_one_line()
