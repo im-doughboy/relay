@@ -2098,8 +2098,14 @@ Window {
     }
 
     Toast { id: toast; z: 30 }
-    // Finishing the set-up tour (Apply) is marked with a small burst from the middle.
-    Burst { id: tourBurst; x: parent.width / 2; y: parent.height / 2; z: 60 }
+    // Finishing the set-up tour (Apply) is marked: a tick pops in the middle, rings spread, confetti flies.
+    // A few less pieces on the TV, whose graphics have less to spare.
+    Burst {
+        id: tourBurst
+        x: parent.width / 2; y: parent.height / 2; z: 60
+        reach: parent.height; spread: parent.width
+        pieces: Settings.tv ? 44 : 60
+    }
 
     // ---- Several playlists have this movie or episode --------------------------------------
     Connections {

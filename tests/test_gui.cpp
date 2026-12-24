@@ -1308,7 +1308,7 @@ private slots:
                   "  property bool reduce: false\n"
                   "  property alias burst: burst; property alias lean: lean; property alias btn: btn; property alias mouse: mouse\n"
                   "  Binding { target: Theme; property: \"reduceMotion\"; value: reduce }\n"
-                  "  Burst { id: burst; x: 200; y: 150 }\n"
+                  "  Burst { id: burst; x: 200; y: 150; reach: 300; spread: 400; pieces: 30 }\n"
                   "  Rectangle { id: btn; x: 20; y: 20; width: 120; height: 40; color: \"gray\"\n"
                   "    PointerLean { id: lean; button: btn; area: mouse }\n"
                   "    MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true } } }",
@@ -1321,13 +1321,31 @@ private slots:
         QObject *burst = w->property("burst").value<QObject *>();
         QObject *lean = w->property("lean").value<QObject *>();
 
-        // The burst flies out and is gone; nothing shows at rest.
+        // The burst plays and is gone; nothing shows at rest. Its pieces are all in the picture's reach
+        // while they fly (none stays at the start), and every one has faded when it ends.
         QVERIFY(!burst->property("visible").toBool());
         QMetaObject::invokeMethod(burst, "play");
         QVERIFY(burst->property("running").toBool());
-        QTRY_VERIFY_WITH_TIMEOUT(burst->property("t").toDouble() > 0.3, 1500);
-        QTRY_VERIFY_WITH_TIMEOUT(!burst->property("running").toBool(), 3000);
+        QTRY_VERIFY_WITH_TIMEOUT(burst->property("t").toDouble() > 0.3, 3000);
+        {
+            int moved = 0, shown = 0;
+            const auto pieces = qobject_cast<QQuickItem *>(burst)->childItems();
+            for (QQuickItem *it : pieces) {
+                if (!it->property("popped").isValid()) continue;       // only the confetti pieces have this
+                ++shown;
+                if (qAbs(it->x()) > 20 || qAbs(it->y()) > 20) ++moved;
+            }
+            QCOMPARE(shown, 30);
+            QVERIFY2(moved >= 25, qPrintable(QStringLiteral("only %1 of %2 pieces have flown").arg(moved).arg(shown)));
+        }
+        QTRY_VERIFY_WITH_TIMEOUT(!burst->property("running").toBool(), 5000);
         QCOMPARE(burst->property("t").toDouble(), 0.0);
+        // Cut short, it is gone at once.
+        QMetaObject::invokeMethod(burst, "play");
+        QVERIFY(burst->property("running").toBool());
+        QMetaObject::invokeMethod(burst, "stop");
+        QVERIFY(!burst->property("running").toBool());
+        QVERIFY(!burst->property("visible").toBool());
         w->setProperty("reduce", true);
         QMetaObject::invokeMethod(burst, "play");
         QVERIFY(!burst->property("running").toBool());
