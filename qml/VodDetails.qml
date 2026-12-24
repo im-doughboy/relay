@@ -58,6 +58,7 @@ FocusScope {
         credits.close()
         resting = false         // the picture's place is worked out from here
         stage.begin(from)
+        if (backdrop.arrived) stage.release()      // this title's picture was left in (opened again): nothing to wait for
         opened = true
         Vod.requestDetails(k, id)
         actions.forceActiveFocus()

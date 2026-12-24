@@ -18,6 +18,7 @@ Item {
     readonly property bool running: grow.running || waiting
     property bool waiting: false
     property int swaps: 0
+    property bool leaveNext: false     // the page's own picture was in before the growing was over
     // The card's picture is on show: growing, or waiting for the page's own.
     readonly property bool lifted: seed !== null
     readonly property int pictureStatus: picture.status
@@ -49,14 +50,17 @@ Item {
         waiting = false
         grow.restart()
     }
-    // The page's own picture is in: this one goes.
+    // The page's own picture is in: this one goes. Not halfway through the growing (the picture would jump to
+    // its place): then, as soon as that is over.
     function release() {
         if (seed === null || leaving.running) return
+        if (running) { leaveNext = true; return }
         leaving.restart()
     }
     // Back, or another title: gone at once.
     function cancel() {
         waiting = false
+        leaveNext = false
         grow.stop()
         leaving.stop()
         progress = 1
@@ -72,7 +76,10 @@ Item {
     Connections {
         target: root.Window.window
         enabled: root.waiting
-        function onFrameSwapped() { if (++root.swaps >= 2) root.start() }
+        function onFrameSwapped() {
+            if (++root.swaps >= 2) root.start()
+            else if (root.Window.window) root.Window.window.update()     // an idle page has no second frame of its own
+        }
     }
     Timer { interval: 500; running: root.waiting; onTriggered: root.start() }
 
@@ -86,7 +93,8 @@ Item {
     }
 
     NumberAnimation { id: grow; target: root; property: "progress"; from: 0; to: 1
-                      duration: Theme.animGrow; easing.type: Easing.OutCubic }
+                      duration: Theme.animGrow; easing.type: Easing.OutCubic
+                      onFinished: if (root.leaveNext) { root.leaveNext = false; leaving.restart() } }
     SequentialAnimation {
         id: leaving
         NumberAnimation { target: root; property: "fade"; to: 0; duration: Theme.animFast }

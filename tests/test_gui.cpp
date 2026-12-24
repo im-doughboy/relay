@@ -1081,6 +1081,31 @@ private slots:
         QCOMPARE(rect(), place);
         QTest::qWait(400);                                               // nothing carries on after it
         QCOMPARE(rect(), place);
+        // The page's own picture comes in while it still grows (a picture it already had): it waits for the
+        // growing to end, then goes. Going halfway would jump it to its place.
+        begin(seed(wideCard));
+        QTRY_VERIFY_WITH_TIMEOUT(stage->property("progress").toDouble() > 0.0, 450);   // started by the page's frames, not the 500 ms fallback
+        QVERIFY(stage->property("running").toBool());
+        QMetaObject::invokeMethod(stage, "release");
+        QVERIFY(stage->property("leaveNext").toBool());
+        QElapsedTimer waited;
+        waited.start();
+        while (stage->property("lifted").toBool() && waited.elapsed() < 4000) {
+            if (stage->property("running").toBool())
+                QCOMPARE(stage->property("fade").toDouble(), 1.0);       // not leaving while it grows
+            QTest::qWait(4);
+        }
+        QVERIFY(!stage->property("lifted").toBool());
+        QVERIFY(!stage->property("leaveNext").toBool());
+        QCOMPARE(rect(), place);
+        // Released before it has started (the page's picture was already in): the same.
+        begin(seed(card));
+        QMetaObject::invokeMethod(stage, "release");
+        QVERIFY(stage->property("leaveNext").toBool());
+        QVERIFY(stage->property("lifted").toBool());
+        QMetaObject::invokeMethod(stage, "cancel");                      // and another title clears the wish too
+        QVERIFY(!stage->property("leaveNext").toBool());
+        QVERIFY(!stage->property("lifted").toBool());
         // A page opened from somewhere with no picture to grow from starts clean even after one that grew.
         begin(seed(card));
         QVERIFY(stage->property("lifted").toBool());
@@ -1109,6 +1134,7 @@ private slots:
         QVERIFY(details.contains(QStringLiteral("function open(k, id, pre, from)")));
         QVERIFY(details.contains(QStringLiteral("stage.begin(from)")));
         QVERIFY(details.contains(QStringLiteral("stage.release()")));
+        QVERIFY(details.contains(QStringLiteral("if (backdrop.arrived) stage.release()")));
         QVERIFY(details.contains(QStringLiteral("stage.cancel()")));
         QVERIFY(details.contains(QStringLiteral("opacity: stage.progress")));       // the gradients and the text come up with it
         QVERIFY(!details.contains(QStringLiteral("Behavior on width")));            // it would smear the growing
