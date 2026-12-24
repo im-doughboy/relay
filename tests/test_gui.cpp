@@ -6,6 +6,7 @@
 #include "app/UserLibrary.h"
 #include "models/ChannelModel.h"
 
+#include <QImage>
 #include <QQmlComponent>
 #include <QRegularExpression>
 #include <QQmlEngine>
@@ -969,6 +970,165 @@ private slots:
 
     // A controller's or the phone's Back reaches shortcuts, as a keyboard's
     // does, even when what has the keys takes every key (a notice closes).
+    // A title's page grows out of the card's picture: it starts exactly where the card showed it (and with
+    // the picture the card has, there at once), ends in the page's own place with the page coming up as it
+    // goes, stays under the page's own picture until that is in, Back ends it at once, a page opened from
+    // elsewhere starts clean, and Reduce motion leaves it out.
+    void picture_grows_into_its_page()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "PictureGrow.qml", "Grow.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        QImage poster(300, 450, QImage::Format_RGB32);
+        poster.fill(QColor(120, 40, 140));
+        QVERIFY(poster.save(dir.filePath(QStringLiteral("poster.png"))));
+        QImage wide(960, 540, QImage::Format_RGB32);
+        wide.fill(QColor(30, 90, 140));
+        QVERIFY(wide.save(dir.filePath(QStringLiteral("wide.png"))));
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("singleton Theme 1.0 Theme.qml\nsingleton Grow 1.0 Grow.qml\nPictureGrow 1.0 PictureGrow.qml\n");
+        qmldir.close();
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError")));
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { width: 800; height: 600; visible: true\n"
+                  "  property bool reduce: false\n"
+                  "  property alias stage: stage; property alias card: card; property alias wideCard: wideCard; property alias nothing: nothing\n"
+                  "  Binding { target: Theme; property: \"reduceMotion\"; value: reduce }\n"
+                  "  // The card's pictures, as a row shows them: decoded at a width, cropped to the card.\n"
+                  "  Image { id: card; x: 40; y: 100; width: 120; height: 180; source: \"poster.png\"; sourceSize.width: 150\n"
+                  "          fillMode: Image.PreserveAspectCrop; asynchronous: false }\n"
+                  "  Image { id: wideCard; x: 200; y: 50; width: 320; height: 180; source: \"wide.png\"; sourceSize.width: 400\n"
+                  "          fillMode: Image.PreserveAspectCrop; asynchronous: false }\n"
+                  "  Image { id: nothing; x: 10; y: 10; width: 50; height: 50 }\n"
+                  "  Item { id: page; anchors.fill: parent\n"
+                  "    PictureGrow { id: stage; place: Qt.rect(page.width * 0.28, 0, page.width * 0.72, page.height) } }\n"
+                  "  function seed(image) { return Grow.seedOf(image) } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness4.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        auto *stage = w->property("stage").value<QQuickItem *>();
+        auto *card = w->property("card").value<QQuickItem *>();
+        auto *wideCard = w->property("wideCard").value<QQuickItem *>();
+        auto *nothing = w->property("nothing").value<QQuickItem *>();
+        QCOMPARE(card->property("status").toInt(), 1);                // Image.Ready
+        QCOMPARE(nothing->property("status").toInt(), 0);              // nothing to grow from: no seed
+        auto seed = [&w](QQuickItem *image) {
+            QVariant s;
+            QMetaObject::invokeMethod(w.get(), "seed", Q_RETURN_ARG(QVariant, s), Q_ARG(QVariant, QVariant::fromValue(image)));
+            return s;
+        };
+        auto begin = [&stage](const QVariant &s) { QMetaObject::invokeMethod(stage, "begin", Q_ARG(QVariant, s)); };
+        auto rect = [stage] { return QRectF(stage->x(), stage->y(), stage->width(), stage->height()); };
+        const QRectF place(800 * 0.28, 0, 800 * 0.72, 600);
+        const QRectF onCard(40, 100, 120, 180);
+        auto picture = [stage] {
+            const auto kids = stage->childItems();
+            for (QQuickItem *k : kids) if (k->property("fillMode").isValid()) return k;
+            return static_cast<QQuickItem *>(nullptr);
+        };
+
+        QVERIFY(!seed(nothing).isValid() || seed(nothing).isNull());
+        QVERIFY(!stage->property("lifted").toBool());
+        QCOMPARE(rect(), place);                                         // idle: just its place
+        QCOMPARE(stage->property("progress").toDouble(), 1.0);
+
+        // Opened from a poster: at the card, with the card's picture there at once.
+        begin(seed(card));
+        QVERIFY(stage->property("lifted").toBool());
+        QVERIFY(stage->property("running").toBool());
+        QCOMPARE(stage->property("progress").toDouble(), 0.0);
+        QCOMPARE(rect(), onCard);
+        QVERIFY(picture());
+        QCOMPARE(stage->property("pictureStatus").toInt(), 1);           // the picture cache's, not loaded again
+        QVERIFY(qFuzzyCompare(picture()->opacity(), 1.0));
+        QCOMPARE(stage->property("rest").toDouble(), 0.35);              // a poster settles soft
+        QTRY_VERIFY(stage->property("progress").toDouble() > 0.3);
+        QVERIFY(rect().x() > onCard.x() && rect().x() < place.x());      // on the way
+        QVERIFY(rect().width() > onCard.width() && rect().width() < place.width());
+        QVERIFY(picture()->opacity() < 1.0 && picture()->opacity() > 0.35);
+        QTRY_VERIFY(!stage->property("running").toBool());
+        QCOMPARE(rect(), place);
+        QVERIFY(stage->property("lifted").toBool());                     // stays under the page's own picture
+        QVERIFY(qFuzzyCompare(picture()->opacity(), 0.35));
+        // Its place changes (the text stepping back): it follows.
+        stage->setProperty("place", QRectF(0, 0, 800, 600));
+        QCOMPARE(rect(), QRectF(0, 0, 800, 600));
+        stage->setProperty("place", place);
+        // The page's own picture is in: it goes, and stays gone.
+        QMetaObject::invokeMethod(stage, "release");
+        QTRY_VERIFY(!stage->property("lifted").toBool());
+        QCOMPARE(rect(), place);
+        QCOMPARE(stage->property("fade").toDouble(), 1.0);               // ready for the next one
+
+        // Opened from the wide card: settles bright. Back (or another title) in the middle ends it at once.
+        begin(seed(wideCard));
+        QCOMPARE(rect(), QRectF(200, 50, 320, 180));
+        QCOMPARE(stage->property("rest").toDouble(), 0.9);
+        QTRY_VERIFY(stage->property("progress").toDouble() > 0.2);
+        QVERIFY(stage->property("running").toBool());
+        QMetaObject::invokeMethod(stage, "cancel");
+        QVERIFY(!stage->property("running").toBool());
+        QVERIFY(!stage->property("lifted").toBool());
+        QCOMPARE(stage->property("progress").toDouble(), 1.0);
+        QCOMPARE(rect(), place);
+        QTest::qWait(400);                                               // nothing carries on after it
+        QCOMPARE(rect(), place);
+        // A page opened from somewhere with no picture to grow from starts clean even after one that grew.
+        begin(seed(card));
+        QVERIFY(stage->property("lifted").toBool());
+        begin(QVariant());
+        QVERIFY(!stage->property("lifted").toBool());
+        QVERIFY(!stage->property("running").toBool());
+        QCOMPARE(rect(), place);
+
+        // Reduce motion: no growing at all.
+        w->setProperty("reduce", true);
+        QCOMPARE(w->property("reduce").toBool(), true);
+        begin(seed(card));
+        QVERIFY(!stage->property("lifted").toBool());
+        QVERIFY(!stage->property("running").toBool());
+        QCOMPARE(rect(), place);
+
+        // And the parts that put it on the page.
+        auto read = [](const QString &rel) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + rel);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        const QString details = read(QStringLiteral("qml/VodDetails.qml"));
+        const QString home = read(QStringLiteral("qml/VodHome.qml"));
+        const QString browser = read(QStringLiteral("qml/VodBrowser.qml"));
+        QVERIFY(details.contains(QStringLiteral("PictureGrow {")));
+        QVERIFY(details.contains(QStringLiteral("function open(k, id, pre, from)")));
+        QVERIFY(details.contains(QStringLiteral("stage.begin(from)")));
+        QVERIFY(details.contains(QStringLiteral("stage.release()")));
+        QVERIFY(details.contains(QStringLiteral("stage.cancel()")));
+        QVERIFY(details.contains(QStringLiteral("opacity: stage.progress")));       // the gradients and the text come up with it
+        QVERIFY(!details.contains(QStringLiteral("Behavior on width")));            // it would smear the growing
+        QVERIFY(read(QStringLiteral("qml/Theme.qml")).contains(QStringLiteral("animGrow: reduceMotion ? 0")));
+        QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/PictureGrow.qml")));
+        QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/Grow.qml")));
+        QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/Grow.qml PROPERTIES QT_QML_SINGLETON_TYPE")));
+        QVERIFY(read(QStringLiteral("platform/webos/app/CMakeLists.txt")).contains(QStringLiteral("${RELAY}/qml/Grow.qml")));   // the TV's own list of singletons
+        // A click takes the card's picture before the row moves.
+        const int click = home.indexOf(QStringLiteral("Grow.seedOf(card.picture)"));
+        QVERIFY(click > 0);
+        QVERIFY(click < home.indexOf(QStringLiteral("rows.setCol(shelf.row, card.index)")));
+        QVERIFY(home.contains(QStringLiteral("signal openDetails(string kind, string id, var preview, var from)")));
+        QVERIFY(home.contains(QStringLiteral("Grow.seedOf(spotlightPicture)")));
+        QVERIFY(browser.contains(QStringLiteral("onOpenDetails: (kind, id, preview, from) => details.open(kind, id, preview, from)")));
+        QVERIFY(browser.contains(QStringLiteral("Grow.seedOf(cell.picture)")));
+        QVERIFY(browser.contains(QStringLiteral("details.open(kind, id, preview || ({}), null)")));
+        QVERIFY(read(QStringLiteral("qml/Poster.qml")).contains(QStringLiteral("property alias picture: img")));
+    }
+
     void remote_back_reaches_shortcuts()
     {
         QQmlEngine engine;

@@ -42,7 +42,9 @@ FocusScope {
     readonly property real side: Math.round(Math.max(32, width * 0.04))
     readonly property int font1: Math.round(Math.max(Theme.fontBody, Math.min(24, height * 0.024)))
 
-    function open(k, id, pre) {
+    // `from` is the card's picture it grows from (Grow.seedOf, taken when the card was pressed); a page opened
+    // from elsewhere has none and simply appears.
+    function open(k, id, pre, from) {
         kind = k
         itemId = id || ""   // never undefined: that would stop here, before the keys come to this page
         preview = pre || ({})
@@ -54,6 +56,8 @@ FocusScope {
         actions.thumbAt = 1
         episodesPage.opened = false
         credits.close()
+        resting = false         // the picture's place is worked out from here
+        stage.begin(from)
         opened = true
         Vod.requestDetails(k, id)
         actions.forceActiveFocus()
@@ -63,6 +67,7 @@ FocusScope {
         if (!opened) return
         stopBackgroundTrailer()
         opened = false
+        resting = false         // not left spread out for the next title
         closed()
     }
     // After watching: show updated progress.
@@ -230,7 +235,7 @@ FocusScope {
         actions.forceActiveFocus()
         wake()
     }
-    onOpenedChanged: if (!opened) closeTrailer()
+    onOpenedChanged: if (!opened) { stage.cancel(); closeTrailer() }
     // Something plays (an episode, another source…): nothing behind it.
     Connections {
         target: Vod
@@ -278,12 +283,15 @@ FocusScope {
     }
 
     // ---- Backdrop and background trailer, on the right -----------------------------------
-    Item {
+    // How much of the width the picture takes: the right side, all of it once the text steps back.
+    property real reach: root.resting ? 1 : 0.72
+    Behavior on reach { enabled: root.opened; NumberAnimation { duration: Theme.animSlow; easing.type: Easing.InOutCubic } }
+    // The title's picture. Opened from a card, the card's own picture starts here (where the card shows it)
+    // and grows to the right side while the page comes up around it; it stays under the backdrop until
+    // that is in.
+    PictureGrow {
         id: stage
-        anchors.right: parent.right
-        width: parent.width * (root.resting ? 1 : 0.72)
-        height: parent.height
-        Behavior on width { NumberAnimation { duration: Theme.animSlow; easing.type: Easing.InOutCubic } }
+        place: Qt.rect(root.width * (1 - root.reach), 0, root.width * root.reach, root.height)
         Image {
             id: backdrop
             anchors.fill: parent
@@ -293,10 +301,13 @@ FocusScope {
             sourceSize.width: 1920
             opacity: status === Image.Ready && !(bgTrailer.playing && bgClip.active) ? 0.9 : 0
             Behavior on opacity { NumberAnimation { duration: Theme.animSlow } }
+            // Fully in: the card's picture under it can go.
+            readonly property bool arrived: status === Image.Ready && opacity > 0.89
+            onArrivedChanged: if (arrived) stage.release()
         }
         Image {   // no backdrop: the poster, soft
             anchors.fill: parent
-            visible: backdrop.status !== Image.Ready
+            visible: backdrop.status !== Image.Ready && !stage.lifted
             source: root.shown.poster || ""
             fillMode: Image.PreserveAspectCrop
             sourceSize.width: 400
@@ -306,6 +317,7 @@ FocusScope {
         MpvVideo {
             id: bgTrailer
             anchors.fill: parent
+            visible: !stage.running       // not resized every frame while the picture grows
             timeshiftMb: 0
             pictureShape: "fill"      // cropped to the card, no black bars
             muted: root.bgSilent
@@ -314,26 +326,30 @@ FocusScope {
             opacity: playing && bgClip.active ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Theme.animSlow } }
         }
-        // Into black on the left and at the bottom.
-        Rectangle {
+        // Into black on the left and at the bottom (coming up as the picture arrives).
+        Item {
             anchors.fill: parent
-            opacity: root.resting ? 0.35 : 1
-            Behavior on opacity { NumberAnimation { duration: Theme.animSlow } }
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: "black" }
-                GradientStop { position: 0.3; color: "#B0000000" }
-                GradientStop { position: 0.65; color: "#20000000" }
-                GradientStop { position: 1.0; color: "transparent" }
+            opacity: stage.progress
+            Rectangle {
+                anchors.fill: parent
+                opacity: root.resting ? 0.35 : 1
+                Behavior on opacity { NumberAnimation { duration: Theme.animSlow } }
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0; color: "black" }
+                    GradientStop { position: 0.3; color: "#B0000000" }
+                    GradientStop { position: 0.65; color: "#20000000" }
+                    GradientStop { position: 1.0; color: "transparent" }
+                }
             }
-        }
-        Rectangle {
-            anchors.bottom: parent.bottom
-            width: parent.width
-            height: parent.height * 0.35
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: "transparent" }
-                GradientStop { position: 1.0; color: "#C0000000" }
+            Rectangle {
+                anchors.bottom: parent.bottom
+                width: parent.width
+                height: parent.height * 0.35
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "transparent" }
+                    GradientStop { position: 1.0; color: "#C0000000" }
+                }
             }
         }
     }
@@ -341,6 +357,7 @@ FocusScope {
     // ---- What it is, and the actions --------------------------------------------------------
     Column {
         id: about
+        opacity: Math.max(0, Math.min(1, (stage.progress - 0.45) / 0.55))     // after the picture is under way
         x: root.side
         y: Math.max(Math.round(root.height * 0.08), Settings.tv ? 84 : 0)   // under a TV's back arrow
         width: Math.min(root.width * 0.44, 820)

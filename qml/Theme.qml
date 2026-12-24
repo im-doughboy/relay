@@ -74,6 +74,7 @@ QtObject {
     readonly property int animSlow: reduceMotion ? 0 : 700      // pictures fading in, wide reveals
     readonly property int animPress: reduceMotion ? 0 : 110     // a press shrinking, and springing back
     readonly property int animShake: reduceMotion ? 0 : 60      // one step of an error's shake
+    readonly property int animGrow: reduceMotion ? 0 : 320      // a card's picture growing into its page
     readonly property real pressScale: 0.96
     // How long OK (or the mouse button) is held to confirm a deletion. Not an animation, so Reduce motion
     // leaves it as it is: a hold of 0 ms would turn a tap into a deletion.

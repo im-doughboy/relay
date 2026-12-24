@@ -11,6 +11,7 @@ Item {
     property bool watched: false
     property bool favorite: false
     property bool selected: false
+    property alias picture: img       // a title's page grows from it (see PictureGrow)
 
     Rectangle {
         id: frame

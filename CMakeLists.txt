@@ -237,6 +237,8 @@ set(RELAY_QML_FILES
     qml/VodHome.qml
     qml/ErrorText.qml
     qml/OpenSlide.qml
+    qml/PictureGrow.qml
+    qml/Grow.qml
     qml/Skeleton.qml
     qml/SkeletonRows.qml
     qml/PillButton.qml
@@ -301,7 +303,7 @@ set(RELAY_QML_FILES
     qml/ProfileWatching.qml
     qml/KidsHome.qml
 )
-set_source_files_properties(qml/Theme.qml qml/Icons.qml qml/Keymap.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/Theme.qml qml/Icons.qml qml/Keymap.qml qml/Grow.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 # Place QML files next to the module's qmldir (qrc:/Relay/Main.qml) so the
 # Theme singleton resolves with every Qt 6 version.
 foreach(f ${RELAY_QML_FILES})

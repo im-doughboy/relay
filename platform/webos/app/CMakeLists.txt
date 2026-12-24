@@ -37,7 +37,7 @@ target_include_directories(relay PRIVATE ${RELAY}/src ${CMAKE_CURRENT_SOURCE_DIR
 # Relay's screens, as in the computer build (the root CMakeLists.txt).
 file(GLOB RELAY_QML CONFIGURE_DEPENDS ${RELAY}/qml/*.qml)
 list(FILTER RELAY_QML EXCLUDE REGEX "/RoundedEffect\\.qml$")
-set_source_files_properties(${RELAY}/qml/Theme.qml ${RELAY}/qml/Icons.qml ${RELAY}/qml/Keymap.qml
+set_source_files_properties(${RELAY}/qml/Theme.qml ${RELAY}/qml/Icons.qml ${RELAY}/qml/Keymap.qml ${RELAY}/qml/Grow.qml
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 foreach(f ${RELAY_QML} ${RELAY}/qml/RoundedEffect.qml)
     get_filename_component(name ${f} NAME)

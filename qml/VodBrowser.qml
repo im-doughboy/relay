@@ -75,7 +75,7 @@ FocusScope {
             Vod.ensureLoaded()
             syncCategory()
         }
-        details.open(kind, id, preview || ({}))
+        details.open(kind, id, preview || ({}), null)
     }
     function close() {
         if (!opened) return
@@ -156,7 +156,8 @@ FocusScope {
     }
     function openRow(i) {
         const r = Vod.rowAt(i)
-        if (r.id) details.open(r.kind, r.id, r)
+        const cell = grid.itemAtIndex(i)
+        if (r.id) details.open(r.kind, r.id, r, cell ? Grow.seedOf(cell.picture) : null)
     }
     function toggleFavorite(i) {
         const r = Vod.rowAt(i)
@@ -492,6 +493,7 @@ FocusScope {
             width: grid.cellWidth
             height: grid.cellHeight
             readonly property bool sel: GridView.isCurrentItem && grid.activeFocus
+            property alias picture: poster.picture
 
             Poster {
                 id: poster
@@ -627,7 +629,7 @@ FocusScope {
         anchors.fill: parent
         topInset: header.height
         onUpFromTop: tabBar.forceActiveFocus()
-        onOpenDetails: (kind, id, preview) => details.open(kind, id, preview)
+        onOpenDetails: (kind, id, preview, from) => details.open(kind, id, preview, from)
         forYou: root.forYou
         onTuneChannel: (i) => { root.close(); Player.tune(i, Channels.allGroup) }
         onSeeAll: (id) => root.seeAll(id)

@@ -26,7 +26,8 @@ FocusScope {
     property bool forYou: false
     onForYouChanged: { featured = null; selected = null; reloadTimer.restart() }
     signal tuneChannel(int globalIndex)
-    signal openDetails(string kind, string id, var preview)
+    // `from`: the card's picture the page grows from (Grow.seedOf), or null.
+    signal openDetails(string kind, string id, var preview, var from)
     signal seeAll(string shelfId)
     signal play(var descriptor)
     signal message(string text)
@@ -221,18 +222,31 @@ FocusScope {
     }
     property bool settled: true
     Timer { id: settleTimer; interval: 200; onTriggered: root.settled = true }
-    // A title's page, or a live channel tuned.
-    function openItem(item) {
+    // What a title's page grows from: the picture the selected card shows now (its wide picture, else the
+    // poster; the card names itself while it's selected), or the spotlight's.
+    property Item selectedCard: null
+    property Item spotlightPicture: null
+    function seedOfSelected(item) {
+        const c = selectedCard
+        // (The same title, not the same object: the keys read the row's list, the cards their copy of it.)
+        return c && c.item && item && keyOf(c.item) === keyOf(item) ? Grow.seedOf(c.picture) : null
+    }
+    function openFeatured() {
+        if (featured) openDetails(featured.kind, featured.id, featured, Grow.seedOf(spotlightPicture))
+    }
+    // A title's page, or a live channel tuned. `from` is the card's picture taken when it was pressed (a click
+    // moves the row before this runs); without one, the selected card's.
+    function openItem(item, from) {
         if (!item) return
         if (item.kind === "live") tuneChannel(item.globalIndex)
-        else openDetails(item.kind, item.id, item)
+        else openDetails(item.kind, item.id, item, from !== undefined ? from : seedOfSelected(item))
     }
     function playItem(item) {
         if (!item) return
         if (item.kind === "live") { tuneChannel(item.globalIndex); return }
         const info = infoOf(item)
         stopTrailer()   // its connection is free again before the player asks for one
-        if (item.kind === "series" || !info) { openDetails(item.kind, item.id, item); return }
+        if (item.kind === "series" || !info) { openDetails(item.kind, item.id, item, seedOfSelected(item)); return }
         Vod.startPlayback(info, -1, false)   // the player starts on Vod.playbackReady()
     }
     function toggleFavorite(item) {
@@ -580,7 +594,7 @@ FocusScope {
         function move(d) { current = Math.max(0, Math.min(count - 1, current + d)) }
         function press() {
             if (current === 0) root.playItem(root.featured)
-            else if (current === 1) { if (root.featured) root.openDetails(root.featured.kind, root.featured.id, root.featured) }
+            else if (current === 1) root.openFeatured()
             else root.trailerMuted = !root.trailerMuted
         }
     }
@@ -597,8 +611,11 @@ FocusScope {
             // The trailer plays in the card's picture while the spotlight is selected.
             function claim() { if (keys) root.trailerHost = picture; else if (root.trailerHost === picture) root.trailerHost = null }
             onKeysChanged: claim()
-            Component.onCompleted: claim()
-            Component.onDestruction: if (root.trailerHost === picture) root.trailerHost = null
+            Component.onCompleted: { claim(); root.spotlightPicture = heroBackdrop }
+            Component.onDestruction: {
+                if (root.trailerHost === picture) root.trailerHost = null
+                if (root.spotlightPicture === heroBackdrop) root.spotlightPicture = null
+            }
 
             Rectangle {
                 id: card
@@ -715,7 +732,7 @@ FocusScope {
                             text: qsTr("More info")
                             fontSize: root.font1 - 1
                             lit: hero.keys && heroButtons.current === 1
-                            onClicked: if (root.featured) root.openDetails(root.featured.kind, root.featured.id, root.featured)
+                            onClicked: root.openFeatured()
                         }
                         PillButton {
                             visible: heroButtons.count === 3
@@ -737,7 +754,7 @@ FocusScope {
                     anchors.fill: parent
                     z: -1
                     onClicked: { rows.forceActiveFocus(); rows.go(hero.parent.entryIndex) }
-                    onDoubleClicked: if (root.featured) root.openDetails(root.featured.kind, root.featured.id, root.featured)
+                    onDoubleClicked: root.openFeatured()
                 }
             }
         }
@@ -986,7 +1003,13 @@ FocusScope {
                                                     || ((root.keyOf(item) in root.backdrops) && root.backdrops[root.keyOf(item)] === ""
                                                         && !(info && info.backdrop)))
                     property bool waited: false
-                    onSelChanged: { waited = false; if (sel) waitTimer.restart(); else waitTimer.stop() }
+                    onSelChanged: {
+                        waited = false
+                        if (sel) waitTimer.restart(); else waitTimer.stop()
+                        if (sel) root.selectedCard = card; else if (root.selectedCard === card) root.selectedCard = null
+                    }
+                    // What the card shows now (a title's page grows from it): the wide picture, else the poster.
+                    readonly property Image picture: backdrop.status === Image.Ready ? backdrop : poster
                     Timer { id: waitTimer; interval: 250; onTriggered: card.waited = true }
                     readonly property bool bare: sel && !isMore && backdrop.status !== Image.Ready && !trailerOn
                     readonly property bool showInfo: bare && (hasNone || waited)
@@ -1004,8 +1027,11 @@ FocusScope {
                     transform: Translate { x: (root.wideW - root.cardW) * shelf.amp * Math.max(0, Math.min(1, card.index - shelf.pos)) }
                     function claim() { if (wide) root.trailerHost = frame; else if (root.trailerHost === frame) root.trailerHost = null }
                     onWideChanged: claim()
-                    Component.onCompleted: claim()
-                    Component.onDestruction: if (root.trailerHost === frame) root.trailerHost = null
+                    Component.onCompleted: { claim(); if (sel) root.selectedCard = card }
+                    Component.onDestruction: {
+                        if (root.trailerHost === frame) root.trailerHost = null
+                        if (root.selectedCard === card) root.selectedCard = null
+                    }
 
                     Rectangle {
                         id: frame
@@ -1184,13 +1210,14 @@ FocusScope {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
+                            const from = card.isMore ? null : Grow.seedOf(card.picture)    // before the row moves
                             rows.forceActiveFocus()
                             rows.currentIndex = shelf.row
                             rows.at = rows.nameOf(shelf.row)
                             rows.setCol(shelf.row, card.index)
                             root.syncSelection()
                             if (card.isMore) root.seeAll(shelf.data_.id)
-                            else root.openItem(card.item)
+                            else root.openItem(card.item, from)
                         }
                     }
                 }
