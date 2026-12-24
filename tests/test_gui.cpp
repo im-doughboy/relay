@@ -1,4 +1,5 @@
 #include "app/AppSettings.h"
+#include "app/BackupLock.h"
 #include "app/Parental.h"
 #include "app/ProfilePictures.h"
 #include "app/Profiles.h"
@@ -1469,6 +1470,12 @@ private slots:
         QVERIFY(page.contains(QStringLiteral("prefers-reduced-motion: reduce")));
         // The actions behind a row never show through a dimmed, dragged one.
         QVERIFY(page.contains(QStringLiteral(".eSwAct { visibility: hidden; }")));
+        // The boxes for a playlist link, portal, MAC address and backup passphrase show their checks ticking, with the
+        // passphrase's length the same one Relay asks for.
+        QVERIFY(page.contains(QStringLiteral("function checksFor(")));
+        QVERIFY(page.contains(QStringLiteral("checksFor(\"pMac\"")));
+        QVERIFY(page.contains(QStringLiteral("checksFor(\"bTwo\"")));
+        QVERIFY(page.contains(QStringLiteral("const kShortestPassphrase = %1;").arg(BackupLock::kShortest)));
         // Its scripts still parse as a whole.
         int open = 0;
         for (QChar c : page) if (c == QLatin1Char('{')) ++open; else if (c == QLatin1Char('}')) --open;

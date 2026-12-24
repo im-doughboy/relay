@@ -76,6 +76,17 @@
   #restore input[type=file] { font: 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: normal;
     text-align: left; padding: 10px; }
   #rWhat { font-size: 14px; }
+  /* Checks under a box, ticking off as it is typed (the same ones as on Relay's own screen). */
+  .checks { display: flex; flex-direction: column; gap: 3px; margin: 6px 2px 0; font-size: 13px; color: var(--muted); }
+  .checks div { display: flex; align-items: center; gap: 8px; transition: color .14s; }
+  .checks i { flex: none; width: 15px; height: 15px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--border);
+    display: grid; place-items: center; transition: background .14s, border-color .14s; }
+  .checks i::after { content: ""; width: 7px; height: 4px; border: solid var(--accent-text); border-width: 0 0 2px 2px; margin-top: -1px;
+    transform: rotate(-45deg) scale(0); transition: transform .2s cubic-bezier(.2, 1.6, .4, 1); }
+  .checks .ok { color: var(--text); }
+  .checks .ok i { background: var(--accent); border-color: var(--accent); }
+  .checks .ok i::after { transform: rotate(-45deg) scale(1); }
+  @media (prefers-reduced-motion: reduce) { .checks div, .checks i, .checks i::after { transition: none; } }
   #pMore summary { color: var(--muted); font-size: 14px; padding: 6px 0; cursor: pointer; }
   #pMore .fields { margin-top: 10px; }
   #provider .buttons { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
@@ -1166,6 +1177,25 @@
     $("tBody").classList.add("hidden");
     $("tDone").textContent = "Skipped. Nothing was changed.";
   });
+
+  // ---- Checks under a box. Each is a sentence and a test; they tick as the box changes.
+  function checksFor(id, list) {
+    const input = $(id), box = document.createElement("div");
+    box.className = "checks";
+    const rows = list.map(([text]) => { const d = document.createElement("div"), i = document.createElement("i"), t = document.createElement("span"); t.textContent = text; d.append(i, t); box.append(d); return d; });
+    input.insertAdjacentElement("afterend", box);
+    const run = () => list.forEach(([, ok], n) => rows[n].classList.toggle("ok", !!ok(input.value, $)));
+    input.addEventListener("input", run); run();
+  }
+  const isAddr = (t, file) => /^https?:\/\//i.test(t.trim()) || (file && /^(file:|[A-Za-z]:[\\\/]|\/)/i.test(t.trim()));
+  const hasHost = (t, file) => /^https?:\/\/[^\s\/?#]+/i.test(t.trim()) || (file && isAddr(t, true) && !/^https?:/i.test(t.trim()));
+  const kShortestPassphrase = 8;   // BackupLock::kShortest; a test keeps them equal
+  for (const [id, file] of [["pLink", true], ["pServer", false], ["pPortal", false]])
+    checksFor(id, [["Starts with http:// or https://", (t) => isAddr(t, file)], ["Has a server name", (t) => hasHost(t, file)]]);
+  checksFor("pMac", [["Six pairs of letters and numbers, like 00:1A:79:00:00:00", (t) => /^([0-9A-F]{2}[:\-]){5}[0-9A-F]{2}$/i.test(t.trim())]]);
+  checksFor("bOne", [["At least " + kShortestPassphrase + " characters", (t) => t.length >= kShortestPassphrase]]);
+  checksFor("bTwo", [["The same as the first", (t) => t.length > 0 && t === $("bOne").value]]);
+  $("bOne").addEventListener("input", () => $("bTwo").dispatchEvent(new Event("input")));
 
   // Download a backup (Relay offers it after setup): the file is saved on the phone.
   $("bGo").addEventListener("click", async () => {
