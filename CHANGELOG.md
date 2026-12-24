@@ -5,6 +5,7 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 1.0.0
 
+- **Buttons with only an icon show their name when you land on them.** Move the remote's focus onto one (or rest the mouse on it) and its name fades in under it, above it when the button is at the bottom of the screen. With Reduce motion on it appears at once.
 - **Icons change shape.** Play turns into pause and back, and the speaker keeps its shape while its waves turn into a cross (and back) when you mute. Other buttons whose icon changes dissolve into the new one. With Reduce motion on they change at once.
 - **Numbers count up to their new value.** The channel counts beside the groups, the genre and recording counts, and the channel counts in the first-run tour now run up (or down) to a new number instead of jumping, and show a first number at once. With Reduce motion on they change at once.
 - **A title's picture grows into its page.** Open a movie or series from Movies & series (the spotlight's More info, a poster or a wide card in a row, or a title in a list) and its picture opens out from where it was on the card into the title's page, while the page's text fades in beside it. It never makes you wait: Back or another press takes over at once, and the page is the same page as before. A title with no wide picture grows from its poster. **Reduce motion** leaves it out. (Titles opened from Search, the Kids home, the guide, or when you leave the player, open as before for now.)

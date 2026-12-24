@@ -1310,6 +1310,74 @@ private slots:
         QVERIFY(read(QStringLiteral("qml/TimeshiftBar.qml")).contains(QStringLiteral("animate: true")));
     }
 
+    void focused_buttons_show_their_label()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QVERIFY(QDir().mkpath(dir.filePath(QStringLiteral("Relay/Core"))));
+        for (const char *f : {"Theme.qml", "BarButton.qml", "KeyCap.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        auto write = [&](const QString &name, const char *text) {
+            QFile f(dir.filePath(name));
+            return f.open(QIODevice::WriteOnly) && f.write(text) > 0;
+        };
+        QVERIFY(write(QStringLiteral("Icon.qml"), "import QtQuick\nItem { property string path; property color color; property bool filled; property bool animate }\n"));
+        QVERIFY(write(QStringLiteral("qmldir"), "singleton Theme 1.0 Theme.qml\nIcon 1.0 Icon.qml\nKeyCap 1.0 KeyCap.qml\nBarButton 1.0 BarButton.qml\n"));
+        QVERIFY(write(QStringLiteral("Relay/Core/Settings.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool tv: true }\n"));
+        QVERIFY(write(QStringLiteral("Relay/Core/qmldir"), "module Relay.Core\nsingleton Settings 1.0 Settings.qml\n"));
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError|Cannot")));
+        QQmlEngine engine;
+        engine.addImportPath(dir.path());
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { width: 400; height: 300; visible: true\n"
+                  "  property bool reduce: false\n"
+                  "  property alias top: top; property alias low: low; property alias named: named\n"
+                  "  Binding { target: Theme; property: \"reduceMotion\"; value: reduce }\n"
+                  "  BarButton { id: top; x: 50; y: 20; icon: \"M0 0\"; label: \"Mute\"; showLabel: false }\n"
+                  "  BarButton { id: low; x: 150; y: 250; icon: \"M0 0\"; label: \"Rewind\"; showLabel: false }\n"
+                  "  BarButton { id: named; x: 250; y: 20; icon: \"M0 0\"; label: \"Guide\"; showLabel: true } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness7.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        auto tipOf = [](QObject *b) { return b->findChild<QObject *>(QStringLiteral("tip")); };
+        QObject *top = w->property("top").value<QObject *>();
+        QObject *low = w->property("low").value<QObject *>();
+        QObject *named = w->property("named").value<QObject *>();
+        QObject *tip = tipOf(top);
+        QVERIFY(tip);
+        QCOMPARE(tip->property("opacity").toReal(), 0.0);
+        QVERIFY(!tip->property("visible").toBool());
+
+        // The remote's focus brings the label in (no wait for it), and taking the focus away sends it out.
+        top->setProperty("focused", true);
+        QVERIFY(tip->property("wanted").toBool());
+        QTRY_COMPARE_WITH_TIMEOUT(tip->property("opacity").toReal(), 1.0, 1000);
+        QVERIFY(tip->property("y").toReal() > 40 - 1);                     // under a button at the top
+        top->setProperty("focused", false);
+        QTRY_VERIFY_WITH_TIMEOUT(!tip->property("visible").toBool(), 1000);
+
+        // A button at the bottom of the window shows its label above it, where it can be read.
+        QObject *lowTip = tipOf(low);
+        low->setProperty("focused", true);
+        QTRY_COMPARE_WITH_TIMEOUT(lowTip->property("opacity").toReal(), 1.0, 1000);
+        QVERIFY(lowTip->property("above").toBool());
+        QVERIFY(lowTip->property("y").toReal() < 0);
+
+        // A button that already shows its label has no tip; Reduce motion shows it at once.
+        named->setProperty("focused", true);
+        QVERIFY(!tipOf(named)->property("wanted").toBool());
+        w->setProperty("reduce", true);
+        low->setProperty("focused", false);
+        QCOMPARE(lowTip->property("opacity").toReal(), 0.0);
+        top->setProperty("focused", true);
+        QCOMPARE(tip->property("opacity").toReal(), 1.0);
+    }
+
     void remote_back_reaches_shortcuts()
     {
         QQmlEngine engine;

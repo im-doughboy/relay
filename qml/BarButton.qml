@@ -88,15 +88,25 @@ Rectangle {
         onClicked: root.clicked()
     }
 
-    // Name and key for icon-only buttons.
+    // Name and key for icon-only buttons: shown when the remote's focus is on the button (at once,
+    // as it moves there) or the mouse rests on it. It fades and rises in; the next move takes over.
     Rectangle {
         id: tip
-        visible: tipTimer.done && root.hovered && !labelText.visible && (root.label.length > 0)
+        objectName: "tip"
+        readonly property bool wanted: root.label.length > 0 && !labelText.visible
+                                       && ((tipTimer.done && root.hovered) || root.focused)
+        visible: opacity > 0
+        opacity: wanted ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
         z: 100
-        // Centred under the button, but kept inside the window.
+        // Centred under the button (above it when it sits at the bottom of the window, like the
+        // player's controls), but kept inside the window.
         readonly property real buttonX: visible ? root.mapToItem(null, 0, 0).x : 0
+        readonly property real buttonY: visible ? root.mapToItem(null, 0, 0).y : 0
+        readonly property bool above: buttonY + root.height + 8 + height > root.Window.height
         x: Math.max(8 - buttonX, Math.min((root.width - width) / 2, root.Window.width - buttonX - width - 8))
-        y: parent.height + 8
+        y: (above ? -height - 8 : parent.height + 8) + (wanted ? 0 : (above ? 6 : -6))
+        Behavior on y { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
         width: tipRow.implicitWidth + 20
         height: 32
         radius: 6
