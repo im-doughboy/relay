@@ -88,6 +88,16 @@ FocusScope {
         const i = root.infos[keyOf(item)]
         return root.backdrops[keyOf(item)] || (i && i.backdrop) || ""
     }
+    // The line over a big card's title when it has no wide picture: "MOVIE  ·  DOCUMENTARY", or
+    // "LIVE TV  ·  the channel" (what's left to watch and the episode are under the row).
+    function kickerOf(item, info) {
+        if (!item) return ""
+        if (item.kind === "live") return [qsTr("Live TV"), item.subtitle || ""].filter(s => s.length).join("  ·  ").toUpperCase()
+        const parts = [item.kind === "series" ? qsTr("Series") : qsTr("Movie")]
+        const genre = info && info.genre ? String(info.genre).split(",")[0].trim() : ""
+        if (genre) parts.push(genre)
+        return parts.join("  ·  ").toUpperCase()
+    }
     // The cards after the selected one get theirs asked for too, so moving along finds them ready.
     function warmRow() {
         const e = entries[rows.currentIndex]
@@ -100,7 +110,7 @@ FocusScope {
             if (o && o.type === "shelf") wanted.push(o.shelf.items[rows.col(r)])
         }
         for (const it of wanted)
-            if (it && it.kind !== "live" && !backdrops[keyOf(it)]) Vod.requestBackdrop(it.kind, it.id)
+            if (it && it.kind !== "live" && !(keyOf(it) in backdrops)) Vod.requestBackdrop(it.kind, it.id)
     }
     Timer { id: warmTimer; interval: 200; onTriggered: root.warmRow() }
 
@@ -965,12 +975,23 @@ FocusScope {
                     readonly property bool sel: shelf.keys && index === shelf.at
                     readonly property bool wide: sel && !isMore && root.settled
                     readonly property var info: wide ? root.infoOf(item) : null
-                    // Its wide picture, loading from the moment it's selected (not once it has rested), and
-                    // what shows over it only once it's there: no title and badges on a bare card.
+                    // Its wide picture, loading from the moment it's selected (not once it has rested).
                     readonly property string backdropUrl: sel && !isMore ? root.backdropOf(item) : ""
-                    property bool giveUp: false
-                    readonly property bool pictured: backdrop.status === Image.Ready || giveUp || (!!info && backdropUrl === "")
-                    Timer { id: giveUpTimer; interval: 2500; onTriggered: card.giveUp = true }
+                    readonly property bool trailerOn: wide && root.trailerShowing && root.trailerHost === frame
+                    // Without it (still on its way after a moment, or the title has none) the card is made
+                    // of the poster, a wash of its colours and the title in large type (WideCardInfo), and
+                    // the picture replaces that when it comes. Waiting a moment first, so a picture that is
+                    // quick doesn't flash the other one.
+                    readonly property bool hasNone: sel && !isMore && (!item || item.kind === "live"
+                                                    || ((root.keyOf(item) in root.backdrops) && root.backdrops[root.keyOf(item)] === ""
+                                                        && !(info && info.backdrop)))
+                    property bool waited: false
+                    onSelChanged: { waited = false; if (sel) waitTimer.restart(); else waitTimer.stop() }
+                    Timer { id: waitTimer; interval: 250; onTriggered: card.waited = true }
+                    readonly property bool bare: sel && !isMore && backdrop.status !== Image.Ready && !trailerOn
+                    readonly property bool showInfo: bare && (hasNone || waited)
+                    property real infoShown: showInfo ? 1 : 0
+                    Behavior on infoShown { NumberAnimation { duration: Theme.animNormal } }
                     // The row's layout never changes: the selected card's picture grows to the right over
                     // the next ones (they stay where they are), so nothing in the row jumps.
                     width: root.cardW
@@ -982,7 +1003,7 @@ FocusScope {
                     // The cards after the wide one are moved over by that room.
                     transform: Translate { x: (root.wideW - root.cardW) * shelf.amp * Math.max(0, Math.min(1, card.index - shelf.pos)) }
                     function claim() { if (wide) root.trailerHost = frame; else if (root.trailerHost === frame) root.trailerHost = null }
-                    onWideChanged: { giveUp = false; if (wide) giveUpTimer.restart(); else giveUpTimer.stop(); claim() }
+                    onWideChanged: claim()
                     Component.onCompleted: claim()
                     Component.onDestruction: if (root.trailerHost === frame) root.trailerHost = null
 
@@ -991,20 +1012,30 @@ FocusScope {
                         width: card.width + card.extra
                         height: parent.height
                         radius: 8
-                        color: card.wide && root.trailerShowing && root.trailerHost === frame ? "transparent" : Theme.raised
+                        color: card.trailerOn ? "transparent" : Theme.raised
                         layer.enabled: card.wide && root.canRound
                         layer.effect: roundedFx
 
-                        // While the card opens out and its own picture is on the way: the poster,
-                        // enlarged and dimmed, so the room beside it isn't an empty box.
+                        // Without its wide picture, the room beside the poster is a soft wash of the poster's
+                        // colours (the poster read tiny and stretched), darker towards the text.
                         Image {
                             anchors.fill: parent
-                            visible: card.extra > 1 && backdrop.status !== Image.Ready
+                            visible: card.extra > 1 && card.bare
                             source: poster.source
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
-                            sourceSize.width: poster.sourceSize.width
-                            opacity: 0.4
+                            smooth: true
+                            sourceSize.width: 16
+                            opacity: 0.7
+                        }
+                        Rectangle {
+                            anchors.fill: parent
+                            visible: card.extra > 1 && card.bare
+                            gradient: Gradient {
+                                orientation: Gradient.Horizontal
+                                GradientStop { position: 0.0; color: "#40000000" }
+                                GradientStop { position: 1.0; color: "#B8000000" }
+                            }
                         }
                         Image {
                             id: poster
@@ -1017,7 +1048,7 @@ FocusScope {
                             // Fixed: a resize doesn't reload every poster. (A TV's
                             // comes at 300 wide, and isn't resized again here.)
                             sourceSize.width: Settings.tv ? 300 : 380
-                            opacity: card.sel && backdrop.status === Image.Ready ? 0 : 1
+                            opacity: card.sel && (backdrop.status === Image.Ready || card.trailerOn) ? 0 : 1
                             Behavior on opacity { NumberAnimation { duration: Theme.animNormal } }
                         }
                         // Widened: the title's backdrop (16:9), then its trailer.
@@ -1033,9 +1064,25 @@ FocusScope {
                             opacity: status === Image.Ready && !(root.trailerShowing && root.trailerHost === frame) ? 1 : 0
                             Behavior on opacity { NumberAnimation { duration: Theme.animNormal } }
                         }
+                        // The big card's title and labels while the wide picture isn't there.
+                        Loader {
+                            x: card.width + Math.round(root.cardH * 0.06)
+                            width: root.wideW - root.cardW - 2 * Math.round(root.cardH * 0.06)
+                            height: parent.height
+                            active: card.sel && !card.isMore
+                            visible: opacity > 0
+                            opacity: card.infoShown * Math.max(0, Math.min(1, card.extra / (root.wideW - root.cardW) * 2 - 1))
+                            sourceComponent: WideCardInfo {
+                                item: card.item
+                                info: card.info
+                                kicker: root.kickerOf(card.item, card.info)
+                                labels: root.badges(card.item, card.info).slice(0, 2)
+                                cardH: root.cardH
+                                fontSize: root.font1
+                            }
+                        }
                         Text {   // no picture
-                            visible: !card.isMore && poster.status !== Image.Ready && backdrop.status !== Image.Ready
-                                     && !(card.wide && root.trailerShowing && root.trailerHost === frame)
+                            visible: !card.isMore && card.extra < 1 && poster.status !== Image.Ready && backdrop.status !== Image.Ready
                             anchors.fill: parent
                             anchors.margins: 12
                             text: card.item ? card.item.title : ""
@@ -1052,7 +1099,7 @@ FocusScope {
                         // making (and hiding) them slowed each new row.
                         Loader {
                             anchors.fill: parent
-                            active: card.wide && card.pictured
+                            active: card.wide && (backdrop.status === Image.Ready || card.trailerOn)
                             sourceComponent: Item {
                                 PreviewTag {
                                     anchors.top: parent.top

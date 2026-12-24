@@ -239,6 +239,7 @@ set(RELAY_QML_FILES
     qml/SkeletonRows.qml
     qml/PillButton.qml
     qml/TitleArt.qml
+    qml/WideCardInfo.qml
     qml/TitleClip.qml
     qml/PreviewTag.qml
     qml/Badges.qml

@@ -8,6 +8,7 @@ Item {
     property real maxWidth: 400
     property real maxHeight: 120
     property int fontSize: 40
+    property int maxLines: 2
     readonly property string logo: info && info.logo ? info.logo : ""
     readonly property bool showLogo: logoImage.status === Image.Ready
     implicitWidth: showLogo ? logoImage.paintedWidth : Math.min(maxWidth, name.implicitWidth)
@@ -43,7 +44,7 @@ Item {
         font.letterSpacing: -0.5
         lineHeight: 0.92
         wrapMode: Text.Wrap
-        maximumLineCount: 2
+        maximumLineCount: root.maxLines
         elide: Text.ElideRight
         style: Text.Raised
         styleColor: "#70000000"

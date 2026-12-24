@@ -669,8 +669,7 @@ void VodService::requestBackdrop(const QString &kind, const QString &id)
             m_tmdb->lookup(kind, item->title, item->year, this, [this, gen, kind, id, key](const QVariantMap &info) {
                 m_askingBackdrop.remove(key);
                 if (gen != m_generation) return;
-                const QString url = info.value(QStringLiteral("backdrop")).toString();
-                if (!url.isEmpty()) emit backdropReady(kind, id, url);
+                emit backdropReady(kind, id, info.value(QStringLiteral("backdrop")).toString());   // empty: TMDB has none
             });
             return;
         }
@@ -693,8 +692,8 @@ void VodService::requestBackdrop(const QString &kind, const QString &id)
     m_tmdb->lookup(kind, item->title, item->year, this, [this, gen, kind, id, key](const QVariantMap &info) {
         m_askingBackdrop.remove(key);
         if (gen != m_generation) return;
-        const QString url = info.value(QStringLiteral("backdrop")).toString();
-        if (!url.isEmpty()) emit backdropReady(kind, id, url);
+        // Empty when TMDB has none: the page then knows not to wait for one.
+        emit backdropReady(kind, id, info.value(QStringLiteral("backdrop")).toString());
     });
 }
 
