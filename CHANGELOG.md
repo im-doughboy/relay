@@ -5,6 +5,7 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 1.0.0
 
+- **On the phone page, swipe a channel to the left to Hide it** (or Show it again): its action slides out from behind. Channels you tick and drag together gather into one stack under your finger with their number on it, and the rows below slide down to make room where they will land. If your phone is set to reduce motion, both are left out.
 - **Boxes show their checks passing as you type.** Under the playlist link, the portal address and its MAC address, and the backup passphrase and its repeat, short checks ("Starts with http://", "Has a server name", "At least 8 characters", "The same as the first") tick off one by one as what you type gets there, and the PIN's four dots fill and pop as you press each digit. With Reduce motion on they change at once.
 - **A first start has one progress line.** Adding your first playlist, loading its channels, the set-up tour's three steps and the backup offer share one thin line along the top of the screen that grows from step to step and fades when the last is done.
 - **Buttons lean toward the pointer.** With a mouse or the Magic Remote's pointer, a button leans a few pixels toward it and a soft spot lights up under it. The remote's arrows are unchanged. With Reduce motion on they stay still.

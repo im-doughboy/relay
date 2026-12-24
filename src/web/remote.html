@@ -118,6 +118,30 @@
   .eG.drop-after { box-shadow: inset 0 -3px 0 var(--accent); }
   .eG.dragging { opacity: .4; }
   .eGroup small, .eName small { color: var(--muted); font-size: 12px; }
+  /* Motion: a channel swiped left shows its action; rows make room while one is dragged; several dragged together
+     gather into one stack. All of it is left out when the phone asks for less motion. */
+  .eSw { position: relative; overflow: hidden; background: var(--panel); transition: transform .18s cubic-bezier(.2, .8, .2, 1); }
+  .eSwAct { position: absolute; top: 0; right: 0; bottom: 0; width: 96px; border: 0; border-radius: 0; background: var(--accent);
+    color: var(--accent-text); font-weight: 650; }
+  #eRows:has(.dragging) .eSwAct { visibility: hidden; }
+  .eSw.show .eSwAct { background: var(--panel); color: var(--text); }
+  #editor .eSw .eSwAct { min-height: 0; border-radius: 0; }
+  .eSw .eRow { position: relative; z-index: 1; touch-action: pan-y; transition: transform .22s cubic-bezier(.2, .8, .2, 1); }
+  .eSw .eRow.swiping { transition: none; }
+  .eRow, .eG { transition: transform .18s cubic-bezier(.2, .8, .2, 1), opacity .18s; }
+  .eRow.dragging, .eG.dragging { opacity: .25; }
+  .eStack { position: fixed; left: 0; top: 0; z-index: 40; pointer-events: none; will-change: transform; }
+  .eStack .card { position: absolute; left: 0; top: 0; display: block; padding: 0 14px; height: 54px; line-height: 52px; box-sizing: border-box;
+    background: var(--raised); border: 1px solid var(--accent); border-radius: 12px; box-shadow: 0 6px 18px #0008; color: var(--text);
+    font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: transform .28s cubic-bezier(.2, .9, .3, 1.15), opacity .2s; }
+  .eStack .badge { position: absolute; right: -6px; top: -10px; min-width: 26px; height: 26px; padding: 0 7px; box-sizing: border-box; border-radius: 13px;
+    background: var(--accent); color: var(--accent-text); font-weight: 800; display: grid; place-items: center;
+    transform: scale(0); transition: transform .3s cubic-bezier(.2, 1.4, .4, 1) .1s; }
+  .eStack.in .badge { transform: scale(1); }
+  @media (prefers-reduced-motion: reduce) {
+    .eSw, .eSw .eRow, .eRow, .eG, .eStack .card, .eStack .badge { transition: none; }
+  }
   .eRow { content-visibility: auto; contain-intrinsic-size: auto 59px; display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 0 4px 0 12px; border-bottom: 1px solid var(--border);
     background: var(--bg); cursor: pointer; }
   .eRow.on { background: #2A2416; }
@@ -672,10 +696,63 @@
         row.append(grip);
       }
       row.addEventListener("click", () => edTap(r.i));
-      box.appendChild(row);
+      const wrap = edEl("div", "eSw" + (r.hidden ? " show" : ""));
+      const act = edEl("button", "eSwAct", r.hidden ? "Show" : "Hide");
+      act.type = "button"; act.tabIndex = -1; act.setAttribute("aria-label", (r.hidden ? "Show " : "Hide ") + r.name);
+      act.addEventListener("click", (e) => { e.stopPropagation(); edStep({ t: r.hidden ? "show" : "hide", ids: [r.i] }); });
+      wrap.append(act, row);
+      edSwipe(row);
+      box.appendChild(wrap);
     }
     $("eNote").textContent = ed.busy ? "Loading…" : !rows.length ? "No channels here." : ed.base.length < ed.found ? "Scroll for more…" : "";
     edSummary();
+  }
+  // ---- Swiping a channel to the left slides it over to show its action (Hide, or Show again); a swipe the
+  // other way, a tap or another row closes it. The sheet behind the ⋯ button still has every action.
+  let edSwiped = null;
+  const edReach = 96;
+  function edSwipe(row) {
+    let from = null, dx = 0, moved = false, base = 0;
+    const set = (x) => { row.style.transform = x ? "translateX(" + x + "px)" : ""; };
+    const close = () => { row.classList.remove("swiping"); set(0); if (edSwiped === row) edSwiped = null; row.dataset.open = ""; };
+    row.addEventListener("pointerdown", (e) => {
+      if (e.button || e.target.closest(".eGrip, button")) return;
+      if (edSwiped && edSwiped !== row) edSwiped.close();
+      from = { x: e.clientX, y: e.clientY }; dx = 0; moved = false; base = row.dataset.open ? -edReach : 0;
+    });
+    row.addEventListener("pointermove", (e) => {
+      if (!from) return;
+      const mx = e.clientX - from.x, my = e.clientY - from.y;
+      if (!moved) {
+        if (Math.abs(mx) < 10 || Math.abs(mx) < Math.abs(my) * 1.5) return;
+        moved = true; row.classList.add("swiping");
+        try { row.setPointerCapture(e.pointerId); } catch (x) { /* not capturable: keep going */ }
+      }
+      dx = mx;
+      const x = base + dx;
+      // Past the action it resists, and it never slides right of where it started.
+      set(x > 0 ? 0 : x < -edReach ? -edReach + (x + edReach) / 4 : x);
+    });
+    const end = (e) => {
+      if (!from) return;
+      from = null;
+      if (!moved) return;
+      row.classList.remove("swiping");
+      const open = base + dx < -edReach / 2;
+      row.dataset.open = open ? "1" : "";
+      set(open ? -edReach : 0);
+      edSwiped = open ? row : (edSwiped === row ? null : edSwiped);
+      row.dataset.swiped = "1";
+      setTimeout(() => { delete row.dataset.swiped; }, 0);
+    };
+    row.addEventListener("pointerup", end);
+    row.addEventListener("pointercancel", end);
+    row.close = close;
+    // A swipe's lift is not a tap; a tap on an open row only closes it.
+    row.addEventListener("click", (e) => {
+      if (row.dataset.swiped) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+      if (row.dataset.open) { e.stopImmediatePropagation(); close(); }
+    }, true);
   }
   function edTap(i) {
     if (ed.pick) {
@@ -711,10 +788,46 @@
   // the row it was dropped under, or null for the top.
   function edDrag(e, list, pane, sel, key, keys, done) {
     e.preventDefault(); e.stopPropagation();
+    if (edSwiped) edSwiped.close();
     const rows = () => [...list.querySelectorAll(sel)];
     for (const el of rows()) if (keys.includes(el.dataset[key])) el.classList.add("dragging");
     let y = e.clientY, target = null, after = false, scroll = 0;
+    // Several dragged together gather into one stack under the finger, with their number on it.
+    let stack = null;
+    const moving = rows().filter(el => keys.includes(el.dataset[key]));
+    if (moving.length > 1 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      stack = edEl("div", "eStack");
+      const start = e.clientY - 27;
+      moving.slice(0, 3).forEach((el, k) => {
+        const card = edEl("div", "card", (el.querySelector(".eName span") || el).textContent);
+        const box = el.getBoundingClientRect();
+        card.style.width = Math.max(120, box.width - 32) + "px";
+        card.style.transform = "translate(0," + (box.top - start) + "px)";
+        card.style.zIndex = 3 - k;
+        stack.append(card);
+        card.dataset.k = k;
+      });
+      stack.append(edEl("div", "badge", edNum(moving.length)));
+      const area0 = pane.getBoundingClientRect();
+      stack.style.transform = "translate(" + (area0.left + 16) + "px," + start + "px)";
+      $("editor").append(stack);
+      void stack.offsetWidth;
+      stack.classList.add("in");
+      for (const card of stack.querySelectorAll(".card")) {
+        const k = +card.dataset.k;
+        card.style.transform = "translate(" + k * 5 + "px," + k * 6 + "px) scale(" + (1 - k * .03) + ")";
+      }
+    }
+    const room = () => moving.reduce((n, el) => n + el.getBoundingClientRect().height, 0);
+    const makeRoom = (idx) => {
+      const all = rows(), h = room();
+      all.forEach((el, n) => {
+        const w = el.closest(".eSw") || el;   // a channel's wrapper moves, so its action never shows
+        w.style.transform = !keys.includes(el.dataset[key]) && n >= idx ? "translateY(" + h + "px)" : "";
+      });
+    };
     const mark = () => {
+      if (stack) stack.style.transform = "translate(" + (pane.getBoundingClientRect().left + 16) + "px," + (y - 27) + "px)";
       if (target) target.classList.remove("drop-before", "drop-after");
       const area = pane.getBoundingClientRect();
       const under = document.elementFromPoint(area.left + 60, Math.max(area.top + 1, Math.min(area.bottom - 1, y)));
@@ -727,6 +840,7 @@
       const box = target.getBoundingClientRect();
       after = y > box.top + box.height / 2;
       target.classList.add(after ? "drop-after" : "drop-before");
+      makeRoom(rows().indexOf(target) + (after ? 1 : 0));
     };
     const tick = () => {
       const box = pane.getBoundingClientRect();
@@ -737,6 +851,7 @@
     const move = (ev) => { y = ev.clientY; mark(); };
     const end = (ev) => {
       cancelAnimationFrame(scroll);
+      if (stack) stack.remove();
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", end);
       window.removeEventListener("pointercancel", end);

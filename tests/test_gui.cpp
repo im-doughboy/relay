@@ -1450,6 +1450,31 @@ private slots:
         QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/Tick.qml")));
     }
 
+    void phone_page_channels_swipe_and_gather()
+    {
+        QFile f(QStringLiteral(RELAY_SOURCE_DIR "/src/web/remote.html"));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const QString page = QString::fromUtf8(f.readAll());
+        // Swiping a channel to the left shows its action (Hide, or Show again), behind it and under a tap on it.
+        QVERIFY(page.contains(QStringLiteral("function edSwipe(")));
+        QVERIFY(page.contains(QStringLiteral("class=\"eSwAct\"")) || page.contains(QStringLiteral("\"eSwAct\"")));
+        QVERIFY(page.contains(QStringLiteral("touch-action: pan-y")));          // up and down still scrolls
+        QVERIFY(page.contains(QStringLiteral("r.hidden ? \"show\" : \"hide\"")));
+        // Channels dragged together gather into one stack with their number; the others make room.
+        QVERIFY(page.contains(QStringLiteral("\"eStack\"")));
+        QVERIFY(page.contains(QStringLiteral("moving.length > 1")));
+        QVERIFY(page.contains(QStringLiteral("const makeRoom")));
+        QVERIFY(page.contains(QStringLiteral("stack.remove()")));
+        // Left out when the phone asks for less motion.
+        QVERIFY(page.contains(QStringLiteral("prefers-reduced-motion: reduce")));
+        // The actions behind a row never show through a dimmed, dragged one.
+        QVERIFY(page.contains(QStringLiteral(".eSwAct { visibility: hidden; }")));
+        // Its scripts still parse as a whole.
+        int open = 0;
+        for (QChar c : page) if (c == QLatin1Char('{')) ++open; else if (c == QLatin1Char('}')) --open;
+        QCOMPARE(open, 0);
+    }
+
     void first_start_steps_share_one_line()
     {
         QTemporaryDir dir;
