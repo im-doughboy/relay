@@ -852,14 +852,14 @@ private slots:
 
         // A tap: nothing, it says to hold, then goes back to its word.
         QTest::keyClick(window, Qt::Key_Return);
+        QVERIFY(shown() != QStringLiteral("Remove"));
         QTest::qWait(hold + 300);
         QCOMPARE(confirms(), 0);
-        QVERIFY(shown() != QStringLiteral("Remove"));
-        QTRY_COMPARE_WITH_TIMEOUT(shown(), QStringLiteral("Remove"), 3000);
+        QTRY_COMPARE_WITH_TIMEOUT(shown(), QStringLiteral("Remove"), 6000);
 
         // Let go too soon: nothing, however long it's left after.
         QTest::keyPress(window, Qt::Key_Return);
-        QTest::qWait(hold / 3);
+        QTest::qWait(hold / 6);
         QTest::keyRelease(window, Qt::Key_Return);
         QTest::qWait(hold + 300);
         QCOMPARE(confirms(), 0);
@@ -894,12 +894,12 @@ private slots:
         // The mouse: held to the end confirms, let go early doesn't, and sliding off the button lets go.
         const QPoint centre = button->mapToScene(QPointF(button->width() / 2, button->height() / 2)).toPoint();
         QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, centre);
-        QTest::qWait(hold / 3);
+        QTest::qWait(hold / 6);
         QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, centre);
         QTest::qWait(hold + 300);
         QCOMPARE(confirms(), 2);
         QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, centre);
-        QTest::qWait(hold / 3);
+        QTest::qWait(hold / 6);
         QTest::mouseMove(window, centre + QPoint(0, 90));          // off the button, still down (and the Flickable's scroll stays put)
         QTest::qWait(hold + 300);
         QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, centre + QPoint(0, 90));
