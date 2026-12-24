@@ -798,13 +798,37 @@ FocusScope {
             spacing: 10
             bottomPadding: 14
 
+            // How the row moves. `pos` is the card the row is looking at (a fraction while it slides
+            // to the next one); `amp` is how much room the selected card has made for itself (0 in a
+            // row the keys aren't on, 1 in the one they are). The first time the keys come to a row
+            // its card opens out and pushes the rest over once; after that moving along the row only
+            // slides the cards, and the next card goes into the open place while the one before
+            // closes behind it, so what's beside them keeps its distance and nothing shrinks and
+            // pushes again.
+            property real pos: at
+            property real amp: keys ? 1 : 0
+            NumberAnimation { id: posAnim; target: shelf; property: "pos"; duration: Theme.animNormal; easing.type: Easing.OutCubic }
+            NumberAnimation { id: ampAnim; target: shelf; property: "amp"; duration: Theme.animNormal; easing.type: Easing.OutCubic }
+            onAtChanged: {
+                posAnim.stop()
+                // Far along the row (the end going round to the start) doesn't slide the whole way.
+                if (!keys || Math.abs(at - pos) > 2) pos = at
+                else { posAnim.to = at; posAnim.start() }
+            }
+            onPosChanged: place()
+            function place() { cards.contentX = cards.originX + pos * (root.cardW + cards.spacing) - root.side }
+
             // On a TV: the next posters along the selected row are fetched
             // before their cards exist. A card is made one step before it
             // shows, which is too late for a poster that still has to be
             // downloaded. Only once the remote has rested on the row, so the
             // rows passed on the way down fetch nothing extra.
             property bool ahead: false
-            onKeysChanged: { ahead = false; if (keys && Settings.tv) aheadTimer.restart(); else aheadTimer.stop() }
+            onKeysChanged: {
+                ahead = false
+                if (keys && Settings.tv) aheadTimer.restart(); else aheadTimer.stop()
+                ampAnim.stop(); ampAnim.to = keys ? 1 : 0; ampAnim.start()      // the card opens out, or closes
+            }
             Component.onCompleted: if (keys && Settings.tv) aheadTimer.start()
             Timer { id: aheadTimer; interval: 500; onTriggered: shelf.ahead = shelf.keys }
             Item {
@@ -854,15 +878,14 @@ FocusScope {
                 orientation: ListView.Horizontal
                 model: shelf.items.length + (shelf.data_.forYou ? 0 : 1)     // + See all (not For you's)
                 spacing: Math.round(root.cardW * 0.06)
-                currentIndex: shelf.at
                 interactive: false
-                // The selected card stays at the left edge; the rest move past it.
-                highlightRangeMode: ListView.StrictlyEnforceRange
-                preferredHighlightBegin: root.side
-                preferredHighlightEnd: root.side + 1
-                highlightMoveDuration: 240
-                highlightMoveVelocity: -1
-                highlightResizeDuration: 0
+                // The selected card stays at the left edge and the rest slide past it, as one piece:
+                // every card keeps its size in the list, and the wide card's room is made by moving the
+                // cards after it over (see `pos` and `amp` above), so it glides instead of jumping.
+                highlightRangeMode: ListView.NoHighlightRange
+                onCountChanged: shelf.place()
+                onWidthChanged: shelf.place()
+                Component.onCompleted: shelf.place()
                 // A TV makes one card ahead (more as the row moves): a new row
                 // then costs about half as much while moving down the rows.
                 cacheBuffer: Settings.tv ? root.cardW : root.wideW * 2
@@ -898,6 +921,11 @@ FocusScope {
                     width: root.cardW
                     height: root.cardH
                     z: sel ? 5 : 0
+                    // How much of the wide card's extra width this card has (the one the row is looking
+                    // at all of it; the next one takes it over as the row slides along).
+                    readonly property real extra: isMore ? 0 : (root.wideW - root.cardW) * shelf.amp * Math.max(0, 1 - Math.abs(index - shelf.pos))
+                    // The cards after the wide one are moved over by that room.
+                    transform: Translate { x: (root.wideW - root.cardW) * shelf.amp * Math.max(0, Math.min(1, card.index - shelf.pos)) }
                     function claim() { if (wide) root.trailerHost = frame; else if (root.trailerHost === frame) root.trailerHost = null }
                     onWideChanged: claim()
                     Component.onCompleted: claim()
@@ -905,14 +933,24 @@ FocusScope {
 
                     Rectangle {
                         id: frame
-                        width: card.wide ? root.wideW : card.width
+                        width: card.width + card.extra
                         height: parent.height
-                        Behavior on width { NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } }
                         radius: 8
                         color: card.wide && root.trailerShowing && root.trailerHost === frame ? "transparent" : Theme.raised
                         layer.enabled: card.wide && root.canRound
                         layer.effect: roundedFx
 
+                        // While the card opens out and its own picture is on the way: the poster,
+                        // enlarged and dimmed, so the room beside it isn't an empty box.
+                        Image {
+                            anchors.fill: parent
+                            visible: card.extra > 1 && backdrop.status !== Image.Ready
+                            source: poster.source
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            sourceSize.width: poster.sourceSize.width
+                            opacity: 0.4
+                        }
                         Image {
                             id: poster
                             width: card.width      // keeps its shape while the card widens
@@ -1039,7 +1077,8 @@ FocusScope {
                     }
                     MouseArea {
                         id: cardMouse
-                        anchors.fill: parent
+                        width: frame.width
+                        height: parent.height
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {

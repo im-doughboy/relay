@@ -102,7 +102,8 @@ private slots:
         QVERIFY(home.contains(QStringLiteral("shown: root.waiting")));
         QVERIFY(home.contains(QStringLiteral("heroH: root.heroH")));
         QVERIFY(home.contains(QStringLiteral("height: root.infoH")));          // rows keep one height
-        QVERIFY(home.contains(QStringLiteral("width: card.wide ? root.wideW : card.width")));   // the picture grows, the layout does not
+        QVERIFY(home.contains(QStringLiteral("width: card.width + card.extra")));   // the picture grows, the list's layout does not
+        QVERIFY(home.contains(QStringLiteral("property real amp")));            // the first card opens once, then the row only slides
     }
 
     // Settings and the guide have a back arrow on the TV, and the remote's arrows reach it
