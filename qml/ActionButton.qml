@@ -6,6 +6,9 @@ Button {
     id: control
     property bool primary: false
     property bool busy: false
+    // The ring without the focus: for a button the page itself keeps the focus for (the page's arrows and OK
+    // press it, as with the spotlight's buttons) and so no click or key moves the focus away from the page.
+    property bool showRing: false
 
     implicitHeight: 46
     implicitWidth: Math.max(120, contentItem.implicitWidth + 36)
@@ -45,6 +48,6 @@ Button {
         opacity: control.enabled ? 1 : 0.5
         border.width: control.primary ? 0 : 1
         border.color: Theme.border
-        GlideRing { anchors.fill: parent; on: control.activeFocus; radius: parent.radius; color: control.primary ? Theme.text : Theme.accent }
+        GlideRing { anchors.fill: parent; on: control.activeFocus || control.showRing; radius: parent.radius; color: control.primary ? Theme.text : Theme.accent }
     }
 }

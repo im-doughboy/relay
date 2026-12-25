@@ -287,6 +287,88 @@ private slots:
         QTest::keyRelease(window, Qt::Key_Return);
     }
 
+    // Try again, after a failed load of Movies & series, works with the remote alone. The button never takes the focus
+    // (the page keeps it, so the arrows go on working): its ring shows while the page has the focus, and OK on the
+    // page presses it, in the spotlight page and in the grid (a click presses it without moving the focus either).
+    void action_button_ring_without_focus()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "GlideRing.qml", "FocusTrail.qml", "ActionButton.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("singleton Theme 1.0 Theme.qml\nActionButton 1.0 ActionButton.qml\nGlideRing 1.0 GlideRing.qml\nsingleton FocusTrail 1.0 FocusTrail.qml\n");
+        qmldir.close();
+
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { width: 300; height: 120; visible: true\n"
+                  "  property int clicks: 0\n"
+                  "  property alias button: b; property alias holder: h\n"
+                  "  readonly property bool ringOn: b.background.children[0].on\n"
+                  "  Item { id: h; focus: true; anchors.fill: parent }\n"
+                  "  ActionButton { id: b; text: \"Try again\"; focusPolicy: Qt.NoFocus; onClicked: clicks++ } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness3.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        auto *button = w->property("button").value<QQuickItem *>();
+        auto *holder = w->property("holder").value<QQuickItem *>();
+        QVERIFY(holder->hasActiveFocus());
+        QVERIFY(!button->hasActiveFocus());
+        QCOMPARE(w->property("ringOn").toBool(), false);
+
+        button->setProperty("showRing", true);                 // the page has the focus and says so
+        QCOMPARE(w->property("ringOn").toBool(), true);
+        QVERIFY(holder->hasActiveFocus());
+
+        QTest::mouseClick(window, Qt::LeftButton, {}, button->mapToScene(QPointF(button->width() / 2, button->height() / 2)).toPoint());
+        QCOMPARE(w->property("clicks").toInt(), 1);
+        QVERIFY(holder->hasActiveFocus());                      // the click didn't take the focus
+        QVERIFY(!button->hasActiveFocus());
+
+        button->setProperty("showRing", false);
+        QCOMPARE(w->property("ringOn").toBool(), false);
+    }
+
+    void try_again_is_reachable_with_the_remote()
+    {
+        auto read = [](const char *file) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(file));
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        const QString button = read("ActionButton.qml"), home = read("VodHome.qml"), browser = read("VodBrowser.qml");
+        QVERIFY(!button.isEmpty() && !home.isEmpty() && !browser.isEmpty());
+        QVERIFY(button.contains(QStringLiteral("property bool showRing: false")));
+        QVERIFY(button.contains(QStringLiteral("on: control.activeFocus || control.showRing")));
+        // The browse page: the button is there after a failed load, never takes the focus, shows the ring while the page
+        // has it, OK on the empty page presses it, and the empty page no longer sends the focus up to the tabs.
+        QVERIFY(home.contains(QStringLiteral("id: retry")));
+        QVERIFY(home.contains(QStringLiteral("focusPolicy: Qt.NoFocus")));
+        QVERIFY(home.contains(QStringLiteral("showRing: rows.activeFocus")));
+        QVERIFY(home.contains(QStringLiteral("onClicked: Vod.reload()")));
+        // OK presses it before the list's rows are looked at: an empty page still has its spotlight row (the list
+        // always has one), so a check after them was never reached on the TV and OK did nothing.
+        const int activate = home.indexOf(QStringLiteral("function activate()"));
+        QVERIFY(activate >= 0);
+        const int pressRetry = home.indexOf(QStringLiteral("if (retry.visible) { retry.clicked(); return }"), activate);
+        const int firstRow = home.indexOf(QStringLiteral("root.entries[currentIndex]"), activate);
+        QVERIFY(pressRetry > activate);
+        QVERIFY(firstRow > pressRetry);
+        QVERIFY(home.contains(QStringLiteral("&& !retry.visible")));
+        // The grid (a category, or search results).
+        QVERIFY(browser.contains(QStringLiteral("id: retryButton")));
+        QVERIFY(browser.contains(QStringLiteral("focusPolicy: Qt.NoFocus")));
+        QVERIFY(browser.contains(QStringLiteral("showRing: grid.activeFocus")));
+        QVERIFY(browser.contains(QStringLiteral("if (count === 0) { if (retryButton.visible) retryButton.clicked() }")));
+        // OK or Right on the category list reaches the empty grid too (it has Try again on it).
+        QVERIFY(browser.contains(QStringLiteral("if (grid.count || retryButton.visible) grid.forceActiveFocus()")));
+    }
+
     // Movies & series shows grey stand-ins while loading, which fade away (and stop moving) after.
     void skeleton_rows_fade_away()
     {

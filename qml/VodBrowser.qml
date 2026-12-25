@@ -360,7 +360,8 @@ FocusScope {
             case Qt.Key_Right:
             case Qt.Key_Return:
             case Qt.Key_Enter:
-                if (grid.count) grid.forceActiveFocus(); break
+                // (An empty grid with Try again on it has the focus too, so OK there presses it.)
+                if (grid.count || retryButton.visible) grid.forceActiveFocus(); break
             case Qt.Key_Tab: root.switchSection(); break
             case Qt.Key_O: root.cycleSort(); break
             case Qt.Key_K: root.toggleCategoryLock(currentIndex); break
@@ -469,7 +470,11 @@ FocusScope {
             case Qt.Key_Home: move(0); break
             case Qt.Key_End: move(count - 1); break
             case Qt.Key_Return:
-            case Qt.Key_Enter: root.openRow(i); break
+            case Qt.Key_Enter:
+                // No titles after a failed load: OK presses Try again.
+                if (count === 0) { if (retryButton.visible) retryButton.clicked() }
+                else root.openRow(i)
+                break
             case Qt.Key_F: root.toggleFavorite(i); break
             case Qt.Key_Delete: root.forget(i); break
             case Qt.Key_Tab: root.switchSection(); break
@@ -598,11 +603,16 @@ FocusScope {
             font.pixelSize: Theme.fontBody
         }
         ActionButton {
+            id: retryButton
             anchors.horizontalCenter: parent.horizontalCenter
             // fades in and rises with the words, and goes with them
             visible: emptyNote.visible && Vod.error.length > 0
             opacity: emptyNote.opacity
             transform: Translate { y: (1 - emptyNote.opacity) * 12 }
+            // Never takes the focus (the grid keeps it, so the arrows still work): the ring shows on it while the
+            // grid has the focus, and OK presses it.
+            focusPolicy: Qt.NoFocus
+            showRing: grid.activeFocus
             text: qsTr("Try again")
             onClicked: Vod.reload()
         }

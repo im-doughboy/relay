@@ -472,6 +472,9 @@ FocusScope {
             root.syncSelection()
         }
         function activate() {
+            // An empty page after a failed load: OK presses Try again. (The list still has its spotlight
+            // entry then, with nothing in it, so this comes before the entries.)
+            if (retry.visible) { retry.clicked(); return }
             const e = root.entries[currentIndex]
             if (!e) return
             if (e.type === "hero") { heroButtons.press(); return }
@@ -556,10 +559,11 @@ FocusScope {
             }
         }
 
-        // An empty page has nothing to show the focus on: it goes to the tabs.
+        // An empty page has nothing to show the focus on (but Try again, below): it goes to the tabs.
         Timer {
             interval: 800
             running: rows.activeFocus && !root.featured && !root.shelves.length && !Vod.loading && !Vod.checkingAges
+                     && !retry.visible
             onTriggered: root.upFromTop()
         }
 
@@ -574,6 +578,7 @@ FocusScope {
         }
         // Nothing to show (still loading, or an empty catalogue): the words fade in once the wait is over.
         EmptyNote {
+            id: nothing
             anchors.centerIn: parent
             shown: root.shelves.length === 0 && !root.waiting
             width: parent.width - 80
@@ -582,6 +587,22 @@ FocusScope {
             text: Vod.loading ? qsTr("Loading…") : Vod.error || (Vod.checkingAges ? qsTr("Checking age ratings…") : qsTr("No titles yet"))
             color: Theme.textMuted
             font.pixelSize: Theme.fontBody
+        }
+        // After a failed load: the one thing to press. It never takes the focus (the page keeps it, so the arrows
+        // still work): the ring shows on it while the page has the focus, and OK presses it. It fades in and rises
+        // with the words, and goes with them.
+        ActionButton {
+            id: retry
+            anchors.horizontalCenter: nothing.horizontalCenter
+            anchors.top: nothing.bottom
+            anchors.topMargin: 16
+            visible: nothing.visible && Vod.error.length > 0 && !Vod.loading
+            opacity: nothing.opacity
+            transform: Translate { y: (1 - nothing.opacity) * 12 }
+            focusPolicy: Qt.NoFocus
+            showRing: rows.activeFocus
+            text: qsTr("Try again")
+            onClicked: Vod.reload()
         }
     }
 
