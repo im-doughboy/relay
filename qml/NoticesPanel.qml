@@ -186,9 +186,13 @@ FocusScope {
                 id: row
                 required property var modelData
                 required property int index
-                readonly property bool lit: root.at === index
+                readonly property bool lit: ListView.isCurrentItem
                 width: list.width
-                height: words.implicitHeight + Theme.fontBody * 2
+                // Worked out from the lines themselves: a Column's own height follows a frame later, and the list sets the
+                // highlight's height from the card when it is chosen, so a card that grew a frame late made the highlight set
+                // out for the old height and turn back (seen as a dip of a few pixels).
+                height: titleLine.implicitHeight + (textLine.visible ? words.spacing + textLine.implicitHeight : 0)
+                        + (actionLine.visible ? words.spacing + actionLine.implicitHeight : 0) + Theme.fontBody * 2
                 radius: Theme.radius
                 color: Theme.raised
                 Column {
@@ -198,6 +202,7 @@ FocusScope {
                     width: parent.width - 2 * Theme.fontBody
                     spacing: 4
                     Text {
+                        id: titleLine
                         width: parent.width
                         text: row.modelData.title
                         color: Theme.text
@@ -206,6 +211,7 @@ FocusScope {
                         elide: Text.ElideRight
                     }
                     Text {
+                        id: textLine
                         visible: text.length > 0
                         width: parent.width
                         text: row.modelData.text
@@ -214,6 +220,7 @@ FocusScope {
                         elide: Text.ElideRight
                     }
                     Text {
+                        id: actionLine
                         visible: row.lit && text.length > 0
                         text: row.modelData.action
                         color: Theme.accent
