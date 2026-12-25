@@ -68,6 +68,9 @@ under **What's new** when it offers the update. Write it for the people using Re
 - **A channel your provider refuses is no longer asked for every second.** When a provider answers a
   channel with "proxy requires authentication", "not found" or a wrong-login error, Relay stops
   asking at once and waits before trying again, instead of opening a new connection each second.
+- **Closing Relay during a channel check no longer crashes it.** When Relay was closed, or the TV
+  closed it, while a channel check was still going, it could crash on the way out. Now the check
+  just stops.
 - **Settings and Remote help speak the remote on the TV.** Settings no longer says "press V",
   "press Enter" or "K in the channel list" on a TV: it says OK, Back and the channel's options.
   The keyboard-only "Keys while watching" setting is hidden there. **Remote help** (in the quick

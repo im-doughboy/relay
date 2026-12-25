@@ -35,7 +35,18 @@ ChannelHealth::ChannelHealth(ChannelModel *channels, AppSettings *settings, cons
     connect(m_settings, &AppSettings::sourceChanged, this, [this] { if (running()) stop(); });
 }
 
-ChannelHealth::~ChannelHealth() { if (m_reply) m_reply->abort(); }
+ChannelHealth::~ChannelHealth()
+{
+    // Closing Relay in the middle of a check: abort() says "finished" at once,
+    // and with m_reply still set the reply's handler would mark the channel and
+    // go on to the next one, asking the settings and the channel list, which
+    // closing has already deleted (they're made first). That crashed a TV. So,
+    // as in stop(), the reply is let go before it's aborted.
+    if (QNetworkReply *r = m_reply) {
+        m_reply = nullptr;
+        r->abort();
+    }
+}
 
 ChannelHealth::State ChannelHealth::judge(int http, qint64 bytes, qint64 ms, bool timedOut)
 {

@@ -1095,6 +1095,54 @@ private slots:
         QSettings().remove("playlists");
     }
 
+    // Closing Relay while a channel is being checked (it crashed a TV on 23 Dec 2026):
+    // aborting the reply that's out mustn't mark that channel or go on to the next one.
+    // The app makes the settings and the channel list first, so closing deletes them
+    // before the check.
+    void channel_health_closing()
+    {
+        QTcpServer server;
+        QVERIFY(server.listen(QHostAddress::LocalHost));
+        int asked = 0;
+        connect(&server, &QTcpServer::newConnection, this, [&] {
+            while (QTcpSocket *c = server.nextPendingConnection())
+                connect(c, &QTcpSocket::readyRead, c, [c, &asked] {
+                    if (c->readAll().contains("GET /")) ++asked;   // and never answers
+                });
+        });
+        const QByteArray base = QStringLiteral("http://127.0.0.1:%1/").arg(server.serverPort()).toUtf8();
+        QByteArray m3u = "#EXTM3U\n";
+        for (const char *n : {"one", "two", "three"})
+            m3u += QByteArray("#EXTINF:-1 group-title=\"News\",") + n + "\n" + base + n + "\n";
+        QTemporaryDir dir;
+        {
+            // With the channel list still there: nothing marked, nothing more said.
+            AppSettings settings;
+            ChannelModel model;
+            model.setPlaylist(M3uParser::parse(m3u));
+            auto *health = new ChannelHealth(&model, &settings, dir.path());
+            QSignalSpy changed(health, &ChannelHealth::changed);
+            QSignalSpy finished(health, &ChannelHealth::finished);
+            health->check(model.groupIndex(QStringLiteral("News")));
+            QTRY_COMPARE_WITH_TIMEOUT(asked, 1, 10000);   // the first channel's reply is out
+            delete health;
+            QCOMPARE(changed.count(), 0);
+            QCOMPARE(finished.count(), 0);
+        }
+        {
+            // As main.cpp makes them, and so deleted in that order.
+            auto *app = new QObject;
+            auto *settings = new AppSettings(app);
+            auto *model = new ChannelModel(app);
+            model->setPlaylist(M3uParser::parse(m3u));
+            auto *health = new ChannelHealth(model, settings, dir.path(), app);
+            const int before = asked;
+            health->check(model->groupIndex(QStringLiteral("News")));
+            QTRY_VERIFY_WITH_TIMEOUT(asked > before, 10000);
+            delete app;
+        }
+    }
+
     void xtream_auth()
     {
         QVERIFY(XtreamParser::parseAuth("{\"user_info\":{\"auth\":1,\"status\":\"Active\"}}").ok);
