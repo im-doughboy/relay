@@ -163,22 +163,17 @@ FocusScope {
             width: parent.width - 24
             clip: true
             model: root.entries
-            highlightMoveDuration: 0
+            highlight: RowHighlight { listView: list; radius: Theme.radius; ring: true; quiet: false }
             Keys.onUpPressed: { let i = currentIndex - 1; while (i >= 0 && root.entries[i].kind !== "item") --i; if (i >= 0) currentIndex = i }
             Keys.onDownPressed: { let i = currentIndex + 1; while (i < count && root.entries[i].kind !== "item") ++i; if (i < count) currentIndex = i }
             Keys.onReturnPressed: root.toggle(currentIndex)
             Keys.onEnterPressed: root.toggle(currentIndex)
-            delegate: Rectangle {
+            delegate: Item {     // no fill of its own: the current row's is the highlight
                 required property var modelData
                 required property int index
                 readonly property bool isHead: modelData.kind === "head"
-                readonly property bool current: ListView.isCurrentItem && list.activeFocus
                 width: list.width
                 height: isHead ? 40 : 44
-                radius: Theme.radius
-                color: current ? Theme.focus : "transparent"
-                border.width: current ? 2 : 0
-                border.color: Theme.accent
                 Text {
                     visible: parent.isHead
                     anchors.bottom: parent.bottom

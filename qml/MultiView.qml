@@ -985,7 +985,21 @@ FocusScope {
                 clip: true
                 model: picker.results
                 keyNavigationEnabled: false
-                highlightMoveDuration: 0
+                // The ring round "on now" and the bar at the row's left slide from row to row, over the rows (whose blocks fill themselves).
+                highlight: RowHighlight {
+                    listView: list
+                    overlay: true
+                    leftInset: 280
+                    rightInset: 2
+                    vInset: 4
+                    radius: 4
+                    ring: true
+                    bar: true
+                    barInset: 0
+                    barVInset: 8
+                    litColor: Theme.lift
+                    quiet: false
+                }
                 boundsBehavior: Flickable.StopAtBounds
                 Keys.onPressed: (e) => {
                     switch (e.key) {
@@ -1022,12 +1036,6 @@ FocusScope {
                     width: list.width
                     height: 64
                     Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.raised }
-                    Rectangle {
-                        visible: pickRow.sel
-                        width: 3; height: parent.height - 16
-                        anchors.verticalCenter: parent.verticalCenter
-                        color: Theme.accent
-                    }
                     Item {   // channel cell
                         width: 276
                         height: parent.height
@@ -1076,9 +1084,7 @@ FocusScope {
                         width: parent.width - x - 2
                         height: parent.height - 8
                         radius: 4
-                        color: pickRow.sel ? Theme.focus : (pickMouse.containsMouse || pickRow.hasNow ? Theme.raised : Theme.panelSolid)
-                        border.width: pickRow.sel ? 2 : 0
-                        border.color: Theme.accent
+                        color: pickMouse.containsMouse || pickRow.hasNow ? Theme.raised : Theme.panelSolid
                         Column {
                             x: 12
                             width: parent.width - 24

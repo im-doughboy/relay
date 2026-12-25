@@ -1797,10 +1797,11 @@ private slots:
             return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
         };
         for (const char *f : {"qml/Recordings.qml", "qml/ListPicker.qml", "qml/CastPicker.qml", "qml/GuidePicker.qml", "qml/MultiView.qml",
-                              "qml/HiddenManager.qml", "qml/SettingsSearch.qml", "qml/SetupTour.qml", "qml/KeysDialog.qml"}) {
+                              "qml/HiddenManager.qml", "qml/SettingsSearch.qml", "qml/SetupTour.qml", "qml/KeysDialog.qml",
+                              "qml/ProfileContent.qml", "qml/Search.qml", "qml/CopyPicker.qml", "qml/Guide.qml", "qml/VodDetails.qml"}) {
             const QString text = read(QLatin1String(f));
             QVERIFY2(text.contains(QStringLiteral("highlight: RowHighlight {")), f);
-            QVERIFY2(!text.contains(QStringLiteral("highlightMoveDuration: 0")) || QLatin1String(f) == "qml/MultiView.qml", f);   // the mini guide keeps its own
+            QVERIFY2(!text.contains(QStringLiteral("highlightMoveDuration: 0")), f);
         }
         const QString recordings = read(QStringLiteral("qml/Recordings.qml"));
         QCOMPARE(recordings.count(QStringLiteral("highlight: RowHighlight {")), 2);       // the sections and the rows
@@ -1956,6 +1957,339 @@ private slots:
         QVERIFY(recordings.contains(QStringLiteral("model: 4 ")));                          // the sections: never rebuilt
         QVERIFY(recordings.contains(QStringLiteral("root.sectionCount(index)")));
         QVERIFY(!recordings.contains(QStringLiteral("modelData.label")));
+    }
+
+    // Rows that fill themselves (the guide's cells, the multi-view picker's blocks) would cover a highlight under them,
+    // so it can go above them with a see-through fill. Its fill can start inside the row, with the bar still at the row's
+    // edge, and have colours of its own (the faint pill, the light fill of an episode).
+    void row_highlight_can_go_over_the_rows()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "RowHighlight.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("singleton Theme 1.0 Theme.qml\nRowHighlight 1.0 RowHighlight.qml\n");
+        qmldir.close();
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError|Invalid|Cannot|loop")));
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { width: 400; height: 300; visible: true\n"
+                  "  property alias over: a\n"
+                  "  property alias under: b\n"
+                  "  ListView { id: a; y: 30; width: 190; height: 250; model: 5; focus: true\n"
+                  "    highlight: RowHighlight { listView: a; overlay: true; leftInset: 100; rightInset: 2; vInset: 4; radius: 4\n"
+                  "      ring: true; bar: true; barInset: 0; barVInset: 8; litColor: Theme.lift; quiet: false }\n"
+                  "    delegate: Rectangle { width: a.width; height: 40; color: \"#334455\" } }\n"
+                  "  ListView { id: b; x: 200; y: 30; width: 190; height: 250; model: 5\n"
+                  "    highlight: RowHighlight { listView: b; litColor: \"#26FFFFFF\"; quietColor: \"#33FFFFFF\"; bar: false }\n"
+                  "    delegate: Item { width: b.width; height: 40 } } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness17.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QObject *over = w->property("over").value<QObject *>();
+        QObject *under = w->property("under").value<QObject *>();
+        auto highlightOf = [](QObject *list) { return list->property("highlightItem").value<QQuickItem *>(); };
+        auto fillOf = [&](QObject *list) { return qobject_cast<QQuickItem *>(highlightOf(list)->childItems().first()); };
+        QTRY_VERIFY_WITH_TIMEOUT(highlightOf(over) && highlightOf(under), 1000);
+
+        // Above the rows (they are at 1) or under them.
+        QQuickItem *firstRow = nullptr;
+        QMetaObject::invokeMethod(over, "itemAtIndex", Q_RETURN_ARG(QQuickItem *, firstRow), Q_ARG(int, 0));
+        QVERIFY(firstRow);
+        QCOMPARE(firstRow->z(), 1.0);
+        QCOMPARE(highlightOf(over)->z(), 2.0);
+        QCOMPARE(highlightOf(under)->z(), 0.0);
+
+        // The fill starts 100 px in, leaves 2 px at the right and 4 above and below; the bar stays at the row's own left edge.
+        QCOMPARE(fillOf(over)->x(), 100.0);
+        QCOMPARE(fillOf(over)->width(), 190.0 - 100.0 - 2.0);
+        QCOMPARE(fillOf(over)->y(), 4.0);
+        QCOMPARE(fillOf(over)->height(), 32.0);
+        QQuickItem *bar = fillOf(over)->childItems().first();
+        QVERIFY(bar->isVisible());
+        QCOMPARE(bar->x(), -100.0);
+        QCOMPARE(bar->height(), 40.0 - 16.0);
+        QCOMPARE(fillOf(over)->property("color").value<QColor>(), QColor(QStringLiteral("#14FFFFFF")));       // Theme.lift
+        QCOMPARE(QQmlProperty(fillOf(over), QStringLiteral("border.width")).read().toInt(), 2);
+
+        // The faint pill while the list lacks the focus, the light one with it.
+        QCOMPARE(under->property("activeFocus").toBool(), false);
+        QCOMPARE(highlightOf(under)->opacity(), 1.0);
+        QCOMPARE(fillOf(under)->property("color").value<QColor>(), QColor(QStringLiteral("#33FFFFFF")));
+        QMetaObject::invokeMethod(under, "forceActiveFocus");
+        QTRY_COMPARE_WITH_TIMEOUT(fillOf(under)->property("color").value<QColor>(), QColor(QStringLiteral("#26FFFFFF")), 1000);
+        QVERIFY(!fillOf(under)->childItems().first()->isVisible());                                           // no bar
+
+        // A highlight above the rows that fades away when the focus leaves keeps its see-through fill on the way out: going
+        // quiet (solid) would flash over the rows' words. It never has the quiet colour at all, not even at the start.
+        QCOMPARE(over->property("activeFocus").toBool(), false);
+        QTRY_VERIFY_WITH_TIMEOUT(highlightOf(over)->opacity() < 0.05, 1000);
+        for (int i = 0; i < 10; ++i) {
+            QCOMPARE(fillOf(over)->property("color").value<QColor>(), QColor(QStringLiteral("#14FFFFFF")));
+            QTest::qWait(10);
+        }
+        QMetaObject::invokeMethod(over, "forceActiveFocus");
+        for (int i = 0; i < 10; ++i) {
+            QCOMPARE(fillOf(over)->property("color").value<QColor>(), QColor(QStringLiteral("#14FFFFFF")));
+            QTest::qWait(10);
+        }
+        QTRY_COMPARE_WITH_TIMEOUT(highlightOf(over)->opacity(), 1.0, 1000);
+
+        auto read = [](const QString &rel) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + rel);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        // The lists that use it: the rest of the lists that had none.
+        for (const char *f : {"qml/ProfileContent.qml", "qml/Search.qml", "qml/CopyPicker.qml", "qml/Guide.qml"})
+            QVERIFY2(read(QLatin1String(f)).contains(QStringLiteral("highlight: RowHighlight {")), f);
+        QCOMPARE(read(QStringLiteral("qml/VodDetails.qml")).count(QStringLiteral("highlight: RowHighlight {")), 2);     // seasons and episodes
+        const QString picker = read(QStringLiteral("qml/MultiView.qml"));
+        QVERIFY(picker.contains(QStringLiteral("overlay: true")));
+        QVERIFY(!picker.contains(QStringLiteral("highlightMoveDuration: 0")));
+        QVERIFY(!read(QStringLiteral("qml/Guide.qml")).contains(QStringLiteral("highlightFollowsCurrentItem: false")));
+    }
+
+    // A light pill that slides behind the words (the copy picker, the seasons): each row's words turn dark while the pill is
+    // over more than half of that row, so they flip as it passes, and with Reduce motion at once.
+    void pill_highlight_turns_the_words_as_it_passes()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "RowHighlight.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("singleton Theme 1.0 Theme.qml\nRowHighlight 1.0 RowHighlight.qml\n");
+        qmldir.close();
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError|Invalid|Cannot|loop")));
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        // Written as in CopyPicker and the seasons list.
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { id: win; width: 300; height: 400; visible: true\n"
+                  "  property bool reduce: false\n"
+                  "  property int at: 0\n"
+                  "  property alias view: list\n"
+                  "  Binding { target: Theme; property: \"reduceMotion\"; value: reduce }\n"
+                  "  function litRows() { const out = []; for (let i = 0; i < 6; ++i) { const it = list.itemAtIndex(i); if (it && it.lit) out.push(i) } return out }\n"
+                  "  ListView { id: list; anchors.fill: parent; model: 6; currentIndex: win.at; focus: true\n"
+                  "    highlight: RowHighlight { listView: list; radius: 29; bar: false; lit: true; litColor: Theme.text }\n"
+                  "    delegate: Item { id: row; required property int index\n"
+                  "      readonly property bool lit: list.highlightItem !== null ? Math.abs(list.highlightItem.y - y) < height / 2 : win.at === index\n"
+                  "      width: list.width; height: 58 } } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness18.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QObject *list = w->property("view").value<QObject *>();
+        auto highlight = [&]() { return list->property("highlightItem").value<QQuickItem *>(); };
+        auto litRows = [&]() {
+            QVariant r;
+            QMetaObject::invokeMethod(w.get(), "litRows", Q_RETURN_ARG(QVariant, r));
+            return r.toList();
+        };
+        QTRY_VERIFY_WITH_TIMEOUT(highlight() != nullptr, 1000);
+        QCOMPARE(litRows(), QVariantList{0});
+
+        // Moving three rows down: the rows it passes over light up one after the other, never two at once, each
+        // while the pill is over it, and the last one stays.
+        w->setProperty("at", 3);
+        QSet<int> seen;
+        for (int i = 0; i < 120 && highlight()->y() < 3 * 58.0; ++i) {
+            const QVariantList now = litRows();
+            QVERIFY(now.size() <= 1);
+            for (const QVariant &v : now) {
+                seen.insert(v.toInt());
+                QVERIFY(qAbs(highlight()->y() - v.toInt() * 58.0) < 29.0 + 0.01);
+            }
+            QTest::qWait(4);
+        }
+        QTRY_COMPARE_WITH_TIMEOUT(litRows(), QVariantList{3}, 1000);
+        QVERIFY(seen.contains(1) || seen.contains(2));                  // it was seen on its way, not only at the ends
+
+        // Reduce motion: the words flip at once.
+        w->setProperty("reduce", true);
+        w->setProperty("at", 1);
+        QTest::qWait(30);
+        QCOMPARE(litRows(), QVariantList{1});
+
+        auto read = [](const QString &rel) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + rel);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        QVERIFY(read(QStringLiteral("qml/CopyPicker.qml")).contains(QStringLiteral("Math.abs(list.highlightItem.y - y) < height / 2")));
+        QVERIFY(read(QStringLiteral("qml/VodDetails.qml")).contains(QStringLiteral("Math.abs(seasonList.highlightItem.y - y) < height / 2")));
+    }
+
+    // The guide's selection: one cursor over the selected programme's cell, which glides along the row as the arrows move
+    // it, and from row to row with the list's highlight; it fades away while the focus is on the groups, and jumps with
+    // Reduce motion.
+    void programme_cursor_follows_the_selection()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "RowHighlight.qml", "ProgrammeCursor.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("singleton Theme 1.0 Theme.qml\nRowHighlight 1.0 RowHighlight.qml\nProgrammeCursor 1.0 ProgrammeCursor.qml\n");
+        qmldir.close();
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError|Invalid|Cannot|loop")));
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        // 2 hours across 400 px of cells that start at x = 300: 100 px for each half hour.
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { id: win; width: 700; height: 300; visible: true\n"
+                  "  property bool reduce: false\n"
+                  "  property bool groups: false\n"
+                  "  property bool whole: false\n"
+                  "  property var prog: ({ start: 0, stop: 1800000 })\n"
+                  "  function gap() { prog = null; prog = ({ start: 1800000, stop: 5400000 }) }\n"
+                  "  property alias view: list\n"
+                  "  property alias cursor: cur\n"
+                  "  Binding { target: Theme; property: \"reduceMotion\"; value: reduce }\n"
+                  "  ListView { id: list; anchors.fill: parent; model: 40; focus: true\n"
+                  "    highlight: RowHighlight { listView: list; litColor: Theme.panelSolid; radius: 0; lit: !win.groups; quiet: false }\n"
+                  "    delegate: Item { width: list.width; height: 64 }\n"
+                  "    ProgrammeCursor { id: cur; listView: list; programme: win.prog; wholeRow: win.whole; windowStart: 0\n"
+                  "      pxPerMs: 400 / 7200000; cellsX: 300; rowHeight: 64; active: !win.groups } } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness19.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QObject *list = w->property("view").value<QObject *>();
+        auto *cursor = qobject_cast<QQuickItem *>(w->property("cursor").value<QObject *>());
+        QVERIFY(cursor);
+        QTRY_VERIFY_WITH_TIMEOUT(list->property("highlightItem").value<QQuickItem *>() != nullptr, 1000);
+
+        // The first half hour: the cell is 100 px wide at the left of the cells, which leave 2 px each side, 4 above and below.
+        QTRY_COMPARE_WITH_TIMEOUT(cursor->x(), 302.0, 1000);
+        QCOMPARE(cursor->width(), 96.0);
+        QCOMPARE(cursor->y(), 4.0);
+        QCOMPARE(cursor->height(), 56.0);
+        QCOMPARE(cursor->z(), 2.0);
+        // In the rows' own space (a child declared in a ListView would stay put while the rows scroll).
+        QCOMPARE(cursor->parentItem(), list->property("contentItem").value<QQuickItem *>());
+        QTRY_COMPARE_WITH_TIMEOUT(cursor->opacity(), 1.0, 1000);
+        QCOMPARE(cursor->property("color").value<QColor>(), QColor(QStringLiteral("#14FFFFFF")));
+
+        // The next hour: it glides there, its left edge and its width together (seen part of the way on both at once, never
+        // past where it is going; the width once jumped ahead while the left edge glided).
+        w->setProperty("prog", QVariantMap{{QStringLiteral("start"), 1800000}, {QStringLiteral("stop"), 5400000}});
+        bool bothOnTheWay = false;
+        for (int i = 0; i < 60; ++i) {
+            const qreal x = cursor->x(), wide = cursor->width();
+            QVERIFY2(x <= 402.0 + 0.01 && wide <= 196.0 + 0.01, qPrintable(QStringLiteral("x %1 width %2").arg(x).arg(wide)));
+            if (x > 303.0 && x < 401.0 && wide > 97.0 && wide < 195.0)
+                bothOnTheWay = true;
+            QTest::qWait(4);
+        }
+        QVERIFY(bothOnTheWay);
+        QTRY_COMPARE_WITH_TIMEOUT(cursor->x(), 402.0, 1000);
+        QTRY_COMPARE_WITH_TIMEOUT(cursor->width(), 196.0, 1000);
+
+        // A programme that goes on past the end of the cells stops at the edge, and one before the start begins there.
+        w->setProperty("prog", QVariantMap{{QStringLiteral("start"), 5400000}, {QStringLiteral("stop"), 90000000}});
+        QTRY_COMPARE_WITH_TIMEOUT(cursor->x(), 602.0, 1000);
+        QTRY_COMPARE_WITH_TIMEOUT(cursor->width(), 96.0, 1000);
+        w->setProperty("prog", QVariantMap{{QStringLiteral("start"), -3600000}, {QStringLiteral("stop"), 1800000}});
+        QTRY_COMPARE_WITH_TIMEOUT(cursor->x(), 302.0, 1000);
+        QTRY_COMPARE_WITH_TIMEOUT(cursor->width(), 96.0, 1000);
+        // A moment with no programme on an ordinary channel (a gap in its listings): the ring fades away where it was,
+        // it does not stretch across the row on its way out.
+        w->setProperty("prog", QVariantMap{{QStringLiteral("start"), 1800000}, {QStringLiteral("stop"), 5400000}});
+        QTRY_COMPARE_WITH_TIMEOUT(cursor->x(), 402.0, 1000);
+        QTRY_COMPARE_WITH_TIMEOUT(cursor->width(), 196.0, 1000);
+        w->setProperty("prog", QVariant());
+        for (int i = 0; i < 12; ++i) {
+            QCOMPARE(cursor->x(), 402.0);
+            QCOMPARE(cursor->width(), 196.0);
+            QTest::qWait(10);
+        }
+        QTRY_VERIFY_WITH_TIMEOUT(!cursor->isVisible(), 1000);
+        // The window moving: no programme for an instant, and the next one right behind it. The ring goes from the old
+        // cell to the new one; at no time is it wider than either.
+        w->setProperty("prog", QVariantMap{{QStringLiteral("start"), 1800000}, {QStringLiteral("stop"), 3600000}});
+        QTRY_VERIFY_WITH_TIMEOUT(cursor->isVisible(), 1000);
+        QTRY_COMPARE_WITH_TIMEOUT(cursor->width(), 96.0, 1000);
+        QMetaObject::invokeMethod(w.get(), "gap");
+        for (int i = 0; i < 40; ++i) {
+            QVERIFY2(cursor->width() <= 196.0 + 0.01, qPrintable(QString::number(cursor->width())));
+            QTest::qWait(5);
+        }
+        QTRY_COMPARE_WITH_TIMEOUT(cursor->width(), 196.0, 1000);
+        QTRY_COMPARE_WITH_TIMEOUT(cursor->x(), 402.0, 1000);
+        QCOMPARE(cursor->opacity(), 1.0);
+        // No listings to show (a locked channel): the whole row of cells.
+        w->setProperty("whole", true);
+        w->setProperty("prog", QVariant());
+        QTRY_COMPARE_WITH_TIMEOUT(cursor->x(), 302.0, 1000);
+        QTRY_COMPARE_WITH_TIMEOUT(cursor->width(), 396.0, 1000);
+        QTRY_COMPARE_WITH_TIMEOUT(cursor->opacity(), 1.0, 1000);
+        w->setProperty("whole", false);
+
+        // From row to row it follows the list's highlight down.
+        w->setProperty("prog", QVariantMap{{QStringLiteral("start"), 0}, {QStringLiteral("stop"), 1800000}});
+        QTRY_COMPARE_WITH_TIMEOUT(cursor->width(), 96.0, 1000);
+        list->setProperty("currentIndex", 2);
+        QTRY_VERIFY_WITH_TIMEOUT(cursor->y() > 4.0 && cursor->y() < 132.0, 1000);
+        QTRY_COMPARE_WITH_TIMEOUT(cursor->y(), 132.0, 1000);
+
+        // Far down a list that has scrolled: it is still beside the highlight, on screen.
+        list->setProperty("currentIndex", 30);
+        QMetaObject::invokeMethod(list, "positionViewAtIndex", Q_ARG(int, 30), Q_ARG(int, 1));      // ListView.Center
+        auto *highlight = list->property("highlightItem").value<QQuickItem *>();
+        QTRY_VERIFY_WITH_TIMEOUT(list->property("contentY").toReal() > 1000.0, 1000);
+        QTRY_COMPARE_WITH_TIMEOUT(cursor->mapToScene(QPointF(0, 0)).y(), highlight->mapToScene(QPointF(0, 0)).y() + 4.0, 1000);
+        QVERIFY(cursor->mapToScene(QPointF(0, 0)).y() > 0.0 && cursor->mapToScene(QPointF(0, 0)).y() < 300.0);
+
+        // The focus goes up to the groups: it fades away, and while it is away it moves at once, to be in place on its return.
+        w->setProperty("groups", true);
+        QTRY_VERIFY_WITH_TIMEOUT(!cursor->isVisible(), 1000);
+        w->setProperty("prog", QVariantMap{{QStringLiteral("start"), 3600000}, {QStringLiteral("stop"), 5400000}});
+        QCOMPARE(cursor->x(), 502.0);
+        QCOMPARE(cursor->width(), 96.0);
+        w->setProperty("groups", false);
+        QTRY_COMPARE_WITH_TIMEOUT(cursor->opacity(), 1.0, 1000);
+        QCOMPARE(cursor->x(), 502.0);
+
+        // A sliver of a programme (the guide draws no cell for it) gets no cursor either.
+        w->setProperty("prog", QVariantMap{{QStringLiteral("start"), 0}, {QStringLiteral("stop"), 100}});
+        QTRY_VERIFY_WITH_TIMEOUT(!cursor->isVisible(), 1000);
+        w->setProperty("prog", QVariantMap{{QStringLiteral("start"), 0}, {QStringLiteral("stop"), 1800000}});
+        QTRY_VERIFY_WITH_TIMEOUT(cursor->isVisible(), 1000);
+
+        // Reduce motion: it jumps.
+        w->setProperty("reduce", true);
+        w->setProperty("prog", QVariantMap{{QStringLiteral("start"), 1800000}, {QStringLiteral("stop"), 3600000}});
+        list->setProperty("currentIndex", 1);
+        QTest::qWait(30);
+        QCOMPARE(cursor->x(), 402.0);
+        QCOMPARE(cursor->y(), 68.0);
+
+        auto read = [](const QString &rel) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + rel);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        // The guide uses it, with cells that no longer fill themselves for the selection, and both builds know the file.
+        const QString guide = read(QStringLiteral("qml/Guide.qml"));
+        QVERIFY(guide.contains(QStringLiteral("ProgrammeCursor {")));
+        QVERIFY(guide.contains(QStringLiteral("color: airing ? Theme.raised : Theme.panelSolid")));
+        QVERIFY(!guide.contains(QStringLiteral("sel ? Theme.focus")));
+        QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/ProgrammeCursor.qml")));
     }
 
     void empty_note_waits_for_the_last_row()

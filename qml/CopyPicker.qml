@@ -145,6 +145,9 @@ FocusScope {
                 model: root.count
                 currentIndex: root.at
                 onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
+                // A light pill that slides from row to row, even while the text box has the focus; the words turn dark
+                // when it is over them.
+                highlight: RowHighlight { listView: list; radius: 29; bar: false; lit: true; litColor: Theme.text }
                 Keys.onPressed: (e) => {
                     switch (e.key) {
                     case Qt.Key_Up:
@@ -169,13 +172,13 @@ FocusScope {
                     id: row
                     required property int index
                     readonly property var version: root.rows[index]
-                    readonly property bool lit: root.at === index
+                    readonly property bool lit: list.highlightItem !== null ? Math.abs(list.highlightItem.y - y) < height / 2 : root.at === index
                     width: list.width
                     height: 58
                     Rectangle {
                         anchors.fill: parent
                         radius: height / 2
-                        color: row.lit ? Theme.text : (rowMouse.containsMouse ? "#22FFFFFF" : "transparent")
+                        color: !row.lit && rowMouse.containsMouse ? "#22FFFFFF" : "transparent"
                     }
                     Column {
                         x: 22

@@ -17,6 +17,7 @@ QtObject {
     readonly property color panelSolid: kidsLook ? "#261C6A" : "#12161E"
     readonly property color raised: kidsLook ? "#352A8C" : "#1B212C"
     readonly property color focus: kidsLook ? "#4838B4" : "#262E3C"
+    readonly property color lift: "#14FFFFFF"          // a see-through brightening: the highlight drawn above rows that fill themselves (cards, the guide's cells)
     readonly property color border: kidsLook ? "#5345C0" : "#252C38"
     readonly property color track: kidsLook ? "#6B5ECF" : "#3A4352"       // unfilled part of progress bars
 

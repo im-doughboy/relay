@@ -796,6 +796,15 @@ FocusScope {
                 model: root.seasons
                 currentIndex: root.seasonIndex
                 keyNavigationEnabled: false
+                // A light pill that slides from season to season (a faint one while the episodes have the focus); the words
+                // turn dark when it is over them.
+                highlight: RowHighlight {
+                    listView: seasonList
+                    radius: seasonList.currentItem ? seasonList.currentItem.height / 2 : 0
+                    bar: false
+                    litColor: Theme.text
+                    quietColor: "#33FFFFFF"
+                }
                 boundsBehavior: Flickable.StopAtBounds
                 Keys.onPressed: (e) => {
                     if (episodesPage.backFocused) {   // a TV: on the back arrow
@@ -828,8 +837,8 @@ FocusScope {
                     wide: true
                     text: modelData.name
                     fontSize: root.font1 - 1
-                    lit: seasonList.activeFocus && index === root.seasonIndex
-                    color: lit ? Theme.text : (index === root.seasonIndex ? "#33FFFFFF" : (hovered ? "#22FFFFFF" : "transparent"))
+                    lit: seasonList.activeFocus && seasonList.highlightItem !== null && Math.abs(seasonList.highlightItem.y - y) < height / 2
+                    color: !lit && hovered ? "#22FFFFFF" : "transparent"          // the selected one's fill is the highlight
                     onClicked: { root.seasonIndex = index; episodeList.currentIndex = 0; seasonList.forceActiveFocus() }
                 }
             }
@@ -848,7 +857,15 @@ FocusScope {
             spacing: 6
             model: root.episodes
             keyNavigationEnabled: false
-            highlightMoveDuration: 0
+            // The light fill and white ring of the current episode slide from row to row.
+            highlight: RowHighlight {
+                listView: episodeList
+                radius: 10
+                ring: true
+                ringColor: Theme.text
+                litColor: "#26FFFFFF"
+                quiet: false
+            }
             boundsBehavior: Flickable.StopAtBounds
             ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
@@ -887,9 +904,7 @@ FocusScope {
                 width: episodeList.width - 12
                 height: Math.round(root.font1 * 6.2)
                 radius: 10
-                color: sel ? "#26FFFFFF" : (epMouse.containsMouse ? "#14FFFFFF" : "transparent")
-                border.width: sel ? 2 : 0
-                border.color: Theme.text
+                color: !sel && epMouse.containsMouse ? "#14FFFFFF" : "transparent"   // the current one's fill is the highlight
 
                 Rectangle {   // still / number
                     id: thumb

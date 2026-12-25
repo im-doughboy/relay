@@ -320,7 +320,8 @@ FocusScope {
             width: parent.width
             clip: true
             model: root.results
-            highlightMoveDuration: 0
+            // The current result keeps its fill while the text box has the focus (typing moves it to the first result).
+            highlight: RowHighlight { listView: list; hInset: 12; vInset: 2; radius: 6; ring: true; lit: true }
             boundsBehavior: Flickable.StopAtBounds
             keyNavigationEnabled: false
             // The TV's held OK arrives as Context1 (TvRemote): it favorites the row.
@@ -356,7 +357,6 @@ FocusScope {
                 width: list.width
                 readonly property bool row: modelData.kind !== "header" && modelData.kind !== "note"
                 height: modelData.kind === "header" ? 34 : modelData.kind === "note" ? note.implicitHeight + 16 : 60
-                readonly property bool sel: ListView.isCurrentItem && row
 
                 Text {   // what the AI understood, or why it couldn't
                     id: note
@@ -381,19 +381,6 @@ FocusScope {
                     font.weight: Font.Medium
                     font.capitalization: Font.AllUppercase
                     font.letterSpacing: 1.2
-                }
-
-                Rectangle {
-                    visible: parent.row
-                    anchors.fill: parent
-                    anchors.leftMargin: 12
-                    anchors.rightMargin: 12
-                    anchors.topMargin: 2
-                    anchors.bottomMargin: 2
-                    radius: 6
-                    color: parent.sel ? Theme.focus : "transparent"
-                    border.width: parent.sel ? 2 : 0
-                    border.color: Theme.accent
                 }
 
                 Row {

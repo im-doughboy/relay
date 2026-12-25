@@ -744,8 +744,9 @@ FocusScope {
         // change to the channels (a group, the channel list) cost seconds on a TV.
         model: guide.opened ? Channels : null
         focus: true
-        highlightMoveDuration: 0
-        highlightFollowsCurrentItem: false
+        // The current row's tint and bar slide from row to row. The selected programme has a cursor of its own over the
+        // cells (below), which fill themselves.
+        highlight: RowHighlight { listView: list; litColor: Theme.panelSolid; radius: 0; lit: !guide.groupFocused; quiet: false }
         boundsBehavior: Flickable.StopAtBounds
         cacheBuffer: rowHeight * 4
         keyNavigationEnabled: false
@@ -838,22 +839,12 @@ FocusScope {
                 function onGuideUpdated() { row.load() }
             }
 
-            Rectangle {
-                anchors.fill: parent
-                color: row.isCurrent && !guide.groupFocused ? Theme.panelSolid : "transparent"
-            }
             Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.raised }
 
             // Channel column
             Item {
                 width: guide.channelColumn
                 height: parent.height
-                Rectangle {
-                    visible: row.isCurrent && !guide.groupFocused
-                    width: 3; height: parent.height - 16; x: 0
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: Theme.accent
-                }
                 Text {
                     x: 12
                     width: 52
@@ -909,10 +900,7 @@ FocusScope {
                     width: parent.width - 4
                     height: parent.height - 8
                     radius: 4
-                    readonly property bool sel: row.isCurrent && !guide.groupFocused
-                    color: sel ? Theme.focus : Theme.panelSolid
-                    border.width: sel ? 2 : 0
-                    border.color: Theme.accent
+                    color: Theme.panelSolid
                     Text {
                         x: 14
                         anchors.verticalCenter: parent.verticalCenter
@@ -941,10 +929,8 @@ FocusScope {
                         width: x1 - x0 - 4
                         height: parent.height - 8
                         radius: 4
-                        color: sel ? Theme.focus : (airing ? Theme.raised : Theme.panelSolid)
+                        color: airing ? Theme.raised : Theme.panelSolid     // the selected one's lift and ring are the cursor's
                         opacity: p.placeholder && !sel ? 0.6 : 1
-                        border.width: sel ? 2 : 0
-                        border.color: Theme.accent
 
                         Column {
                             x: 12
@@ -1018,6 +1004,18 @@ FocusScope {
                     if (already) guide.tuneCurrent()
                 }
             }
+        }
+
+        // The selected programme: a lift and the amber ring over its cell, gliding along the row and from row to row.
+        ProgrammeCursor {
+            listView: list
+            programme: guide.selected
+            wholeRow: list.currentItem !== null && list.currentItem.hidden        // locked: the "Locked" bar is the whole cell
+            windowStart: guide.windowStart
+            pxPerMs: guide.pxPerMs
+            cellsX: guide.channelColumn
+            rowHeight: list.rowHeight
+            active: guide.opened && !guide.groupFocused && list.currentItem !== null && list.currentItem.filled
         }
     }
 

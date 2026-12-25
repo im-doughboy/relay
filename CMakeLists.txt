@@ -246,6 +246,7 @@ set(RELAY_QML_FILES
     qml/FlowLine.qml
     qml/GlideRing.qml
     qml/RowHighlight.qml
+    qml/ProgrammeCursor.qml
     qml/EmptyNote.qml
     qml/FocusTrail.qml
     qml/Grow.qml
