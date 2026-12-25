@@ -139,8 +139,15 @@ ROADMAP.md), and what has been noticed on the way.
   level off (the 17 December run did, with four rounds; this one ran 20). The last minute showed the main thread held up for up to 1.2 s. No crash. Scrolling: of
   44,401 frames 151 were over 33 ms; while moving, about 75 % of the frame gaps were at 60/s, 20 % at 30/s
   and 5 % slower; a key press showed in 26 ms on average, but 26 of the 194 ten-second windows had a
-  press that took over 300 ms (up to 2.9 s, about once a round); most of them show normal frames and no main-thread hold-up, so they may be presses that drew nothing: unexplained. Next: run the guide and
-  channel list alone, and Movies & series alone, to see which one grows.
+  press that took over 300 ms (up to 2.9 s, about once a round); most of them show normal frames and no main-thread hold-up, so they may be presses that drew nothing: unexplained. Then each alone (same TV, 25 December):
+  the guide and channel list for 17 minutes stayed flat at about 280 MB (resident plus swap); Movies & series
+  alone (about 14 visits in 7 minutes) went from 449 to 811 MB, about 26 MB a visit, and Relay was then
+  closed and restarted by the TV ("asked to close Relay" in the log, no crash entry; cause not found). So
+  the growth is in Movies & series: opening it loads the saved catalogues (about 89,000 movies and 35,000
+  series from one playlist alone) and "letting go" of them on leaving does not give the memory back, or the
+  posters keep it; not yet told apart. A first attempt at the Movies-only run was spoilt when the phone's
+  pairing had lapsed and the keys changed channel about 430 times in 5 minutes: that crashed Relay in OpenSSL
+  (a fifth crash, another address), so quick channel changing is a way to reproduce that crash.
 - **The guide's opening on the TV** (25 December, one session, medians of 10): the guide took about
   171 ms to open (a warm start) before the fix and takes 60 ms now (the first open after Relay starts: 101-135 ms; it was 227 ms); changing group takes 22 ms and then one
   frame of 54-127 ms while the new rows' text is laid out (not measured before). The open slide still
