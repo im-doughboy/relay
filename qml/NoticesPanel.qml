@@ -176,7 +176,12 @@ FocusScope {
             spacing: Theme.radius
             model: root.rows
             currentIndex: root.at
-            highlightMoveDuration: Theme.animFast
+            // A new array of rows (a notice removed, the rows rebuilt) sends the list's own index back to the first row:
+            // it goes back to the chosen one in the same breath, so the highlight is on that card at once.
+            onModelChanged: currentIndex = Qt.binding(() => root.at)
+            // The cards fill themselves, so the highlight is drawn above them: a see-through lift and the ring. It glides from
+            // card to card and changes height with them (the selected card shows its action, "Clear all" has no action).
+            highlight: RowHighlight { listView: list; overlay: true; ring: true; lit: true; litColor: Theme.lift; radius: Theme.radius }
             delegate: Rectangle {
                 id: row
                 required property var modelData
@@ -185,9 +190,7 @@ FocusScope {
                 width: list.width
                 height: words.implicitHeight + Theme.fontBody * 2
                 radius: Theme.radius
-                color: lit ? Theme.focus : Theme.raised
-                border.width: lit ? 2 : 0
-                border.color: Theme.accent
+                color: Theme.raised
                 Column {
                     id: words
                     x: Theme.fontBody

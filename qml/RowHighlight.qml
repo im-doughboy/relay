@@ -8,7 +8,8 @@ import QtQuick
 // Filled and bright, with the amber bar (or ring), while the list has the focus; quiet while the focus is elsewhere.
 // The next press takes over at once (it retargets as it moves), and Reduce motion makes it jump.
 // Rows that fill themselves (cards, the guide's cells) would cover a highlight under them: give it `overlay: true`
-// and a see-through litColor (Theme.lift), and it is drawn above them instead.
+// and a see-through litColor (Theme.lift), and it is drawn above them instead. Rows of different heights are fine: it
+// changes its height as it moves.
 Item {
     id: root
     required property Item listView   // not called `list` or `view`: a ListView with that id would make `list: list` a loop
@@ -31,15 +32,23 @@ Item {
     // A list given a new model (rows rebuilt after a removal, new search results) starts again at its first row, and the
     // screen then puts the current row back. Followed at the usual speed that is a sweep down from the top, with the whole
     // list scrolling along, so for a moment after a new model the highlight goes straight to its row, as it always did.
+    // The list makes a new highlight when it is rebuilt, and a screen can put the row back from the list's own change handler
+    // (the notices panel does) before that highlight has heard of the change: a move that takes no time is made at once, but
+    // one begun at the usual speed shows a frame or two with the highlight, and the view, back at the first row. So a
+    // highlight starts out settled, and the change restarts the moment for one that lives on.
     // (Bound for as long as the highlight lives: a Binding that switched off again would leave the 0 behind.)
-    property bool settling: false
-    Timer { id: settle; interval: 60; onTriggered: root.settling = false }
+    property bool settling: true
+    Timer { id: settle; interval: 60; running: true; onTriggered: root.settling = false }
     Connections {
         target: root.listView
         function onModelChanged() { root.settling = true; settle.restart() }
     }
     Binding { target: root.listView; property: "highlightMoveDuration"; value: root.settling ? 0 : Theme.animFast }
     Binding { target: root.listView; property: "highlightMoveVelocity"; value: -1 }
+    // Rows of different heights (cards that grow when selected): the highlight changes its height as it moves, in the same
+    // time, and at once with Reduce motion. (The list's own default is a resize at 400 px a second.)
+    Binding { target: root.listView; property: "highlightResizeDuration"; value: root.settling ? 0 : Theme.animFast }
+    Binding { target: root.listView; property: "highlightResizeVelocity"; value: -1 }
 
     z: overlay ? 2 : 0                // the rows are at 1
     opacity: lit || quiet ? 1 : 0

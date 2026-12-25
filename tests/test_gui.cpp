@@ -1686,6 +1686,7 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(highlight() != nullptr, 1000);
         QCOMPARE(highlight()->y(), 0.0);
         QCOMPARE(highlight()->height(), 40.0);
+        QTRY_VERIFY_WITH_TIMEOUT(!highlight()->property("settling").toBool(), 1000);     // a new highlight goes straight to its row for a moment
 
         // It slides to the next row instead of jumping, and the next press takes over where it is.
         list->setProperty("currentIndex", 3);
@@ -1798,7 +1799,8 @@ private slots:
         };
         for (const char *f : {"qml/Recordings.qml", "qml/ListPicker.qml", "qml/CastPicker.qml", "qml/GuidePicker.qml", "qml/MultiView.qml",
                               "qml/HiddenManager.qml", "qml/SettingsSearch.qml", "qml/SetupTour.qml", "qml/KeysDialog.qml",
-                              "qml/ProfileContent.qml", "qml/Search.qml", "qml/CopyPicker.qml", "qml/Guide.qml", "qml/VodDetails.qml"}) {
+                              "qml/ProfileContent.qml", "qml/Search.qml", "qml/CopyPicker.qml", "qml/Guide.qml", "qml/VodDetails.qml",
+                              "qml/NoticesPanel.qml"}) {
             const QString text = read(QLatin1String(f));
             QVERIFY2(text.contains(QStringLiteral("highlight: RowHighlight {")), f);
             QVERIFY2(!text.contains(QStringLiteral("highlightMoveDuration: 0")), f);
@@ -1832,9 +1834,11 @@ private slots:
                   "  property bool reduce: false\n"
                   "  property var rows: { const a = []; for (let i = 0; i < 60; ++i) a.push({ id: i }); return a }\n"
                   "  property alias view: list\n"
+                  "  property bool early: false   // the row is put back by the list's own change handler, not by the screen after it\n"
                   "  Binding { target: Theme; property: \"reduceMotion\"; value: reduce }\n"
-                  "  function replace() { rows = rows.filter((r, i) => i !== 5); list.currentIndex = 30 }\n"
+                  "  function replace() { rows = rows.filter((r, i) => i !== 5); if (!early) list.currentIndex = 30 }\n"
                   "  ListView { id: list; anchors.fill: parent; model: win.rows; focus: true; keyNavigationEnabled: false\n"
+                  "    onModelChanged: if (win.early) currentIndex = 30\n"
                   "    highlight: RowHighlight { listView: list; radius: 8; ring: true }\n"
                   "    delegate: Item { width: list.width; height: 40 } } }",
                   QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness16.qml"))));
@@ -1851,14 +1855,45 @@ private slots:
         list->setProperty("currentIndex", 30);
         QTRY_COMPARE_WITH_TIMEOUT(highlight()->y(), 1200.0, 2000);
 
-        // ...the rows are rebuilt (the list drops to its first row) and the row is put back: already there, no sweep.
-        QMetaObject::invokeMethod(w.get(), "replace");
-        QCOMPARE(list->property("currentIndex").toInt(), 30);
-        QCOMPARE(highlight()->y(), 1200.0);
-        QVERIFY(list->property("contentY").toReal() > 800.0);                // the view did not start again from the top
-        QTest::qWait(25);
-        QCOMPARE(highlight()->y(), 1200.0);
-        QVERIFY(list->property("contentY").toReal() > 800.0);
+        // ...the rows are rebuilt (the list drops to its first row) and the row is put back: already there, no sweep, and not
+        // one frame with the highlight on the first row (`drawn` is the highlight as each frame is handed to the renderer).
+        // Done twice: the screen puts the row back after the change, and (the notices panel does this) from the list's own change
+        // handler, which runs before the highlight has heard of it.
+        QMutex drawnLock;
+        QVector<qreal> drawn;
+        bool recording = false;
+        QObject::connect(window, &QQuickWindow::afterSynchronizing, window, [&]() {
+            QMutexLocker lock(&drawnLock);
+            if (recording && highlight())
+                drawn.append(highlight()->y());
+        }, Qt::DirectConnection);
+        for (bool early : {false, true}) {
+            const char *how = early ? "put back by the list's own handler" : "put back by the screen";
+            QTest::qWait(100);                  // the last one has settled
+            w->setProperty("early", early);
+            {
+                QMutexLocker lock(&drawnLock);
+                drawn.clear();
+                recording = true;
+            }
+            QMetaObject::invokeMethod(w.get(), "replace");
+            QVERIFY2(list->property("currentIndex").toInt() == 30, how);
+            QVERIFY2(highlight()->y() == 1200.0, how);
+            QVERIFY2(list->property("contentY").toReal() > 800.0, how);          // the view did not start again from the top
+            QTest::qWait(25);
+            QVERIFY2(highlight()->y() == 1200.0, how);
+            QVERIFY2(list->property("contentY").toReal() > 800.0, how);
+            QTest::qWait(100);
+            {
+                QMutexLocker lock(&drawnLock);
+                recording = false;
+                QVERIFY2(!drawn.isEmpty(), how);
+                for (int i = 0; i < drawn.size(); ++i)
+                    QVERIFY2(qAbs(drawn.at(i) - 1200.0) < 0.01,
+                             qPrintable(QStringLiteral("%1: frame %2 had the highlight at y %3").arg(QLatin1String(how)).arg(i).arg(drawn.at(i))));
+            }
+        }
+        w->setProperty("early", false);
 
         // Once it has settled the next press slides again, by Theme's fast timing.
         QTRY_VERIFY_WITH_TIMEOUT(!highlight()->property("settling").toBool(), 2000);
@@ -2100,6 +2135,7 @@ private slots:
         };
         QTRY_VERIFY_WITH_TIMEOUT(highlight() != nullptr, 1000);
         QCOMPARE(litRows(), QVariantList{0});
+        QTRY_VERIFY_WITH_TIMEOUT(!highlight()->property("settling").toBool(), 1000);     // a new highlight goes straight to its row for a moment
 
         // Moving three rows down: the rows it passes over light up one after the other, never two at once, each
         // while the pill is over it, and the last one stays.
@@ -2290,6 +2326,316 @@ private slots:
         QVERIFY(guide.contains(QStringLiteral("color: airing ? Theme.raised : Theme.panelSolid")));
         QVERIFY(!guide.contains(QStringLiteral("sel ? Theme.focus")));
         QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/ProgrammeCursor.qml")));
+    }
+
+    // The bell's panel, as it is in the app (the app's own module is the one thing missing: plain stand-ins for what it reads
+    // sit beside it). Its highlight, a lift and the ring above the cards, glides from card to card and changes height with
+    // them (the selected card shows its action, "Clear all" has none), and stays on the chosen card when the rows are rebuilt.
+    void notices_highlight_glides_from_card_to_card()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "RowHighlight.qml", "EmptyNote.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        auto write = [&](const char *name, const QByteArray &body) {
+            QFile f(dir.filePath(QLatin1String(name)));
+            return f.open(QIODevice::WriteOnly) && f.write(body) == body.size();
+        };
+        QFile source(QStringLiteral(RELAY_SOURCE_DIR "/qml/NoticesPanel.qml"));
+        QVERIFY(source.open(QIODevice::ReadOnly));
+        QByteArray panelText = source.readAll();
+        QVERIFY(panelText.contains("import Relay.Core"));
+        panelText.replace("import Relay.Core", "");
+        QVERIFY(write("NoticesPanel.qml", panelText));
+        QVERIFY(write("Schedule.qml", "pragma Singleton\nimport QtQuick\nQtObject {\n  property var items: []\n  property int revision: 0\n"
+                                      "  function remove(id) { items = items.filter(i => i.id !== id); revision++ }\n}\n"));
+        QVERIFY(write("Notices.qml", "pragma Singleton\nimport QtQuick\nQtObject {\n  property var items: []\n  property int unseen: 0\n"
+                                     "  function markSeen() {}\n  function remove(id) { items = items.filter(i => i.id !== id) }\n"
+                                     "  function clear() { items = [] }\n}\n"));
+        QVERIFY(write("Updates.qml", "pragma Singleton\nimport QtQuick\nQtObject { property string currentVersion: \"1.0\" }\n"));
+        QVERIFY(write("Settings.qml", "pragma Singleton\nimport QtQuick\nQtObject { property bool tv: true; property int activeId: 0 }\n"));
+        QVERIFY(write("Channels.qml", "pragma Singleton\nimport QtQuick\nQtObject { function indexOfKey(key) { return -1 } }\n"));
+        QVERIFY(write("qmldir", "singleton Theme 1.0 Theme.qml\nsingleton Schedule 1.0 Schedule.qml\nsingleton Notices 1.0 Notices.qml\n"
+                                "singleton Updates 1.0 Updates.qml\nsingleton Settings 1.0 Settings.qml\nsingleton Channels 1.0 Channels.qml\n"
+                                "RowHighlight 1.0 RowHighlight.qml\nEmptyNote 1.0 EmptyNote.qml\nNoticesPanel 1.0 NoticesPanel.qml\n"));
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError|Invalid|Cannot|loop")));
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { id: win; width: 640; height: 520; visible: true\n"
+                  "  property bool reduce: false\n"
+                  "  property alias bell: panel\n"
+                  "  readonly property int count: panel.rows.length\n"
+                  "  Binding { target: Theme; property: \"reduceMotion\"; value: win.reduce }\n"
+                  "  function setup() {\n"
+                  "    Schedule.items = [{ type: \"reminder\", id: \"r1\", title: \"Big match\", channelName: \"Sport 1\", start: Date.now() + 3600000 }]\n"
+                  "    Notices.items = [{ id: \"n1\", kind: \"episodes\", data: { title: \"A show\", count: 2 } },\n"
+                  "                     { id: \"n2\", kind: \"signin\", data: { service: \"tmdb\" } }]\n"
+                  "  }\n"
+                  "  function setupMany(n) {\n"
+                  "    Schedule.items = []\n"
+                  "    const out = []\n"
+                  "    for (let i = 0; i < n; ++i) out.push({ id: \"m\" + i, kind: \"episodes\", data: { title: \"Show \" + i, count: 1 + i % 3 } })\n"
+                  "    Notices.items = out\n"
+                  "  }\n"
+                  "  function dropNotice(id) { Notices.remove(id) }\n"
+                  "  function dropReminder() { Schedule.remove(\"r1\") }\n"
+                  "  function clearAll() { Notices.clear() }\n"
+                  "  NoticesPanel { id: panel; anchors.fill: parent } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness20.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QObject *panel = w->property("bell").value<QObject *>();
+        QMetaObject::invokeMethod(w.get(), "setup");
+        QMetaObject::invokeMethod(panel, "open");
+        QCOMPARE(w->property("count").toInt(), 4);           // a reminder, two notices and "Clear all"
+
+        std::function<QQuickItem *(QQuickItem *)> findList = [&](QQuickItem *item) -> QQuickItem * {
+            if (item->metaObject()->indexOfProperty("highlightMoveDuration") >= 0)
+                return item;
+            for (QQuickItem *child : item->childItems())
+                if (QQuickItem *hit = findList(child))
+                    return hit;
+            return nullptr;
+        };
+        QQuickItem *list = findList(qobject_cast<QQuickItem *>(panel));
+        QVERIFY(list);
+        auto highlight = [&]() { return list->property("highlightItem").value<QQuickItem *>(); };
+        auto card = [&](int i) {
+            QQuickItem *item = nullptr;
+            QMetaObject::invokeMethod(list, "itemAtIndex", Q_RETURN_ARG(QQuickItem *, item), Q_ARG(int, i));
+            return item;
+        };
+        auto key = [&](Qt::Key k) { QTest::keyClick(window, k); };
+        auto sameAs = [&](int i) { return qAbs(highlight()->y() - card(i)->y()) < 0.01 && qAbs(highlight()->height() - card(i)->height()) < 0.01; };
+
+        // Open: on the first card, which is taller than the others (its action shows) while "Clear all" is the shortest.
+        QTRY_VERIFY_WITH_TIMEOUT(highlight() && card(0) && card(3), 1000);
+        QTRY_VERIFY_WITH_TIMEOUT(sameAs(0), 1000);
+        QTest::qWait(150);                      // the highlight goes straight to its row for a moment after the rows are made
+        QCOMPARE(panel->property("at").toInt(), 0);
+        QVERIFY(card(0)->height() > card(1)->height());
+        QVERIFY(card(3)->height() < card(1)->height());
+        QCOMPARE(highlight()->z(), 2.0);
+        auto fill = [&]() { return qobject_cast<QQuickItem *>(highlight()->childItems().first()); };
+        QCOMPARE(fill()->property("color").value<QColor>(), QColor(QStringLiteral("#14FFFFFF")));       // Theme.lift
+        QCOMPARE(QQmlProperty(fill(), QStringLiteral("border.width")).read().toInt(), 2);
+        // The cards keep their own fill, selected or not: the highlight is what shows the selection.
+        QCOMPARE(card(0)->property("color").value<QColor>(), card(1)->property("color").value<QColor>());
+        QCOMPARE(card(0)->property("color").value<QColor>(), QColor(QStringLiteral("#1B212C")));        // Theme.raised
+
+        // The rows' geometry settles on the next frame (the two cards change height as the choice moves): what is seen is what
+        // the frames after it show. `synced` is the highlight as each frame is handed to the renderer, so a frame that showed it
+        // in a wrong place, for however short a time, would be in it.
+        QSignalSpy frames(window, &QQuickWindow::frameSwapped);
+        auto nextFrame = [&]() { frames.clear(); return frames.wait(500); };
+        QMutex syncedLock;
+        QVector<QPair<qreal, qreal>> synced;
+        struct View { qreal contentY, cardY, cardHeight; };
+        QVector<View> syncedView;           // beside each frame: where the list is scrolled to and the chosen card
+        bool recording = false;
+        QObject::connect(window, &QQuickWindow::afterSynchronizing, window, [&]() {
+            QMutexLocker lock(&syncedLock);
+            if (recording && highlight()) {
+                synced.append({highlight()->y(), highlight()->height()});
+                auto *current = list->property("currentItem").value<QQuickItem *>();
+                syncedView.append({list->property("contentY").toReal(), current ? current->y() : -1, current ? current->height() : -1});
+            }
+        }, Qt::DirectConnection);
+        auto record = [&](bool on) {
+            QMutexLocker lock(&syncedLock);
+            recording = on;
+            if (on) {
+                synced.clear();
+                syncedView.clear();
+            }
+        };
+        auto recorded = [&]() {
+            QMutexLocker lock(&syncedLock);
+            return synced;
+        };
+        // A key press, then 260 ms of watching: it starts where it was, is seen part of the way (its height too, when the cards
+        // differ), never leaves the space between the two, and ends exactly on the card now chosen. Returns what is wrong, if anything.
+        auto glide = [&](Qt::Key k, int to, bool heightChanges) -> QString {
+            const qreal y0 = highlight()->y(), h0 = highlight()->height();
+            record(true);
+            key(k);
+            if (!nextFrame())
+                return QStringLiteral("no frame after the key");
+            QVector<QPair<qreal, qreal>> seen;
+            QElapsedTimer clock;
+            clock.start();
+            while (clock.elapsed() < 260) {
+                seen.append({highlight()->y(), highlight()->height()});
+                QTest::qWait(3);
+            }
+            record(false);
+            const qreal y1 = card(to)->y(), h1 = card(to)->height();
+            bool onTheWay = false, outside = false;
+            const auto frameSeen = recorded();
+            if (frameSeen.size() < 3)
+                return QStringLiteral("to card %1: only %2 frames were drawn").arg(to).arg(frameSeen.size());
+            seen += frameSeen;          // the frames count too: none may be outside the space between the two
+            for (const auto &s : std::as_const(seen)) {
+                if (s.first < qMin(y0, y1) - 0.01 || s.first > qMax(y0, y1) + 0.01 || s.second < qMin(h0, h1) - 0.01 || s.second > qMax(h0, h1) + 0.01)
+                    outside = true;
+                if (s.first > qMin(y0, y1) + 1 && s.first < qMax(y0, y1) - 1
+                    && (!heightChanges || (s.second > qMin(h0, h1) + 1 && s.second < qMax(h0, h1) - 1)))
+                    onTheWay = true;
+            }
+            if (outside || !onTheWay) {
+                QString trail;
+                for (int i = 0; i < qMin(int(seen.size()), 40); ++i)
+                    trail += QStringLiteral(" %1/%2").arg(seen.at(i).first, 0, 'f', 1).arg(seen.at(i).second, 0, 'f', 1);
+                return QStringLiteral("to card %1: %2 (y %3 to %4, height %5 to %6):%7").arg(to)
+                    .arg(outside ? QStringLiteral("left the space between the two") : QStringLiteral("not seen on its way")).arg(y0).arg(y1).arg(h0).arg(h1).arg(trail);
+            }
+            if (!sameAs(to) || list->property("currentIndex").toInt() != to || panel->property("at").toInt() != to)
+                return QStringLiteral("to card %1: not on it at the end").arg(to);
+            return QString();
+        };
+        QString problem;
+        problem = glide(Qt::Key_Down, 1, false);          // from one tall card to the next
+        QVERIFY2(problem.isEmpty(), qPrintable(problem));
+        problem = glide(Qt::Key_Down, 2, false);
+        QVERIFY2(problem.isEmpty(), qPrintable(problem));
+        problem = glide(Qt::Key_Down, 3, true);           // to "Clear all": shorter, so its height changes as it goes
+        QVERIFY2(problem.isEmpty(), qPrintable(problem));
+        problem = glide(Qt::Key_Up, 2, true);
+        QVERIFY2(problem.isEmpty(), qPrintable(problem));
+        problem = glide(Qt::Key_Up, 1, false);
+        QVERIFY2(problem.isEmpty(), qPrintable(problem));
+
+        // Reduce motion: at once, the height too.
+        w->setProperty("reduce", true);
+        key(Qt::Key_Down);
+        key(Qt::Key_Down);
+        QTest::qWait(30);
+        QVERIFY(sameAs(3));
+        key(Qt::Key_Up);
+        QTest::qWait(30);
+        QVERIFY(sameAs(2));
+        key(Qt::Key_Up);
+        key(Qt::Key_Up);
+        QTest::qWait(30);
+        QVERIFY(sameAs(0));
+        w->setProperty("reduce", false);
+        QTest::qWait(30);
+
+        // The rows are rebuilt (a notice cleared) while the chosen place stays: the list's own index is put back on it, and the
+        // highlight is there at once, not sweeping from the first row.
+        key(Qt::Key_Down);
+        key(Qt::Key_Down);
+        QTRY_VERIFY_WITH_TIMEOUT(sameAs(2), 1000);
+        record(true);
+        QMetaObject::invokeMethod(w.get(), "dropNotice", Q_ARG(QVariant, QStringLiteral("n1")));
+        QCOMPARE(w->property("count").toInt(), 3);
+        QTest::qWait(150);
+        record(false);
+        QTRY_VERIFY_WITH_TIMEOUT(sameAs(2), 1000);
+        QCOMPARE(list->property("currentIndex").toInt(), 2);
+        QCOMPARE(panel->property("at").toInt(), 2);
+        auto onlyAt = [&](int i) {          // every frame drawn since `record(true)` had the highlight on card i
+            const auto drawn = recorded();
+            QString wrong;
+            for (int n = 0; n < drawn.size(); ++n)
+                if (qAbs(drawn.at(n).first - card(i)->y()) > 0.01 || qAbs(drawn.at(n).second - card(i)->height()) > 0.01)
+                    wrong += QStringLiteral(" frame %1: y %2 height %3;").arg(n).arg(drawn.at(n).first).arg(drawn.at(n).second);
+            return !drawn.isEmpty() ? wrong : QStringLiteral("no frame was drawn");
+        };
+        problem = onlyAt(2);
+        QVERIFY2(problem.isEmpty(), qPrintable(problem));
+        // A card above the chosen place goes: it is clamped to the last card, again at once.
+        record(true);
+        QMetaObject::invokeMethod(w.get(), "dropReminder");
+        QCOMPARE(w->property("count").toInt(), 2);
+        QCOMPARE(panel->property("at").toInt(), 1);
+        QTest::qWait(150);
+        record(false);
+        QTRY_VERIFY_WITH_TIMEOUT(sameAs(1), 1000);
+        problem = onlyAt(1);
+        QVERIFY2(problem.isEmpty(), qPrintable(problem));
+        QCOMPARE(list->property("currentIndex").toInt(), 1);
+        // Nothing left: no cards, no highlight, and no complaints; when notices come again it is on the first card.
+        QMetaObject::invokeMethod(w.get(), "clearAll");
+        QCOMPARE(w->property("count").toInt(), 0);
+        QTest::qWait(30);
+        QVERIFY(!highlight());
+        QMetaObject::invokeMethod(w.get(), "setup");
+        QCOMPARE(w->property("count").toInt(), 4);
+        QTRY_VERIFY_WITH_TIMEOUT(highlight() && card(0), 1000);
+        QCOMPARE(panel->property("at").toInt(), 0);
+        QTRY_VERIFY_WITH_TIMEOUT(sameAs(0), 1000);
+
+        // A long panel, scrolled down (only the first five or six cards fit): a card above the chosen one goes, then the chosen
+        // one, then the last of the notices, so that "Clear all", the shortest card, takes its place. In every frame the highlight
+        // is on the chosen card and that card is in view: the list does not start again from the top, not even for one frame.
+        QMetaObject::invokeMethod(w.get(), "setupMany", Q_ARG(QVariant, 12));
+        QCOMPARE(w->property("count").toInt(), 13);
+        QTRY_VERIFY_WITH_TIMEOUT(card(0) && sameAs(0), 1000);
+        QTest::qWait(150);
+        for (int i = 0; i < 9; ++i) {
+            key(Qt::Key_Down);
+            QTest::qWait(300);
+        }
+        QCOMPARE(panel->property("at").toInt(), 9);
+        QTRY_VERIFY_WITH_TIMEOUT(card(9) && sameAs(9), 1000);
+        QVERIFY(list->property("contentY").toReal() > 100.0);
+        auto dropAndWatch = [&](const char *id, int count) -> QString {
+            record(true);
+            QMetaObject::invokeMethod(w.get(), "dropNotice", Q_ARG(QVariant, QString::fromLatin1(id)));
+            if (w->property("count").toInt() != count)
+                return QStringLiteral("%1: %2 cards, not %3").arg(QLatin1String(id)).arg(w->property("count").toInt()).arg(count);
+            QTest::qWait(200);
+            record(false);
+            QMutexLocker lock(&syncedLock);
+            if (synced.isEmpty())
+                return QStringLiteral("%1: no frame was drawn").arg(QLatin1String(id));
+            QString wrong;
+            for (int n = 0; n < synced.size(); ++n) {
+                const View v = syncedView.at(n);
+                const bool onCard = qAbs(synced.at(n).first - v.cardY) < 0.01 && qAbs(synced.at(n).second - v.cardHeight) < 0.01;
+                const bool inView = v.cardY >= v.contentY - 0.01 && v.cardY + v.cardHeight <= v.contentY + list->height() + 0.01;
+                if (!onCard || !inView)
+                    wrong += QStringLiteral(" frame %1: highlight y %2 height %3, chosen card y %4 height %5, scrolled to %6;")
+                                 .arg(n).arg(synced.at(n).first).arg(synced.at(n).second).arg(v.cardY).arg(v.cardHeight).arg(v.contentY);
+            }
+            return wrong.isEmpty() ? QString() : QStringLiteral("%1:%2").arg(QLatin1String(id), wrong);
+        };
+        problem = dropAndWatch("m1", 12);                  // a card above goes: the chosen place now holds the next notice
+        QVERIFY2(problem.isEmpty(), qPrintable(problem));
+        QVERIFY(sameAs(9));
+        QCOMPARE(list->property("currentIndex").toInt(), 9);
+        problem = dropAndWatch("m10", 11);                 // the chosen card goes
+        QVERIFY2(problem.isEmpty(), qPrintable(problem));
+        QVERIFY(sameAs(9));
+        QCOMPARE(list->property("currentIndex").toInt(), 9);
+        const qreal taller = card(9)->height();
+        problem = dropAndWatch("m11", 10);                 // the last notice: "Clear all" takes its place, a shorter card
+        QVERIFY2(problem.isEmpty(), qPrintable(problem));
+        QVERIFY(sameAs(9));
+        QVERIFY(card(9)->height() < taller);
+        QCOMPARE(list->property("currentIndex").toInt(), 9);
+        QCOMPARE(panel->property("at").toInt(), 9);
+
+        auto read = [](const QString &rel) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + rel);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        const QString notices = read(QStringLiteral("qml/NoticesPanel.qml"));
+        QVERIFY(notices.contains(QStringLiteral("highlight: RowHighlight {")));
+        QVERIFY(notices.contains(QStringLiteral("overlay: true")));
+        QVERIFY(notices.contains(QStringLiteral("onModelChanged: currentIndex = Qt.binding(")));
+        QVERIFY(!notices.contains(QStringLiteral("highlightMoveDuration")));
+        QVERIFY(!notices.contains(QStringLiteral("border.width: lit")));
+        // The highlight resizes in the time it moves (and at once with Reduce motion): the list's own default is 400 px a second.
+        const QString highlightSource = read(QStringLiteral("qml/RowHighlight.qml"));
+        QVERIFY(highlightSource.contains(QStringLiteral("property: \"highlightResizeDuration\"")));
+        QVERIFY(highlightSource.contains(QStringLiteral("property: \"highlightResizeVelocity\"")));
     }
 
     void empty_note_waits_for_the_last_row()
