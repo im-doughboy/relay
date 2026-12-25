@@ -7,6 +7,7 @@
 #include "app/UserLibrary.h"
 #include "models/ChannelModel.h"
 
+#include <QAbstractListModel>
 #include <QImage>
 #include <QQmlComponent>
 #include <QRegularExpression>
@@ -23,6 +24,65 @@
 
 #include <functional>
 #include <memory>
+
+// The channel list as the guide sees it, for guide_opens_with_rows_and_cells_made_once: 800 channels, or every other one in the
+// second group, and a change of group is a model reset (as ChannelModel's is).
+class GuideChannels : public QAbstractListModel
+{
+    Q_OBJECT
+    Q_PROPERTY(int currentGroup READ currentGroup WRITE setCurrentGroup NOTIFY currentGroupChanged)
+    Q_PROPERTY(int allGroup READ allGroup CONSTANT)
+    Q_PROPERTY(int favoritesGroup READ favoritesGroup CONSTANT)
+    Q_PROPERTY(QVariantList groups READ groups CONSTANT)
+    Q_PROPERTY(int count READ count NOTIFY currentGroupChanged)
+public:
+    int rowCount(const QModelIndex & = {}) const override { return m_group == 1 ? 400 : 800; }
+    QVariant data(const QModelIndex &index, int role) const override
+    {
+        const int g = globalOf(index.row());
+        switch (role) {
+        case Qt::UserRole: return g;
+        case Qt::UserRole + 1: return g + 1;
+        case Qt::UserRole + 2: return QStringLiteral("Channel %1").arg(g);
+        case Qt::UserRole + 3: return QStringLiteral("e%1").arg(g);
+        case Qt::UserRole + 4: return 0;
+        case Qt::UserRole + 5: return false;
+        case Qt::UserRole + 6: return QString();
+        case Qt::UserRole + 7: return QString();
+        case Qt::UserRole + 8: return false;
+        }
+        return {};
+    }
+    QHash<int, QByteArray> roleNames() const override
+    {
+        return {{Qt::UserRole, "globalIndex"}, {Qt::UserRole + 1, "number"}, {Qt::UserRole + 2, "name"}, {Qt::UserRole + 3, "epgId"},
+                {Qt::UserRole + 4, "catchupDays"}, {Qt::UserRole + 5, "locked"}, {Qt::UserRole + 6, "logo"}, {Qt::UserRole + 7, "logoFallback"},
+                {Qt::UserRole + 8, "favorite"}};
+    }
+    int currentGroup() const { return m_group; }
+    void setCurrentGroup(int g)
+    {
+        if (g == m_group) return;
+        beginResetModel();
+        m_group = g;
+        endResetModel();
+        emit currentGroupChanged();
+    }
+    int allGroup() const { return 0; }
+    int favoritesGroup() const { return 1; }
+    QVariantList groups() const { return {QVariantMap{{"name", "All"}}, QVariantMap{{"name", "Even"}}}; }
+    int count() const { return rowCount(); }
+    Q_INVOKABLE int rowOf(int global) const { return m_group == 1 ? (global % 2 ? -1 : global / 2) : global; }
+    Q_INVOKABLE int groupOfChannel(int) const { return 0; }
+    Q_INVOKABLE bool isFavorite(int) const { return false; }
+    Q_INVOKABLE void toggleFavorite(int) {}
+    Q_INVOKABLE void hideChannel(int) {}
+signals:
+    void currentGroupChanged();
+private:
+    int globalOf(int row) const { return m_group == 1 ? row * 2 : row; }
+    int m_group = 0;
+};
 
 // What needs a window (the rest is in test_sources, without one).
 class TestGui : public QObject
@@ -2727,6 +2787,153 @@ private slots:
             }
         }
         QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/EmptyNote.qml")));
+    }
+
+    // The guide's rows are made once, around the playing channel, and each row's cells once: no row at the top first
+    // (a list with no height makes only its current row), and no cell made and thrown away when a row is told to wait its turn.
+    void guide_opens_with_rows_and_cells_made_once()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "ProgrammeCursor.qml", "EdgeGive.qml", "RowHighlight.qml", "RelayMenu.qml", "RelayMenuItem.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        auto write = [&](const char *name, const QByteArray &body) {
+            QFile f(dir.filePath(QLatin1String(name)));
+            return f.open(QIODevice::WriteOnly) && f.write(body) == body.size();
+        };
+        QFile source(QStringLiteral(RELAY_SOURCE_DIR "/qml/Guide.qml"));
+        QVERIFY(source.open(QIODevice::ReadOnly));
+        QByteArray guideText = source.readAll();
+        QVERIFY(guideText.contains("import Relay.Core"));
+        guideText.replace("import Relay.Core", "import GuideStandIns");
+        // A programme cell counts itself when it is made and when it is destroyed.
+        const QByteArray cellStart = "readonly property var p: modelData\n";
+        const QByteArray cellStartCrlf = "readonly property var p: modelData\r\n";
+        QVERIFY(guideText.count(cellStart) + guideText.count(cellStartCrlf) == 1);
+        guideText.replace(guideText.contains(cellStartCrlf) ? cellStartCrlf : cellStart,
+                          "readonly property var p: modelData\n Component.onCompleted: Counts.c.cells++\n Component.onDestruction: Counts.c.gone++\n");
+        QVERIFY(write("Guide.qml", guideText));
+        // Stand-ins for what the guide asks of Relay. `Counts` counts the rows made (a row's logo is made with it) and the cells
+        // made and destroyed.
+        QVERIFY(write("Counts.qml", "pragma Singleton\nimport QtQuick\nQtObject { property var c: ({ rows: 0, cells: 0, gone: 0, names: [] }) }\n"));
+        QVERIFY(write("ChannelLogo.qml", "import QtQuick\nRectangle { property var source; property var fallbackSource; property var name\n"
+                                         "  Component.onCompleted: { Counts.c.rows++; Counts.c.names.push(name) } }\n"));
+        for (const char *button : {"BarButton.qml", "Bell.qml", "CloseButton.qml"})
+            QVERIFY(write(button, QByteArray("import QtQuick\nItem { width: 40; height: 40; property var icon; property var label; property var shortcut\n"
+                                             "  property bool showLabel; property bool showShortcut; property bool accent; property bool active\n"
+                                             "  property bool iconFilled; property var color; property bool hovered; property bool focused; property int size\n"
+                                             "  signal clicked() }\n")));
+        QVERIFY(write("Settings.qml", "pragma Singleton\nimport QtQuick\nQtObject { property bool tv: true }\n"));
+        QVERIFY(write("Profiles.qml", "pragma Singleton\nimport QtQuick\nQtObject { property bool kids: false }\n"));
+        QVERIFY(write("Parental.qml", "pragma Singleton\nimport QtQuick\nQtObject { property bool unlocked: true }\n"));
+        QVERIFY(write("Icons.qml", "pragma Singleton\nimport QtQuick\nQtObject { readonly property string back: \"b\"; readonly property string bell: \"b\";\n"
+                                   "  readonly property string fromStart: \"b\"; readonly property string now: \"b\"; readonly property string play: \"b\";\n"
+                                   "  readonly property string record: \"b\"; readonly property string recordSeries: \"b\"; readonly property string search: \"b\" }\n"));
+        QVERIFY(write("Player.qml", "pragma Singleton\nimport QtQuick\nQtObject { property int currentIndex: 400\n  function tune(i, g) {}\n  function playCatchup() {} }\n"));
+        QVERIFY(write("Schedule.qml", "pragma Singleton\nimport QtQuick\nQtObject { property int revision: 0\n  function markFor(i, s) { return \"\" }\n"
+                                      "  function seriesFor() { return \"\" }\n  function idFor() { return \"\" }\n  function remove() {}\n  function undo() {}\n"
+                                      "  function stopRecording() {}\n  function removeSeries() {}\n  function item() { return null }\n"
+                                      "  function addSeries() {}\n  function addReminder() {}\n  function addRecording() {} }\n"));
+        QVERIFY(write("Epg.qml", "pragma Singleton\nimport QtQuick\nQtObject { signal guideUpdated()\n  function programmes(id, from, to) {\n"
+                                 "    const out = []; let t = from\n    while (t < to) { out.push({ start: t, stop: t + 1800000, title: \"Show\", description: \"\", placeholder: false }); t += 1800000 }\n"
+                                 "    return out } }\n"));
+        // 800 channels; the second group is every other one (400 rows), so the playing channel (400) is row 400 and then row 200.
+        static GuideChannels channels;
+        static bool registered = (qmlRegisterSingletonInstance("GuideStandIns", 1, 0, "Channels", &channels), true);
+        Q_UNUSED(registered);
+        channels.setCurrentGroup(0);
+        QByteArray qmldir = "singleton Theme 1.0 Theme.qml\nsingleton Settings 1.0 Settings.qml\nsingleton Profiles 1.0 Profiles.qml\nsingleton Parental 1.0 Parental.qml\n"
+                            "singleton Icons 1.0 Icons.qml\nsingleton Counts 1.0 Counts.qml\nsingleton Player 1.0 Player.qml\nsingleton Schedule 1.0 Schedule.qml\n"
+                            "singleton Epg 1.0 Epg.qml\n";
+        for (const char *t : {"BarButton", "Bell", "CloseButton", "ProgrammeCursor", "EdgeGive", "RowHighlight", "ChannelLogo", "RelayMenu", "RelayMenuItem", "Guide"})
+            qmldir += QByteArray(t) + " 1.0 " + t + ".qml\n";
+        QVERIFY(write("ProfileButton.qml", "import QtQuick\nItem { width: 40; height: 40; signal clicked() }\n"));
+        QVERIFY(write("qmldir", qmldir + "ProfileButton 1.0 ProfileButton.qml\n"));
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError|Cannot|loop")));
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { id: win; width: 1280; height: 720; visible: true\n"
+                  "  property alias guide: g\n"
+                  "  function reset() { Counts.c.rows = 0; Counts.c.cells = 0; Counts.c.gone = 0; Counts.c.names = [] }\n"
+                  "  function rows() { return Counts.c.rows }\n"
+                  "  function cells() { return Counts.c.cells }\n"
+                  "  function gone() { return Counts.c.gone }\n"
+                  "  function farFromPlaying(lo, hi) { return Counts.c.names.filter(n => { const i = parseInt(n.split(\" \")[1]); return i > 0 && (i < lo || i > hi) }).length }\n"
+                  "  Guide { id: g; anchors.fill: parent } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("HarnessGuide.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QObject *guide = w->property("guide").value<QObject *>();
+        // The rows past the screen are made a few at a time as the window finds time (that is how the TV makes them); an engine
+        // with no incubation controller makes them all at once, inside open().
+        engine.setIncubationController(window->incubationController());
+        QTest::qWait(100);
+        auto get = [&](const char *what) { QVariant v; QMetaObject::invokeMethod(w.get(), what, Q_RETURN_ARG(QVariant, v)); return v.toInt(); };
+        // The cells alive: each is the guide's Rectangle with an `archived` property.
+        std::function<int(QQuickItem *)> cellsAlive = [&](QQuickItem *item) -> int {
+            int n = item->metaObject()->indexOfProperty("archived") >= 0 ? 1 : 0;
+            for (QQuickItem *child : item->childItems())
+                n += cellsAlive(child);
+            return n;
+        };
+        auto alive = [&]() { return cellsAlive(window->contentItem()); };
+
+        // Open at row 400 of 800: the playing row (and a few around it) are made, the other rows' cells wait their turn, and
+        // nothing is made twice. (Made and thrown away: 15 rows and 64 cells before open() returned, when cells were made for
+        // every row and then undone as each row set itself to wait.)
+        QMetaObject::invokeMethod(w.get(), "reset");
+        QMetaObject::invokeMethod(guide, "open");
+        // Row 0 is the one a list without a height makes (its current row, before it is placed); the rest are around row 400.
+        auto farFrom = [&](int lo, int hi) { QVariant v; QMetaObject::invokeMethod(w.get(), "farFromPlaying", Q_RETURN_ARG(QVariant, v), Q_ARG(QVariant, lo), Q_ARG(QVariant, hi)); return v.toInt(); };
+        QVERIFY2(get("rows") <= 9, qPrintable(QStringLiteral("rows made in open(): %1").arg(get("rows"))));
+        QCOMPARE(farFrom(380, 420), 0);        // none at the top of the list, to be thrown away
+        const int playingCells = get("cells");
+        QVERIFY2(playingCells > 0 && playingCells <= 12, qPrintable(QStringLiteral("cells made in open(): %1").arg(playingCells)));
+        QCOMPARE(get("gone"), 0);
+        QCOMPARE(alive(), playingCells);        // and they are all of the playing row
+        QTest::qWait(1000);
+        QVERIFY2(get("cells") > playingCells, "the other rows fill in turn");
+        QCOMPARE(get("gone"), 0);               // no cell was made and then destroyed
+        QCOMPARE(alive(), get("cells"));
+        QCOMPARE(guide->property("opening").toBool(), false);
+        QCOMPARE(guide->property("placing").toBool(), false);
+
+        // A group step: the playing channel is row 200 of the new group; again only that row's cells come at once.
+        QMetaObject::invokeMethod(w.get(), "reset");
+        QMetaObject::invokeMethod(guide, "stepGroup", Q_ARG(QVariant, 1));
+        QVERIFY2(get("rows") <= 9, qPrintable(QStringLiteral("rows made in a group step: %1").arg(get("rows"))));
+        QCOMPARE(farFrom(380, 420), 0);
+        QVERIFY2(get("cells") > 0 && get("cells") <= 12, qPrintable(QStringLiteral("cells made in a group step: %1").arg(get("cells"))));
+        QTest::qWait(1000);
+        QCOMPARE(alive(), get("cells"));        // the new group's cells were each made once (the old group's went with its rows)
+        QCOMPARE(guide->property("placing").toBool(), false);
+        // The list is on the playing row, centred, and the guide still answers a key press at once.
+        QObject *list = nullptr;
+        std::function<QQuickItem *(QQuickItem *)> findList = [&](QQuickItem *item) -> QQuickItem * {
+            if (item->metaObject()->indexOfProperty("highlightMoveDuration") >= 0 && item->property("rowHeight").isValid())
+                return item;
+            for (QQuickItem *child : item->childItems())
+                if (QQuickItem *hit = findList(child))
+                    return hit;
+            return nullptr;
+        };
+        list = findList(window->contentItem());
+        QVERIFY(list);
+        QCOMPARE(list->property("currentIndex").toInt(), 200);
+        QTest::keyClick(window, Qt::Key_Down);
+        QCOMPARE(list->property("currentIndex").toInt(), 201);
+
+        // A step that ends on the same group (two groups, a step of two) sends no change: the list must not be left without a height.
+        QMetaObject::invokeMethod(w.get(), "reset");
+        QMetaObject::invokeMethod(guide, "stepGroup", Q_ARG(QVariant, 2));
+        QCOMPARE(guide->property("placing").toBool(), false);
+        QVERIFY(qobject_cast<QQuickItem *>(list)->height() > 100);
+        QCOMPARE(list->property("currentIndex").toInt(), 200);          // back on the playing row (the Down above had moved off it)
     }
 
     void first_start_steps_share_one_line()

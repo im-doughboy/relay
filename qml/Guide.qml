@@ -95,11 +95,20 @@ FocusScope {
         focusTime = nowMs
         groupFocused = false
         opening = Settings.tv
+        placing = true
         opened = true
+        place()
+        list.forceActiveFocus()
+    }
+    // A list with no height makes only its current row, so while the rows are not yet placed it has none: they
+    // are then made once, around the playing channel, instead of at the top first and again where they belong.
+    property bool placing: false
+    function place() {
         const row = Channels.rowOf(Player.currentIndex)
         list.currentIndex = row >= 0 ? row : 0
+        placing = false
         list.positionViewAtIndex(list.currentIndex, ListView.Center)
-        list.forceActiveFocus()
+        if (list.currentItem) list.currentItem.filled = true     // the row on show has its programmes at once
         Qt.callLater(() => guide.opening = false)
     }
     // On a TV, while the guide opens: its rows come first, then each fills
@@ -323,7 +332,11 @@ FocusScope {
     }
     function stepGroup(delta) {
         const n = Channels.groups.length
-        if (n > 0) Channels.currentGroup = (Channels.currentGroup + delta + n) % n
+        if (n <= 0) return
+        opening = Settings.tv
+        placing = true
+        Channels.currentGroup = (Channels.currentGroup + delta + n) % n
+        if (placing) place()        // one group only: no change comes, so the list would stay without a height
     }
 
     visible: opened
@@ -346,11 +359,7 @@ FocusScope {
     Connections {
         target: Channels
         enabled: guide.opened   // closed, it has no rows to place
-        function onCurrentGroupChanged() {
-            const row = Channels.rowOf(Player.currentIndex)
-            list.currentIndex = row >= 0 ? row : 0
-            list.positionViewAtIndex(list.currentIndex, ListView.Center)
-        }
+        function onCurrentGroupChanged() { guide.place() }
     }
 
     // Opaque background that also swallows clicks and scrolling, so they
@@ -736,7 +745,7 @@ FocusScope {
         readonly property bool holdOptions: true       // holding OK on the remote opens the options (TvRemote)
         readonly property int rowHeight: 64
         anchors.top: bar.bottom
-        anchors.bottom: parent.bottom
+        anchors.bottom: guide.placing ? bar.bottom : parent.bottom
         width: parent.width
         clip: true
         // Only while open: a hidden list still builds its rows, and each
@@ -809,10 +818,12 @@ FocusScope {
             // Locked channel, PIN not entered: no programme details.
             readonly property bool hidden: model.locked && !Parental.unlocked
             property var progs: []
-            property bool filled: true
+            // The cells come once the row is on show: at once when the guide isn't opening, else in turn, the rows
+            // nearest the playing one first (a binding to `opening` would fill every row at the moment it ends).
+            property bool filled: false
             Timer {
                 running: !row.filled
-                interval: 30 * (1 + index % 12)
+                interval: 30 * (1 + 2 * Math.abs(index - list.currentIndex) - (index > list.currentIndex ? 1 : 0))
                 onTriggered: row.filled = true
             }
 
@@ -832,7 +843,7 @@ FocusScope {
             // A row is loaded when it is made: by its channel's id arriving (onEpgIdChanged) or here, whichever is first;
             // the second ask would only repeat the same guide query (on a TV about 3 ms a row, 15 rows as it opens).
             property bool loadedOnce: false
-            Component.onCompleted: { filled = !guide.opening; if (!loadedOnce) load() }
+            Component.onCompleted: { if (!guide.opening) filled = true; if (!loadedOnce) load() }
             onEpgIdChanged: load()
             Connections {
                 target: guide

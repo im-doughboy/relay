@@ -127,14 +127,34 @@ ROADMAP.md), and what has been noticed on the way.
   about 225 MB after start-up and rose to about 240 MB by the end (roughly 0.5 MB a minute, slowing),
   its swap steady at about 80 MB, no crash; a key press showed in about 10 ms (slowest 115 ms).
   **Start-up is the peak:** about 585 MB while the other playlists' saved lists load, then it falls.
-  Not done: the box asks for a webOS 5 TV, so it stays open; the start-up peak is the first thing
-  to cut if a smaller TV runs short.
+  The roadmap's webOS 5 boxes now count this TV (webOS 25, which this document calls webOS 10) instead, so
+  the missing webOS 5 TV no longer holds them; see the 25 December run below for why the memory box is
+  still open. The start-up peak is the first thing to cut if a smaller TV runs short.
+- **Memory on the TV, half an hour of browsing, again** (25 December, after the guide fix): the owner's
+  own libraries (68,029 movies and 22,764 series from 4 playlists, 7,958 channels in the playlist in use, fewer than the 10,000 of the roadmap box), 20 rounds
+  of 95 s: the guide scrolled down 8 s, up 6 s and paged, the channel list the same, then Movies &
+  series scrolled down, along and back. **The box stays open: memory kept climbing.** Relay's memory
+  (resident plus swap) averaged about 535 MB over the first ten minutes, 625 MB in the middle and
+  730 MB over the last ten, peaking at 778 MB, with the TV's free memory down to 145 MB; it did not
+  level off (the 17 December run did, with four rounds; this one ran 20). The last minute showed the main thread held up for up to 1.2 s. No crash. Scrolling: of
+  44,401 frames 151 were over 33 ms; while moving, about 75 % of the frame gaps were at 60/s, 20 % at 30/s
+  and 5 % slower; a key press showed in 26 ms on average, but 26 of the 194 ten-second windows had a
+  press that took over 300 ms (up to 2.9 s, about once a round); most of them show normal frames and no main-thread hold-up, so they may be presses that drew nothing: unexplained. Next: run the guide and
+  channel list alone, and Movies & series alone, to see which one grows.
+- **The guide's opening on the TV** (25 December, one session, medians of 10): the guide took about
+  171 ms to open (a warm start) before the fix and takes 60 ms now (the first open after Relay starts: 101-135 ms; it was 227 ms); changing group takes 22 ms and then one
+  frame of 54-127 ms while the new rows' text is laid out (not measured before). The open slide still
+  runs at about 39 frames a second, Movies & series' first open at 22-29 for 3-4 s while posters decode, so
+  the roadmap's animation box stays open until those give way or are left out. The 330 ms stall seen after the
+  first guide open on 25 December did not come back once the rows were made once (longest stall 144 ms),
+  and deleting the saved graphics cache (qqpc_opengl) made the first open no slower, so building the graphics
+  programs is not supported as its cause.
 - **Motion, first part, on the TV** (17 December, webOS 10): moving along the Movies tabs 40 times
   with the sliding light drew about 120 frames a round, none over 33 ms, a press showing in about
   11 ms; with **Reduce motion** on the same run drew 16 frames (nothing animates) and presses
   showed as fast. The button works from the remote. Not done: screens sliding out to the left going
-  back, skeletons, the error shake, Undo, and the webOS 5 frame rate (the TV here is webOS 10), so
-  the roadmap's press-and-slide box and its webOS 5 box stay open. Loading spinners still turn
+  back, skeletons, the error shake and Undo, so the roadmap's press-and-slide box stays open (its webOS 5
+  box now counts this TV; see the guide note above). Loading spinners still turn
   with Reduce motion on.
 - **Undo, checked only by the PC tests (18 December):** a removed reminder, recording, series
   rule, list or channel-on-a-list comes back in place; a deleted recording's file is kept for 10

@@ -178,7 +178,7 @@ polished and works with the remote alone, and the most-wanted features of 1.2 co
 Build order: **the Movies & series player's buttons on the remote first** (done 15 December). Then
 **profiles for each person**, so the theme, the languages and the other settings that become a
 profile's are built once, in the profile (the Kids colours make Theme.qml switchable there, before
-1.0's other themes), and **beta updates**, so the rest of 1.0 reaches testers as it lands. Then
+1.0's other themes), and **beta updates**, so the rest of 1.0 reaches testers as it lands (with the TV package installable from the Homebrew Channel before the first beta, as beta testers will try older TVs and releases have no TV package yet). Then
 **light on memory**, so what follows has room on small TVs, and **motion and feel**, built once as
 shared pieces before the new screens, so they are born with both, and **remote everywhere** over
 every screen. Then themes (their reveal uses the motion), launch links, **What did they say?** and
