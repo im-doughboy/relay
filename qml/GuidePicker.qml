@@ -174,12 +174,12 @@ FocusScope {
                     onClicked: root.pick(index)
                 }
             }
-            Text {
+            EmptyNote {
                 anchors.centerIn: parent
                 width: parent.width - 60
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
-                visible: list.count === 0 || (list.count === 2 && !input.text.trim().length)
+                shown: list.count === 0 || (list.count === 2 && !input.text.trim().length)
                 y: 140
                 text: input.text.trim().length ? qsTr("No guide channel matches that")
                       : qsTr("The list of guide channels fills in the next time the guide updates (Settings → Update guide).")

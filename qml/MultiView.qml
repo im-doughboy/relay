@@ -884,10 +884,10 @@ FocusScope {
                 Keys.onTabPressed: picker.nextPlaylist()
             }
             Timer { id: searchTimer; interval: 180; onTriggered: picker.refresh() }
-            Text {
+            EmptyNote {
                 x: list.x + 16; y: 118
                 width: parent.width - list.x - 32
-                visible: picker.results.length === 0
+                shown: picker.results.length === 0
                 wrapMode: Text.Wrap
                 text: picker.loadState === "loading" ? qsTr("Loading %1's channels…").arg(root.playlistName(picker.pid))
                     : picker.loadState === "failed" ? qsTr("Couldn't load %1: %2").arg(root.playlistName(picker.pid)).arg(OtherPlaylists.error(picker.pid))

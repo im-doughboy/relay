@@ -580,8 +580,9 @@ FocusScope {
         anchors.centerIn: grid
         width: Math.min(520, grid.width - 40)
         spacing: 16
-        visible: !root.browsing && !Vod.loading && Vod.items.count === 0
-        Text {
+        EmptyNote {
+            id: emptyNote
+            shown: !root.browsing && !Vod.loading && Vod.items.count === 0
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
@@ -589,7 +590,8 @@ FocusScope {
                   : Vod.error ? Vod.error
                   : Vod.filter ? qsTr("Nothing found for \"%1\"").arg(Vod.filter)
                   : Vod.category === "continue" ? qsTr("Nothing in progress. Movies and episodes you start show up here.")
-                  : Vod.category === "favorites" ? qsTr("No favorites yet. Press F on a poster to add one.")
+                  : Vod.category === "favorites" ? (Settings.tv ? qsTr("No favorites yet. Open a title and choose Add to favorites.")
+                                                                : qsTr("No favorites yet. Press F on a poster to add one."))
                   : Vod.checkingAges ? qsTr("Checking age ratings…")
                   : qsTr("Nothing here.")
             color: Vod.error ? Theme.danger : Theme.textSecondary
@@ -597,7 +599,10 @@ FocusScope {
         }
         ActionButton {
             anchors.horizontalCenter: parent.horizontalCenter
-            visible: Vod.error.length > 0
+            // fades in and rises with the words, and goes with them
+            visible: emptyNote.visible && Vod.error.length > 0
+            opacity: emptyNote.opacity
+            transform: Translate { y: (1 - emptyNote.opacity) * 12 }
             text: qsTr("Try again")
             onClicked: Vod.reload()
         }

@@ -572,10 +572,10 @@ FocusScope {
             side: root.side
             heroH: root.heroH
         }
-        // Nothing to show (still loading, or an empty catalogue).
-        Text {
+        // Nothing to show (still loading, or an empty catalogue): the words fade in once the wait is over.
+        EmptyNote {
             anchors.centerIn: parent
-            visible: root.shelves.length === 0 && !root.waiting
+            shown: root.shelves.length === 0 && !root.waiting
             width: parent.width - 80
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap

@@ -1894,8 +1894,12 @@ private slots:
                   "Window { width: 300; height: 200; visible: true\n"
                   "  property bool reduce: false\n"
                   "  property alias note: n\n"
+                  "  property alias early: m\n"
+                  "  property int normal: Theme.animNormal\n"
+                  "  property int fast: Theme.animFast\n"
                   "  Binding { target: Theme; property: \"reduceMotion\"; value: reduce }\n"
-                  "  EmptyNote { id: n; text: \"Nothing here\"; color: \"white\"; anchors.centerIn: parent } }",
+                  "  EmptyNote { id: n; text: \"Nothing here\"; color: \"white\"; anchors.centerIn: parent }\n"
+                  "  EmptyNote { id: m; shown: true; text: \"Already empty\"; color: \"white\"; anchors.top: parent.top } }",
                   QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness13.qml"))));
         std::unique_ptr<QObject> w(c.create());
         QVERIFY2(w, qPrintable(c.errorString()));
@@ -1906,15 +1910,32 @@ private slots:
         auto item = qobject_cast<QQuickItem *>(note);
 
         QVERIFY(!item->isVisible());
+        // A screen that opens already empty has its words with it.
+        auto early = qobject_cast<QQuickItem *>(w->property("early").value<QObject *>());
+        QTRY_COMPARE_WITH_TIMEOUT(early->opacity(), 1.0, 2000);
+        QVERIFY(early->isVisible());
         // It waits for the last row to finish leaving, then fades in.
         note->setProperty("shown", true);
+        // (With the wait and fade time that belong to this way, from the moment it is asked: on the TV they once lagged
+        // a step behind, so the words never waited and faded at the quick speed.)
+        const int normal = w->property("normal").toInt(), fast = w->property("fast").toInt();
+        QVERIFY(normal > 0 && fast > 0);
+        QCOMPARE(note->property("wait").toInt(), qRound(normal * 0.7));
+        QCOMPARE(note->property("span").toInt(), normal);
         QTest::qWait(40);
         QVERIFY(item->opacity() < 0.05);
         QTRY_VERIFY_WITH_TIMEOUT(item->opacity() > 0.2 && item->opacity() < 0.99, 1500);
         QTRY_COMPARE_WITH_TIMEOUT(item->opacity(), 1.0, 2000);
-        // It goes the other way quickly.
+        // It goes the other way quickly, without a wait.
         note->setProperty("shown", false);
+        QCOMPARE(note->property("wait").toInt(), 0);
+        QCOMPARE(note->property("span").toInt(), fast);
         QTRY_VERIFY_WITH_TIMEOUT(!item->isVisible(), 1000);
+        // Asked for and withdrawn inside the wait, it never shows.
+        note->setProperty("shown", true);
+        note->setProperty("shown", false);
+        QTest::qWait(300);
+        QVERIFY(!item->isVisible());
         // Reduce motion: at once, both ways.
         w->setProperty("reduce", true);
         note->setProperty("shown", true);
@@ -1928,8 +1949,18 @@ private slots:
             QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + rel);
             return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
         };
-        for (const char *f : {"qml/ChannelPanel.qml", "qml/Recordings.qml", "qml/NoticesPanel.qml", "qml/Search.qml", "qml/SettingsSearch.qml"})
-            QVERIFY2(read(QLatin1String(f)).contains(QStringLiteral("EmptyNote {")), f);
+        for (const char *f : {"qml/ChannelPanel.qml", "qml/Recordings.qml", "qml/NoticesPanel.qml", "qml/Search.qml", "qml/SettingsSearch.qml",
+                              "qml/VodBrowser.qml", "qml/VodHome.qml", "qml/MultiView.qml", "qml/GuidePicker.qml"}) {
+            const QString src = read(QLatin1String(f));
+            QVERIFY2(src.contains(QStringLiteral("EmptyNote {")), f);
+            // A `visible:` on one of them would replace the note's own fade (it hides itself once it has faded out).
+            int at = 0;
+            while ((at = src.indexOf(QStringLiteral("EmptyNote {"), at)) >= 0) {
+                const int end = src.indexOf(QLatin1Char('}'), at);
+                QVERIFY2(!src.mid(at, end - at).contains(QStringLiteral("visible:")), f);
+                ++at;
+            }
+        }
         QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/EmptyNote.qml")));
     }
 
