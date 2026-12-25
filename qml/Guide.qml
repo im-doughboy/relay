@@ -817,6 +817,7 @@ FocusScope {
             }
 
             function load() {
+                loadedOnce = true
                 if (hidden) { progs = []; return }
                 const real = epgId.length ? Epg.programmes(epgId, guide.windowStart, guide.windowEnd) : []
                 progs = guide.withPlaceholders(real, guide.windowStart, guide.windowEnd, name)
@@ -828,7 +829,10 @@ FocusScope {
                 return null
             }
 
-            Component.onCompleted: { filled = !guide.opening; load() }
+            // A row is loaded when it is made: by its channel's id arriving (onEpgIdChanged) or here, whichever is first;
+            // the second ask would only repeat the same guide query (on a TV about 3 ms a row, 15 rows as it opens).
+            property bool loadedOnce: false
+            Component.onCompleted: { filled = !guide.opening; if (!loadedOnce) load() }
             onEpgIdChanged: load()
             Connections {
                 target: guide
