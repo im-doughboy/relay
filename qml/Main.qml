@@ -28,7 +28,9 @@ Window {
     }
     readonly property var setupScreen: setupLoader.item   // null until Settings has been made
     onShowSetupChanged: {
-        if (showSetup) { firstRunFlow = true; setupLoader.need() }
+        // Only a first start (no playlist yet) has the progress line: Settings opened later must not start it, or it
+        // stays along the top of every screen until Relay restarts.
+        if (showSetup) { if (!Settings.hasSource) firstRunFlow = true; setupLoader.need() }
         else if (setupScreen && setupScreen.firstRun) { setupScreen.firstRun = false; backupAfterSetup = true }
     }
     readonly property bool backupOfferDue: backupAfterSetup && Session.ready && !Playlists.busy && !showSetup && !dialogOpen

@@ -2786,6 +2786,8 @@ private slots:
         QVERIFY(main.contains(QStringLiteral("setupTour.step + 1")));
         QVERIFY(main.contains(QStringLiteral("backupOffer.opened) return")));
         QVERIFY(main.contains(QStringLiteral("firstRunFlow = showSetup")));
+        // Opening Settings later (a playlist already there) is not a first start: the line must not start and then stay.
+        QVERIFY(main.contains(QStringLiteral("if (!Settings.hasSource) firstRunFlow = true")));
         QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/FlowLine.qml")));
     }
 
