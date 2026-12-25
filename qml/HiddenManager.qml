@@ -79,20 +79,15 @@ FocusScope {
         clip: true
         focus: true
         model: root.items
-        highlightMoveDuration: 0
+        highlight: RowHighlight { listView: list; ring: true; quiet: false }
         boundsBehavior: Flickable.StopAtBounds
         Keys.onReturnPressed: root.unhide(currentIndex)
         Keys.onEnterPressed: root.unhide(currentIndex)
         KeyNavigation.down: back
 
-        delegate: Rectangle {
+        delegate: Item {
             width: list.width
             height: 60
-            radius: 6
-            readonly property bool sel: ListView.isCurrentItem && list.activeFocus
-            color: sel ? Theme.focus : "transparent"
-            border.width: sel ? 2 : 0
-            border.color: Theme.accent
 
             Column {
                 x: 16

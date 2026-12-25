@@ -146,7 +146,7 @@ FocusScope {
                     focus: true
                     activeFocusOnTab: true
                     keyNavigationEnabled: false
-                    highlightMoveDuration: 0
+                    highlight: RowHighlight { listView: countryList; radius: Theme.radius; ring: true; quiet: false }
                     Keys.onDownPressed: if (currentIndex >= count - 1) nextButton.forceActiveFocus(); else incrementCurrentIndex()
                     Keys.onUpPressed: if (currentIndex > 0) decrementCurrentIndex()
                     Keys.onPressed: (e) => {
@@ -164,9 +164,7 @@ FocusScope {
                         width: ListView.view.width
                         height: 38
                         radius: Theme.radius
-                        color: ListView.isCurrentItem && countryList.activeFocus ? Theme.focus : "transparent"
-                        border.width: ListView.isCurrentItem && countryList.activeFocus ? 2 : 0
-                        border.color: Theme.accent
+                        color: "transparent"     // the focused row's fill is the list's highlight
                         Row {
                             anchors.verticalCenter: parent.verticalCenter
                             x: 10

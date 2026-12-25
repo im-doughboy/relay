@@ -61,9 +61,7 @@ FocusScope {
             clip: true
             model: Settings.playlists
             keyNavigationEnabled: false
-            highlight: RowHighlight { list: view; radius: 8; ring: true }
-            highlightMoveDuration: Theme.animFast
-            highlightMoveVelocity: -1
+            highlight: RowHighlight { listView: view; radius: 8; ring: true }
             EdgeGive { id: playlistGive; list: view }
             Keys.onPressed: (e) => {
                 switch (e.key) {

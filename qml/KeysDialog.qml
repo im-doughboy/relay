@@ -102,7 +102,7 @@ FocusScope {
             model: Keymap.actions
             boundsBehavior: Flickable.StopAtBounds
             keyNavigationEnabled: false
-            highlightMoveDuration: 0
+            highlight: RowHighlight { listView: list; quiet: false; bar: false; lit: root.capturing < 0 }   // while a key is being chosen the row shows only its amber tint
             ScrollBar.vertical: ScrollBar { policy: list.contentHeight > list.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff }
 
             Keys.onPressed: (e) => {
@@ -136,7 +136,7 @@ FocusScope {
                 Rectangle {
                     anchors.fill: parent
                     radius: 6
-                    color: root.capturing === index ? "#33F2A33A" : sel ? Theme.focus : (rowMouse.containsMouse ? Theme.raised : "transparent")
+                    color: root.capturing === index ? "#33F2A33A" : (!sel && rowMouse.containsMouse ? Theme.raised : "transparent")     // the current row's fill is the highlight
                     border.width: root.capturing === index ? 1 : 0
                     border.color: Theme.accent
                 }

@@ -81,6 +81,7 @@ FocusScope {
             clip: true
             model: root.found
             keyNavigationEnabled: false
+            highlight: RowHighlight { listView: results; radius: 8; ring: true; quiet: false }
             boundsBehavior: Flickable.StopAtBounds
             Keys.onUpPressed: { if (currentIndex > 0) currentIndex--; else field.field.forceActiveFocus() }
             Keys.onDownPressed: if (currentIndex < count - 1) currentIndex++
@@ -92,9 +93,7 @@ FocusScope {
                 width: results.width
                 height: 56
                 radius: 8
-                color: ListView.isCurrentItem && results.activeFocus ? Theme.focus : (rowMouse.containsMouse ? "#14FFFFFF" : "transparent")
-                border.width: ListView.isCurrentItem && results.activeFocus ? 2 : 0
-                border.color: Theme.accent
+                color: !(ListView.isCurrentItem && results.activeFocus) && rowMouse.containsMouse ? "#14FFFFFF" : "transparent"
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
                     x: 14

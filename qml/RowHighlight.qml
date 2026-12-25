@@ -2,20 +2,38 @@ import QtQuick
 
 // The highlight of a list's current row, as the ListView's own `highlight`: one piece that slides from row to row
 // as the arrows move, instead of every row switching its own fill on and off. Give the list
-//     highlight: RowHighlight { list: theList }
-//     highlightMoveDuration: Theme.animFast
-//     highlightMoveVelocity: -1
-// and leave the rows without a fill of their own. Filled and bright, with the amber bar (or ring), while the list
-// has the focus; quiet while the focus is elsewhere. The next press takes over at once (it retargets as it moves),
-// and Reduce motion makes it jump.
+//     highlight: RowHighlight { listView: theList }
+// and leave the rows without a fill of their own. The highlight sets the list's move time itself (Theme's fast timing,
+// by time rather than speed), so the list needs no highlightMoveDuration or highlightMoveVelocity of its own.
+// Filled and bright, with the amber bar (or ring), while the list has the focus; quiet while the focus is elsewhere.
+// The next press takes over at once (it retargets as it moves), and Reduce motion makes it jump.
 Item {
     id: root
-    required property Item list
+    required property Item listView   // not called `list` or `view`: a ListView with that id would make `list: list` a loop
     property real hInset: 0           // room left and right of the fill (the list's rows may leave a margin)
     property real vInset: 0           // and above and below it
     property real radius: 6
-    property bool ring: false         // an amber ring round the fill while focused, instead of the bar at its left
-    readonly property bool lit: list.activeFocus
+    property bool ring: false         // an amber ring round the fill while focused...
+    property bool bar: !ring          // ...or the bar at its left (false for both: the fill alone)
+    property color ringColor: Theme.accent   // a ring can change colour (red while a removal waits for its second press)
+    property bool quiet: true         // keep a quieter fill while the focus is elsewhere (false: it fades away)
+    property bool lit: listView.activeFocus     // a list whose arrows move the row while a text box keeps the focus says true
+
+    // A list given a new model (rows rebuilt after a removal, new search results) starts again at its first row, and the
+    // screen then puts the current row back. Followed at the usual speed that is a sweep down from the top, with the whole
+    // list scrolling along, so for a moment after a new model the highlight goes straight to its row, as it always did.
+    // (Bound for as long as the highlight lives: a Binding that switched off again would leave the 0 behind.)
+    property bool settling: false
+    Timer { id: settle; interval: 60; onTriggered: root.settling = false }
+    Connections {
+        target: root.listView
+        function onModelChanged() { root.settling = true; settle.restart() }
+    }
+    Binding { target: root.listView; property: "highlightMoveDuration"; value: root.settling ? 0 : Theme.animFast }
+    Binding { target: root.listView; property: "highlightMoveVelocity"; value: -1 }
+
+    opacity: lit || quiet ? 1 : 0
+    Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
 
     Rectangle {
         anchors.fill: parent
@@ -26,10 +44,10 @@ Item {
         radius: root.radius
         color: root.lit ? Theme.focus : Theme.raised
         border.width: root.ring && root.lit ? 2 : 0
-        border.color: Theme.accent
+        border.color: root.ringColor
         Behavior on color { ColorAnimation { duration: Theme.animFast } }
         Rectangle {
-            visible: !root.ring && root.lit
+            visible: root.bar && root.lit
             width: 3
             height: parent.height - 16
             anchors.verticalCenter: parent.verticalCenter

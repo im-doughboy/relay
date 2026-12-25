@@ -121,7 +121,7 @@ FocusScope {
                 clip: true
                 model: Cast.devices.length + 1
                 boundsBehavior: Flickable.StopAtBounds
-                highlightMoveDuration: 0
+                highlight: RowHighlight { listView: list; quiet: false; bar: false }
                 Keys.onReturnPressed: root.pick(currentIndex)
                 Keys.onEnterPressed: root.pick(currentIndex)
                 Keys.onPressed: (e) => {
@@ -138,7 +138,7 @@ FocusScope {
                     Rectangle {
                         anchors.fill: parent
                         radius: 6
-                        color: selected ? Theme.focus : (rowMouse.containsMouse ? Theme.raised : "transparent")
+                        color: !selected && rowMouse.containsMouse ? Theme.raised : "transparent"     // the focused row's fill is the highlight
                     }
                     Icon {
                         x: 14

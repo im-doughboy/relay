@@ -25,6 +25,8 @@ FocusScope {
     readonly property var scheduled: all.filter(i => i.type === "recording" && i.status === "scheduled").reverse()
     readonly property var reminders: all.filter(i => i.type === "reminder").reverse()
     readonly property var seriesRules: (Schedule.revision, Schedule.series)
+    function sectionLabel(i) { return [qsTr("Recorded"), qsTr("Scheduled"), qsTr("Series"), qsTr("Reminders")][i] }
+    function sectionCount(i) { return [recorded.length, scheduled.length, seriesRules.length, reminders.length][i] }
     readonly property var rows: section === 0 ? recorded : section === 1 ? scheduled : section === 2 ? seriesRules : reminders
     // On the TV a removal leaves its row behind as "Removed · OK to undo" until its time is up (or you move off it):
     // the remote has no Undo button of its own. `shown` is the rows with that one placed where the item was.
@@ -46,6 +48,9 @@ FocusScope {
         list.currentIndex = Math.max(0, Math.min(ci > g ? ci - 1 : ci, rows.length - 1))
     }
     Timer { id: ghostTimer; interval: 8000; onTriggered: root.clearGhost() }
+    // Moving off the "Removed" row drops it. Checked a moment later, not inside the index change: a rebuilt model moves
+    // the index too, and dropping the row from within that left the row stuck with no highlight.
+    function dropGhostIfLeft() { if (ghost.at >= 0 && list.currentIndex !== ghost.at) clearGhost() }
 
     function open(sec) {
         clearGhost()
@@ -210,14 +215,10 @@ FocusScope {
         anchors.bottom: parent.bottom
         x: 16
         width: 280
-        model: [
-            { label: qsTr("Recorded"), count: root.recorded.length },
-            { label: qsTr("Scheduled"), count: root.scheduled.length },
-            { label: qsTr("Series"), count: root.seriesRules.length },
-            { label: qsTr("Reminders"), count: root.reminders.length },
-        ]
+        model: 4        // never rebuilt when a count changes, so the highlight stays on the section the screen is on
         currentIndex: root.section
         keyNavigationEnabled: false
+        highlight: RowHighlight { listView: sections; ring: true }
         Keys.onPressed: (e) => {
             switch (e.key) {
             case Qt.Key_Up:
@@ -235,18 +236,14 @@ FocusScope {
             }
             e.accepted = true
         }
-        delegate: Rectangle {
+        delegate: Item {
             readonly property bool current: index === root.section
             width: sections.width - 12
             height: 46
-            radius: 6
-            color: current ? (sections.activeFocus ? Theme.focus : Theme.raised) : "transparent"
-            border.width: current && sections.activeFocus ? 2 : 0
-            border.color: Theme.accent
             Text {
                 x: 14
                 anchors.verticalCenter: parent.verticalCenter
-                text: modelData.label
+                text: root.sectionLabel(index)
                 color: parent.current ? Theme.text : Theme.textSecondary
                 font.pixelSize: Theme.fontBody - 1
                 font.weight: parent.current ? Font.DemiBold : Font.Normal
@@ -255,7 +252,7 @@ FocusScope {
                 anchors.right: parent.right
                 anchors.rightMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
-                value: modelData.count
+                value: root.sectionCount(index)
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSmall
             }
@@ -279,12 +276,20 @@ FocusScope {
         clip: true
         model: root.shown
         keyNavigationEnabled: false
-        highlightMoveDuration: 0
+        // One highlight slides from row to row; it shows only while the rows have the focus, and its ring turns red
+        // while a removal waits for its second press.
+        highlight: RowHighlight {
+            listView: list
+            radius: 8
+            ring: true
+            quiet: false
+            ringColor: list.currentItem && root.confirmId !== "" && root.confirmId === list.currentItem.it.id ? Theme.danger : Theme.accent
+        }
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
         onCountChanged: if (currentIndex >= count) currentIndex = count - 1
         // Moving off the "Removed" row drops it: the rows after it close up.
-        onCurrentIndexChanged: if (root.ghost.at >= 0 && currentIndex !== root.ghost.at) root.clearGhost()
+        onCurrentIndexChanged: if (root.ghost.at >= 0 && currentIndex !== root.ghost.at) Qt.callLater(root.dropGhostIfLeft)
         EdgeGive { id: rowsGive; list: list }
 
         Keys.onPressed: (e) => {
@@ -316,9 +321,7 @@ FocusScope {
             width: list.width
             height: 76
             radius: 8
-            color: sel ? Theme.focus : (rowMouse.containsMouse ? Theme.raised : "transparent")
-            border.width: sel ? 2 : 0
-            border.color: root.confirmId === it.id ? Theme.danger : Theme.accent
+            color: !sel && rowMouse.containsMouse ? Theme.raised : "transparent"     // the focused row's fill is the highlight
 
             Rectangle {   // live recording dot
                 visible: it.status === "recording"

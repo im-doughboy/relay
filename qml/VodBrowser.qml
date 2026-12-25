@@ -345,9 +345,7 @@ FocusScope {
         clip: true
         model: Vod.categories
         keyNavigationEnabled: false
-        highlight: RowHighlight { list: categories; ring: true }
-        highlightMoveDuration: Theme.animFast
-        highlightMoveVelocity: -1
+        highlight: RowHighlight { listView: categories; ring: true }
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 

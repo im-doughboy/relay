@@ -11,6 +11,7 @@
 #include <QQmlComponent>
 #include <QRegularExpression>
 #include <QQmlEngine>
+#include <QQmlProperty>
 #include <QQmlExpression>
 #include <QRegularExpression>
 #include <QQuickItem>
@@ -1590,8 +1591,7 @@ private slots:
                   "  property alias list: v\n"
                   "  Binding { target: Theme; property: \"reduceMotion\"; value: reduce }\n"
                   "  ListView { id: v; anchors.fill: parent; model: 8; focus: true\n"
-                  "    highlight: RowHighlight { list: v; hInset: 12; vInset: 4 }\n"
-                  "    highlightMoveDuration: Theme.animFast; highlightMoveVelocity: -1\n"
+                  "    highlight: RowHighlight { listView: v; hInset: 12; vInset: 4 }\n"
                   "    delegate: Item { width: v.width; height: 40 } } }",
                   QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness12.qml"))));
         std::unique_ptr<QObject> w(c.create());
@@ -1637,6 +1637,243 @@ private slots:
         QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/RowHighlight.qml")));
         QVERIFY(read(QStringLiteral("qml/Poster.qml")).contains(QStringLiteral("GlideRing {")));
         QVERIFY(read(QStringLiteral("qml/FieldInput.qml")).contains(QStringLiteral("GlideRing {")));
+    }
+
+    // The same highlight for Recordings and the pickers: it can fade away while the rows lack the focus, turn its
+    // ring red, drop the bar, or stay lit while a text box keeps the focus.
+    void row_highlight_variants_for_recordings_and_pickers()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "RowHighlight.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("singleton Theme 1.0 Theme.qml\nRowHighlight 1.0 RowHighlight.qml\n");
+        qmldir.close();
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError|Invalid|Cannot|loop")));
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        // The list is called `list`, as in Recordings and the pickers: `list: list` must reach the ListView.
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { width: 400; height: 300; visible: true\n"
+                  "  property bool confirm: false\n"
+                  "  property color accent: Theme.accent\n"
+                  "  property color danger: \"#E5484D\"\n"
+                  "  property alias rows: list\n"
+                  "  property alias plain: bare\n"
+                  "  property alias box: field\n"
+                  "  TextInput { id: field; width: 100; height: 24 }\n"
+                  "  ListView { id: list; y: 40; width: 190; height: 250; model: 6; focus: true\n"
+                  "    highlight: RowHighlight { listView: list; radius: 8; ring: true; quiet: false\n"
+                  "      ringColor: confirm ? \"#E5484D\" : Theme.accent }\n"
+                  "    delegate: Item { width: list.width; height: 40 } }\n"
+                  "  ListView { id: bare; x: 200; y: 40; width: 190; height: 250; model: 6\n"
+                  "    highlight: RowHighlight { listView: bare; quiet: false; bar: false; lit: true }\n"
+                  "    delegate: Item { width: bare.width; height: 40 } } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness14.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QObject *rows = w->property("rows").value<QObject *>();
+        QObject *plain = w->property("plain").value<QObject *>();
+        auto highlightOf = [](QObject *list) { return list->property("highlightItem").value<QQuickItem *>(); };
+        auto fillOf = [&](QObject *list) { return qobject_cast<QQuickItem *>(highlightOf(list)->childItems().first()); };
+        QTRY_VERIFY_WITH_TIMEOUT(highlightOf(rows) && highlightOf(plain), 1000);
+
+        // The rows have the focus: bright, with a ring in the accent colour (no bar).
+        QCOMPARE(rows->property("activeFocus").toBool(), true);
+        QTRY_COMPARE_WITH_TIMEOUT(highlightOf(rows)->opacity(), 1.0, 1000);
+        QCOMPARE(QQmlProperty(fillOf(rows), QStringLiteral("border.width")).read().toInt(), 2);
+        const QColor accent = w->property("accent").value<QColor>();
+        QCOMPARE(QQmlProperty(fillOf(rows), QStringLiteral("border.color")).read().value<QColor>(), accent);
+        QVERIFY(!fillOf(rows)->childItems().first()->isVisible());
+        // A removal waiting for its second press turns the ring red.
+        w->setProperty("confirm", true);
+        QCOMPARE(QQmlProperty(fillOf(rows), QStringLiteral("border.color")).read().value<QColor>(), w->property("danger").value<QColor>());
+        w->setProperty("confirm", false);
+        QCOMPARE(QQmlProperty(fillOf(rows), QStringLiteral("border.color")).read().value<QColor>(), accent);
+
+        // The focus goes elsewhere: this one fades away (it keeps no quiet fill); on its way back it returns.
+        QMetaObject::invokeMethod(w->property("box").value<QObject *>(), "forceActiveFocus");
+        QTRY_VERIFY_WITH_TIMEOUT(highlightOf(rows)->opacity() < 0.05, 1000);
+        QMetaObject::invokeMethod(rows, "forceActiveFocus");
+        QTRY_COMPARE_WITH_TIMEOUT(highlightOf(rows)->opacity(), 1.0, 1000);
+
+        // `lit: true` and no bar or ring: the fill alone, on a list that never had the focus.
+        QCOMPARE(plain->property("activeFocus").toBool(), false);
+        QCOMPARE(highlightOf(plain)->opacity(), 1.0);
+        QCOMPARE(fillOf(plain)->property("color").value<QColor>(), QColor(QStringLiteral("#262E3C")));
+        QCOMPARE(QQmlProperty(fillOf(plain), QStringLiteral("border.width")).read().toInt(), 0);
+        QVERIFY(!fillOf(plain)->childItems().first()->isVisible());
+
+        auto read = [](const QString &rel) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + rel);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        for (const char *f : {"qml/Recordings.qml", "qml/ListPicker.qml", "qml/CastPicker.qml", "qml/GuidePicker.qml", "qml/MultiView.qml",
+                              "qml/HiddenManager.qml", "qml/SettingsSearch.qml", "qml/SetupTour.qml", "qml/KeysDialog.qml"}) {
+            const QString text = read(QLatin1String(f));
+            QVERIFY2(text.contains(QStringLiteral("highlight: RowHighlight {")), f);
+            QVERIFY2(!text.contains(QStringLiteral("highlightMoveDuration: 0")) || QLatin1String(f) == "qml/MultiView.qml", f);   // the mini guide keeps its own
+        }
+        const QString recordings = read(QStringLiteral("qml/Recordings.qml"));
+        QCOMPARE(recordings.count(QStringLiteral("highlight: RowHighlight {")), 2);       // the sections and the rows
+        QVERIFY(recordings.contains(QStringLiteral("Theme.danger : Theme.accent")));       // the red ring of a removal waiting
+        QVERIFY(!recordings.contains(QStringLiteral("border.color: root.confirmId === it.id")));
+        QVERIFY(read(QStringLiteral("qml/GuidePicker.qml")).contains(QStringLiteral("lit: true")));   // its text box keeps the focus
+    }
+
+    // A list given a new model starts again at its first row, and the screen puts the current row back in the same breath
+    // (a removal in Recordings, a group renamed). The highlight is at that row at once: at the usual speed it would sweep
+    // down from the top with the whole list scrolling along. The next press slides again.
+    void row_highlight_does_not_sweep_after_a_new_model()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "RowHighlight.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("singleton Theme 1.0 Theme.qml\nRowHighlight 1.0 RowHighlight.qml\n");
+        qmldir.close();
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError|Invalid|Cannot|loop")));
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { id: win; width: 300; height: 400; visible: true\n"
+                  "  property bool reduce: false\n"
+                  "  property var rows: { const a = []; for (let i = 0; i < 60; ++i) a.push({ id: i }); return a }\n"
+                  "  property alias view: list\n"
+                  "  Binding { target: Theme; property: \"reduceMotion\"; value: reduce }\n"
+                  "  function replace() { rows = rows.filter((r, i) => i !== 5); list.currentIndex = 30 }\n"
+                  "  ListView { id: list; anchors.fill: parent; model: win.rows; focus: true; keyNavigationEnabled: false\n"
+                  "    highlight: RowHighlight { listView: list; radius: 8; ring: true }\n"
+                  "    delegate: Item { width: list.width; height: 40 } } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness16.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QObject *list = w->property("view").value<QObject *>();
+        auto highlight = [&]() { return list->property("highlightItem").value<QQuickItem *>(); };
+        QTRY_VERIFY_WITH_TIMEOUT(highlight() != nullptr, 1000);
+
+        // Row 30 is far down the list (y 1200 in a 400 px view)...
+        list->setProperty("currentIndex", 30);
+        QTRY_COMPARE_WITH_TIMEOUT(highlight()->y(), 1200.0, 2000);
+
+        // ...the rows are rebuilt (the list drops to its first row) and the row is put back: already there, no sweep.
+        QMetaObject::invokeMethod(w.get(), "replace");
+        QCOMPARE(list->property("currentIndex").toInt(), 30);
+        QCOMPARE(highlight()->y(), 1200.0);
+        QVERIFY(list->property("contentY").toReal() > 800.0);                // the view did not start again from the top
+        QTest::qWait(25);
+        QCOMPARE(highlight()->y(), 1200.0);
+        QVERIFY(list->property("contentY").toReal() > 800.0);
+
+        // Once it has settled the next press slides again, by Theme's fast timing.
+        QTRY_VERIFY_WITH_TIMEOUT(!highlight()->property("settling").toBool(), 2000);
+        list->setProperty("currentIndex", 31);
+        QTRY_VERIFY_WITH_TIMEOUT(highlight()->y() > 1200.0 && highlight()->y() < 1240.0, 1000);
+        QTRY_COMPARE_WITH_TIMEOUT(highlight()->y(), 1240.0, 1000);
+
+        // Reduce motion: always at once.
+        w->setProperty("reduce", true);
+        QMetaObject::invokeMethod(w.get(), "replace");
+        QCOMPARE(highlight()->y(), 1200.0);
+        list->setProperty("currentIndex", 10);
+        QTest::qWait(30);
+        QCOMPARE(highlight()->y(), 400.0);
+    }
+
+    // Removing a row on the TV leaves "Removed · OK to undo" in its place, highlighted. Dropping that row from inside the
+    // index change that a rebuilt model causes left it stuck with no highlight, so the check runs a moment later; and
+    // the sections list never rebuilds its model, so its highlight cannot slip back to the first section.
+    void recordings_removed_row_keeps_its_highlight()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const char *f : {"Theme.qml", "RowHighlight.qml"})
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("singleton Theme 1.0 Theme.qml\nRowHighlight 1.0 RowHighlight.qml\n");
+        qmldir.close();
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError|Invalid|Cannot|loop")));
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        // The same shape as Recordings: the model is rebuilt on every change, the ghost is spliced in, the index is set by hand.
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { id: win; width: 400; height: 300; visible: true\n"
+                  "  property var ghost: ({ at: -1, text: \"\" })\n"
+                  "  property var rows: [ { id: \"a\" }, { id: \"b\" } ]\n"
+                  "  readonly property var shown: {\n"
+                  "    if (ghost.at < 0) return rows\n"
+                  "    const copy = rows.slice()\n"
+                  "    copy.splice(Math.min(ghost.at, copy.length), 0, { ghost: true, id: \"(removed)\" })\n"
+                  "    return copy }\n"
+                  "  property alias view: list\n"
+                  "  function clearGhost() {\n"
+                  "    if (ghost.at < 0) return\n"
+                  "    const g = ghost.at, ci = list.currentIndex\n"
+                  "    ghost = ({ at: -1, text: \"\" })\n"
+                  "    list.currentIndex = Math.max(0, Math.min(ci > g ? ci - 1 : ci, rows.length - 1)) }\n"
+                  "  function dropGhostIfLeft() { if (ghost.at >= 0 && list.currentIndex !== ghost.at) clearGhost() }\n"
+                  "  function removeSecond() {\n"
+                  "    rows = [ { id: \"a\" } ]\n"
+                  "    list.currentIndex = Math.min(1, rows.length - 1)\n"
+                  "    ghost = ({ at: Math.min(1, rows.length), text: \"x\" })\n"
+                  "    list.currentIndex = ghost.at }\n"
+                  "  ListView { id: list; anchors.fill: parent; focus: true; model: win.shown; keyNavigationEnabled: false\n"
+                  "    highlight: RowHighlight { listView: list; radius: 8; ring: true; quiet: false }\n"
+                  "    onCurrentIndexChanged: if (win.ghost.at >= 0 && currentIndex !== win.ghost.at) Qt.callLater(win.dropGhostIfLeft)\n"
+                  "    delegate: Item { width: list.width; height: 76 } } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness15.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QObject *list = w->property("view").value<QObject *>();
+        auto highlight = [&]() { return list->property("highlightItem").value<QQuickItem *>(); };
+        list->setProperty("currentIndex", 1);
+        QTRY_VERIFY_WITH_TIMEOUT(highlight() && highlight()->y() == 76.0, 1000);
+
+        QMetaObject::invokeMethod(w.get(), "removeSecond");
+        // At once, not after a slide up from the first row: the rebuilt list starts there, and the index goes back in the same breath.
+        QCOMPARE(highlight()->y(), 76.0);
+        QTest::qWait(20);
+        QCOMPARE(highlight()->y(), 76.0);
+        QCOMPARE(highlight()->opacity(), 1.0);
+        QTest::qWait(50);
+        QCOMPARE(list->property("count").toInt(), 2);                       // the first row and the "Removed" row
+        QCOMPARE(list->property("currentIndex").toInt(), 1);                // the arrows start from the "Removed" row
+        QCOMPARE(w->property("ghost").toMap().value(QStringLiteral("at")).toInt(), 1);
+        QCOMPARE(highlight()->y(), 76.0);
+
+        // Moving off it drops it, and the highlight goes with the arrows.
+        list->setProperty("currentIndex", 0);
+        QTRY_COMPARE_WITH_TIMEOUT(list->property("count").toInt(), 1, 1000);
+        QCOMPARE(w->property("ghost").toMap().value(QStringLiteral("at")).toInt(), -1);
+        QTRY_VERIFY_WITH_TIMEOUT(highlight() && highlight()->y() == 0.0, 1000);
+
+        auto read = [](const QString &rel) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + rel);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        const QString recordings = read(QStringLiteral("qml/Recordings.qml"));
+        QVERIFY(recordings.contains(QStringLiteral("Qt.callLater(root.dropGhostIfLeft)")));
+        QVERIFY(!recordings.contains(QStringLiteral("currentIndex !== root.ghost.at) root.clearGhost()")));
+        QVERIFY(recordings.contains(QStringLiteral("model: 4 ")));                          // the sections: never rebuilt
+        QVERIFY(recordings.contains(QStringLiteral("root.sectionCount(index)")));
+        QVERIFY(!recordings.contains(QStringLiteral("modelData.label")));
     }
 
     void empty_note_waits_for_the_last_row()

@@ -119,7 +119,7 @@ FocusScope {
                 clip: true
                 model: root.lists.length + 1
                 boundsBehavior: Flickable.StopAtBounds
-                highlightMoveDuration: 0
+                highlight: RowHighlight { listView: list; quiet: false; bar: false }
                 Keys.onReturnPressed: root.toggle(currentIndex)
                 Keys.onEnterPressed: root.toggle(currentIndex)
                 Keys.onSpacePressed: root.toggle(currentIndex)
@@ -136,7 +136,7 @@ FocusScope {
                     Rectangle {
                         anchors.fill: parent
                         radius: 6
-                        color: selected ? Theme.focus : (rowMouse.containsMouse ? Theme.raised : "transparent")
+                        color: !selected && rowMouse.containsMouse ? Theme.raised : "transparent"     // the focused row's fill is the highlight
                     }
                     Rectangle {   // tick box
                         visible: !isNew

@@ -129,15 +129,14 @@ FocusScope {
             height: parent.height - y - 76
             clip: true
             model: root.results
-            highlightMoveDuration: 0
+            // The text box keeps the focus while the arrows move the row, so the highlight is always lit.
+            highlight: RowHighlight { listView: list; radius: 8; ring: true; lit: true }
             delegate: Rectangle {
                 readonly property bool sel: ListView.isCurrentItem
                 width: list.width
                 height: 52
                 radius: 8
-                color: sel ? Theme.focus : (rowMouse.containsMouse ? Theme.raised : "transparent")
-                border.width: sel ? 2 : 0
-                border.color: Theme.accent
+                color: !sel && rowMouse.containsMouse ? Theme.raised : "transparent"     // the current row's fill is the highlight
                 Column {
                     x: 14
                     width: parent.width - 60

@@ -455,9 +455,7 @@ FocusScope {
             width: parent.width
             clip: true
             model: Channels.groups
-            highlight: RowHighlight { list: groupList; hInset: 12 }
-            highlightMoveDuration: Theme.animFast
-            highlightMoveVelocity: -1
+            highlight: RowHighlight { listView: groupList; hInset: 12 }
             boundsBehavior: Flickable.StopAtBounds
             keyNavigationEnabled: false
             onModelChanged: Qt.callLater(root.syncGroupList)
@@ -567,9 +565,7 @@ FocusScope {
             // Only while showing (or sliding away): closed, its rows would
             // still be rebuilt on every change to the channels.
             model: (root.opened || root.visible) ? Channels : null
-            highlight: RowHighlight { list: channelList; hInset: 12; vInset: 4 }
-            highlightMoveDuration: Theme.animFast
-            highlightMoveVelocity: -1
+            highlight: RowHighlight { listView: channelList; hInset: 12; vInset: 4 }
             boundsBehavior: Flickable.StopAtBounds
             reuseItems: true
             cacheBuffer: 600

@@ -919,7 +919,7 @@ FocusScope {
                 clip: true
                 model: root.isActive(picker.pid) ? Channels.groups : picker.otherGroups
                 keyNavigationEnabled: false
-                highlightMoveDuration: 0
+                highlight: RowHighlight { listView: groupList; ring: true }
                 boundsBehavior: Flickable.StopAtBounds
                 onCurrentIndexChanged: if (picker.opened && !picker.syncing && currentIndex >= 0) {
                     if (root.isActive(picker.pid)) picker.group = currentIndex
@@ -943,14 +943,10 @@ FocusScope {
                     positionViewAtIndex(currentIndex, ListView.Contain)
                     e.accepted = true
                 }
-                delegate: Rectangle {
+                delegate: Item {
                     readonly property bool current: ListView.isCurrentItem
                     width: groupList.width
                     height: 44
-                    radius: 6
-                    color: current ? (groupList.activeFocus ? Theme.focus : Theme.raised) : "transparent"
-                    border.width: current && groupList.activeFocus ? 2 : 0
-                    border.color: Theme.accent
                     Text {
                         anchors.left: parent.left
                         anchors.leftMargin: 12
