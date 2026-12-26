@@ -3271,6 +3271,68 @@ private slots:
         }
     }
 
+    void screen_saver_goes_dark_and_any_press_wakes_it()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QByteArray qmldir;
+        for (const char *f : {"Theme.qml", "ScreenSaver.qml"}) {
+            QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
+            const QByteArray name = QByteArray(f).chopped(4);
+            qmldir += (name == "Theme" ? "singleton " : "") + name + " 1.0 " + f + "\n";
+        }
+        QFile list(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(list.open(QIODevice::WriteOnly) && list.write(qmldir) > 0);
+        list.close();
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError")));
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { width: 800; height: 600; visible: true; color: Theme.background\n"
+                  "  property alias saver: s; property int wakes: 0\n"
+                  "  ScreenSaver { id: s; onWoke: { active = false; wakes++ } } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QObject *saver = w->property("saver").value<QObject *>();
+        QVERIFY(!saver->property("visible").toBool());
+        // Dark: nothing lit but the small mark, which moves.
+        saver->setProperty("active", true);
+        QVERIFY(saver->property("visible").toBool());
+        QSignalSpy swapped(window, &QQuickWindow::frameSwapped);
+        window->update();
+        QVERIFY(swapped.wait(2000));
+        QImage shot = window->grabWindow();
+        int lit = 0;
+        for (int y = 0; y < shot.height(); y += 3)
+            for (int x = 0; x < shot.width(); x += 3)
+                if (qGray(shot.pixel(x, y)) > 60) ++lit;
+        QVERIFY2(lit < 40, qPrintable(QString::number(lit)));              // only a few dim pixels of the mark
+        QCOMPARE(QColor(shot.pixel(1, 1)), QColor("#000000"));
+        // A key wakes it, and that key goes no further.
+        QTest::keyClick(window, Qt::Key_Down);
+        QCOMPARE(w->property("wakes").toInt(), 1);
+        QVERIFY(!saver->property("visible").toBool());
+        // A click, and the pointer moving, wake it too.
+        saver->setProperty("active", true);
+        QTest::mouseClick(window, Qt::LeftButton, {}, QPoint(300, 300));
+        QCOMPARE(w->property("wakes").toInt(), 2);
+        saver->setProperty("active", true);
+        QTest::mouseMove(window, QPoint(2, 2));
+        QTest::mouseMove(window, QPoint(40, 40));
+        QCOMPARE(w->property("wakes").toInt(), 3);
+        QTest::mouseMove(window, QPoint(2, 2));
+        // Main brings it only with the True black look, and gives the first press back to nobody.
+        const auto read = [](const QString &name) { QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + name); return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString(); };
+        const QString main = read(QStringLiteral("qml/Main.qml"));
+        QVERIFY(main.contains(QStringLiteral("running: Theme.black && !screenSaver.active")));
+        QVERIFY(main.contains(QStringLiteral("!video.playing && Date.now() - last > win.saverMinutes * 60000")));
+        QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/ScreenSaver.qml")));
+    }
+
     void kids_hello_grows_and_any_press_skips()
     {
         QCoreApplication::setOrganizationName(QStringLiteral("RelayTests"));

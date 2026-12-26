@@ -2022,6 +2022,23 @@ Window {
         video.stop()
         win.playbackError = why || qsTr("Stopped: nobody was watching.")
     }
+    // The True black look on an OLED screen: a menu left still goes dark (see ScreenSaver).
+    property double saverWoke: 0
+    readonly property int saverMinutes: 5
+    Timer {
+        interval: 15000
+        repeat: true
+        running: Theme.black && !screenSaver.active
+        onTriggered: {
+            const last = Math.max(Activity.lastInput(), win.saverWoke)
+            if (!video.playing && Date.now() - last > win.saverMinutes * 60000) screenSaver.active = true
+        }
+    }
+    ScreenSaver {
+        id: screenSaver
+        z: 70
+        onWoke: { active = false; win.saverWoke = Date.now(); win.returnFocus() }
+    }
     // Hours of playing with nobody pressing anything: ask (and count down).
     property double lastInputSeen: Date.now()
     Timer {

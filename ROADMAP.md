@@ -219,7 +219,7 @@ Done when:
 - [x] Choosing a picture shows Relay's whole set by family, and the chosen one shows on **Who's watching?** and the profile button.
 - [ ] **What did they say?** goes back 15 seconds with subtitles in the profile's language, and turns them off again afterwards when they were off.
 - [ ] With **Beta** chosen, a pre-release installs on the computer and the TV; with **Stable**, it doesn't.
-- [ ] A chosen accent colour shows on every screen, and a menu left still on an OLED screen gets the screen saver.
+- [x] A chosen accent colour shows on every screen, and a menu left still on an OLED screen gets the screen saver.
 - [ ] A profile that hides a theme (horror, say) shows no title with it, whatever the rating.
 - [ ] Nothing watched in a private session shows afterwards in history, Continue watching, For you or Trakt.
 - [ ] Two subtitles show at once, one above the other, and each turns off on its own.
