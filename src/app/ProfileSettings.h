@@ -12,7 +12,8 @@
 // Relay's default, whatever the main profile has.
 namespace ProfileSettings {
 // audioLanguage, subtitleLanguage, dialogueBoost, subtitleSize (0 small … 3 very
-// large), subtitleBox, autoplayNext, autoplayPreviews.
+// large), subtitleBox, autoplayNext, autoplayPreviews, theme (relay, black, contrast), accent (amber, blue, green,
+// pink, purple, red).
 QStringList names();
 QString key(const QString &id, const QString &name);
 // The value as Relay uses it: of its type, within its range.

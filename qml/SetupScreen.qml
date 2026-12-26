@@ -1203,6 +1203,23 @@ FocusScope {
                 value: Settings.autoplayNext
                 onChosen: (v) => Settings.autoplayNext = v
             }
+            ChoiceRow {
+                visible: Session.ready && !Profiles.kidsLook
+                caption: qsTr("Look: Relay's own, true black for OLED screens, or high contrast")
+                choices: [ { label: qsTr("Relay"), value: "relay" }, { label: qsTr("True black"), value: "black" },
+                           { label: qsTr("High contrast"), value: "contrast" } ]
+                value: Settings.theme
+                onChosen: (v) => Settings.theme = v
+            }
+            ChoiceRow {
+                visible: Session.ready && !Profiles.kidsLook
+                caption: qsTr("Accent colour: the focus, the highlight and the main buttons")
+                choices: [ { label: qsTr("Amber"), value: "amber" }, { label: qsTr("Blue"), value: "blue" },
+                           { label: qsTr("Green"), value: "green" }, { label: qsTr("Pink"), value: "pink" },
+                           { label: qsTr("Purple"), value: "purple" }, { label: qsTr("Red"), value: "red" } ]
+                value: Settings.accent
+                onChosen: (v) => Settings.accent = v
+            }
 
             // Picture
             ChoiceRow {

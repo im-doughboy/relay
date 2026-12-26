@@ -136,7 +136,7 @@ FocusScope {
                 Rectangle {
                     anchors.fill: parent
                     radius: 6
-                    color: root.capturing === index ? "#33F2A33A" : (!sel && rowMouse.containsMouse ? Theme.raised : "transparent")     // the current row's fill is the highlight
+                    color: root.capturing === index ? Theme.accentSoft : (!sel && rowMouse.containsMouse ? Theme.raised : "transparent")     // the current row's fill is the highlight
                     border.width: root.capturing === index ? 1 : 0
                     border.color: Theme.accent
                 }

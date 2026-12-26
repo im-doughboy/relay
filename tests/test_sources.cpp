@@ -2194,6 +2194,22 @@ private slots:
             QCOMPARE(settings.profileValue(id, QStringLiteral("autoplayNext")).toBool(), false);
             QCOMPARE(settings.profileValue(id, QStringLiteral("dialogueBoost")).toInt(), 2);
             QVERIFY(!here.hasPin(id));
+            // The look is each profile's own, held to what it can be.
+            QCOMPARE(settings.theme(), QStringLiteral("relay"));
+            QCOMPARE(settings.accent(), QStringLiteral("amber"));
+            settings.setProfileSuffix(QStringLiteral(".p111111"));
+            settings.setTheme(QStringLiteral("black"));
+            settings.setAccent(QStringLiteral("green"));
+            QCOMPARE(settings.theme(), QStringLiteral("black"));
+            QCOMPARE(settings.accent(), QStringLiteral("green"));
+            settings.setAccent(QStringLiteral("not a colour"));
+            QCOMPARE(settings.accent(), QStringLiteral("amber"));
+            settings.setTheme(QStringLiteral("neon"));
+            QCOMPARE(settings.theme(), QStringLiteral("relay"));
+            settings.setTheme(QStringLiteral("contrast"));
+            settings.setProfileSuffix(QString());
+            QCOMPARE(settings.theme(), QStringLiteral("relay"));   // the main profile's own is untouched
+            QCOMPARE(settings.profileValue(QStringLiteral("p111111"), QStringLiteral("theme")).toString(), QStringLiteral("contrast"));
             // Removing a profile removes its settings.
             QVERIFY(here.remove(id));
             QVERIFY(!QSettings().contains(ProfileSettings::key(id, QStringLiteral("subtitleLanguage"))));

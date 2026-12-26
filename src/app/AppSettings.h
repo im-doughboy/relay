@@ -43,6 +43,9 @@ class AppSettings : public QObject
     Q_PROPERTY(QVariantMap subtitleLook READ subtitleLook NOTIFY profileOptionsChanged)
     // The next episode plays when one ends.
     Q_PROPERTY(bool autoplayNext READ autoplayNext WRITE setAutoplayNext NOTIFY profileOptionsChanged)
+    // The look: theme ("relay", "black" for OLED, "contrast") and the accent colour, each profile's own.
+    Q_PROPERTY(QString theme READ theme WRITE setTheme NOTIFY profileOptionsChanged)
+    Q_PROPERTY(QString accent READ accent WRITE setAccent NOTIFY profileOptionsChanged)
     Q_PROPERTY(bool hardwareDecoding READ hardwareDecoding WRITE setHardwareDecoding NOTIFY optionsChanged)
     Q_PROPERTY(int audioDelayMs READ audioDelayMs WRITE setAudioDelayMs NOTIFY optionsChanged)
     // Voices over music: 0 off, 1 low, 2 high; night mode evens out loud scenes.
@@ -220,6 +223,10 @@ public:
     int audioDelayMs() const;
     void setAudioDelayMs(int v);
     int dialogueBoost() const;
+    QString theme() const;
+    void setTheme(QString v);
+    QString accent() const;
+    void setAccent(QString v);
     void setDialogueBoost(int v);
     bool nightMode() const;
     void setNightMode(bool v);

@@ -7,6 +7,7 @@
 #include "app/UserLibrary.h"
 #include "models/ChannelModel.h"
 
+#include <QDirIterator>
 #include <QAbstractListModel>
 #include <QImage>
 #include <QQmlComponent>
@@ -3214,6 +3215,62 @@ private slots:
     // Who's watching? by remote: add a profile with a picture of its own, choose
     // the picture by family, and switch to it. RELAY_SHOTS: a folder to save
     // what the screens look like.
+    void themes_and_accent_colours()
+    {
+        QQmlEngine engine;
+        QQmlComponent c(&engine, QUrl::fromLocalFile(QStringLiteral(RELAY_SOURCE_DIR "/qml/Theme.qml")));
+        std::unique_ptr<QObject> theme(c.create());
+        QVERIFY2(theme, qPrintable(c.errorString()));
+        auto colour = [&theme](const char *name) { return theme->property(name).value<QColor>(); };
+        const QColor relayBackground = colour("background");
+        QCOMPARE(relayBackground, QColor("#0A0C10"));
+        QCOMPARE(colour("accent"), QColor("#F2A33A"));
+
+        theme->setProperty("scheme", QStringLiteral("black"));
+        QCOMPARE(colour("background"), QColor("#000000"));    // true black: the pixels are off
+        QVERIFY(colour("raised") != QColor("#1B212C"));
+        theme->setProperty("scheme", QStringLiteral("contrast"));
+        QCOMPARE(colour("text"), QColor("#FFFFFF"));
+        QVERIFY(colour("border").lightness() > 120);          // borders show
+        QCOMPARE(colour("accentText"), QColor("#000000"));
+
+        // Every accent shows, and the soft one is the same colour, see-through.
+        for (const char *name : {"amber", "blue", "green", "pink", "purple", "red"}) {
+            theme->setProperty("accentName", QString::fromLatin1(name));
+            const QColor accent = colour("accent");
+            const QColor soft = colour("accentSoft");
+            QVERIFY2(accent.isValid(), name);
+            QCOMPARE(soft.red(), accent.red());
+            QCOMPARE(soft.green(), accent.green());
+            QVERIFY(soft.alpha() > 20 && soft.alpha() < 80);
+        }
+        theme->setProperty("accentName", QStringLiteral("blue"));
+        QVERIFY(colour("accent") != QColor("#F2A33A"));
+        theme->setProperty("accentName", QStringLiteral("nonsense"));
+        QCOMPARE(colour("accent"), QColor("#F2A33A"));       // unknown: amber
+
+        // A kids profile with Kids experience keeps its own colours whatever was chosen.
+        theme->setProperty("accentName", QStringLiteral("blue"));
+        theme->setProperty("kidsLook", true);
+        QCOMPARE(colour("background"), QColor("#1C1454"));
+        QCOMPARE(colour("accent"), QColor("#FFD23F"));
+        theme->setProperty("kidsLook", false);
+        QCOMPARE(colour("accent"), QColor("#4DA3FF"));
+
+        // On every screen: Main follows the profile's choice, and no screen keeps the old amber.
+        const auto read = [](const QString &name) { QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + name); return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString(); };
+        QVERIFY(read(QStringLiteral("qml/Main.qml")).contains(QStringLiteral("property: \"scheme\"; value: Settings.theme")));
+        QVERIFY(read(QStringLiteral("qml/Main.qml")).contains(QStringLiteral("property: \"accentName\"; value: Settings.accent")));
+        QDirIterator it(QStringLiteral(RELAY_SOURCE_DIR "/qml"), {QStringLiteral("*.qml")}, QDir::Files);
+        while (it.hasNext()) {
+            const QString path = it.next();
+            if (path.endsWith(QLatin1String("Theme.qml"))) continue;
+            QFile f(path);
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            QVERIFY2(!f.readAll().contains("F2A33A"), qPrintable(path));
+        }
+    }
+
     void kids_hello_grows_and_any_press_skips()
     {
         QCoreApplication::setOrganizationName(QStringLiteral("RelayTests"));

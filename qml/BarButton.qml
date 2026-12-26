@@ -35,7 +35,7 @@ Rectangle {
     implicitWidth: labelText.visible ? content.implicitWidth + 20 : size
     radius: size / 2
     color: accent ? (mouse.pressed ? Qt.darker(Theme.accent, 1.2) : (hovered ? Qt.lighter(Theme.accent, 1.08) : Theme.accent))
-                  : mouse.pressed ? Theme.focus : (hovered ? "#2EFFFFFF" : (active ? "#1FF2A33A" : "transparent"))
+                  : mouse.pressed ? Theme.focus : (hovered ? "#2EFFFFFF" : (active ? Qt.alpha(Theme.accent, 0.12) : "transparent"))
     border.width: !accent && (hovered || active) ? 1 : 0
     border.color: active ? Theme.accent : "#33FFFFFF"
     Behavior on color { ColorAnimation { duration: Theme.animFast } }

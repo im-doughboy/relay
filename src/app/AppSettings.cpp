@@ -451,6 +451,8 @@ void AppSettings::setProfileValue(const QString &id, const QString &name, const 
 RELAY_PROFILE_OPTION(OptString, audioLanguage, setAudioLanguage, toString)
 RELAY_PROFILE_OPTION(OptString, subtitleLanguage, setSubtitleLanguage, toString)
 RELAY_PROFILE_OPTION(int, dialogueBoost, setDialogueBoost, toInt)
+RELAY_PROFILE_OPTION(OptString, theme, setTheme, toString)
+RELAY_PROFILE_OPTION(OptString, accent, setAccent, toString)
 RELAY_PROFILE_OPTION(int, subtitleSize, setSubtitleSize, toInt)
 RELAY_PROFILE_OPTION(bool, subtitleBox, setSubtitleBox, toBool)
 RELAY_PROFILE_OPTION(bool, autoplayNext, setAutoplayNext, toBool)

@@ -35,6 +35,15 @@ FocusScope {
               choices: [{ label: qsTr("On"), value: true }, { label: qsTr("Off"), value: false }] },
             { name: "autoplayPreviews", label: qsTr("Trailers and previews by themselves"),
               choices: [{ label: qsTr("On"), value: true }, { label: qsTr("Off"), value: false }] })
+        // A kids profile with Kids experience has its own colours.
+        if (!Profiles.experience(profileId)) out.push(
+            { name: "theme", label: qsTr("Look"),
+              choices: [{ label: qsTr("Relay"), value: "relay" }, { label: qsTr("True black"), value: "black" },
+                        { label: qsTr("High contrast"), value: "contrast" }] },
+            { name: "accent", label: qsTr("Accent colour"),
+              choices: [{ label: qsTr("Amber"), value: "amber" }, { label: qsTr("Blue"), value: "blue" },
+                        { label: qsTr("Green"), value: "green" }, { label: qsTr("Pink"), value: "pink" },
+                        { label: qsTr("Purple"), value: "purple" }, { label: qsTr("Red"), value: "red" }] })
         for (const r of out) r.value = Settings.profileValue(profileId, r.name)
         return out
     }

@@ -71,6 +71,8 @@ Window {
     // ("Who's watching?" keeps Relay's own, whoever was watching.)
     Binding { target: Theme; property: "kidsLook"; value: Profiles.kidsLook && !profilePicker.opened }
     Binding { target: Theme; property: "reduceMotion"; value: Settings.reduceMotion }
+    Binding { target: Theme; property: "scheme"; value: Settings.theme }
+    Binding { target: Theme; property: "accentName"; value: Settings.accent }
     Binding { target: Theme; property: "tv"; value: Settings.tv }
     // A kids profile with channels only: the list, once someone is chosen.
     function kidsStraight() {

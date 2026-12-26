@@ -7,6 +7,16 @@ QVariant fit(const QString &name, const QVariant &v)
 {
     if (name == QLatin1String("audioLanguage") || name == QLatin1String("subtitleLanguage"))
         return v.toString().trimmed().toLower().left(16);
+    if (name == QLatin1String("theme")) {
+        const QString t = v.toString();
+        return (t == QLatin1String("black") || t == QLatin1String("contrast")) ? t : QStringLiteral("relay");
+    }
+    if (name == QLatin1String("accent")) {
+        const QString a = v.toString();
+        for (const char *known : {"blue", "green", "pink", "purple", "red"})
+            if (a == QLatin1String(known)) return a;
+        return QStringLiteral("amber");
+    }
     if (name == QLatin1String("dialogueBoost")) return qBound(0, v.toInt(), 2);
     if (name == QLatin1String("subtitleSize")) return qBound(0, v.toInt(), 3);
     return v.toBool();
@@ -23,7 +33,7 @@ QStringList ProfileSettings::names()
 {
     return {QStringLiteral("audioLanguage"), QStringLiteral("subtitleLanguage"), QStringLiteral("dialogueBoost"),
             QStringLiteral("subtitleSize"), QStringLiteral("subtitleBox"), QStringLiteral("autoplayNext"),
-            QStringLiteral("autoplayPreviews")};
+            QStringLiteral("autoplayPreviews"), QStringLiteral("theme"), QStringLiteral("accent")};
 }
 
 QString ProfileSettings::key(const QString &id, const QString &name)

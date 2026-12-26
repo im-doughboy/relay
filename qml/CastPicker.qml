@@ -92,7 +92,7 @@ FocusScope {
                 width: parent.width
                 height: 52
                 radius: 8
-                color: "#1FF2A33A"
+                color: Qt.alpha(Theme.accent, 0.12)
                 border.width: 1
                 border.color: Theme.accent
                 Text {

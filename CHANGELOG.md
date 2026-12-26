@@ -5,6 +5,7 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 1.0.0
 
+- **Looks and accent colours.** Each profile chooses its look under **Manage profiles → the profile**, or in **Settings → Watching** for the one watching: Relay's own, true black (the screen's pixels are off, for OLED TVs) or high contrast, and an accent colour (amber, blue, green, pink, purple or red) for the focus, the highlight and the main buttons. A kids profile with Kids experience keeps its own colours.
 - **A kids profile greets its child.** Choosing a kids profile with Kids experience on grows its picture from "Who's watching?" to the middle of the screen with "Hi, name!" under it, then settles it into the corner of the kids home, which is already there with everything in its place. Any press skips the hello, and with Reduce motion there is none.
 - **The guide opens and changes group faster on the TV.** It used to build its first rows at the top of the list, throw them away and build them again around the channel you are on, and make every programme box twice. It now builds each once, so opening the guide takes about a third of the time it did (about 60 ms on an LG TV, down from about 170) and changing group has less to build too.
 - **The focus ring glides.** When the remote's arrows (or the Tab key) move from one button to the next, the ring slides to it instead of jumping, in the player bar and in dialogs. Another press takes over at once, and Reduce motion makes it jump.
