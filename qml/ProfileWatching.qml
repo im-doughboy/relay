@@ -20,7 +20,9 @@ FocusScope {
         const out = [
             { name: "audioLanguage", label: qsTr("Sound language"), choices: sound.concat(Profiles.languages) },
             { name: "subtitleLanguage", label: qsTr("Subtitle language"),
-              choices: sound.concat([{ label: qsTr("Off"), value: "off" }], Profiles.languages) }]
+              choices: sound.concat([{ label: qsTr("Off"), value: "off" }], Profiles.languages) },
+            { name: "secondSubtitleLanguage", label: qsTr("Second subtitles"),
+              choices: [{ label: qsTr("None"), value: "" }].concat(Profiles.languages) }]
         // The TV's own player draws no subtitles yet.
         if (!Settings.tv) out.push(
             { name: "subtitleSize", label: qsTr("Subtitle size"),

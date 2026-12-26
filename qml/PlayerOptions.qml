@@ -16,6 +16,8 @@ FocusScope {
     // Subtitle search and files (Main shows them): what's loaded, in a few words.
     property string foundSubtitles: ""
     signal findSubtitlesRequested(int dir)
+    signal secondSubtitlesRequested(int dir)
+    property string secondStatus: ""
     signal replayRequested()
     signal subtitleFileRequested()
     signal settingsRequested(string words)   // the Settings that belong to these: Main opens them
@@ -121,8 +123,11 @@ FocusScope {
         // Live TV (what's been kept can be gone back in), movies, episodes, recordings and catch-up.
         list.splice(list[0].id === "findsub" ? 1 : 0, 0,
                     { id: "replay", label: qsTr("What did they say?"), key: "J", value: qsTr("Back 15 seconds, with subtitles") })
+        // A second set above the first, for two people watching together.
+        list.splice(list.findIndex(r => r.id === "sub") + 1, 0,
+                    { id: "second", label: qsTr("Second subtitles"), value: secondStatus || qsTr("Off"), fixed: subTracks.length === 0 && !(movie && Vod.subtitleSearch) })
         if (movie && !Settings.tv)
-            list.splice(list.findIndex(r => r.id === "sub") + 1, 0,
+            list.splice(list.findIndex(r => r.id === "sub") + 2,0,
                         { id: "subfile", label: qsTr("Subtitle file"), value: qsTr("Open an .srt file…") })
         if (movie)
             list.push({ id: "speed", label: qsTr("Speed"), value: video.speed === 1 ? qsTr("Normal") : video.speed + "×" })
@@ -142,6 +147,7 @@ FocusScope {
         case "night": Settings.nightMode = !Settings.nightMode; break
         case "sub": nextSub(dir); break
         case "findsub": findSubtitlesRequested(dir); break
+        case "second": secondSubtitlesRequested(dir); refreshLater.restart(); break
         case "replay": close(); replayRequested(); break
         case "moresound": close(); settingsRequested("sound language"); break
         case "moreskip": close(); settingsRequested("skip intro"); break

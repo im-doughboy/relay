@@ -5,7 +5,7 @@ const char kMain[] = "main";
 
 QVariant fit(const QString &name, const QVariant &v)
 {
-    if (name == QLatin1String("audioLanguage") || name == QLatin1String("subtitleLanguage"))
+    if (name == QLatin1String("audioLanguage") || name == QLatin1String("subtitleLanguage") || name == QLatin1String("secondSubtitleLanguage"))
         return v.toString().trimmed().toLower().left(16);
     if (name == QLatin1String("theme")) {
         const QString t = v.toString();
@@ -31,7 +31,7 @@ QVariant fallback(const QString &name)
 
 QStringList ProfileSettings::names()
 {
-    return {QStringLiteral("audioLanguage"), QStringLiteral("subtitleLanguage"), QStringLiteral("dialogueBoost"),
+    return {QStringLiteral("audioLanguage"), QStringLiteral("subtitleLanguage"), QStringLiteral("secondSubtitleLanguage"), QStringLiteral("dialogueBoost"),
             QStringLiteral("subtitleSize"), QStringLiteral("subtitleBox"), QStringLiteral("autoplayNext"),
             QStringLiteral("autoplayPreviews"), QStringLiteral("theme"), QStringLiteral("accent")};
 }

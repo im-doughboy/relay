@@ -2224,12 +2224,15 @@ private slots:
             settings.setSubtitleLanguage(QStringLiteral("fr"));
             settings.setAutoplayNext(false);
             settings.setSubtitleSize(9);
-            QCOMPARE(changed.size(), 3);
+            settings.setSecondSubtitleLanguage(QStringLiteral(" FI "));
+            QCOMPARE(changed.size(), 4);
+            QCOMPARE(settings.secondSubtitleLanguage(), QStringLiteral("fi"));
             QCOMPARE(settings.subtitleSize(), 3);
             settings.setProfileSuffix(QString());
             QCOMPARE(settings.subtitleLanguage(), QStringLiteral("es"));
             QVERIFY(settings.autoplayNext());
             QCOMPARE(settings.subtitleSize(), 1);
+            QCOMPARE(settings.secondSubtitleLanguage(), QString());   // the other profile has none
             settings.setAudioLanguage(QStringLiteral("de"));
             // A new profile starts at Relay's defaults, not the main one's choices.
             const QString fresh = profiles.add(QStringLiteral("Fresh"), false);

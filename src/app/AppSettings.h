@@ -37,6 +37,7 @@ class AppSettings : public QObject
     // These, dialogueBoost and autoplayNext are each profile's own (ProfileSettings).
     Q_PROPERTY(QString audioLanguage READ audioLanguage WRITE setAudioLanguage NOTIFY profileOptionsChanged)
     Q_PROPERTY(QString subtitleLanguage READ subtitleLanguage WRITE setSubtitleLanguage NOTIFY profileOptionsChanged)
+    Q_PROPERTY(QString secondSubtitleLanguage READ secondSubtitleLanguage WRITE setSecondSubtitleLanguage NOTIFY profileOptionsChanged)
     // How subtitles look: size 0 small … 3 very large, and a box behind them.
     Q_PROPERTY(int subtitleSize READ subtitleSize WRITE setSubtitleSize NOTIFY profileOptionsChanged)
     Q_PROPERTY(bool subtitleBox READ subtitleBox WRITE setSubtitleBox NOTIFY profileOptionsChanged)
@@ -218,6 +219,8 @@ public:
     void setAudioLanguage(QString v);
     QString subtitleLanguage() const;
     void setSubtitleLanguage(QString v);
+    QString secondSubtitleLanguage() const;
+    void setSecondSubtitleLanguage(QString v);
     bool hardwareDecoding() const;
     void setHardwareDecoding(bool v);
     int audioDelayMs() const;

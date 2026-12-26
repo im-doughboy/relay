@@ -3484,6 +3484,84 @@ private slots:
         QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/Replay.qml")));
     }
 
+    void two_subtitles_show_at_once_and_each_turns_off_alone()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/SecondSubtitles.qml"), dir.filePath(QStringLiteral("SecondSubtitles.qml"))));
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("SecondSubtitles 1.0 SecondSubtitles.qml\n");
+        qmldir.close();
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError")));
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Item {\n"
+                  "  id: t\n"
+                  "  property var searches: []\n"
+                  "  property var vid: QtObject {\n"
+                  "    property int first: 3; property int second: -1\n"
+                  "    function tracks(type) { return [{id: 3, label: 'EN', selected: first === 3 && second !== 3, second: second === 3},\n"
+                  "                                   {id: 4, label: 'SV', selected: first === 4 && second !== 4, second: second === 4},\n"
+                  "                                   {id: 5, label: 'FI', selected: false, second: second === 5}] }\n"
+                  "    function setSecondTrack(id) { second = id }\n"
+                  "  }\n"
+                  "  property var subs: QtObject { property var cues: []; property string label: ''; property string text: ''\n"
+                  "    property bool asSecond: false; property bool wantSecond: false; property bool searching: false }\n"
+                  "  property alias s: ss\n"
+                  "  SecondSubtitles { id: ss; video: t.vid; ext: t.subs; canSearch: true; language: 'fi'\n"
+                  "    onSearchRequested: (l) => t.searches = t.searches.concat([l]) }\n"
+                  "}",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness.qml"))));
+        std::unique_ptr<QObject> t(c.create());
+        QVERIFY2(t, qPrintable(c.errorString()));
+        QObject *vid = t->property("vid").value<QObject *>();
+        QObject *subs = t->property("subs").value<QObject *>();
+        QObject *ss = t->property("s").value<QObject *>();
+        const auto next = [&](int dir) { QVariant out; QMetaObject::invokeMethod(ss, "next", Q_RETURN_ARG(QVariant, out), Q_ARG(QVariant, dir)); return out.toString(); };
+        const auto status = [&] { QVariant out; QMetaObject::invokeMethod(ss, "status", Q_RETURN_ARG(QVariant, out)); return out.toString(); };
+        QCOMPARE(status(), QStringLiteral("Off"));
+        // Round the other tracks, never the one showing first, then a search, then off.
+        QVERIFY(next(1).contains(QStringLiteral("SV")));   // EN shows as the first set, so SV is the first other
+        QCOMPARE(vid->property("second").toInt(), 4);
+        QCOMPARE(status(), QStringLiteral("SV"));
+        QVERIFY(next(1).contains(QStringLiteral("FI")));
+        QCOMPARE(vid->property("second").toInt(), 5);
+        QVERIFY(next(1).contains(QStringLiteral("Looking for subtitles in FI")));
+        QCOMPARE(vid->property("second").toInt(), -1);     // the search step: the track goes, the search starts
+        QCOMPARE(t->property("searches").toStringList(), QStringList{QStringLiteral("FI").toLower()});
+        QVERIFY(subs->property("wantSecond").toBool());
+        QVERIFY(subs->property("searching").toBool());
+        // The set that came: it shows as the second, and the first set isn't touched.
+        subs->setProperty("searching", false);
+        subs->setProperty("wantSecond", false);
+        subs->setProperty("asSecond", true);
+        subs->setProperty("cues", QVariantList{QVariantMap{}});
+        subs->setProperty("label", QStringLiteral("FI · 1/3"));
+        QCOMPARE(status(), QStringLiteral("FI · 1/3"));
+        QCOMPARE(vid->property("first").toInt(), 3);
+        // Off turns the second off and only the second.
+        QVERIFY(next(1).contains(QStringLiteral("off")));
+        QVERIFY(!subs->property("asSecond").toBool());
+        QCOMPARE(subs->property("cues").toList().size(), 0);
+        QCOMPARE(vid->property("first").toInt(), 3);
+        QCOMPARE(status(), QStringLiteral("Off"));
+        // Without a language chosen, there's no search step and it says why when nothing else is left.
+        ss->setProperty("language", QString());
+        QCOMPARE(next(-1).contains(QStringLiteral("FI")), true);   // backwards: the last track
+        // Wired in the player: both sets draw, the second above, and the setting is the profile's.
+        const auto read = [](const QString &name) { QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + name); return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString(); };
+        const QString main = read(QStringLiteral("qml/Main.qml"));
+        QVERIFY(main.contains(QStringLiteral("extSubs.asSecond ? font.pixelSize * 2.6 : 0")));
+        QVERIFY(main.contains(QStringLiteral("language: Settings.secondSubtitleLanguage")));
+        QVERIFY(main.contains(QStringLiteral("if (!asSecond) { video.setTrack(\"sub\", -1); secondSubs.off() }")));
+        QVERIFY(read(QStringLiteral("qml/PlayerOptions.qml")).contains(QStringLiteral("id: \"second\"")));
+        QVERIFY(read(QStringLiteral("qml/SetupScreen.qml")).contains(QStringLiteral("Settings.secondSubtitleLanguage")));
+        QVERIFY(read(QStringLiteral("qml/ProfileWatching.qml")).contains(QStringLiteral("secondSubtitleLanguage")));
+        QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/SecondSubtitles.qml")));
+    }
+
     void kids_hello_grows_and_any_press_skips()
     {
         QCoreApplication::setOrganizationName(QStringLiteral("RelayTests"));

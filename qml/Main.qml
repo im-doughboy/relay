@@ -1324,9 +1324,11 @@ Window {
         // None in the subtitle language: English ones, translated by the AI as it plays.
         readonly property string language: Settings.subtitleLanguage === "off" ? "" : Settings.subtitleLanguage
         property bool fallback: false
+        property bool asSecond: false    // what's showing is the second set, above the video's own
+        property bool wantSecond: false  // what's being fetched is for that
         property int generation: 0
         property var todo: []            // cue indexes still to translate, in order
-        function clear() { cues = []; label = ""; found = []; pick = -1; searching = false; text = ""; fallback = false; todo = []; generation++ }
+        function clear() { cues = []; label = ""; found = []; pick = -1; searching = false; text = ""; fallback = false; asSecond = false; wantSecond = false; todo = []; generation++ }
         function translate() {
             generation++
             const pos = video.position
@@ -1346,11 +1348,14 @@ Window {
         }
         function show(list, name) {
             cues = list; label = name
-            video.setTrack("sub", -1)    // not two sets at once
+            asSecond = wantSecond
+            wantSecond = false
+            if (!asSecond) { video.setTrack("sub", -1); secondSubs.off() }   // one set, unless it was asked for as the second
             toast.show(qsTr("Subtitles: %1").arg(name))
         }
         function find(dir) {
             if (searching) return
+            wantSecond = false
             if (!found.length) {
                 searching = true
                 Vod.searchSubtitles(Player.vod, Settings.subtitleLanguage)
@@ -1379,6 +1384,14 @@ Window {
     Connections {
         target: video
         function onPositionChanged() { extSubs.anchorPos = video.position; extSubs.anchorAt = Date.now(); replay.check() }
+    }
+    SecondSubtitles {
+        id: secondSubs
+        video: video
+        ext: extSubs
+        canSearch: Player.vodActive && Vod.subtitleSearch
+        language: Settings.secondSubtitleLanguage
+        onSearchRequested: (language) => Vod.searchSubtitles(Player.vod, language)
     }
     Replay {
         id: replay
@@ -1409,14 +1422,14 @@ Window {
                 replay.none()
                 return
             }
-            if (!found.length && !extSubs.fallback && Ai.connected && extSubs.language && extSubs.language !== "en") {
+            if (!found.length && !extSubs.wantSecond && !extSubs.fallback && Ai.connected && extSubs.language && extSubs.language !== "en") {
                 extSubs.fallback = true
                 extSubs.searching = true
                 toast.show(qsTr("None in your language: translating English ones with the AI"))
                 Vod.searchSubtitles(Player.vod, "en")
                 return
             }
-            if (!found.length) { extSubs.label = qsTr("None found"); toast.show(qsTr("No subtitles found in that language")); return }
+            if (!found.length) { extSubs.wantSecond = false; if (!extSubs.asSecond) extSubs.label = qsTr("None found"); toast.show(qsTr("No subtitles found in that language")); return }
             extSubs.pick = 0
             extSubs.fetch(found[0])
         }
@@ -1427,7 +1440,7 @@ Window {
             if (replay.searching) replay.begin(true)
             if (extSubs.fallback) extSubs.translate()
         }
-        function onSubtitleProblem(message) { extSubs.searching = false; replay.searching = false; toast.show(message) }
+        function onSubtitleProblem(message) { extSubs.searching = false; extSubs.wantSecond = false; replay.searching = false; toast.show(message) }
     }
     Connections {
         target: TvPower
@@ -1462,7 +1475,7 @@ Window {
         z: 4
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: vodOsd.shown ? 210 : parent.height * 0.07
+        anchors.bottomMargin: (vodOsd.shown ? 210 : parent.height * 0.07) + (extSubs.asSecond ? font.pixelSize * 2.6 : 0)   // the second set sits above the video's own
         width: parent.width * 0.8
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
@@ -2018,6 +2031,8 @@ Window {
         onSleepRequested: (minutes) => win.setSleepTimer(minutes)
         foundSubtitles: extSubs.status
         onFindSubtitlesRequested: (dir) => extSubs.find(dir)
+        secondStatus: { playerOptions.subTracks; extSubs.cues; extSubs.asSecond; return secondSubs.status() }   // tracks and sets change: read again
+        onSecondSubtitlesRequested: (dir) => toast.show(secondSubs.next(dir))
         onReplayRequested: replay.go()
         onSettingsRequested: (words) => win.openSetupAt(words)
         onSubtitleFileRequested: subtitleFileDialog.open()

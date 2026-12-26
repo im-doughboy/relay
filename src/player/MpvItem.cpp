@@ -599,15 +599,27 @@ QVariantList MpvItem::tracks(const QString &type) const
             {QStringLiteral("label"), label},
             {QStringLiteral("lang"), lang},
             {QStringLiteral("title"), title},
-            {QStringLiteral("selected"), get(p + "selected") == QLatin1String("yes")},
+            {QStringLiteral("selected"), get(p + "selected") == QLatin1String("yes") && !(type == QLatin1String("sub") && get(p + "id").toInt() == m_secondSid)},
+            {QStringLiteral("second"), type == QLatin1String("sub") && get(p + "id").toInt() == m_secondSid},
         });
     }
     return out;
 }
 
+void MpvItem::setSecondTrack(int id)
+{
+    if (!m_core->mpv) return;
+    m_secondSid = id;
+    // Above the first set (which sits at the bottom), in the same look.
+    mpv_set_property_string(m_core->mpv, "secondary-sub-pos", "78");
+    const QByteArray value = id < 0 ? QByteArray("no") : QByteArray::number(id);
+    mpv_set_property_string(m_core->mpv, "secondary-sid", value.constData());
+}
+
 void MpvItem::setTrack(const QString &type, int id)
 {
     if (!m_core->mpv) return;
+    if (type == QLatin1String("sub") && id >= 0 && id == m_secondSid) setSecondTrack(-1);   // not the same one twice
     const QByteArray prop = type == QLatin1String("audio") ? "aid" : type == QLatin1String("sub") ? "sid" : "vid";
     if (type == QLatin1String("sub")) {
         if (m_vod) m_vodSubChosen = true;
@@ -1070,6 +1082,8 @@ void MpvItem::startFile(const QString &address)
         : "cenc_decryption_keys=" + parts.clearKeys.toLatin1() + ",decryption_keys=" + parts.clearKeys.toLatin1();
     mpv_set_property_string(mpv, "demuxer-lavf-o", lavf.constData());
     const QByteArray u = parts.url.toUtf8();
+    m_secondSid = -1;   // a new picture starts with one set of subtitles
+    mpv_set_property_string(mpv, "secondary-sid", "no");
     const char *cmd[] = {"loadfile", u.constData(), "replace", nullptr};
     mpv_command_async(mpv, 0, cmd);
 

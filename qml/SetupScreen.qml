@@ -1180,6 +1180,13 @@ FocusScope {
                 value: Settings.subtitleLanguage
                 onChosen: (v) => Settings.subtitleLanguage = v
             }
+            ChoiceRow {
+                visible: Session.ready
+                caption: qsTr("Second subtitles, for two people watching together: the language Subtitle search looks for while watching (Picture & sound → Second subtitles)")
+                choices: [ { label: qsTr("None"), value: "" } ].concat(root.languageChoices)
+                value: Settings.secondSubtitleLanguage
+                onChosen: (v) => Settings.secondSubtitleLanguage = v
+            }
             // The TV's own player draws no subtitles yet.
             ChoiceRow {
                 visible: Session.ready && !Settings.tv

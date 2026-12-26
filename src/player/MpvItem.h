@@ -104,6 +104,8 @@ public:
     Q_INVOKABLE QVariantList chapters() const;
     Q_INVOKABLE void setTrack(const QString &type, int id);
     // The id of the first "audio" or "sub" track in that language ("en", "sv"…); -1 when there is none.
+    // A second set of subtitles at once, above the first (one of the video's own text tracks); -1 turns it off.
+    Q_INVOKABLE void setSecondTrack(int id);
     Q_INVOKABLE int trackInLanguage(const QString &type, const QString &code) const { return findTrack(type, code); }
     // Live TV: move within what's been kept, or catch up with live.
     Q_INVOKABLE void seekLive(double seconds);
@@ -248,6 +250,7 @@ private:
     bool m_vod = false;
     // Live TV: captions start off; once turned on (C) they stay on across channels.
     bool m_wantCaptions = false;
+    int m_secondSid = -1;            // the second subtitle track showing, -1: none
     bool m_vodSubChosen = false;     // the subtitle choice was made in this movie
     bool m_vodAudioChosen = false;   // the sound track was picked in this movie
     bool m_liveAudioChosen = false;  // a live channel's sound language was picked this session
