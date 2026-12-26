@@ -302,7 +302,7 @@ void VodModel::refreshMarks()
 {
     if (m_rows.isEmpty()) return;
     emit dataChanged(index(0), index(int(m_rows.size()) - 1),
-                     {ProgressRole, WatchedRole, FavoriteRole, SubtitleRole});
+                     {ProgressRole, WatchedRole, FavoriteRole, SubtitleRole, BadgeRole});
 }
 
 int VodModel::rowCount(const QModelIndex &parent) const
@@ -335,6 +335,8 @@ QVariant VodModel::data(const QModelIndex &index, int role) const
     }
     case FavoriteRole:
         return m_library && m_library->isVodFavorite(r->kind + QLatin1Char(':') + r->item.id);
+    case BadgeRole:
+        return m_badger ? m_badger(r->kind, r->item) : QString();
     }
     return {};
 }
@@ -344,7 +346,7 @@ QHash<int, QByteArray> VodModel::roleNames() const
     return {
         {IdRole, "itemId"}, {KindRole, "kind"}, {TitleRole, "title"}, {PosterRole, "poster"},
         {YearRole, "year"}, {RatingRole, "rating"}, {SubtitleRole, "subtitle"},
-        {ProgressRole, "progress"}, {WatchedRole, "watched"}, {FavoriteRole, "favorite"},
+        {ProgressRole, "progress"}, {WatchedRole, "watched"}, {FavoriteRole, "favorite"}, {BadgeRole, "badge"},
     };
 }
 
@@ -359,6 +361,7 @@ VodService::VodService(UserLibrary *library, const QString &cacheDir, QObject *p
     setWatchedAt(stored.value(QStringLiteral("vod/watchedAt"), 90).toInt());
     m_skipMode = qBound(0, stored.value(QStringLiteral("vod/skipMode"), 0).toInt(), 2);
     m_items->setLibrary(library);
+    m_items->setBadger([this](const QString &kind, const VodItem &item) { return badgeOf(kind, item); });
     connect(m_tmdb, &TmdbClient::keyRejected, this, &VodService::tmdbKeyRejected);
     connect(m_tmdb, &TmdbClient::keyAccepted, this, &VodService::tmdbKeyAccepted);
 #ifdef RELAY_WEBOS
@@ -2306,6 +2309,7 @@ void VodService::rebuild()
 QVariantMap VodService::shelfItem(const VodModel::Row &r) const
 {
     QVariantMap m = itemMap(r.item, r.kind);
+    m.insert(QStringLiteral("badge"), badgeOf(r.kind, r.item));
     m.insert(QStringLiteral("subtitle"), r.subtitle);
     m.insert(QStringLiteral("progressKey"), r.progressKey);
     const QString key = r.progressKey.isEmpty() && r.kind == QLatin1String("movie")
@@ -3104,6 +3108,60 @@ bool VodService::toggleFavorite(const QString &kind, const QString &id)
     rebuildCategories();
     if (m_category == QLatin1String("favorites")) rebuild();
     return fav;
+}
+
+QString VodService::badgeOf(const QString &kind, const VodItem &item) const
+{
+    if (kind == QLatin1String("series") && m_newEpisodes.contains(item.id)) return tr("New episode");
+    return qualityOf(item.title) == 4 ? QStringLiteral("4K") : QString();
+}
+
+void VodService::setNewEpisodes(const QSet<QString> &seriesIds)
+{
+    if (seriesIds == m_newEpisodes) return;
+    m_newEpisodes = seriesIds;
+    m_items->refreshMarks();
+    emit continueChanged();   // the shelves are made again
+}
+
+QVariantList VodService::watchedSeries(int limit) const
+{
+    struct S { QVariantMap m; qint64 t; };
+    QHash<QString, S> seen;
+    const auto &all = m_library->allVodProgress();
+    for (auto it = all.cbegin(); it != all.cend(); ++it) {
+        const QVariantMap &p = it.value();
+        const QString id = p.value(QStringLiteral("seriesId")).toString();
+        if (id.isEmpty()) continue;
+        const qint64 t = p.value(QStringLiteral("t")).toLongLong();
+        if (seen.contains(id) && seen[id].t >= t) continue;
+        const VodItem *known = find(QStringLiteral("series"), id);
+        QVariantMap m{{QStringLiteral("id"), id},
+                      {QStringLiteral("title"), known ? known->title : p.value(QStringLiteral("seriesTitle")).toString()},
+                      {QStringLiteral("year"), known ? known->year : QString()},
+                      {QStringLiteral("poster"), known ? known->poster : p.value(QStringLiteral("seriesPoster")).toString()}};
+        seen.insert(id, {m, t});
+    }
+    for (const QString &key : m_library->vodList()) {   // series on My List count too
+        if (!key.startsWith(QLatin1String("series:"))) continue;
+        const QString id = key.mid(7);
+        if (seen.contains(id)) continue;
+        const VodItem *known = find(QStringLiteral("series"), id);
+        const QVariantMap meta = m_library->vodListItem(key);
+        seen.insert(id, {QVariantMap{{QStringLiteral("id"), id},
+                                     {QStringLiteral("title"), known ? known->title : meta.value(QStringLiteral("title")).toString()},
+                                     {QStringLiteral("year"), known ? known->year : meta.value(QStringLiteral("year")).toString()},
+                                     {QStringLiteral("poster"), known ? known->poster : meta.value(QStringLiteral("poster")).toString()}}, 1});
+    }
+    QList<S> list = seen.values();
+    std::sort(list.begin(), list.end(), [](const S &a, const S &b) { return a.t > b.t; });
+    QVariantList out;
+    for (const S &s : std::as_const(list)) {
+        if (s.m.value(QStringLiteral("title")).toString().isEmpty()) continue;
+        out.append(s.m);
+        if (out.size() >= limit) break;
+    }
+    return out;
 }
 
 QVariantMap VodService::surprise() const

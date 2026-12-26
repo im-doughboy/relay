@@ -3585,6 +3585,16 @@ private slots:
         QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("src/vod/TopLists.cpp")));
     }
 
+    void series_calendar_is_on_the_series_page()
+    {
+        const auto read = [](const QString &name) { QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + name); return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString(); };
+        QVERIFY(read(QStringLiteral("qml/VodHome.qml")).contains(QStringLiteral("qsTr(\"Coming up\")")));
+        QVERIFY(read(QStringLiteral("qml/VodBrowser.qml")).contains(QStringLiteral("CalendarScreen {")));
+        QVERIFY(read(QStringLiteral("qml/Poster.qml")).contains(QStringLiteral("property string badge")));
+        QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/CalendarScreen.qml")));
+        QVERIFY(read(QStringLiteral("src/main.cpp")).contains(QStringLiteral("\"SeriesCalendar\", calendar")));
+    }
+
     void kids_hello_grows_and_any_press_skips()
     {
         QCoreApplication::setOrganizationName(QStringLiteral("RelayTests"));

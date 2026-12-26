@@ -3,6 +3,7 @@
 #include "app/BackupLock.h"
 #include "app/LaunchLink.h"
 #include "vod/TopLists.h"
+#include "vod/SeriesCalendar.h"
 #include "app/SecretStore.h"
 #include "app/Log.h"
 #include "app/UserLibrary.h"
@@ -2774,6 +2775,97 @@ private slots:
             UserLibrary reread(dir.filePath("library.json"));
             QVERIFY(reread.isOnVodList("movie:" + pier));
         }
+    }
+
+    // The series calendar: next episodes by day, badges for new ones and 4K.
+    void series_calendar()
+    {
+        const QDate today(2026, 12, 26);
+        auto entry = [](const char *id, const char *title, const char *next, const char *last) {
+            SeriesCalendar::Entry e;
+            e.id = id; e.title = title;
+            e.next.date = next; e.next.season = 2; e.next.episode = 3; e.next.name = "Pilot";
+            e.last.date = last;
+            return e;
+        };
+        const QVector<SeriesCalendar::Entry> entries{entry("b", "Beta", "2026-12-27", "2026-12-20"), entry("a", "Alpha", "2026-12-27", "2026-11-01"),
+                                                     entry("c", "Gamma", "2026-12-26", ""), entry("d", "Old", "2026-12-01", ""),
+                                                     entry("e", "Far", "2027-06-01", ""), entry("f", "None", "", "2026-12-25")};
+        const QVariantList days = SeriesCalendar::buildDays(entries, today);
+        QCOMPARE(days.size(), 2);                                   // the past, far off and unknown ones are left out
+        QCOMPARE(days[0].toMap().value("label").toString(), QString("Today"));
+        QCOMPARE(days[1].toMap().value("label").toString(), QString("Tomorrow"));
+        const QVariantList tomorrow = days[1].toMap().value("items").toList();
+        QCOMPARE(tomorrow.size(), 2);
+        QCOMPARE(tomorrow[0].toMap().value("title").toString(), QString("Alpha"));   // by name
+        QCOMPARE(tomorrow[1].toMap().value("episode").toInt(), 3);
+        const QSet<QString> fresh = SeriesCalendar::freshIds(entries, today);
+        QVERIFY(fresh.contains("b"));        // an episode six days ago
+        QVERIFY(fresh.contains("f"));
+        QVERIFY(!fresh.contains("a"));       // weeks ago
+        QVERIFY(!fresh.contains("c"));
+        QCOMPARE(SeriesCalendar::parseEpisode(QJsonDocument::fromJson(js("{'air_date':'2026-12-30','season_number':4,'episode_number':7,'name':'Finale'}")).object()).season, 4);
+        QVERIFY(SeriesCalendar::parseEpisode(QJsonObject()).date.isEmpty());
+
+        // From TMDB to the cover: a watched series gets asked for, its episode lands on the calendar.
+        QTemporaryDir dir;
+        QTcpServer server;
+        server.listen(QHostAddress::LocalHost);
+        const QString soon = QDate::currentDate().addDays(1).toString(Qt::ISODate);
+        const QString before = QDate::currentDate().addDays(-2).toString(Qt::ISODate);
+        connect(&server, &QTcpServer::newConnection, &server, [&] {
+            QTcpSocket *sock = server.nextPendingConnection();
+            connect(sock, &QTcpSocket::disconnected, sock, &QObject::deleteLater);
+            connect(sock, &QTcpSocket::readyRead, sock, [&, sock] {
+                const QByteArray path = sock->readAll().split(' ').value(1);
+                QJsonObject reply{{"results", QJsonArray{}}};
+                if (path.startsWith("/search/tv"))
+                    reply = {{"results", QJsonArray{QJsonObject{{"id", 55}, {"name", "Harbor Lights"}, {"first_air_date", "2022-09-09"}}}}};
+                else if (path.startsWith("/tv/55"))
+                    reply = {{"id", 55}, {"next_episode_to_air", QJsonObject{{"air_date", soon}, {"season_number", 3}, {"episode_number", 1}, {"name", "Return"}}},
+                             {"last_episode_to_air", QJsonObject{{"air_date", before}, {"season_number", 2}, {"episode_number", 8}}}};
+                const QByteArray body = QJsonDocument(reply).toJson(QJsonDocument::Compact);
+                sock->write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: "
+                            + QByteArray::number(body.size()) + "\r\nConnection: close\r\n\r\n" + body);
+                sock->disconnectFromHost();
+            });
+        });
+        qputenv("RELAY_TMDB_URL", QStringLiteral("http://127.0.0.1:%1").arg(server.serverPort()).toUtf8());
+        UserLibrary lib(dir.filePath("library.json"));
+        VodService vod(&lib, dir.filePath("vod"));
+        vod.setSource(M3uParser::parse(
+            "#EXTM3U\n#EXTINF:-1,Live\nhttp://h/live/u/p/1.ts\n"
+            "#EXTINF:-1 tvg-logo=\"http://l/a.png\" group-title=\"Drama\",Harbor Lights (2022) [4K]\nhttp://one/a.mp4\n"));
+        vod.ensureLoaded();
+        QTRY_VERIFY(vod.loaded());
+        vod.tmdb()->setKey(QStringLiteral("k"));
+        QVariantMap watched{{"kind", "episode"}, {"id", "e1"}, {"title", "Pilot"}, {"seriesId", "s1"}, {"seriesTitle", "Harbor Lights"},
+                            {"seriesPoster", "http://l/p.png"}, {"key", "episode:s1:1:1"}, {"season", 1}, {"episode", 1}};
+        vod.saveProgress(watched, 100, 120);
+        QCOMPARE(vod.watchedSeries().size(), 1);
+        QCOMPARE(vod.watchedSeries()[0].toMap().value("title").toString(), QString("Harbor Lights"));
+        {
+            SeriesCalendar cal(dir.path(), &vod, vod.tmdb());
+            cal.refresh(true);
+            QTRY_VERIFY_WITH_TIMEOUT(!cal.days().isEmpty(), 20000);
+            const QVariantMap item = cal.days()[0].toMap().value("items").toList()[0].toMap();
+            QCOMPARE(item.value("title").toString(), QString("Harbor Lights"));
+            QCOMPARE(item.value("season").toInt(), 3);
+            QCOMPARE(item.value("name").toString(), QString("Return"));
+        }
+        // Next start: the calendar is there at once, without asking.
+        SeriesCalendar again(dir.path(), &vod, vod.tmdb());
+        QCOMPARE(again.days().size(), 1);
+        // A cover says 4K from the title, and a new episode from the calendar.
+        VodItem four; four.id = "x"; four.title = "Harbor Lights (2022) [4K]";
+        QCOMPARE(vod.badgeOf("movie", four), QString("4K"));
+        VodItem plain; plain.id = "s1"; plain.title = "Harbor Lights";
+        QCOMPARE(vod.badgeOf("series", plain), QString("New episode"));   // its last one aired two days ago
+        vod.setNewEpisodes({});
+        QCOMPARE(vod.badgeOf("series", plain), QString());
+        vod.setNewEpisodes({QStringLiteral("s1")});
+        QCOMPARE(vod.badgeOf("series", plain), QString("New episode"));
+        qunsetenv("RELAY_TMDB_URL");
     }
 
     // Top 10, Trending, the streaming services and classics: TMDB names them, the catalogue's titles show.

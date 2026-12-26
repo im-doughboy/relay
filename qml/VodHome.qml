@@ -60,7 +60,7 @@ FocusScope {
     readonly property bool active: visible && root.Window.visibility !== Window.Minimized && root.Window.visibility !== Window.Hidden
                                    && Qt.application.state !== Qt.ApplicationHidden && Qt.application.state !== Qt.ApplicationSuspended
     // Surprise me, then the provider's categories.
-    readonly property var chips: [{ id: "surprise", label: qsTr("Surprise me") }].concat((Vod.categories || []).filter(c => String(c.id).startsWith("c:")))
+    readonly property var chips: [{ id: "surprise", label: qsTr("Surprise me") }].concat(Vod.section === 1 ? [{ id: "calendar", label: qsTr("Coming up") }] : []).concat((Vod.categories || []).filter(c => String(c.id).startsWith("c:")))
     // The spotlight, the category chips, then the rows (Continue watching first).
     readonly property var entries: {
         const out = [{ type: "hero" }]
@@ -1110,6 +1110,26 @@ FocusScope {
                             sourceSize.width: Settings.tv ? 300 : 380
                             opacity: card.sel && (backdrop.status === Image.Ready || card.trailerOn) ? 0 : 1
                             Behavior on opacity { NumberAnimation { duration: Theme.animNormal } }
+                        }
+                        Rectangle {   // "New episode", "4K"
+                            objectName: "badge"
+                            visible: !card.isMore && !!(card.item && card.item.badge) && card.extra < 1
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: 10
+                            anchors.left: parent.left
+                            anchors.margins: 8
+                            width: badgeText.implicitWidth + 14
+                            height: badgeText.implicitHeight + 6
+                            radius: 4
+                            color: Theme.accent
+                            Text {
+                                id: badgeText
+                                anchors.centerIn: parent
+                                text: (card.item && card.item.badge) || ""
+                                color: Theme.accentText
+                                font.pixelSize: Math.max(11, Math.round(root.cardH * 0.05))
+                                font.weight: Font.Bold
+                            }
                         }
                         // Widened: the title's backdrop (16:9), then its trailer.
                         Image {

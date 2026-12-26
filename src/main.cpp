@@ -31,6 +31,7 @@
 #include "app/Ai.h"
 #include "vod/ForYou.h"
 #include "vod/TopLists.h"
+#include "vod/SeriesCalendar.h"
 #include "media/OwnMedia.h"
 
 #include <QJsonArray>
@@ -385,6 +386,9 @@ int main(int argc, char *argv[])
     auto *forYou = new ForYou(dataDir, vod, history, trakt, ai, &app);
     // Top 10, Trending, the streaming services and classics, from TMDB's lists.
     auto *topLists = new TopLists(dataDir, vod, vod->tmdb(), &app);
+    // The next episodes of the series each profile watches, and which had a new one this week.
+    auto *calendar = new SeriesCalendar(dataDir, vod, vod->tmdb(), &app);
+    calendar->setProfile(Profiles::fileSuffix(profiles->current()));
     forYou->setProfile(Profiles::fileSuffix(profiles->current()));
     // Age limits: what each title is certified for, and who may see it.
     auto *ages = new AgeRatings(dataDir + QStringLiteral("/vod"), vod->tmdb(), &app);
@@ -437,6 +441,7 @@ int main(int argc, char *argv[])
         trakt->setProfile(profiles->current());
         history->setProfile(Profiles::fileSuffix(profiles->current()));
         forYou->setProfile(Profiles::fileSuffix(profiles->current()));
+        calendar->setProfile(Profiles::fileSuffix(profiles->current()));
         parental->lock();
         // Before the lists reload: what's on may be hidden from this profile, and the
         // channel picked then must not be remembered as the last profile's.
@@ -590,6 +595,7 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Ai", ai);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "ForYou", forYou);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "TopLists", topLists);
+    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "SeriesCalendar", calendar);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Media", media);
     auto *updates = new Updater(&app);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Updates", updates);

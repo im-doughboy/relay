@@ -10,6 +10,7 @@ Item {
     property real progress: -1     // 0..1, or -1 for none
     property bool watched: false
     property bool favorite: false
+    property string badge: ""        // "New episode", "4K"
     property bool selected: false
     property alias picture: img       // a title's page grows from it (see PictureGrow)
 
@@ -107,6 +108,26 @@ Item {
                 text: "★"
                 color: Theme.accent
                 font.pixelSize: 15
+            }
+        }
+        Rectangle {   // "New episode", "4K"
+            objectName: "badge"
+            visible: root.badge !== ""
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 14
+            anchors.left: parent.left
+            anchors.margins: 8
+            width: badgeText.implicitWidth + 14
+            height: badgeText.implicitHeight + 6
+            radius: 4
+            color: Theme.accent
+            Text {
+                id: badgeText
+                anchors.centerIn: parent
+                text: root.badge
+                color: Theme.accentText
+                font.pixelSize: Math.max(11, Math.round(root.height * 0.045))
+                font.weight: Font.Bold
             }
         }
     }

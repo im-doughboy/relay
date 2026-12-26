@@ -38,6 +38,7 @@ FocusScope {
     }
     // "See all" on a row of the browse home.
     function seeAll(id) {
+        if (id === "calendar") { calendar.open(); return }
         if (id === "surprise") {
             const pick = Vod.surprise()
             if (pick.id) details.open(pick.kind, pick.id, pick, null)
@@ -515,6 +516,7 @@ FocusScope {
                 progress: model.progress
                 watched: model.watched
                 favorite: model.favorite
+                badge: model.badge
                 selected: parent.sel
             }
             Text {
@@ -667,6 +669,14 @@ FocusScope {
                 e.accepted = true
             }
         }
+    }
+
+    CalendarScreen {
+        id: calendar
+        anchors.fill: parent
+        z: 35
+        onClosed: home.focusRows()
+        onOpenSeries: (id, preview) => { details.open("series", id, preview, null) }
     }
 
     VodDetails {

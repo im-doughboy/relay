@@ -30,7 +30,7 @@ class VodModel : public QAbstractListModel
 public:
     enum Role {
         IdRole = Qt::UserRole + 1, KindRole, TitleRole, PosterRole, YearRole, RatingRole,
-        SubtitleRole, ProgressRole, WatchedRole, FavoriteRole,
+        SubtitleRole, ProgressRole, WatchedRole, FavoriteRole, BadgeRole,
     };
     struct Row {
         VodItem item;
@@ -46,6 +46,8 @@ public:
     // screen keeps its place.
     void update(QVector<Row> rows);
     void refreshMarks();   // progress / favorite changed
+    // The small label on a cover ("4K", "New episode"), or empty.
+    void setBadger(std::function<QString(const QString &kind, const VodItem &)> badger) { m_badger = std::move(badger); }
     // Poster, year or rating of one item filled in (TMDB).
     void updateItem(const QString &kind, const VodItem &item);
     const Row *row(int i) const { return i >= 0 && i < m_rows.size() ? &m_rows[i] : nullptr; }
@@ -62,6 +64,7 @@ private:
     QVector<Row> m_rows;
     QHash<QString, QList<int>> m_where;   // "kind:id" -> its rows (a title can be in several)
     UserLibrary *m_library = nullptr;
+    std::function<QString(const QString &, const VodItem &)> m_badger;
     // A big list still on its way into m_rows.
     void takeRows(int n);
     void addMore(quint64 fill);
@@ -343,6 +346,12 @@ public:
     // Surprise me: a title of this page's kind the viewer hasn't watched, well rated when ratings are known,
     // that the profile may see ({} when there is none).
     Q_INVOKABLE QVariantMap surprise() const;
+    // The series this profile watches or has on My List, newest first: [{id, title, year, poster}].
+    QVariantList watchedSeries(int limit = 40) const;
+    // Series with a new episode this week (SeriesCalendar): their covers say so.
+    void setNewEpisodes(const QSet<QString> &seriesIds);
+    // The label a cover wears: "New episode" or "4K".
+    QString badgeOf(const QString &kind, const VodItem &item) const;
     Q_INVOKABLE bool toggleMyList(const QString &kind, const QString &id);
     // Trakt's watchlist, [{kind, title, year}] (TraktService::parseWatchlist): what's new there comes
     // onto the list, what was taken off there goes off it, and what's only here goes up.
@@ -603,6 +612,7 @@ private:
     std::function<void(int, const VodItem &, const QString &)> m_certified;
     std::function<void(int, const QVector<VodItem> &, quint64)> m_prepare;
     std::function<QVector<PickRow>(int)> m_picks;
+    QSet<QString> m_newEpisodes;
     std::function<QVector<TopShelf>(int)> m_top;
     void inTurns(std::vector<std::function<void()>> steps);
     void nextTurn(const std::shared_ptr<std::vector<std::function<void()>>> &steps, size_t at, quint64 generation, quint64 serial);
