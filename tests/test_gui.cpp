@@ -3282,6 +3282,7 @@ private slots:
         QTest::mouseClick(window, Qt::LeftButton, {}, QPoint(600, 300));
         QVERIFY(!hello->property("playing").toBool());
         QCOMPARE(w->property("done").toInt(), 3);
+        QTest::mouseMove(window, QPoint(2, 2));   // not left over the next test's pictures
 
         // Reduce motion: no hello at all. Nowhere to grow from: none either.
         w->setProperty("reduce", true);
