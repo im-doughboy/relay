@@ -59,7 +59,8 @@ FocusScope {
     // On screen (not minimized or hidden): trailers may play.
     readonly property bool active: visible && root.Window.visibility !== Window.Minimized && root.Window.visibility !== Window.Hidden
                                    && Qt.application.state !== Qt.ApplicationHidden && Qt.application.state !== Qt.ApplicationSuspended
-    readonly property var chips: (Vod.categories || []).filter(c => String(c.id).startsWith("c:"))
+    // Surprise me, then the provider's categories.
+    readonly property var chips: [{ id: "surprise", label: qsTr("Surprise me") }].concat((Vod.categories || []).filter(c => String(c.id).startsWith("c:")))
     // The spotlight, the category chips, then the rows (Continue watching first).
     readonly property var entries: {
         const out = [{ type: "hero" }]
@@ -329,6 +330,10 @@ FocusScope {
         function onChanged() { reloadTimer.restart() }
     }
     Connections {
+        target: TopLists
+        function onChanged() { reloadTimer.restart() }
+    }
+    Connections {
         target: Channels
         function onProgrammesFound(tag, found) {
             if (tag !== "forYouLive") return
@@ -343,6 +348,7 @@ FocusScope {
         if (!visible) { stopTrailer(); return }
         reload()
         ForYou.refresh()
+        TopLists.refresh()
         Previews.prepare()
         if (selected) detailsTimer.restart()
     }
@@ -950,6 +956,13 @@ FocusScope {
                     color: shelf.keys ? Theme.text : Theme.textSecondary
                     font.pixelSize: root.font1 + 1
                     font.weight: Font.DemiBold
+                }
+                Text {
+                    visible: !!shelf.data_.credit
+                    anchors.baseline: parent.children[0].baseline
+                    text: shelf.data_.credit || ""
+                    color: Theme.textMuted
+                    font.pixelSize: root.font1 - 4
                 }
                 Text {
                     visible: !shelf.data_.forYou

@@ -38,6 +38,12 @@ FocusScope {
     }
     // "See all" on a row of the browse home.
     function seeAll(id) {
+        if (id === "surprise") {
+            const pick = Vod.surprise()
+            if (pick.id) details.open(pick.kind, pick.id, pick, null)
+            else message(qsTr("Nothing to suggest yet"))
+            return
+        }
         if (id === "recent" || id === "top") {
             Vod.sort = id === "recent" ? 1 : 3
             Vod.category = "all"

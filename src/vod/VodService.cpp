@@ -31,6 +31,7 @@
 #include <QSettings>
 #include <QStringDecoder>
 #include <QTimer>
+#include <QRandomGenerator>
 #include <QUrlQuery>
 #include <QtConcurrent>
 #include <tuple>
@@ -2374,6 +2375,24 @@ QVariantList VodService::shelves(int perRow) const
                                        {QStringLiteral("forYou"), true}});
         }
     }
+    // Top lists and services: what TMDB names as top or trending, that the catalogue has.
+    if (m_top) {
+        const QHash<QString, int> &index = movies ? m_movieIndex : m_seriesIndex;
+        for (const TopShelf &top : m_top(m_section)) {
+            QVariantList list;
+            for (const QString &id : top.ids) {
+                const int i = index.value(id, -1);
+                if (i < 0 || i >= items.size() || blockedItem(m_section, items[i])) continue;
+                list.append(shelfItem(VodModel::Row{items[i], kind, QString(), QString()}));
+                if (list.size() >= perRow) break;
+            }
+            if (list.size() >= 3)
+                out.append(QVariantMap{{QStringLiteral("id"), QStringLiteral("top:%1").arg(top.id)}, {QStringLiteral("label"), top.label},
+                                       {QStringLiteral("count"), int(list.size())}, {QStringLiteral("items"), list},
+                                       {QStringLiteral("forYou"), true},   // a fixed row: no See all
+                                       {QStringLiteral("credit"), top.credit ? tr("via JustWatch") : QString()}});
+        }
+    }
     shelf(QStringLiteral("favorites"), tr("Favorites"), int(favs.size()), fromRows(favs));
 
     const bool limited = m_limited && m_limited();
@@ -3085,6 +3104,25 @@ bool VodService::toggleFavorite(const QString &kind, const QString &id)
     rebuildCategories();
     if (m_category == QLatin1String("favorites")) rebuild();
     return fav;
+}
+
+QVariantMap VodService::surprise() const
+{
+    const bool movies = m_section == 0;
+    const QString kind = movies ? QStringLiteral("movie") : QStringLiteral("series");
+    const QVector<VodItem> &items = movies ? m_movies : m_series;
+    if (items.isEmpty()) return {};
+    // Well rated ones first (better than 6.5 of 10), then anything.
+    for (const double least : {6.5, 0.0}) {
+        for (int tries = 0; tries < 60; ++tries) {
+            const VodItem &it = items[QRandomGenerator::global()->bounded(int(items.size()))];
+            if (it.rating < least || it.poster.isEmpty()) continue;
+            if (m_library->vodProgress(kind + QLatin1Char(':') + it.id).value(QStringLiteral("watched")).toBool()) continue;
+            if (blockedItem(m_section, it)) continue;
+            return itemMap(it, kind);
+        }
+    }
+    return {};
 }
 
 bool VodService::toggleMyList(const QString &kind, const QString &id)

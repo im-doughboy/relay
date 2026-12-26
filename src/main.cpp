@@ -30,6 +30,7 @@
 #include "app/WatchHistory.h"
 #include "app/Ai.h"
 #include "vod/ForYou.h"
+#include "vod/TopLists.h"
 #include "media/OwnMedia.h"
 
 #include <QJsonArray>
@@ -382,6 +383,8 @@ int main(int argc, char *argv[])
     });
     // For you: recommendations from the catalogue, per profile.
     auto *forYou = new ForYou(dataDir, vod, history, trakt, ai, &app);
+    // Top 10, Trending, the streaming services and classics, from TMDB's lists.
+    auto *topLists = new TopLists(dataDir, vod, vod->tmdb(), &app);
     forYou->setProfile(Profiles::fileSuffix(profiles->current()));
     // Age limits: what each title is certified for, and who may see it.
     auto *ages = new AgeRatings(dataDir + QStringLiteral("/vod"), vod->tmdb(), &app);
@@ -586,6 +589,7 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Trakt", trakt);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Ai", ai);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "ForYou", forYou);
+    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "TopLists", topLists);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Media", media);
     auto *updates = new Updater(&app);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Updates", updates);

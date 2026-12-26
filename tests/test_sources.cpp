@@ -2,6 +2,7 @@
 #include "app/Backup.h"
 #include "app/BackupLock.h"
 #include "app/LaunchLink.h"
+#include "vod/TopLists.h"
 #include "app/SecretStore.h"
 #include "app/Log.h"
 #include "app/UserLibrary.h"
@@ -2773,6 +2774,97 @@ private slots:
             UserLibrary reread(dir.filePath("library.json"));
             QVERIFY(reread.isOnVodList("movie:" + pier));
         }
+    }
+
+    // Top 10, Trending, the streaming services and classics: TMDB names them, the catalogue's titles show.
+    void top_lists()
+    {
+        // The lists there are, for a country, and how TMDB's answer reads.
+        const QVector<TopLists::List> defs = TopLists::definitions("SE");
+        bool netflix = false, classics = false;
+        for (const TopLists::List &l : defs) {
+            if (l.kind == "movie" && l.id == "svc:8") netflix = l.query.contains("watch_region=SE") && l.credit;
+            if (l.kind == "series" && l.id == "classics") classics = l.path == "/discover/tv";
+        }
+        QVERIFY(netflix);
+        QVERIFY(classics);
+        const QVector<TopLists::Entry> read = TopLists::parseEntries(
+            QJsonDocument::fromJson(js("{'results':[{'title':'Alpha','release_date':'2020-03-01'},{'title':''},{'name':'x'}]}")).object(), false);
+        QCOMPARE(read.size(), 1);
+        QCOMPARE(read[0].year, QString("2020"));
+        const QVector<TopLists::Entry> tv = TopLists::parseEntries(
+            QJsonDocument::fromJson(js("{'results':[{'name':'Harbor Lights','first_air_date':'2022-09-09'}]}")).object(), true);
+        QCOMPARE(tv[0].title, QString("Harbor Lights"));
+
+        QTemporaryDir dir;
+        QTcpServer server;
+        server.listen(QHostAddress::LocalHost);
+        auto film = [](const char *title, const char *date) { return QJsonObject{{"title", title}, {"release_date", date}}; };
+        connect(&server, &QTcpServer::newConnection, &server, [&] {
+            QTcpSocket *sock = server.nextPendingConnection();
+            connect(sock, &QTcpSocket::disconnected, sock, &QObject::deleteLater);
+            connect(sock, &QTcpSocket::readyRead, sock, [&, sock] {
+                const QByteArray path = sock->readAll().split(' ').value(1);
+                QJsonObject reply{{"results", QJsonArray{}}};
+                if (path.startsWith("/trending/movie/day"))
+                    reply = {{"results", QJsonArray{film("Missing From Here", "2024-01-01"), film("Night Chase", "2019-05-05"),
+                                                    film("Sunny Days", "2015-01-01"), film("Missing Too", "2020-01-01"), film("The Last Pier", "2021-02-02")}}};
+                else if (path.startsWith("/discover/movie") && path.contains("with_watch_providers=8&"))
+                    reply = {{"results", QJsonArray{film("The Last Pier", "2021-02-02"), film("Night Chase", "2019-05-05"), film("Sunny Days", "2015-01-01")}}};
+                else if (path.startsWith("/discover/movie") && path.contains("with_watch_providers=9&"))
+                    reply = {{"results", QJsonArray{film("Night Chase", "2019-05-05")}}};   // too few: no row
+                const QByteArray body = QJsonDocument(reply).toJson(QJsonDocument::Compact);
+                sock->write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: "
+                            + QByteArray::number(body.size()) + "\r\nConnection: close\r\n\r\n" + body);
+                sock->disconnectFromHost();
+            });
+        });
+        qputenv("RELAY_TMDB_URL", QStringLiteral("http://127.0.0.1:%1").arg(server.serverPort()).toUtf8());
+        UserLibrary lib(dir.filePath("library.json"));
+        VodService vod(&lib, dir.filePath("vod"));
+        vod.setSource(M3uParser::parse(
+            "#EXTM3U\n#EXTINF:-1,Live\nhttp://h/live/u/p/1.ts\n"
+            "#EXTINF:-1 tvg-logo=\"http://l/a.png\" group-title=\"Thrillers\",Night Chase (2019)\nhttp://one/a.mp4\n"
+            "#EXTINF:-1 tvg-logo=\"http://l/b.png\" group-title=\"Comedy\",Sunny Days (2015)\nhttp://one/b.mp4\n"
+            "#EXTINF:-1 tvg-logo=\"http://l/c.png\" group-title=\"Drama\",The Last Pier (2021)\nhttp://one/c.mp4\n"));
+        vod.ensureLoaded();
+        QTRY_VERIFY(vod.loaded());
+        QTRY_COMPARE(vod.movieCount(), 3);
+        vod.tmdb()->setKey(QStringLiteral("k"));
+        {
+            TopLists top(dir.path(), &vod, vod.tmdb());
+            top.refresh(true);
+            QTRY_VERIFY_WITH_TIMEOUT(!top.shelves(0).isEmpty(), 20000);
+            const QVector<VodService::TopShelf> shelves = top.shelves(0);
+            QCOMPARE(shelves.size(), 2);                       // Top 10 today, On Netflix; Prime Video had too few
+            QCOMPARE(shelves[0].id, QString("top10"));
+            QCOMPARE(shelves[0].ids.size(), 3);                // the two missing ones left out, the order kept
+            QCOMPARE(vod.search("Night", 5)[0].toMap().value("id").toString(), shelves[0].ids[0]);
+            QVERIFY(!shelves[0].credit);
+            QCOMPARE(shelves[1].id, QString("svc:8"));
+            QVERIFY(shelves[1].credit);                        // JustWatch's data
+            QVERIFY(top.shelves(1).isEmpty());                 // no series in this catalogue
+            // They are on Movies & series' home, with JustWatch named on the service's.
+            vod.setSection(0);
+            bool top10 = false, credited = false;
+            for (const QVariant &v : vod.shelves(30)) {
+                const QVariantMap m = v.toMap();
+                if (m.value("id").toString() == "top:top10") top10 = m.value("items").toList().size() == 3;
+                if (m.value("id").toString() == "top:svc:8") credited = !m.value("credit").toString().isEmpty();
+            }
+            QVERIFY(top10);
+            QVERIFY(credited);
+        }
+        // Next start: the lists are there at once, without asking TMDB.
+        TopLists again(dir.path(), &vod, vod.tmdb());
+        again.refresh();
+        QTRY_VERIFY_WITH_TIMEOUT(!again.shelves(0).isEmpty(), 5000);
+        QCOMPARE(again.shelves(0)[0].ids.size(), 3);
+        // Surprise me: a title with a picture that hasn't been watched.
+        const QVariantMap pick = vod.surprise();
+        QVERIFY(!pick.value("id").toString().isEmpty());
+        QCOMPARE(pick.value("kind").toString(), QString("movie"));
+        qunsetenv("RELAY_TMDB_URL");
     }
 
     // Ratings are looked up in the background (TMDB's lists by rating, then one

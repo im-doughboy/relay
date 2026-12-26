@@ -340,6 +340,9 @@ public:
     Q_INVOKABLE bool toggleFavorite(const QString &kind, const QString &id);
     // My List ("movie" or "series"): to watch later, per profile, and on the profile's Trakt watchlist
     // when Trakt is connected. Returns whether the title is on it now.
+    // Surprise me: a title of this page's kind the viewer hasn't watched, well rated when ratings are known,
+    // that the profile may see ({} when there is none).
+    Q_INVOKABLE QVariantMap surprise() const;
     Q_INVOKABLE bool toggleMyList(const QString &kind, const QString &id);
     // Trakt's watchlist, [{kind, title, year}] (TraktService::parseWatchlist): what's new there comes
     // onto the list, what was taken off there goes off it, and what's only here goes up.
@@ -369,6 +372,9 @@ public:
     TmdbClient *tmdb() const { return m_tmdb; }
     struct PickRow { QString label; QVector<QPair<QString, QString>> picks; bool isThread = false; };   // isThread: named after a thread (Martial arts)
     void setPicks(std::function<QVector<PickRow>(int section)> picks) { m_picks = std::move(picks); }
+    // Top lists and services (TopLists): shelves named after a list, of catalogue ids; credit: JustWatch's data.
+    struct TopShelf { QString id, label; QStringList ids; bool credit = false; };
+    void setTopShelves(std::function<QVector<TopShelf>(int section)> top) { m_top = std::move(top); }
 
 signals:
     void availableChanged();
@@ -597,6 +603,7 @@ private:
     std::function<void(int, const VodItem &, const QString &)> m_certified;
     std::function<void(int, const QVector<VodItem> &, quint64)> m_prepare;
     std::function<QVector<PickRow>(int)> m_picks;
+    std::function<QVector<TopShelf>(int)> m_top;
     void inTurns(std::vector<std::function<void()>> steps);
     void nextTurn(const std::shared_ptr<std::vector<std::function<void()>>> &steps, size_t at, quint64 generation, quint64 serial);
     void putPoster(quint64 gen, const QString &kind, const QString &id, const QString &poster,

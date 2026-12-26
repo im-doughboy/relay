@@ -3573,6 +3573,18 @@ private slots:
         QVERIFY(read(QStringLiteral("src/main.cpp")).contains(QStringLiteral("&TraktService::watchlistFetched, vod, &VodService::applyTraktWatchlist")));
     }
 
+    void top_lists_show_on_the_home_page()
+    {
+        const auto read = [](const QString &name) { QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + name); return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString(); };
+        const QString home = read(QStringLiteral("qml/VodHome.qml"));
+        QVERIFY(home.contains(QStringLiteral("text: shelf.data_.credit || \"\"")));   // JustWatch, named on a service's row
+        QVERIFY(home.contains(QStringLiteral("target: TopLists")));
+        QVERIFY(home.contains(QStringLiteral("qsTr(\"Surprise me\")")));
+        QVERIFY(read(QStringLiteral("qml/VodBrowser.qml")).contains(QStringLiteral("Vod.surprise()")));
+        QVERIFY(read(QStringLiteral("src/main.cpp")).contains(QStringLiteral("\"TopLists\", topLists")));
+        QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("src/vod/TopLists.cpp")));
+    }
+
     void kids_hello_grows_and_any_press_skips()
     {
         QCoreApplication::setOrganizationName(QStringLiteral("RelayTests"));
