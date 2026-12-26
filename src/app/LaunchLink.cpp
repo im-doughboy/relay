@@ -63,9 +63,14 @@ bool LaunchLink::forward(const QString &argument)
     QLocalSocket socket;
     socket.connectToServer(serverName());
     if (!socket.waitForConnected(500)) return false;
-    socket.write(argument.toUtf8());
+    const QByteArray bytes = argument.toUtf8();
+    if (socket.write(bytes) != bytes.size()) return false;
     socket.flush();
-    return socket.waitForBytesWritten(1000);
+    // Written already (nothing left to wait for), or on its way.
+    const bool sent = socket.bytesToWrite() == 0 || socket.waitForBytesWritten(1000);
+    socket.disconnectFromServer();
+    if (socket.state() != QLocalSocket::UnconnectedState) socket.waitForDisconnected(500);
+    return sent;
 }
 
 bool LaunchLink::listen()
