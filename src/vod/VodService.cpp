@@ -1597,6 +1597,8 @@ void VodService::rebuildCategories()
     int cont = 0;
     for (const VodModel::Row &r : continueRows()) cont += r.kind == (movies ? QLatin1String("movie") : QLatin1String("series"));
     const int favs = int(favoriteRows().size());
+    const int onList = int(listRows().size());
+    if (onList > 0 || m_category == QLatin1String("mylist")) add(QStringLiteral("mylist"), tr("My List"), onList);
     if (cont > 0 || m_category == QLatin1String("continue")) add(QStringLiteral("continue"), tr("Continue watching"), cont);
     if (favs > 0 || m_category == QLatin1String("favorites")) add(QStringLiteral("favorites"), tr("Favorites"), favs);
     add(QStringLiteral("all"), movies ? tr("All movies") : tr("All series"), total);
@@ -1733,19 +1735,22 @@ QVector<VodModel::Row> VodService::continueRows() const
     return sorted;
 }
 
-QVector<VodModel::Row> VodService::favoriteRows() const
+QVector<VodModel::Row> VodService::favoriteRows() const { return savedRows(m_library->vodFavorites(), false); }
+QVector<VodModel::Row> VodService::listRows() const { return savedRows(m_library->vodList(), true); }
+
+QVector<VodModel::Row> VodService::savedRows(const QStringList &keys, bool list) const
 {
     QVector<VodModel::Row> rows;
     const QString kind = m_section == 0 ? QStringLiteral("movie") : QStringLiteral("series");
     const QString prefix = kind + QLatin1Char(':');
-    for (const QString &key : m_library->vodFavorites()) {
+    for (const QString &key : keys) {
         if (!key.startsWith(prefix)) continue;
         const QString id = key.mid(prefix.size());
         VodModel::Row r;
         if (const VodItem *known = find(kind, id)) r.item = *known;
         else {
             // Not in the catalogue (yet): show what was saved with the favorite.
-            const QVariantMap meta = m_library->vodFavorite(key);
+            const QVariantMap meta = list ? m_library->vodListItem(key) : m_library->vodFavorite(key);
             r.item.id = id;
             r.item.title = meta.value(QStringLiteral("title")).toString();
             r.item.poster = meta.value(QStringLiteral("poster")).toString();
@@ -2191,8 +2196,8 @@ void VodService::rebuild()
     m_gridStale = false;
     if (m_opened && m_gridShown && m_category.startsWith(QLatin1String("c:"))) m_opened(m_section, m_category.mid(2));
 
-    if (m_category == QLatin1String("continue") || m_category == QLatin1String("favorites")) {
-        const QVector<VodModel::Row> all = m_category == QLatin1String("continue") ? continueRows() : favoriteRows();
+    if (m_category == QLatin1String("continue") || m_category == QLatin1String("favorites") || m_category == QLatin1String("mylist")) {
+        const QVector<VodModel::Row> all = m_category == QLatin1String("continue") ? continueRows() : m_category == QLatin1String("mylist") ? listRows() : favoriteRows();
         for (const VodModel::Row &r : all)
             if ((tokens.isEmpty() || matches(fold(r.item.title), tokens)) && !blockedItem(m_section, r.item)
                 && r.kind == (movies ? QLatin1String("movie") : QLatin1String("series")))   // this page's kind
@@ -2345,7 +2350,9 @@ QVariantList VodService::shelves(int perRow) const
     QVector<VodModel::Row> cont;
     for (const VodModel::Row &r : continueRows()) if (r.kind == kind) cont.append(r);
     const QVector<VodModel::Row> favs = favoriteRows();
+    const QVector<VodModel::Row> mine = listRows();
     shelf(QStringLiteral("continue"), tr("Continue watching"), int(cont.size()), fromRows(cont));
+    shelf(QStringLiteral("mylist"), tr("My List"), int(mine.size()), fromRows(mine));
     // For you: rows named after what was liked, each title with its reason.
     if (m_picks) {
         const QHash<QString, int> &index = movies ? m_movieIndex : m_seriesIndex;
@@ -2664,6 +2671,7 @@ QVariantMap VodService::decorate(QVariantMap d, const QString &kind, const VodIt
     const QString key = kind + QLatin1Char(':') + item.id;
     d.insert(QStringLiteral("key"), key);
     d.insert(QStringLiteral("favorite"), m_library->isVodFavorite(key));
+    d.insert(QStringLiteral("onList"), m_library->isOnVodList(key));
     if (d.value(QStringLiteral("title")).toString().isEmpty()) d.insert(QStringLiteral("title"), item.title);
     if (d.value(QStringLiteral("poster")).toString().isEmpty()) d.insert(QStringLiteral("poster"), item.poster);
     if (d.value(QStringLiteral("year")).toString().isEmpty()) d.insert(QStringLiteral("year"), item.year);
@@ -3077,6 +3085,77 @@ bool VodService::toggleFavorite(const QString &kind, const QString &id)
     rebuildCategories();
     if (m_category == QLatin1String("favorites")) rebuild();
     return fav;
+}
+
+bool VodService::toggleMyList(const QString &kind, const QString &id)
+{
+    const bool on = !m_library->isOnVodList(kind + QLatin1Char(':') + id);
+    setOnMyList(kind, id, on, true);
+    return on;
+}
+
+void VodService::setOnMyList(const QString &kind, const QString &id, bool on, bool tell)
+{
+    const QString key = kind + QLatin1Char(':') + id;
+    QVariantMap meta;
+    if (const VodItem *it = find(kind, id)) meta = itemMap(*it, kind);
+    else meta = m_library->vodListItem(key);
+    m_library->setOnVodList(key, on, meta);
+    if (tell)
+        emit myListChanged(QVariantMap{{QStringLiteral("kind"), kind}, {QStringLiteral("title"), meta.value(QStringLiteral("title"))},
+                                       {QStringLiteral("year"), meta.value(QStringLiteral("year"))}}, on);
+    m_items->refreshMarks();
+    rebuildCategories();
+    if (m_category == QLatin1String("mylist")) rebuild();
+}
+
+void VodService::applyTraktWatchlist(const QVariantList &entries)
+{
+    // Which of the catalogue's titles are on Trakt's watchlist (by name and year, as watched ones are).
+    QSet<QString> onTrakt;
+    for (const QVariant &v : entries) {
+        const QVariantMap e = v.toMap();
+        const QString kind = e.value(QStringLiteral("kind")).toString();
+        const QVector<VodItem> &items = kind == QLatin1String("movie") ? m_movies : m_series;
+        const QString name = matchKey(e.value(QStringLiteral("title")).toString());
+        const int year = e.value(QStringLiteral("year")).toInt();
+        if (name.isEmpty()) continue;
+        for (const VodItem &it : items) {
+            if (matchKey(it.title) != name) continue;
+            const int have = TmdbClient::clean(it.title, it.year).year.toInt();
+            if (year > 0 && have > 0 && qAbs(year - have) > 1) continue;
+            onTrakt.insert(kind + QLatin1Char(':') + it.id);
+            break;
+        }
+    }
+    const QSet<QString> before = m_library->vodListSynced();
+    QSet<QString> synced = onTrakt;
+    for (const QString &key : onTrakt) {
+        if (m_library->isOnVodList(key)) continue;
+        const int at = key.indexOf(QLatin1Char(':'));
+        if (before.contains(key)) {   // taken off here since: Trakt follows
+            if (const VodItem *it = find(key.left(at), key.mid(at + 1)))
+                emit myListChanged(QVariantMap{{QStringLiteral("kind"), key.left(at)}, {QStringLiteral("title"), it->title},
+                                               {QStringLiteral("year"), it->year}}, false);
+            synced.remove(key);
+        } else {                       // new on Trakt
+            setOnMyList(key.left(at), key.mid(at + 1), true, false);
+        }
+    }
+    const QStringList mine = m_library->vodList();
+    for (const QString &key : mine) {
+        if (onTrakt.contains(key)) continue;
+        const int at = key.indexOf(QLatin1Char(':'));
+        if (before.contains(key)) {   // taken off on Trakt since
+            setOnMyList(key.left(at), key.mid(at + 1), false, false);
+        } else {                       // new here: goes up
+            const QVariantMap meta = m_library->vodListItem(key);
+            emit myListChanged(QVariantMap{{QStringLiteral("kind"), key.left(at)}, {QStringLiteral("title"), meta.value(QStringLiteral("title"))},
+                                           {QStringLiteral("year"), meta.value(QStringLiteral("year"))}}, true);
+            synced.insert(key);
+        }
+    }
+    m_library->setVodListSynced(synced);
 }
 
 // ---- Several playlists as one catalogue ------------------------------------------------

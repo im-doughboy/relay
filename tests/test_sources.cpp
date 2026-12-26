@@ -2681,6 +2681,100 @@ private slots:
         QVERIFY(vod.searchAny({{"words", QStringList{}}}, 10).isEmpty());
     }
 
+    // My List: kept per profile, shown as a category, and in step with Trakt's watchlist.
+    void my_list_and_trakt_watchlist()
+    {
+        // Trakt's answer, as the list the app reads.
+        const QJsonArray wm = QJsonDocument::fromJson(js("[{'type':'movie','movie':{'title':'Night Chase','year':2019}},{'movie':{'title':''}}]")).array();
+        const QJsonArray ws = QJsonDocument::fromJson(js("[{'type':'show','show':{'title':'Harbor Lights','year':2022}}]")).array();
+        const QVariantList parsed = TraktService::parseWatchlist(wm, ws);
+        QCOMPARE(parsed.size(), 2);
+        QCOMPARE(parsed[0].toMap().value("kind").toString(), QString("movie"));
+        QCOMPARE(parsed[0].toMap().value("year").toInt(), 2019);
+        QCOMPARE(parsed[1].toMap().value("kind").toString(), QString("series"));
+
+        QTemporaryDir dir;
+        UserLibrary lib(dir.filePath("library.json"));
+        VodService vod(&lib, dir.filePath("vod"));
+        vod.setSource(M3uParser::parse(
+            "#EXTM3U\n#EXTINF:-1,Live\nhttp://h/live/u/p/1.ts\n"
+            "#EXTINF:-1 group-title=\"Thrillers\",Night Chase (2019)\nhttp://one/a.mp4\n"
+            "#EXTINF:-1 group-title=\"Comedy\",Sunny Days (2015)\nhttp://one/b.mp4\n"
+            "#EXTINF:-1 group-title=\"Drama\",The Last Pier (2021)\nhttp://one/c.mp4\n"));
+        vod.ensureLoaded();
+        QTRY_VERIFY(vod.loaded());
+        QTRY_COMPARE(vod.movieCount(), 3);
+        QSignalSpy told(&vod, &VodService::myListChanged);
+        const QVariantList all = vod.search("Night", 10);
+        QCOMPARE(all.size(), 1);
+        const QString night = all[0].toMap().value("id").toString();
+        const QString sunny = vod.search("Sunny", 10)[0].toMap().value("id").toString();
+        const QString pier = vod.search("Pier", 10)[0].toMap().value("id").toString();
+
+        // On and off, and Trakt is told with the title.
+        QVERIFY(vod.toggleMyList("movie", night));
+        QVERIFY(lib.isOnVodList("movie:" + night));
+        QCOMPARE(told.size(), 1);
+        QCOMPARE(told.at(0).at(0).toMap().value("title").toString(), QString("Night Chase (2019)"));
+        QVERIFY(told.at(0).at(1).toBool());
+        QVERIFY(!vod.toggleMyList("movie", night));
+        QVERIFY(!lib.isOnVodList("movie:" + night));
+        QCOMPARE(told.size(), 2);
+        QVERIFY(vod.toggleMyList("movie", night));
+        told.clear();
+
+        // Another profile has its own list.
+        lib.setProfile(".p222222");
+        QVERIFY(!lib.isOnVodList("movie:" + night));
+        lib.setProfile(QString());
+        QVERIFY(lib.isOnVodList("movie:" + night));
+
+        // First sync: Trakt has Night Chase (here already) and nothing else; Sunny Days goes up, being new here.
+        QVERIFY(vod.toggleMyList("movie", sunny));
+        told.clear();
+        vod.applyTraktWatchlist(QVariantList{QVariantMap{{"kind", "movie"}, {"title", "Night Chase"}, {"year", 2019}}});
+        QCOMPARE(told.size(), 1);                       // Sunny Days is new here: it goes up
+        QCOMPARE(told.at(0).at(0).toMap().value("title").toString(), QString("Sunny Days (2015)"));
+        QVERIFY(lib.isOnVodList("movie:" + night));
+        QVERIFY(lib.isOnVodList("movie:" + sunny));
+        QVERIFY(lib.vodListSynced().contains("movie:" + night));
+        QVERIFY(lib.vodListSynced().contains("movie:" + sunny));
+        told.clear();
+
+        // Next sync: Sunny Days is gone from Trakt (taken off there) and The Last Pier is new there.
+        vod.applyTraktWatchlist(QVariantList{QVariantMap{{"kind", "movie"}, {"title", "Night Chase"}, {"year", 2019}},
+                                             QVariantMap{{"kind", "movie"}, {"title", "The Last Pier"}, {"year", 2021}},
+                                             QVariantMap{{"kind", "movie"}, {"title", "Not In This Playlist"}, {"year", 2000}}});
+        QVERIFY(!lib.isOnVodList("movie:" + sunny));    // taken off there: off here
+        QVERIFY(lib.isOnVodList("movie:" + pier));      // new there: on here
+        QVERIFY(lib.isOnVodList("movie:" + night));
+        QCOMPARE(told.size(), 0);                       // nothing to tell Trakt: it has all of it
+        QCOMPARE(lib.vodList().size(), 2);
+
+        // Taken off here while Trakt wasn't asked (offline): the next sync takes it off Trakt, and it doesn't come back.
+        lib.setOnVodList("movie:" + night, false);
+        vod.applyTraktWatchlist(QVariantList{QVariantMap{{"kind", "movie"}, {"title", "Night Chase"}, {"year", 2019}},
+                                             QVariantMap{{"kind", "movie"}, {"title", "The Last Pier"}, {"year", 2021}}});
+        QVERIFY(!lib.isOnVodList("movie:" + night));
+        QCOMPARE(told.size(), 1);
+        QVERIFY(!told.at(0).at(1).toBool());
+        QVERIFY(!lib.vodListSynced().contains("movie:" + night));
+        // And what's on the list is kept with the library, and shows as a category and a shelf.
+        bool shelf = false;
+        for (const QVariant &v : vod.shelves(10))
+            if (v.toMap().value("id").toString() == "mylist") shelf = v.toMap().value("count").toInt() == 1;
+        QVERIFY(shelf);                                 // The Last Pier
+        bool category = false;
+        for (const QVariant &v : vod.categories())
+            if (v.toMap().value("id").toString() == "mylist") category = true;
+        QVERIFY(category);
+        {
+            lib.saveNow();
+            UserLibrary reread(dir.filePath("library.json"));
+            QVERIFY(reread.isOnVodList("movie:" + pier));
+        }
+    }
+
     // Ratings are looked up in the background (TMDB's lists by rating, then one
     // by one), and known at once the next start.
     void age_ratings_background()

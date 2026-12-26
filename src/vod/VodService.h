@@ -338,6 +338,12 @@ public:
     Q_INVOKABLE void forgetProgress(const QString &key);   // remove from Continue watching
     Q_INVOKABLE void setWatched(const QVariantMap &descriptor, bool watched);
     Q_INVOKABLE bool toggleFavorite(const QString &kind, const QString &id);
+    // My List ("movie" or "series"): to watch later, per profile, and on the profile's Trakt watchlist
+    // when Trakt is connected. Returns whether the title is on it now.
+    Q_INVOKABLE bool toggleMyList(const QString &kind, const QString &id);
+    // Trakt's watchlist, [{kind, title, year}] (TraktService::parseWatchlist): what's new there comes
+    // onto the list, what was taken off there goes off it, and what's only here goes up.
+    void applyTraktWatchlist(const QVariantList &entries);
     // [{kind, id, title, poster, year}] matching `text`, movies then series.
     Q_INVOKABLE QVariantList search(const QString &text, int limit) const;
     // Search in your own words: titles or categories with any of
@@ -387,6 +393,8 @@ signals:
     void openSubtitlesWorks();
     // Marked watched / not watched by hand (for Trakt).
     void watchedByHand(const QVariantMap &descriptor, bool watched);
+    // A title went on or off My List ({kind, title, year}): Trakt's watchlist follows.
+    void myListChanged(const QVariantMap &descriptor, bool on);
     // Every time where a movie or episode got to is kept (the watch history follows).
     void progressSaved(const QVariantMap &descriptor, double position, double duration, bool watched);
     void watchedAtChanged();
@@ -433,6 +441,9 @@ private:
     static bool sameTitle(const Title &a, const Title &b);
     QVector<VodModel::Row> continueRows() const;
     QVector<VodModel::Row> favoriteRows() const;
+    QVector<VodModel::Row> listRows() const;
+    QVector<VodModel::Row> savedRows(const QStringList &keys, bool list) const;
+    void setOnMyList(const QString &kind, const QString &id, bool on, bool tell);
     const VodItem *find(const QString &kind, const QString &id) const;
     QVariantMap decorate(QVariantMap details, const QString &kind, const VodItem &item) const;
     QString cachePath(const QString &name) const;

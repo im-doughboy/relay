@@ -499,6 +499,44 @@ void TraktService::markWatched(const QVariantMap &d, bool watched)
     });
 }
 
+void TraktService::watchlist(const QVariantMap &d, bool on)
+{
+    if (!connected()) return;
+    const bool show = d.value(QStringLiteral("kind")).toString() != QLatin1String("movie");
+    QVariantMap q = d;
+    if (show) {   // found as a show (identify looks a show up for an episode)
+        q.insert(QStringLiteral("kind"), QStringLiteral("episode"));
+        q.insert(QStringLiteral("seriesTitle"), d.value(QStringLiteral("title")));
+    }
+    identify(q, [=](const QJsonObject &what) {
+        if (what.isEmpty()) return;
+        const QJsonObject item = what.value(show ? QLatin1String("show") : QLatin1String("movie")).toObject();
+        const QJsonObject body{{show ? "shows" : "movies", QJsonArray{item}}};
+        api("POST", on ? QStringLiteral("/sync/watchlist") : QStringLiteral("/sync/watchlist/remove"), body, [=](int http, const QByteArray &) {
+            qInfo().noquote() << QStringLiteral("Trakt: %1 the watchlist \"%2\" (HTTP %3)")
+                                     .arg(on ? QStringLiteral("put on") : QStringLiteral("took off"), d.value(QStringLiteral("title")).toString()).arg(http);
+        });
+    });
+}
+
+QVariantList TraktService::parseWatchlist(const QJsonArray &movies, const QJsonArray &shows)
+{
+    QVariantList out;
+    for (const QJsonValue &v : movies) {
+        const QJsonObject m = v.toObject().value(QLatin1String("movie")).toObject();
+        if (m.value(QLatin1String("title")).toString().isEmpty()) continue;
+        out.append(QVariantMap{{QStringLiteral("kind"), QStringLiteral("movie")}, {QStringLiteral("title"), m.value(QLatin1String("title")).toString()},
+                               {QStringLiteral("year"), m.value(QLatin1String("year")).toInt()}});
+    }
+    for (const QJsonValue &v : shows) {
+        const QJsonObject s = v.toObject().value(QLatin1String("show")).toObject();
+        if (s.value(QLatin1String("title")).toString().isEmpty()) continue;
+        out.append(QVariantMap{{QStringLiteral("kind"), QStringLiteral("series")}, {QStringLiteral("title"), s.value(QLatin1String("title")).toString()},
+                               {QStringLiteral("year"), s.value(QLatin1String("year")).toInt()}});
+    }
+    return out;
+}
+
 void TraktService::rate(const QVariantMap &d, int thumb)
 {
     if (!connected()) return;
@@ -589,6 +627,14 @@ void TraktService::syncNow()
             api("GET", QStringLiteral("/sync/playback?extended=full"), {}, [=](int http3, const QByteArray &data3) {
                 if (http3 != 200) { qWarning().noquote() << "Trakt: couldn't fetch paused playback, HTTP" << http3; return; }
                 emit playbackFetched(parsePlayback(QJsonDocument::fromJson(data3).array()));
+                api("GET", QStringLiteral("/sync/watchlist/movies"), {}, [=](int http4, const QByteArray &data4) {
+                    if (http4 != 200) { qWarning().noquote() << "Trakt: couldn't fetch the watchlist, HTTP" << http4; return; }
+                    const QJsonArray movieList = QJsonDocument::fromJson(data4).array();
+                    api("GET", QStringLiteral("/sync/watchlist/shows"), {}, [=](int http5, const QByteArray &data5) {
+                        if (http5 != 200) { qWarning().noquote() << "Trakt: couldn't fetch the watchlist, HTTP" << http5; return; }
+                        emit watchlistFetched(parseWatchlist(movieList, QJsonDocument::fromJson(data5).array()));
+                    });
+                });
             });
         });
     });

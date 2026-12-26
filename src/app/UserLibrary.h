@@ -96,6 +96,14 @@ public:
     bool isVodFavorite(const QString &key) const { return m_vodFavoriteMeta.contains(key); }
     QVariantMap vodFavorite(const QString &key) const { return m_vodFavoriteMeta.value(key); }
     void setVodFavorite(const QString &key, bool favorite, const QVariantMap &meta = {});
+    // My List: movies and series to watch later ("movie:id" / "series:id", newest first), and which of
+    // them Trakt's watchlist had at the last sync (what tells a removal from something new).
+    const QStringList &vodList() const { return m_vodList; }
+    bool isOnVodList(const QString &key) const { return m_vodListMeta.contains(key); }
+    QVariantMap vodListItem(const QString &key) const { return m_vodListMeta.value(key); }
+    void setOnVodList(const QString &key, bool on, const QVariantMap &meta = {});
+    QSet<QString> vodListSynced() const { return m_vodListSynced; }
+    void setVodListSynced(const QSet<QString> &keys);
 
     // Parental locks: channel keys, playlist group names (original), and
     // movie/series categories ("0:<id>" movies, "1:<id>" series).
@@ -155,6 +163,9 @@ private:
     QHash<QString, QVariantMap> m_vodProgress;
     QStringList m_vodFavorites;
     QHash<QString, QVariantMap> m_vodFavoriteMeta;
+    QStringList m_vodList;
+    QHash<QString, QVariantMap> m_vodListMeta;
+    QSet<QString> m_vodListSynced;
     QSet<QString> m_lockedChannels, m_lockedGroups, m_lockedVod;
     QHash<QString, QSet<QString>> m_linkedCopies, m_refusedCopies;
     QTimer m_saveTimer;

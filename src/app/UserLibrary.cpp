@@ -26,7 +26,7 @@ UserLibrary::~UserLibrary()
 
 namespace {
 // What each profile has of its own.
-const char *const kPersonal[] = {"favorites", "recent", "lists", "vodProgress", "vodFavorites"};
+const char *const kPersonal[] = {"favorites", "recent", "lists", "vodProgress", "vodFavorites", "vodList", "vodListSynced"};
 const char *const kHidden[] = {"hiddenGroups", "hiddenChannels"};
 QJsonObject readJson(const QString &path)
 {
@@ -127,6 +127,14 @@ void UserLibrary::load()
         m_vodFavorites << key;
         m_vodFavoriteMeta.insert(key, f.toVariantMap());
     }
+    for (const QJsonValue &v : o.value(QLatin1String("vodList")).toArray()) {
+        const QJsonObject f = v.toObject();
+        const QString key = f.value(QLatin1String("key")).toString();
+        if (key.isEmpty() || m_vodListMeta.contains(key)) continue;
+        m_vodList << key;
+        m_vodListMeta.insert(key, f.toVariantMap());
+    }
+    for (const QJsonValue &v : o.value(QLatin1String("vodListSynced")).toArray()) m_vodListSynced.insert(v.toString());
     qInfo().noquote() << QStringLiteral("Library: %1 favorites, %2 hidden groups, %3 hidden channels")
                              .arg(m_favorites.size()).arg(m_hiddenGroups.size())
                              .arg(m_hiddenChannels.size());
@@ -197,6 +205,13 @@ void UserLibrary::saveNow()
     for (const QString &key : std::as_const(m_vodFavorites))
         vodFavs.append(QJsonObject::fromVariantMap(m_vodFavoriteMeta.value(key)));
     o.insert(QStringLiteral("vodFavorites"), vodFavs);
+    QJsonArray vodList;
+    for (const QString &key : std::as_const(m_vodList))
+        vodList.append(QJsonObject::fromVariantMap(m_vodListMeta.value(key)));
+    o.insert(QStringLiteral("vodList"), vodList);
+    QJsonArray synced;
+    for (const QString &key : std::as_const(m_vodListSynced)) synced.append(key);
+    o.insert(QStringLiteral("vodListSynced"), synced);
 
     // Another profile's own data goes to its file; the main profile's stays.
     bool ok = true;
@@ -489,6 +504,28 @@ void UserLibrary::setVodFavorite(const QString &key, bool favorite, const QVaria
     scheduleSave();
 }
 
+void UserLibrary::setOnVodList(const QString &key, bool on, const QVariantMap &meta)
+{
+    if (key.isEmpty() || on == m_vodListMeta.contains(key)) return;
+    if (on) {
+        QVariantMap m = meta;
+        m.insert(QStringLiteral("key"), key);
+        m_vodList.prepend(key);
+        m_vodListMeta.insert(key, m);
+    } else {
+        m_vodList.removeAll(key);
+        m_vodListMeta.remove(key);
+    }
+    scheduleSave();
+}
+
+void UserLibrary::setVodListSynced(const QSet<QString> &keys)
+{
+    if (keys == m_vodListSynced) return;
+    m_vodListSynced = keys;
+    scheduleSave();
+}
+
 static bool setIn(QSet<QString> &set, const QString &key, bool on)
 {
     if (key.isEmpty() || on == set.contains(key)) return false;
@@ -558,6 +595,9 @@ void UserLibrary::reset()
     m_vodProgress.clear();
     m_vodFavorites.clear();
     m_vodFavoriteMeta.clear();
+    m_vodList.clear();
+    m_vodListMeta.clear();
+    m_vodListSynced.clear();
     m_lockedChannels.clear();
     m_lockedGroups.clear();
     m_lockedVod.clear();

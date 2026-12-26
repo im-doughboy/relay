@@ -365,6 +365,8 @@ int main(int argc, char *argv[])
     });
     QObject::connect(trakt, &TraktService::watchedFetched, vod, &VodService::applyTraktWatched);
     QObject::connect(vod, &VodService::watchedByHand, trakt, &TraktService::markWatched);
+    QObject::connect(vod, &VodService::myListChanged, trakt, &TraktService::watchlist);
+    QObject::connect(trakt, &TraktService::watchlistFetched, vod, &VodService::applyTraktWatchlist);
     QObject::connect(settings, &AppSettings::tmdbKeyChanged, vod, [vod, settings] { vod->setTmdbKey(settings->tmdbKey()); });
     vod->setOpenSubtitlesKey(settings->openSubtitlesKey());
     QObject::connect(settings, &AppSettings::openSubtitlesKeyChanged, vod, [vod, settings] { vod->setOpenSubtitlesKey(settings->openSubtitlesKey()); });

@@ -129,6 +129,13 @@ FocusScope {
         message(fav ? qsTr("Added to favorites") : qsTr("Removed from favorites"))
     }
 
+    function toggleMyList() {
+        const on = Vod.toggleMyList(kind, itemId)
+        info = Object.assign({}, info, { onList: on })
+        message(on ? (Trakt.connected ? qsTr("Added to My List · and your Trakt watchlist") : qsTr("Added to My List"))
+                   : qsTr("Removed from My List"))
+    }
+
     // ---- The actions, top to bottom --------------------------------------------------
     readonly property var actionList: {
         if (loading && !info.id) return [{ id: "wait", label: qsTr("Loading…"), icon: "" }]
@@ -162,6 +169,8 @@ FocusScope {
         out.push({ id: "queue", icon: Icons.plus,
                    label: isSeries ? qsTr("Add %1 to the queue").arg(resumeEpisode ? code(resumeEpisode) : qsTr("the next episode"))
                                    : qsTr("Add to the queue") + (Vod.queue.length ? "  (" + Vod.queue.length + ")" : "") })
+        out.push({ id: "mylist", icon: info.onList ? Icons.check : Icons.plus,
+                   label: info.onList ? qsTr("On My List") : qsTr("Add to My List") })
         out.push({ id: "favorite", icon: Icons.heart, filled: !!info.favorite,
                    label: info.favorite ? qsTr("In your favorites") : qsTr("Add to favorites") })
         if (!isSeries) out.push({ id: "watched", icon: Icons.recordings, label: info.watched ? qsTr("Mark as not watched") : qsTr("Mark as watched") })
@@ -177,6 +186,7 @@ FocusScope {
         case "trailer": playTrailer(); break
         case "queue": addToQueue(-1); break
         case "favorite": toggleFavorite(); break
+        case "mylist": toggleMyList(); break
         case "watched": toggleWatched(null); break
         case "multiview": watchInMultiView(); break
         case "source": sourcePicker.open(root.sourceList, qsTr("Play from"), -1, -1); break

@@ -3562,6 +3562,17 @@ private slots:
         QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/SecondSubtitles.qml")));
     }
 
+    void my_list_button_is_on_the_titles_page()
+    {
+        const auto read = [](const QString &name) { QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + name); return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString(); };
+        const QString details = read(QStringLiteral("qml/VodDetails.qml"));
+        QVERIFY(details.contains(QStringLiteral("Vod.toggleMyList(kind, itemId)")));
+        QVERIFY(details.contains(QStringLiteral("qsTr(\"Add to My List\")")));
+        QVERIFY(details.contains(QStringLiteral("case \"mylist\": toggleMyList(); break")));
+        QVERIFY(read(QStringLiteral("qml/VodBrowser.qml")).contains(QStringLiteral("Vod.category === \"mylist\"")));
+        QVERIFY(read(QStringLiteral("src/main.cpp")).contains(QStringLiteral("&TraktService::watchlistFetched, vod, &VodService::applyTraktWatchlist")));
+    }
+
     void kids_hello_grows_and_any_press_skips()
     {
         QCoreApplication::setOrganizationName(QStringLiteral("RelayTests"));

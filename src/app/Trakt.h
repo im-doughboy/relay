@@ -79,6 +79,10 @@ public:
     void markWatched(const QVariantMap &descriptor, bool watched);
     // A thumb as a Trakt rating: love this 10, like it 8, not for me 2; 0 takes it off.
     void rate(const QVariantMap &descriptor, int thumb);
+    // A title ({kind: "movie" or "series", title, year}) put on, or taken off, the watchlist.
+    void watchlist(const QVariantMap &descriptor, bool on);
+    // Trakt's watchlist -> [{kind: "movie" or "series", title, year}].
+    static QVariantList parseWatchlist(const QJsonArray &movies, const QJsonArray &shows);
 
     // Matching titles across services: folded title without provider tags.
     static QString titleKey(const QString &title);
@@ -109,6 +113,8 @@ signals:
     void watchedFetched(const QVariantMap &watched);
     // Where you paused, from any app that tells Trakt (see parsePlayback()).
     void playbackFetched(const QVariantList &entries);
+    // The watchlist (see parseWatchlist()).
+    void watchlistFetched(const QVariantList &entries);
 
 private:
     void loadAccount();

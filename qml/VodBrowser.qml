@@ -595,6 +595,7 @@ FocusScope {
                   : Vod.error ? Vod.error
                   : Vod.filter ? qsTr("Nothing found for \"%1\"").arg(Vod.filter)
                   : Vod.category === "continue" ? qsTr("Nothing in progress. Movies and episodes you start show up here.")
+                  : Vod.category === "mylist" ? qsTr("Nothing on My List yet. Open a title and choose Add to My List.")
                   : Vod.category === "favorites" ? (Settings.tv ? qsTr("No favorites yet. Open a title and choose Add to favorites.")
                                                                 : qsTr("No favorites yet. Press F on a poster to add one."))
                   : Vod.checkingAges ? qsTr("Checking age ratings…")
