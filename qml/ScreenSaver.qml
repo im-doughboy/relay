@@ -24,6 +24,7 @@ FocusScope {
     Rectangle { anchors.fill: parent; color: "#000000" }
     Text {
         id: mark
+        objectName: "mark"
         text: qsTr("Relay")
         color: Theme.textMuted
         opacity: 0.35

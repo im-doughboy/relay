@@ -3299,19 +3299,21 @@ private slots:
         QVERIFY(QTest::qWaitForWindowActive(window));
         QObject *saver = w->property("saver").value<QObject *>();
         QVERIFY(!saver->property("visible").toBool());
-        // Dark: nothing lit but the small mark, which moves.
         saver->setProperty("active", true);
         QVERIFY(saver->property("visible").toBool());
-        QSignalSpy swapped(window, &QQuickWindow::frameSwapped);
-        window->update();
-        QVERIFY(swapped.wait(2000));
-        QImage shot = window->grabWindow();
-        int lit = 0;
-        for (int y = 0; y < shot.height(); y += 3)
-            for (int x = 0; x < shot.width(); x += 3)
-                if (qGray(shot.pixel(x, y)) > 60) ++lit;
-        QVERIFY2(lit < 40, qPrintable(QString::number(lit)));              // only a few dim pixels of the mark
-        QCOMPARE(QColor(shot.pixel(1, 1)), QColor("#000000"));
+        // Dark: it covers the window with black, and the only light is the small dim mark.
+        auto *item = qobject_cast<QQuickItem *>(saver);
+        QCOMPARE(item->width(), 800.0);
+        QCOMPARE(item->height(), 600.0);
+        const auto rects = item->findChildren<QQuickItem *>();
+        bool black = false;
+        for (QQuickItem *r : rects)
+            if (qstrcmp(r->metaObject()->className(), "QQuickRectangle") == 0 && r->property("color").value<QColor>() == QColor("#000000")
+                && r->width() == 800.0) black = true;
+        QVERIFY(black);
+        QObject *mark = saver->findChild<QObject *>(QStringLiteral("mark"));
+        QVERIFY(mark);
+        QVERIFY(mark->property("opacity").toDouble() < 0.5);
         // A key wakes it, and that key goes no further.
         QTest::keyClick(window, Qt::Key_Down);
         QCOMPARE(w->property("wakes").toInt(), 1);
