@@ -309,6 +309,7 @@ set(RELAY_QML_FILES
     qml/Avatar.qml
     qml/KidsHello.qml
     qml/ScreenSaver.qml
+    qml/Replay.qml
     qml/ProfileEditor.qml
     qml/PictureChooser.qml
     qml/ProfileButton.qml

@@ -930,6 +930,7 @@ Window {
             // The TV's remote: while the buttons under the seek bar have the focus, the arrows are theirs.
             if (Settings.tv && (vodOsd.controlsFocused || vodOsd.backFocused) && vodOsd.controlKey(e.key)) { e.accepted = true; return }
             switch (e.key) {
+            case Qt.Key_J: replay.go(); break
             case Qt.Key_Left: vodOsd.seekBy(shift ? -60 : -10); break
             case Qt.Key_Right: vodOsd.seekBy(shift ? 60 : 10); break
             case Qt.Key_Down: if (Settings.tv) vodOsd.focusControls(); else vodOsd.seekBy(-60); break
@@ -1047,6 +1048,7 @@ Window {
             const liveSeek = (shift && e.key === Qt.Key_Left) || e.key === Qt.Key_Comma ? -10
                            : (shift && e.key === Qt.Key_Right) || e.key === Qt.Key_Period ? 10
                            : e.key === Qt.Key_AudioRewind ? -30 : e.key === Qt.Key_AudioForward ? 30 : 0
+            if (e.key === Qt.Key_J) { replay.go(); e.accepted = true; return }
             if (liveSeek) {
                 video.seekLive(liveSeek)
                 liveBar.flash()
@@ -1203,6 +1205,7 @@ Window {
         onLiveRequested: win.leaveVod()
         onBackRequested: win.leaveVod()
         onOptionsRequested: win.openPlayerOptions()
+        onReplayRequested: replay.go()
         onCastRequested: castPicker.open()
         // Multi-view is live channels: the movie keeps its place, and live TV opens in tiles.
         onMultiViewRequested: win.multiViewFromVod()
@@ -1375,11 +1378,26 @@ Window {
     }
     Connections {
         target: video
-        function onPositionChanged() { extSubs.anchorPos = video.position; extSubs.anchorAt = Date.now() }
+        function onPositionChanged() { extSubs.anchorPos = video.position; extSubs.anchorAt = Date.now(); replay.check() }
+    }
+    Replay {
+        id: replay
+        video: video
+        osd: vodOsd
+        ext: extSubs
+        live: !Player.vodActive
+        timed: !Player.vodActive || Player.vod.kind === "catchup"
+        canSearch: Vod.subtitleSearch
+        language: Settings.subtitleLanguage && Settings.subtitleLanguage !== "off" ? Settings.subtitleLanguage : Qt.locale().name.slice(0, 2)
+        blocked: win.dialogOpen
+        onSay: (words) => toast.show(words)
+        onSearchRequested: (language) => Vod.searchSubtitles(Player.vod, language)
+        onRewound: liveBar.flash()
     }
     Connections {
         target: Player
-        function onVodChanged() { extSubs.clear() }
+        function onVodChanged() { replay.finish(); extSubs.clear() }
+        function onCurrentChanged() { replay.finish() }
     }
     Connections {
         target: Vod
@@ -1387,6 +1405,10 @@ Window {
             if (!Player.vodActive || key !== Player.vod.key) return
             extSubs.searching = false
             extSubs.found = found
+            if (replay.searching && !found.length) {
+                replay.none()
+                return
+            }
             if (!found.length && !extSubs.fallback && Ai.connected && extSubs.language && extSubs.language !== "en") {
                 extSubs.fallback = true
                 extSubs.searching = true
@@ -1402,9 +1424,10 @@ Window {
             extSubs.searching = false
             if (!Player.vodActive) return
             extSubs.show(cues, extSubs.fallback ? label + " → " + extSubs.language.toUpperCase() + qsTr(" (translating…)") : label)
+            if (replay.searching) replay.begin(true)
             if (extSubs.fallback) extSubs.translate()
         }
-        function onSubtitleProblem(message) { extSubs.searching = false; toast.show(message) }
+        function onSubtitleProblem(message) { extSubs.searching = false; replay.searching = false; toast.show(message) }
     }
     Connections {
         target: TvPower
@@ -1995,6 +2018,7 @@ Window {
         onSleepRequested: (minutes) => win.setSleepTimer(minutes)
         foundSubtitles: extSubs.status
         onFindSubtitlesRequested: (dir) => extSubs.find(dir)
+        onReplayRequested: replay.go()
         onSettingsRequested: (words) => win.openSetupAt(words)
         onSubtitleFileRequested: subtitleFileDialog.open()
     }

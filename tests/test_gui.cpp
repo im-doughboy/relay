@@ -899,13 +899,13 @@ private slots:
         QQmlComponent c(&engine);
         c.setData("import QtQuick\nimport \".\"\n"
                   "Window { id: win; width: 1280; height: 720; visible: true\n"
-                  "  property real vodLength: 600; property alias osd: o; property int toggles; property int options; property int backs; property var seeks: []\n"
+                  "  property real vodLength: 600; property alias osd: o; property int toggles; property int options; property int replays; property int backs; property var seeks: []\n"
                   "  QtObject { id: vid; property bool paused: false; property real position: 100; property bool buffering: false\n"
                   "    signal playbackStarted(); signal playbackError()\n"
                   "    function togglePause() { paused = !paused; win.toggles++ }\n"
                   "    function seek(t, rel) { win.seeks = win.seeks.concat([rel ? t : -1]) }\n"
                   "    function tracks(type) { return [] }\n    function setTrack(a, b) {} }\n"
-                  "  VodOsd { id: o; video: vid; onOptionsRequested: win.options++; onBackRequested: win.backs++ }\n"
+                  "  VodOsd { id: o; video: vid; onOptionsRequested: win.options++; onReplayRequested: win.replays++; onBackRequested: win.backs++ }\n"
                   "  Item { focus: true; Keys.onPressed: (e) => { e.accepted = true\n"
                   "    if (o.controlsFocused || o.backFocused) { if (!o.controlKey(e.key)) e.accepted = false }\n"
                   "    else if (e.key === Qt.Key_Down) o.focusControls(); else if (e.key === Qt.Key_Up) o.focusBack(); else e.accepted = false } } }",
@@ -932,8 +932,12 @@ private slots:
         QCOMPARE(index(), 0);
         key(Qt::Key_Return);
         QCOMPARE(w->property("seeks").toList().size(), 1);
-        for (int i = 0; i < 8; ++i) key(Qt::Key_Right);
-        QCOMPARE(index(), 5);                      // transport 3, Audio, Subtitles, Picture & sound: no Cast on a TV
+        for (int i = 0; i < 5; ++i) key(Qt::Key_Right);
+        QCOMPARE(index(), 5);                      // transport 3, Audio, Subtitles, What did they say?
+        key(Qt::Key_Return);
+        QCOMPARE(w->property("replays").toInt(), 1);
+        key(Qt::Key_Right);
+        QCOMPARE(index(), 6);                      // then Picture & sound: no Cast on a TV
         key(Qt::Key_Return);
         QCOMPARE(w->property("options").toInt(), 1);
         key(Qt::Key_Up);                           // back to seeking, the bar stays
@@ -3349,6 +3353,135 @@ private slots:
         QVERIFY(read(QStringLiteral("packaging/relay.nsi")).contains(QStringLiteral("Software\\Classes\\relay\\shell\\open\\command")));
         QVERIFY(read(QStringLiteral("packaging/package-linux.sh")).contains(QStringLiteral("x-scheme-handler/relay")));
         QVERIFY(read(QStringLiteral("src/main.cpp")).contains(QStringLiteral("LaunchLink::forward(launchLink)")));
+    }
+
+    void replay_goes_back_with_subtitles_for_just_those_seconds()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/Replay.qml"), dir.filePath(QStringLiteral("Replay.qml"))));
+        QFile qmldir(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(qmldir.open(QIODevice::WriteOnly));
+        qmldir.write("Replay 1.0 Replay.qml\n");
+        qmldir.close();
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError")));
+        QQmlEngine engine;
+        QQmlComponent c(&engine);
+        // A player with a few subtitle tracks, a seek bar, and Relay's own subtitles, all pretend.
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Item {\n"
+                  "  id: t\n"
+                  "  property var said: []; property var searches: []; property int rewinds: 0\n"
+                  "  property var vid: QtObject {\n"
+                  "    property double position: 100; property bool paused: false; property real speed: 1; property double liveBuffer: 600\n"
+                  "    property var tracksList: [{id: 3, selected: false}, {id: 4, selected: false}]\n"
+                  "    property int sid: -1; property var live: []\n"
+                  "    function tracks(type) { return tracksList.map(x => ({id: x.id, selected: x.id === sid})) }\n"
+                  "    function trackInLanguage(type, code) { return code === 'sv' ? 4 : -1 }\n"
+                  "    function setTrack(type, id) { sid = id }\n"
+                  "    function seekLive(s) { live = live.concat([s]) }\n"
+                  "  }\n"
+                  "  property var bar: QtObject { property double dur: 600; property var by: []; function seekBy(s) { by = by.concat([s]) } }\n"
+                  "  property var subs: QtObject { property var cues: []; property string label: ''; property string text: '' }\n"
+                  "  property alias r: rp\n"
+                  "  property bool blocked: false\n"
+                  "  Replay { id: rp; video: t.vid; osd: t.bar; ext: t.subs; language: 'sv'; blocked: t.blocked\n"
+                  "    onSay: (w) => t.said = t.said.concat([w]); onSearchRequested: (l) => t.searches = t.searches.concat([l]); onRewound: t.rewinds++ }\n"
+                  "}",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness.qml"))));
+        std::unique_ptr<QObject> t(c.create());
+        QVERIFY2(t, qPrintable(c.errorString()));
+        QObject *vid = t->property("vid").value<QObject *>();
+        QObject *bar = t->property("bar").value<QObject *>();
+        QObject *subs = t->property("subs").value<QObject *>();
+        QObject *r = t->property("r").value<QObject *>();
+        const auto said = [&] { return t->property("said").toStringList(); };
+
+        // A movie with no subtitles on: back 15, the subtitle language comes on, and goes at the old place.
+        QMetaObject::invokeMethod(r, "go");
+        QCOMPARE(bar->property("by").toList().size(), 1);
+        QCOMPARE(bar->property("by").toList().at(0).toInt(), -15);
+        QCOMPARE(vid->property("sid").toInt(), 4);
+        QVERIFY(r->property("showing").toBool());
+        vid->setProperty("position", 90.0);
+        QMetaObject::invokeMethod(r, "check");
+        QVERIFY(r->property("showing").toBool());          // still within those seconds
+        vid->setProperty("position", 100.6);
+        QMetaObject::invokeMethod(r, "check");
+        QVERIFY(!r->property("showing").toBool());
+        QCOMPARE(vid->property("sid").toInt(), -1);        // off again, as it was
+        // Asked again while they show: another 15, and still one set of subtitles.
+        vid->setProperty("position", 200.0);
+        QMetaObject::invokeMethod(r, "go");
+        vid->setProperty("position", 195.0);
+        QMetaObject::invokeMethod(r, "go");
+        QCOMPARE(r->property("origin").toDouble(), 200.0);
+        // Went somewhere far off: off.
+        vid->setProperty("position", 20.0);
+        QMetaObject::invokeMethod(r, "check");
+        QVERIFY(!r->property("showing").toBool());
+        // Subtitles already on are left alone.
+        vid->setProperty("sid", 3);
+        vid->setProperty("position", 300.0);
+        QMetaObject::invokeMethod(r, "go");
+        QVERIFY(!r->property("showing").toBool());
+        QCOMPARE(vid->property("sid").toInt(), 3);
+        vid->setProperty("sid", -1);
+        // None in the language in the video: Subtitle search when there is one, else it says so.
+        r->setProperty("language", QStringLiteral("fi"));
+        r->setProperty("canSearch", false);
+        QMetaObject::invokeMethod(r, "go");
+        QVERIFY(said().last().contains(QStringLiteral("no subtitles for this video")));
+        QVERIFY(!r->property("showing").toBool());
+        r->setProperty("canSearch", true);
+        QMetaObject::invokeMethod(r, "go");
+        QCOMPARE(t->property("searches").toStringList(), QStringList{QStringLiteral("fi")});
+        QVERIFY(r->property("searching").toBool());
+        QMetaObject::invokeMethod(r, "none");               // search found nothing
+        QVERIFY(said().last().contains(QStringLiteral("anywhere")));
+        QVERIFY(!r->property("searching").toBool());
+        QMetaObject::invokeMethod(r, "go");                 // found this time: Relay's own, shown for those seconds
+        subs->setProperty("cues", QVariantList{QVariantMap{}});
+        QMetaObject::invokeMethod(r, "begin", Q_ARG(QVariant, true));
+        QVERIFY(r->property("showing").toBool());
+        QMetaObject::invokeMethod(r, "finish");
+        QCOMPARE(subs->property("cues").toList().size(), 0);
+        // Live TV: through what's been kept, counted in seconds that play (paused time doesn't count).
+        r->setProperty("live", true);
+        r->setProperty("timed", true);
+        r->setProperty("language", QStringLiteral("sv"));
+        QMetaObject::invokeMethod(r, "go");
+        QCOMPARE(vid->property("live").toList().size(), 1);
+        QCOMPARE(vid->property("live").toList().at(0).toInt(), -15);
+        QCOMPARE(t->property("rewinds").toInt(), 1);
+        QVERIFY(r->property("showing").toBool());
+        vid->setProperty("paused", true);
+        QTest::qWait(600);
+        QVERIFY(r->property("left").toDouble() > 15.9);
+        vid->setProperty("paused", false);
+        vid->setProperty("speed", 2.0);
+        QTRY_VERIFY_WITH_TIMEOUT(r->property("left").toDouble() < 15.0, 3000);
+        r->setProperty("left", 0.1);
+        QTRY_VERIFY_WITH_TIMEOUT(!r->property("showing").toBool(), 3000);
+        QCOMPARE(vid->property("sid").toInt(), -1);
+        // Nothing kept yet, or a dialog open: nothing happens.
+        vid->setProperty("liveBuffer", 0.0);
+        QMetaObject::invokeMethod(r, "go");
+        QVERIFY(said().last().contains(QStringLiteral("Nothing saved")));
+        QCOMPARE(vid->property("live").toList().size(), 1);
+        vid->setProperty("liveBuffer", 600.0);
+        t->setProperty("blocked", true);
+        QMetaObject::invokeMethod(r, "go");
+        QCOMPARE(vid->property("live").toList().size(), 1);
+        // And it is wired: the key, the options row, the seek bar's button.
+        const auto read = [](const QString &name) { QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + name); return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString(); };
+        const QString main = read(QStringLiteral("qml/Main.qml"));
+        QVERIFY(main.contains(QStringLiteral("case Qt.Key_J: replay.go(); break")));
+        QVERIFY(main.contains(QStringLiteral("onReplayRequested: replay.go()")));
+        QVERIFY(main.contains(QStringLiteral("function onVodChanged() { replay.finish(); extSubs.clear() }")));
+        QVERIFY(read(QStringLiteral("qml/PlayerOptions.qml")).contains(QStringLiteral("id: \"replay\"")));
+        QVERIFY(read(QStringLiteral("qml/VodOsd.qml")).contains(QStringLiteral("type: \"replay\"")));
+        QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/Replay.qml")));
     }
 
     void kids_hello_grows_and_any_press_skips()

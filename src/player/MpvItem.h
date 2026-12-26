@@ -103,6 +103,8 @@ public:
     // The file's chapters: [{title, time (s)}].
     Q_INVOKABLE QVariantList chapters() const;
     Q_INVOKABLE void setTrack(const QString &type, int id);
+    // The id of the first "audio" or "sub" track in that language ("en", "sv"…); -1 when there is none.
+    Q_INVOKABLE int trackInLanguage(const QString &type, const QString &code) const { return findTrack(type, code); }
     // Live TV: move within what's been kept, or catch up with live.
     Q_INVOKABLE void seekLive(double seconds);
     Q_INVOKABLE void goLive();

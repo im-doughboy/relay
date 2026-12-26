@@ -25,6 +25,7 @@ Item {
     signal liveRequested()
     signal backRequested()
     signal optionsRequested()
+    signal replayRequested()
     signal castRequested()
     signal multiViewRequested()
     signal sourceRequested()
@@ -405,6 +406,7 @@ Item {
                         model: [
                             { label: qsTr("Audio"), short: qsTr("Audio"), type: "audio" },
                             { label: qsTr("Subtitles"), short: qsTr("Subs"), type: "sub" },
+                            { label: qsTr("What did they say?"), short: qsTr("Replay"), type: "replay" },
                             { label: qsTr("Picture & sound"), short: qsTr("Picture"), type: "options" },
                         ].concat(Player.vod.sourceCount > 1 ? [{ label: qsTr("Source: %1").arg(root.shortName(Player.vod.sourceName)), short: qsTr("Source"), type: "source" }] : []).concat(Player.vod.kind === "episode" ? [{ label: qsTr("Next ▸"), short: qsTr("Next ▸"), type: "next" }]
                                : root.catchup ? [{ label: qsTr("Live ⇥"), short: qsTr("Live ⇥"), type: "live" }] : [])
@@ -430,6 +432,7 @@ Item {
                             onClicked: modelData.type === "next" ? root.nextRequested()
                                      : modelData.type === "live" ? root.liveRequested()
                                      : modelData.type === "options" ? root.optionsRequested()
+                                     : modelData.type === "replay" ? root.replayRequested()
                                      : modelData.type === "source" ? root.sourceRequested()
                                      : root.openTrackMenu(modelData.type, chip)
                             MouseArea {

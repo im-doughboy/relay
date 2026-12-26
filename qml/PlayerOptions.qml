@@ -16,6 +16,7 @@ FocusScope {
     // Subtitle search and files (Main shows them): what's loaded, in a few words.
     property string foundSubtitles: ""
     signal findSubtitlesRequested(int dir)
+    signal replayRequested()
     signal subtitleFileRequested()
     signal settingsRequested(string words)   // the Settings that belong to these: Main opens them
 
@@ -117,6 +118,9 @@ FocusScope {
         if (movie && Vod.subtitleSearch)
             list.unshift(   // first, so subtitles are two presses away
                         { id: "findsub", label: qsTr("Find subtitles"), key: "S", value: foundSubtitles || qsTr("Search OpenSubtitles") })
+        // Live TV (what's been kept can be gone back in), movies, episodes, recordings and catch-up.
+        list.splice(list[0].id === "findsub" ? 1 : 0, 0,
+                    { id: "replay", label: qsTr("What did they say?"), key: "J", value: qsTr("Back 15 seconds, with subtitles") })
         if (movie && !Settings.tv)
             list.splice(list.findIndex(r => r.id === "sub") + 1, 0,
                         { id: "subfile", label: qsTr("Subtitle file"), value: qsTr("Open an .srt file…") })
@@ -138,6 +142,7 @@ FocusScope {
         case "night": Settings.nightMode = !Settings.nightMode; break
         case "sub": nextSub(dir); break
         case "findsub": findSubtitlesRequested(dir); break
+        case "replay": close(); replayRequested(); break
         case "moresound": close(); settingsRequested("sound language"); break
         case "moreskip": close(); settingsRequested("skip intro"); break
         case "subfile": close(); subtitleFileRequested(); break
