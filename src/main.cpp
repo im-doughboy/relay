@@ -32,6 +32,7 @@
 #include "vod/ForYou.h"
 #include "vod/TopLists.h"
 #include "vod/SeriesCalendar.h"
+#include "vod/FreeFilms.h"
 #include "media/OwnMedia.h"
 
 #include <QJsonArray>
@@ -387,6 +388,11 @@ int main(int argc, char *argv[])
     // Top 10, Trending, the streaming services and classics, from TMDB's lists.
     auto *topLists = new TopLists(dataDir, vod, vod->tmdb(), &app);
     // The next episodes of the series each profile watches, and which had a new one this week.
+    // Public-domain films from the Internet Archive, beside the provider's (and with no provider).
+    auto *freeFilms = new FreeFilms(dataDir, vod, &app);
+    freeFilms->setEnabled(settings->freeFilms());
+    QObject::connect(settings, &AppSettings::freeFilmsChanged, freeFilms, [freeFilms, settings] { freeFilms->setEnabled(settings->freeFilms()); });
+    QTimer::singleShot(3000, freeFilms, [freeFilms] { freeFilms->refresh(); });   // the saved list, and a new one a week on
     auto *calendar = new SeriesCalendar(dataDir, vod, vod->tmdb(), &app);
     calendar->setProfile(Profiles::fileSuffix(profiles->current()));
     forYou->setProfile(Profiles::fileSuffix(profiles->current()));

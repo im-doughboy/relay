@@ -1542,6 +1542,17 @@ FocusScope {
                     color: Theme.textSecondary
                     font.pixelSize: Theme.fontSmall
                 }
+                Text {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: qsTr("Free films: public-domain films from the Internet Archive, listed in Movies & series next to your provider's, and playable with no provider at all. Relay builds the list itself and checks that each film plays.")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall
+                }
+                ActionButton {
+                    text: Settings.freeFilms ? qsTr("Free films: on") : qsTr("Free films: off")
+                    onClicked: Settings.freeFilms = !Settings.freeFilms
+                }
                 ActionButton {
                     text: Settings.askStillWatching ? qsTr("Ask “Are you still watching?”: on") : qsTr("Ask “Are you still watching?”: off")
                     onClicked: Settings.askStillWatching = !Settings.askStillWatching

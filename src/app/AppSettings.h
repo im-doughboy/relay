@@ -97,6 +97,8 @@ class AppSettings : public QObject
     // "Are you still watching?" after three episodes in a row that started by
     // themselves with nobody pressing anything. Off: "Play without asking again".
     Q_PROPERTY(bool askStillWatching READ askStillWatching WRITE setAskStillWatching NOTIFY askStillWatchingChanged)
+    // Public-domain films from the Internet Archive in Movies & series (on unless turned off).
+    Q_PROPERTY(bool freeFilms READ freeFilms WRITE setFreeFilms NOTIFY freeFilmsChanged)
     // This remote has sent a colour button at least once (LG's 2025 Magic Remote has none of its own):
     // only then do the TV's hints name colours (or it was switched on in Settings). Holding OK always opens a row's options.
     Q_PROPERTY(bool colourButtons READ colourButtons WRITE setColourButtons NOTIFY colourButtonsChanged)
@@ -134,6 +136,13 @@ public:
         if (on == askStillWatching()) return;
         m_s.setValue(QStringLiteral("vod/askStillWatching"), on);
         emit askStillWatchingChanged();
+    }
+    bool freeFilms() const { return m_s.value(QStringLiteral("vod/freeFilms"), true).toBool(); }
+    void setFreeFilms(bool on)
+    {
+        if (on == freeFilms()) return;
+        m_s.setValue(QStringLiteral("vod/freeFilms"), on);
+        emit freeFilmsChanged();
     }
     bool switchCopies() const { return m_s.value(QStringLiteral("player/switchCopies"), true).toBool(); }
     void setSwitchCopies(bool on)
@@ -321,6 +330,7 @@ public:
 
 signals:
     void askStillWatchingChanged();
+    void freeFilmsChanged();
     void colourButtonsChanged();
     void switchCopiesChanged();
     void timeshiftMbChanged();

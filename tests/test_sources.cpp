@@ -4,6 +4,7 @@
 #include "app/LaunchLink.h"
 #include "vod/TopLists.h"
 #include "vod/SeriesCalendar.h"
+#include "vod/FreeFilms.h"
 #include "app/SecretStore.h"
 #include "app/Log.h"
 #include "app/UserLibrary.h"
@@ -2775,6 +2776,80 @@ private slots:
             UserLibrary reread(dir.filePath("library.json"));
             QVERIFY(reread.isOnVodList("movie:" + pier));
         }
+    }
+
+    // Free films: the Internet Archive's public-domain films, built and checked by Relay.
+    void free_films()
+    {
+        QCOMPARE(FreeFilms::cleanTitle("  The  Lost World (1925) "), QString("The Lost World"));
+        QCOMPARE(FreeFilms::cleanTitle("Nosferatu - 1922"), QString("Nosferatu"));
+        const QVector<FreeFilms::Film> read = FreeFilms::parseSearch(
+            QJsonDocument::fromJson(js("{'response':{'docs':[{'identifier':'a','title':'Alpha','year':1925},{'identifier':'b','title':'Beta','year':'1919'},{'identifier':'','title':'x'},{'identifier':'c'}]}}")).object(), QString());
+        QCOMPARE(read.size(), 2);
+        QCOMPARE(read[0].year, QString("1925"));
+        QCOMPARE(read[1].year, QString("1919"));
+        qint64 size = 0;
+        const QString file = FreeFilms::pickFile(QJsonDocument::fromJson(js(
+            "{'files':[{'name':'a.mp4','format':'h.264','size':'900000000'},{'name':'a_512kb.mp4','format':'512Kb MPEG4','size':'90000000'},"
+            "{'name':'a.ogv','format':'Ogg Video','size':'400000000'},{'name':'sample.mp4','format':'h.264','size':'1000'},"
+            "{'name':'dir/b.mp4','format':'MPEG4','size':'950000000'}]}")).object(), &size);
+        QCOMPARE(file, QString("dir/b.mp4"));       // the biggest whole MP4; not the small ones
+        QCOMPARE(size, qint64(950000000));
+        QVERIFY(FreeFilms::pickFile(QJsonDocument::fromJson(js("{'files':[{'name':'a.txt','size':'900000000'}]}")).object()).isEmpty());
+
+        QTemporaryDir dir;
+        QTcpServer server;
+        server.listen(QHostAddress::LocalHost);
+        int heads = 0;
+        connect(&server, &QTcpServer::newConnection, &server, [&] {
+            QTcpSocket *sock = server.nextPendingConnection();
+            connect(sock, &QTcpSocket::disconnected, sock, &QObject::deleteLater);
+            connect(sock, &QTcpSocket::readyRead, sock, [&, sock] {
+                const QList<QByteArray> line = sock->readAll().split('\r').value(0).split(' ');
+                const QByteArray method = line.value(0), path = line.value(1);
+                QByteArray status = "200 OK", body, extra;
+                if (path.startsWith("/advancedsearch.php"))
+                    body = js("{'response':{'docs':[{'identifier':'good','title':'Good Film','year':1922},{'identifier':'dead','title':'Dead Link','year':1925},{'identifier':'tiny','title':'No Video','year':1927}]}}");
+                else if (path.startsWith("/metadata/good"))
+                    body = js("{'files':[{'name':'good.mp4','format':'h.264','size':'50000000'}]}");
+                else if (path.startsWith("/metadata/dead"))
+                    body = js("{'files':[{'name':'dead.mp4','format':'h.264','size':'50000000'}]}");
+                else if (path.startsWith("/metadata/tiny"))
+                    body = js("{'files':[{'name':'readme.txt','size':'50000000'}]}");
+                else if (method == "HEAD" && path.startsWith("/download/good/")) { ++heads; extra = "Content-Length: 50000000\r\n"; }
+                else if (method == "HEAD") { ++heads; status = "404 Not Found"; }
+                else status = "404 Not Found";
+                if (method == "HEAD") sock->write("HTTP/1.1 " + status + "\r\n" + extra + "Connection: close\r\n\r\n");
+                else sock->write("HTTP/1.1 " + status + "\r\nContent-Type: application/json\r\nContent-Length: "
+                                 + QByteArray::number(body.size()) + "\r\nConnection: close\r\n\r\n" + body);
+                sock->disconnectFromHost();
+            });
+        });
+        UserLibrary lib(dir.filePath("library.json"));
+        VodService vod(&lib, dir.filePath("vod"));
+        const QString base = QStringLiteral("http://127.0.0.1:%1").arg(server.serverPort());
+        {
+            FreeFilms films(dir.path(), &vod, nullptr, base);
+            films.refresh(true);
+            QTRY_VERIFY_WITH_TIMEOUT(films.count() > 0, 20000);
+            QCOMPARE(films.count(), 1);                        // the dead link and the film with no video are left out
+            QCOMPARE(films.films()[0].title, QString("Good Film"));
+            QVERIFY(films.films()[0].url.endsWith("/download/good/good.mp4"));
+            QVERIFY(films.films()[0].poster.contains("/services/img/good"));
+            QVERIFY(heads >= 1);
+            // They are in Movies & series, as the source "Free films", with no playlist.
+            vod.ensureLoaded();
+            QTRY_COMPARE(vod.movieCount(), 1);
+        }
+        // Next start: the saved list is there at once, nothing is asked again within the week.
+        const int asked = heads;
+        FreeFilms again(dir.path(), &vod, nullptr, base);
+        QCOMPARE(again.count(), 1);
+        again.refresh();
+        QTest::qWait(300);
+        QCOMPARE(heads, asked);
+        again.setEnabled(false);
+        QTRY_COMPARE(vod.movieCount(), 0);
     }
 
     // What was searched for is remembered: latest first, once each, eight at most.

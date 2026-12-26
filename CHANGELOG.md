@@ -5,6 +5,7 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 1.0.0
 
+- **Free films.** Movies & series lists public-domain films from the Internet Archive (feature films from 1930 and earlier, the most watched first) under **Free films**, next to your provider's, and with no provider at all. Relay builds the list itself and checks that each film plays; it builds it again once a week. Turn it off in Settings → Movies & series.
 - **You're watching.** A movie left paused for half a minute shows its title, year, plot and how long is left; any press hides it. And when the version playing has no sound in your profile's language but another version of the title says it has (from "DE -" or "German" in its name), Relay offers to switch to it from the same moment.
 - **Better Search.** Before you type, Search suggests what you searched for lately and what is trending in your movies and series. Past programmes you can replay from catch-up now show up among the results under **Catch-up**; OK plays them.
 - **Series calendar.** On the Series page, **Coming up** lists the next episodes of the series you watch or have on My List, day by day (it needs a TMDB key). Covers of series with a new episode this week say **New episode**, and 4K titles say **4K**.

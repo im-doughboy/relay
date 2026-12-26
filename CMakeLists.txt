@@ -108,6 +108,7 @@ add_library(relay_core STATIC
     src/app/Ai.h                   src/app/Ai.cpp
     src/vod/ForYou.h               src/vod/ForYou.cpp
     src/vod/TopLists.h             src/vod/TopLists.cpp
+    src/vod/FreeFilms.h            src/vod/FreeFilms.cpp
     src/vod/SeriesCalendar.h             src/vod/SeriesCalendar.cpp
     src/media/OwnMedia.h           src/media/OwnMedia.cpp
     src/media/SmbShare.h           src/media/SmbShare.cpp

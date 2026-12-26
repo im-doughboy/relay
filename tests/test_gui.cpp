@@ -3620,6 +3620,14 @@ private slots:
         QVERIFY(cmake.contains(QStringLiteral("qml/VersionOffer.qml")));
     }
 
+    void free_films_can_be_turned_off()
+    {
+        const auto read = [](const QString &name) { QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + name); return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString(); };
+        QVERIFY(read(QStringLiteral("qml/SetupScreen.qml")).contains(QStringLiteral("qsTr(\"Free films: on\")")));
+        QVERIFY(read(QStringLiteral("src/main.cpp")).contains(QStringLiteral("new FreeFilms(")));
+        QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("src/vod/FreeFilms.cpp")));
+    }
+
     void kids_hello_grows_and_any_press_skips()
     {
         QCoreApplication::setOrganizationName(QStringLiteral("RelayTests"));
