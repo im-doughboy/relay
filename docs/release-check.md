@@ -148,6 +148,21 @@ ROADMAP.md), and what has been noticed on the way.
   posters keep it; not yet told apart. A first attempt at the Movies-only run was spoilt when the phone's
   pairing had lapsed and the keys changed channel about 430 times in 5 minutes: that crashed Relay in OpenSSL
   (a fifth crash, another address), so quick channel changing is a way to reproduce that crash.
+- **Where Movies & series' memory growth is** (25 December, same TV, logger builds kept to a scratch copy): leaving
+  Movies & series and opening it again without moving (12 visits, the catalogue loaded) added nothing (455 MB
+  in it, 465 MB after leaving, every time), so loading and letting go of the catalogue is not the growth. Visits that scroll
+  (down, along, down, back, 8-12 visits) added about 13 MB a visit to memory (resident plus swap: 489 MB after the first,
+  647 MB after the twelfth), in blocks of 256 KB and more (malloc's own count of them went from about 140 to 230 MB while the
+  heap itself stayed at 467 MB). The count of screen items (about 6,000 to 7,500), pictures on them (up to 84) and objects
+  (10,151) did not grow, so no screens or pictures are being left behind. Qt's own picture cache is not holding
+  them: with pictures not cached in the Movies screens (`cache: false`) the hero pictures' share fell by about 90 MB, but the total after
+  the same visits did not (about 650 MB after 8 visits, against about 590 MB for the normal build). The Movies screens are never taken down when closed, so
+  about 85 MB of decoded pictures stay for as long as Relay runs (not growth). **What holds the rest is not found.** Next: a
+  tracer of blocks over 256 KB showed live blocks between 59 and 240 MB that follow what is on screen, but those
+  builds crashed again in OpenSSL on the network thread each 10-15 minutes while Movies & series loaded (three crashes in
+  20 minutes, two with the same address and a program counter in data memory, which looks like a freed object used again), so the
+  tracer could not run through enough visits. Quick channel changing and the first Movies & series
+  load after Relay starts both bring that crash on, so it is worth fixing before more memory runs.
 - **The guide's opening on the TV** (25 December, one session, medians of 10): the guide took about
   171 ms to open (a warm start) before the fix and takes 60 ms now (the first open after Relay starts: 101-135 ms; it was 227 ms); changing group takes 22 ms and then one
   frame of 54-127 ms while the new rows' text is laid out (not measured before). The open slide still
