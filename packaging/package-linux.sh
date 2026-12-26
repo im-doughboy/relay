@@ -28,9 +28,10 @@ cat > "$APPDIR/usr/share/applications/relay.desktop" <<EOF
 Type=Application
 Name=Relay
 Comment=IPTV player
-Exec=relay
+Exec=relay %u
 Icon=relay
 Categories=AudioVideo;Video;Player;TV;
+MimeType=x-scheme-handler/relay;
 EOF
 
 # Qt's database plugins other than SQLite need libraries Relay doesn't use

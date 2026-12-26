@@ -20,9 +20,9 @@ FocusScope {
     property bool asking: false
     readonly property bool canAsk: Ai.connected && field.text.trim().indexOf(" ") > 0
 
-    function open() {
+    function open(words) {
         opened = true
-        field.text = ""
+        field.text = words || ""
         results = []
         asking = false
         runSearch()

@@ -3335,6 +3335,22 @@ private slots:
         QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/ScreenSaver.qml")));
     }
 
+    void launch_links_reach_main()
+    {
+        const auto read = [](const QString &name) { QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + name); return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString(); };
+        const QString main = read(QStringLiteral("qml/Main.qml"));
+        // Waits for a profile and the channels; a link to a channel finds it like Search does.
+        QVERIFY(main.contains(QStringLiteral("target: LaunchLinks")));
+        QVERIFY(main.contains(QStringLiteral("!Session.ready || profilePicker.opened || win.showSetup || win.dialogOpen")));
+        QVERIFY(main.contains(QStringLiteral("Channels.searchChannels(link.text, 1)")));
+        QVERIFY(main.contains(QStringLiteral("search.open(words)")));
+        QVERIFY(read(QStringLiteral("qml/Search.qml")).contains(QStringLiteral("function open(words)")));
+        // Windows and Linux know the link: the installer's registry entry and the desktop file.
+        QVERIFY(read(QStringLiteral("packaging/relay.nsi")).contains(QStringLiteral("Software\\Classes\\relay\\shell\\open\\command")));
+        QVERIFY(read(QStringLiteral("packaging/package-linux.sh")).contains(QStringLiteral("x-scheme-handler/relay")));
+        QVERIFY(read(QStringLiteral("src/main.cpp")).contains(QStringLiteral("LaunchLink::forward(launchLink)")));
+    }
+
     void kids_hello_grows_and_any_press_skips()
     {
         QCoreApplication::setOrganizationName(QStringLiteral("RelayTests"));

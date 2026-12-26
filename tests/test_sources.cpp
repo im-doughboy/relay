@@ -1,6 +1,7 @@
 #include "app/AppSettings.h"
 #include "app/Backup.h"
 #include "app/BackupLock.h"
+#include "app/LaunchLink.h"
 #include "app/SecretStore.h"
 #include "app/Log.h"
 #include "app/UserLibrary.h"
@@ -99,6 +100,7 @@ extern "C" {
 #include <QStandardPaths>
 
 #include <memory>
+#include <thread>
 
 // Tiny HTTP server for recording tests: /live.ts streams 64 KB chunks every
 // 50 ms and never ends; /hls.m3u8 is a live playlist whose segments are
@@ -2144,6 +2146,64 @@ private slots:
     }
 
     // Sound, subtitles and autoplay are each profile's own, and travel with it.
+    void launch_links()
+    {
+        using L = LaunchLink;
+        const auto is = [](const QString &arg, const char *action, const char *text = "") {
+            const L::Link l = L::parse(arg);
+            return l.action == QLatin1String(action) && l.text == QLatin1String(text);
+        };
+        QVERIFY(is("relay://guide", "guide"));
+        QVERIFY(is("RELAY://Guide", "guide"));
+        QVERIFY(is("relay:guide", "guide"));
+        QVERIFY(is("relay:///movies", "movies"));
+        QVERIFY(is("relay://series", "movies"));
+        QVERIFY(is("relay://home", "home"));
+        QVERIFY(is("relay://favorites/", "favorites"));
+        QVERIFY(is("relay://settings", "settings"));
+        QVERIFY(is("relay://search", "search"));
+        QVERIFY(is("relay://search?q=the%20news", "search", "the news"));
+        QVERIFY(is("relay://search/world cup", "search", "world cup"));
+        QVERIFY(is("relay://channel/5", "channel", "5"));
+        QVERIFY(is("relay://channel?number=12", "channel", "12"));
+        QVERIFY(is("relay://channel/BBC%20One", "channel", "BBC One"));
+        // Words only where they mean something.
+        QVERIFY(is("relay://guide?q=ignored", "guide"));
+        // Not ours, or nothing to go to.
+        QVERIFY(!L::parse("http://guide").valid());
+        QVERIFY(!L::parse("relay://").valid());
+        QVERIFY(!L::parse("relay://nonsense").valid());
+        QVERIFY(!L::parse("relay://channel").valid());
+        QVERIFY(!L::parse("--fullscreen").valid());
+        QVERIFY(!L::parse("").valid());
+        QCOMPARE(L::parse("relay://search?q=" + QString(500, QLatin1Char('a'))).text.size(), 200);
+        // The TV's launch parameters.
+        QVERIFY(is("{\"link\":\"relay://guide\"}", "guide"));
+        QVERIFY(is("{\"reason\":\"x\",\"parameters\":{\"link\":\"relay://search?q=news\"}}", "search", "news"));
+        QVERIFY(is("{\"action\":\"search\",\"text\":\"news\"}", "search", "news"));
+        QVERIFY(is("{\"action\":\"channel\",\"text\":7}", "channel", "7"));
+        QVERIFY(is("{\"action\":\"movies\"}", "movies"));
+        QVERIFY(!L::parse("{\"action\":\"reboot\"}").valid());
+        QVERIFY(!L::parse("{\"@system_native_app\":true}").valid());
+        QVERIFY(!L::parse("{broken").valid());
+        // A running Relay hears a second one.
+        LaunchLink first;
+        QVERIFY(first.listen());
+        QSignalSpy heard(&first, &LaunchLink::requested);
+        // Another program does the telling, so it runs apart from this one's event loop.
+        bool told = false;
+        std::thread teller([&] { told = L::forward("relay://search?q=news"); });
+        QVERIFY(heard.wait(3000));
+        teller.join();
+        QVERIFY(told);
+        QCOMPARE(heard.at(0).at(0).toString(), QStringLiteral("search"));
+        QCOMPARE(heard.at(0).at(1).toString(), QStringLiteral("news"));
+        std::thread other([&] { L::forward("not a link"); });   // arrives, and is ignored
+        QTest::qWait(300);
+        other.join();
+        QCOMPARE(heard.size(), 1);
+    }
+
     void profile_settings()
     {
         QSettings().remove(QStringLiteral("profiles"));

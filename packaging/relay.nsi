@@ -79,6 +79,12 @@ Section "Relay" SecMain
 
     CreateShortcut "$SMPROGRAMS\Relay.lnk" "$INSTDIR\${APP_EXE}"
 
+    ; relay://guide, relay://movies, relay://search?q=news, relay://channel/5 open Relay there.
+    WriteRegStr HKCU "Software\Classes\relay" "" "URL:Relay"
+    WriteRegStr HKCU "Software\Classes\relay" "URL Protocol" ""
+    WriteRegStr HKCU "Software\Classes\relay\DefaultIcon" "" "$INSTDIR\${APP_EXE},0"
+    WriteRegStr HKCU "Software\Classes\relay\shell\open\command" "" '"$INSTDIR\${APP_EXE}" "%1"'
+
     ; Apps & features entry
     WriteRegStr HKCU "${UNINST_KEY}" "DisplayName" "${APP_NAME}"
     WriteRegStr HKCU "${UNINST_KEY}" "DisplayVersion" "${VERSION}"
@@ -166,6 +172,7 @@ Section "Uninstall"
         Delete "$SMPROGRAMS\Relay.lnk"
         Delete "$DESKTOP\Relay.lnk"
         DeleteRegKey HKCU "${UNINST_KEY}"
+        DeleteRegKey HKCU "Software\Classes\relay"
     ${EndIf}
 
     ${If} $RemoveData == 1

@@ -113,6 +113,7 @@ add_library(relay_core STATIC
     src/app/Backup.h               src/app/Backup.cpp
     src/app/BackupLock.h           src/app/BackupLock.cpp
     src/app/Activity.h             src/app/Activity.cpp
+    src/app/LaunchLink.h           src/app/LaunchLink.cpp
     src/app/Fonts.h                src/app/Fonts.cpp
     src/app/Languages.h            src/app/Languages.cpp
     src/epg/Programme.h

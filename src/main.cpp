@@ -2,6 +2,7 @@
 #include "app/Backup.h"
 #include "app/SetupTour.h"
 #include "app/Activity.h"
+#include "app/LaunchLink.h"
 #include "app/SecretStore.h"
 #include "app/Fonts.h"
 #include "app/Log.h"
@@ -204,6 +205,12 @@ int main(int argc, char *argv[])
     }
 
     QGuiApplication app(argc, argv);
+    // Started from a link (relay://guide, relay://search?q=news, a TV's launch parameters) while Relay
+    // is already running: tell that one and leave.
+    QString launchLink;
+    for (const QString &arg : app.arguments().mid(1))
+        if (LaunchLink::parse(arg).valid()) { launchLink = arg; break; }
+    if (!launchLink.isEmpty() && LaunchLink::forward(launchLink)) return 0;
     QGuiApplication::setOrganizationName(QStringLiteral("Relay"));
     QGuiApplication::setApplicationName(QStringLiteral("Relay"));
     QGuiApplication::setApplicationVersion(QStringLiteral(RELAY_VERSION));
@@ -689,6 +696,9 @@ int main(int argc, char *argv[])
     phone->setChannels(channels);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Tour", tour);
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Activity", new Activity(&app));
+    auto *launchLinks = new LaunchLink(&app);
+    launchLinks->listen();
+    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "LaunchLinks", launchLinks);
     phone->setBackupHandlers([backup](const QString &f) { return backup->describe(f); },
                              [backup](const QString &f, const QString &pass) { return backup->restoreFrom(f, pass); },
                              [backup] { backup->restart(); });
@@ -746,6 +756,9 @@ int main(int argc, char *argv[])
             qInfo().noquote() << "Graphics: the picture's graphics resources were released";
         });
     }
+
+    // The link Relay was started with, once the screens listen.
+    if (!launchLink.isEmpty()) QTimer::singleShot(0, launchLinks, [launchLinks, launchLink] { launchLinks->open(launchLink); });
 
     // Open straight into live TV, like a set-top box.
     if (cli.isSet(playlistOpt)) session->addM3u(cli.value(playlistOpt));

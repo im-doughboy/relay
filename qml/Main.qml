@@ -356,12 +356,45 @@ Window {
             win.startEpisode(next)
         }
     }
-    function openSearch() {
+    function openSearch(words) {
         channelPanel.close()
         guide.close()
         infoBar.hide()
         shortcuts.opened = false
-        search.open()
+        search.open(words)
+    }
+    // A link from outside (relay://guide, relay://search?q=news, relay://channel/5) or the TV's launch
+    // parameters. It waits until a profile is chosen and the channels are in; a PIN prompt or a kids
+    // profile turns it away like the same button would.
+    property var pendingLink: null
+    function takeLink() {
+        const link = win.pendingLink
+        if (!link || !Session.ready || profilePicker.opened || win.showSetup || win.dialogOpen) return
+        win.pendingLink = null
+        if (link.action === "channel") {
+            const hit = Channels.searchChannels(link.text, 1)[0]
+            if (!hit) { toast.show(qsTr("No channel called \"%1\"").arg(link.text)); return }
+            win.jumpTo("home")
+            if (Player.vodActive) { saveVodProgress(); Player.stopVod() }
+            Player.tune(hit.globalIndex, Channels.allGroup)
+        } else if (link.action === "search" && link.text.length) {
+            win.jumpTo("search")
+            win.openSearch(link.text)
+        } else {
+            win.jumpTo(link.action)
+        }
+    }
+    Connections {
+        target: LaunchLinks
+        function onRequested(action, text) { win.pendingLink = { action: action, text: text }; win.takeLink() }
+    }
+    Connections {
+        target: Session
+        function onReadyChanged() { Qt.callLater(win.takeLink) }
+    }
+    Connections {
+        target: profilePicker
+        function onOpenedChanged() { if (!profilePicker.opened) Qt.callLater(win.takeLink) }
     }
     function openGuide() {
         if (!Player.hasChannel) return
