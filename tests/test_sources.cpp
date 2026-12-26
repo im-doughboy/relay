@@ -2793,8 +2793,11 @@ private slots:
             "{'files':[{'name':'a.mp4','format':'h.264','size':'900000000'},{'name':'a_512kb.mp4','format':'512Kb MPEG4','size':'90000000'},"
             "{'name':'a.ogv','format':'Ogg Video','size':'400000000'},{'name':'sample.mp4','format':'h.264','size':'1000'},"
             "{'name':'dir/b.mp4','format':'MPEG4','size':'950000000'}]}")).object(), &size);
-        QCOMPARE(file, QString("dir/b.mp4"));       // the biggest whole MP4; not the small ones
-        QCOMPARE(size, qint64(950000000));
+        QCOMPARE(file, QString("a.mp4"));           // h.264 first, whole files only; never an Ogg (a TV shows no picture)
+        QCOMPARE(size, qint64(900000000));
+        QCOMPARE(FreeFilms::pickFile(QJsonDocument::fromJson(js("{'files':[{'name':'x.ogv','format':'Ogg Video','size':'400000000'},"
+            "{'name':'x_512kb.mp4','format':'512Kb MPEG4','size':'90000000'}]}")).object()), QString("x_512kb.mp4"));
+        QVERIFY(FreeFilms::pickFile(QJsonDocument::fromJson(js("{'files':[{'name':'x.ogv','format':'Ogg Video','size':'400000000'}]}")).object()).isEmpty());
         QVERIFY(FreeFilms::pickFile(QJsonDocument::fromJson(js("{'files':[{'name':'a.txt','size':'900000000'}]}")).object()).isEmpty());
 
         QTemporaryDir dir;

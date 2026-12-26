@@ -79,12 +79,14 @@ QString FreeFilms::pickFile(const QJsonObject &metadata, qint64 *sizeOut)
         if (f.value(QStringLiteral("private")).toString() == QLatin1String("true")) continue;
         const qint64 size = f.value(QStringLiteral("size")).toString().toLongLong();
         if (size < kLeast || size > kMost) continue;
+        // Only MP4 (H.264): it plays on every screen Relay runs on. A TV's player takes an Ogg (Theora)
+        // film's sound and shows a black picture.
         int rank = -1;
-        if (name.endsWith(QLatin1String(".mp4"), Qt::CaseInsensitive)
-            && (format == QLatin1String("h.264") || format == QLatin1String("MPEG4") || format == QLatin1String("h.264 IA")))
-            rank = 3;
-        else if (name.endsWith(QLatin1String(".ogv"), Qt::CaseInsensitive)) rank = 2;
-        else if (name.endsWith(QLatin1String(".mkv"), Qt::CaseInsensitive) || name.endsWith(QLatin1String(".webm"), Qt::CaseInsensitive)) rank = 1;
+        if (name.endsWith(QLatin1String(".mp4"), Qt::CaseInsensitive)) {
+            if (format == QLatin1String("h.264") || format == QLatin1String("h.264 IA")) rank = 4;
+            else if (format == QLatin1String("MPEG4")) rank = 3;
+            else if (format.endsWith(QLatin1String("MPEG4"))) rank = 2;   // "512Kb MPEG4": small, but plays
+        }
         if (rank < 0) continue;
         // The biggest of the best kind (the best picture), unless it's huge next to the rest.
         if (rank > bestRank || (rank == bestRank && size > bestSize)) {
@@ -110,6 +112,7 @@ void FreeFilms::load()
     QFile f(QDir(m_dir).filePath(QStringLiteral("freefilms.json")));
     if (!f.open(QIODevice::ReadOnly)) return;
     const QJsonObject o = QJsonDocument::fromJson(f.readAll()).object();
+    if (o.value(QStringLiteral("version")).toInt() != 2) return;   // 1 had Ogg films, which a TV can't show: built again
     m_at = o.value(QStringLiteral("at")).toInteger();
     for (const QJsonValue &v : o.value(QStringLiteral("films")).toArray()) {
         const QJsonObject s = v.toObject();
@@ -127,7 +130,7 @@ void FreeFilms::save() const
     QDir().mkpath(m_dir);
     QSaveFile file(QDir(m_dir).filePath(QStringLiteral("freefilms.json")));
     if (file.open(QIODevice::WriteOnly)) {
-        file.write(QJsonDocument(QJsonObject{{"version", 1}, {"at", m_at}, {"films", films}}).toJson(QJsonDocument::Compact));
+        file.write(QJsonDocument(QJsonObject{{"version", 2}, {"at", m_at}, {"films", films}}).toJson(QJsonDocument::Compact));
         file.commit();
     }
 }

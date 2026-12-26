@@ -36,7 +36,7 @@ public:
 
     // The Archive's search answer -> films with an id, a title and a year (no address yet).
     static QVector<Film> parseSearch(const QJsonObject &answer, const QString &base);
-    // The best file of an item's metadata to play: an MP4 (H.264) of a sensible size, else an OGV. "" when none.
+    // The best file of an item's metadata to play: an MP4 (H.264) of a sensible size. "" when none.
     static QString pickFile(const QJsonObject &metadata, qint64 *size = nullptr);
     static QString cleanTitle(const QString &title);
 

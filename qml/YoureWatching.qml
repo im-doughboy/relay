@@ -64,7 +64,7 @@ Item {
                 font.weight: Font.DemiBold
             }
             Text {
-                text: [root.year, root.secondsLeft > 0 ? root.leftText(root.secondsLeft) : ""].filter(x => x).join("   ·   ")
+                text: [root.title.indexOf(root.year) >= 0 ? "" : root.year, root.secondsLeft > 0 ? root.leftText(root.secondsLeft) : ""].filter(x => x).join("   ·   ")
                 color: Theme.textSecondary
                 font.pixelSize: Theme.fontBody
             }
