@@ -5,6 +5,7 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 1.0.0
 
+- **Better Search.** Before you type, Search suggests what you searched for lately and what is trending in your movies and series. Past programmes you can replay from catch-up now show up among the results under **Catch-up**; OK plays them.
 - **Series calendar.** On the Series page, **Coming up** lists the next episodes of the series you watch or have on My List, day by day (it needs a TMDB key). Covers of series with a new episode this week say **New episode**, and 4K titles say **4K**.
 - **Top lists and services.** Movies & series has **Top 10 today**, **Trending this week**, a **Top 100**, classics and a row for each streaming service (Netflix, Prime Video, Disney+, Apple TV+, Max, Hulu, Paramount+ and Peacock, as each has them in your country), from TMDB's data (a TMDB key in Settings is needed), credited to JustWatch on the services' rows. Only titles your playlist has are shown. **Surprise me**, the first button above the categories, opens a well-rated title you haven't watched.
 - **My List.** A title's page has **Add to My List**, for movies and series to watch later, and Movies & series shows them on a My List row and in its own category. Each profile has its own list. With Trakt connected, My List follows the profile's Trakt watchlist both ways: a title put on one goes onto the other, and one taken off one goes off the other (titles your playlist doesn't have stay on Trakt only).

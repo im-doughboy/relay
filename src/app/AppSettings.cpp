@@ -232,6 +232,25 @@ QStringList AppSettings::multiviewKeys() const
     const QStringList global = m_s.value("multiview/tiles").toStringList();
     return global.isEmpty() ? m_s.value(key("multiviewKeys")).toStringList() : global;
 }
+QStringList AppSettings::recentSearches() const { return m_s.value("search/recent" + m_profileSuffix).toStringList(); }
+void AppSettings::rememberSearch(const QString &words)
+{
+    const QString w = words.simplified();
+    if (w.size() < 2) return;
+    QStringList list = recentSearches();
+    list.removeAll(w);
+    for (int i = list.size() - 1; i >= 0; --i)
+        if (list[i].compare(w, Qt::CaseInsensitive) == 0) list.removeAt(i);
+    list.prepend(w);
+    while (list.size() > 8) list.removeLast();
+    m_s.setValue("search/recent" + m_profileSuffix, list);
+    emit recentSearchesChanged();
+}
+void AppSettings::forgetSearches()
+{
+    m_s.remove("search/recent" + m_profileSuffix);
+    emit recentSearchesChanged();
+}
 void AppSettings::setMultiviewKeys(const QStringList &keys)
 {
     if (keys == multiviewKeys()) return;

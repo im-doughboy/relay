@@ -775,7 +775,25 @@ QVector<Programme> EpgService::searchAny(const QStringList &words, qint64 from, 
     return list;
 }
 
+
 namespace { constexpr int kBigGuide = 20000; }   // programmes: fewer are searched at once
+
+void EpgService::searchPastLater(const QString &text, int days, int limit, QObject *context,
+                                 std::function<void(const QVector<Programme> &)> done)
+{
+    if (!m_store || m_programmeCount == 0 || text.isEmpty()) { done({}); return; }
+    const qint64 now = nowSecs() - m_offsetSecs;
+    const qint64 from = now - qint64(days) * 86400;
+    if (m_programmeCount < kBigGuide) {
+        QVector<Programme> list = m_store->searchPast(text, from, now, limit);
+        for (Programme &p : list) { p.start += m_offsetSecs; p.stop += m_offsetSecs; }
+        done(list);
+        return;
+    }
+    // The worker's answer comes back shifted by the guide's correction.
+    onWorker([text, from, now, limit](const EpgStore &store) { return store.searchPast(text, from, now, limit); },
+             context, std::move(done));
+}
 
 void EpgService::searchLater(const QString &text, int limit, QObject *context,
                              std::function<void(const QVector<Programme> &)> done)

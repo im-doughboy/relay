@@ -208,6 +208,10 @@ public:
     // The same without holding the screen: answered by programmesFound(tag, ...).
     Q_INVOKABLE void findProgrammesLater(const QString &tag, const QVariantMap &filter, int limit = 50);
     Q_INVOKABLE void searchProgrammesLater(const QString &tag, const QString &query, int limit = 50);
+    // Past programmes with the words in the title that can be played from catch-up, latest first;
+    // answers with programmesFound(tag, ...) like the above.
+    Q_INVOKABLE void searchPastProgrammesLater(const QString &tag, const QString &query, int limit = 30);
+    QVariantList pastProgrammeMaps(const QVector<Programme> &found, int limit) const;
     static QString fold(const QString &text);
 
     // Next/previous channel within `group`, wrapping around. Used for zapping.

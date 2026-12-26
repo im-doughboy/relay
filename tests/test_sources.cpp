@@ -2777,6 +2777,23 @@ private slots:
         }
     }
 
+    // What was searched for is remembered: latest first, once each, eight at most.
+    void recent_searches()
+    {
+        AppSettings s;
+        s.forgetSearches();
+        s.rememberSearch(QStringLiteral("a"));                 // too short
+        s.rememberSearch(QStringLiteral("  news   tonight "));
+        s.rememberSearch(QStringLiteral("Movie"));
+        s.rememberSearch(QStringLiteral("NEWS tonight"));      // again: moved up, once
+        QCOMPARE(s.recentSearches(), (QStringList{QStringLiteral("NEWS tonight"), QStringLiteral("Movie")}));
+        for (int i = 0; i < 12; ++i) s.rememberSearch(QStringLiteral("word %1").arg(i));
+        QCOMPARE(s.recentSearches().size(), 8);
+        QCOMPARE(s.recentSearches()[0], QStringLiteral("word 11"));
+        s.forgetSearches();
+        QVERIFY(s.recentSearches().isEmpty());
+    }
+
     // The series calendar: next episodes by day, badges for new ones and 4K.
     void series_calendar()
     {

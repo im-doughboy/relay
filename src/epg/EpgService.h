@@ -112,6 +112,9 @@ public:
     QVector<Programme> events(const QStringList &words, qint64 from, qint64 to, int limit) const;
     QVector<Programme> searchAny(const QStringList &words, qint64 from, qint64 to, qint64 minLen, qint64 maxLen, int limit) const;
     // The same two, away from the screen when the guide is big.
+    // Programmes with `text` in the title that ended in the last `days` days, latest first.
+    void searchPastLater(const QString &text, int days, int limit, QObject *context,
+                         std::function<void(const QVector<Programme> &)> done);
     void searchLater(const QString &text, int limit, QObject *context,
                      std::function<void(const QVector<Programme> &)> done);
     void searchAnyLater(const QStringList &words, qint64 from, qint64 to, qint64 minLen, qint64 maxLen, int limit,

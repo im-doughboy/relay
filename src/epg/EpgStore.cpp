@@ -331,6 +331,26 @@ QVector<Programme> EpgStore::search(const QString &text, qint64 now, int limit) 
     return out;
 }
 
+QVector<Programme> EpgStore::searchPast(const QString &text, qint64 from, qint64 now, int limit) const
+{
+    QVector<Programme> out;
+    QString pattern = text;
+    pattern.replace(QStringLiteral("!"), QStringLiteral("!!"))
+           .replace(QStringLiteral("%"), QStringLiteral("!%"))
+           .replace(QStringLiteral("_"), QStringLiteral("!_"));
+    QSqlQuery q(QSqlDatabase::database(m_connection, false));
+    q.prepare(QStringLiteral(
+        "SELECT start, stop, title, subtitle, descr, category, episode, channel FROM programmes "
+        "WHERE stop <= ? AND start >= ? AND title LIKE ? ESCAPE '!' ORDER BY start DESC LIMIT ?"));
+    q.addBindValue(now);
+    q.addBindValue(from);
+    q.addBindValue(QStringLiteral("%") + pattern + QStringLiteral("%"));
+    q.addBindValue(limit);
+    if (q.exec())
+        while (q.next()) out.append(fromRow(q, q.value(7).toString()));
+    return out;
+}
+
 QVector<Programme> EpgStore::searchAny(const QStringList &words, qint64 from, qint64 to, qint64 minLen, qint64 maxLen,
                                        int limit) const
 {

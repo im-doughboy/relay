@@ -33,6 +33,17 @@ FocusScope {
         opened = false
         closed()
     }
+    // A few of the titles TMDB says are popular and the playlists have (Movies & series' Top 10 / Trending rows).
+    function suggestedTitles() {
+        if (!Vod.loaded) return []
+        for (const s of Vod.shelves(12))
+            if (s.id === "top:top10" || s.id === "top:trending") return s.items.slice(0, 6)
+        return []
+    }
+    // Past programmes that can be played from catch-up, found in the background like the shows.
+    property var pastFound: []
+    property var lastPut: null
+    property var lastShows: []
     // Shows come from searching the whole guide, which takes seconds on a TV:
     // asked for in the background and added to the results when they arrive.
     property int showsTag: 0
@@ -47,6 +58,17 @@ FocusScope {
             channelCount = showCount = movieCount = seriesCount = 0
             const events = Channels.upcomingEvents("", 200)
             const out = []
+            // Suggestions before a key is pressed: what was searched for, then what's trending.
+            const recent = Settings.recentSearches
+            if (recent.length) {
+                out.push({ kind: "header", label: qsTr("Recent searches"), count: recent.length })
+                for (const w of recent) out.push({ kind: "recent", name: w, words: w, group: "" })
+            }
+            const trending = suggestedTitles()
+            if (trending.length) {
+                out.push({ kind: "header", label: qsTr("Trending"), count: trending.length })
+                for (const t of trending) out.push(t)
+            }
             if (events.length) {
                 out.push({ kind: "header", label: qsTr("Events by time"), count: events.length })
                 for (const e of events) out.push(Object.assign({ kind: "show" }, e))
@@ -58,6 +80,8 @@ FocusScope {
         const vod = q.length >= 2 ? Vod.search(q, 20) : []
         const movies = vod.filter(v => v.kind === "movie"), series = vod.filter(v => v.kind === "series")
         const put = (shows) => {
+            lastShows = shows
+            lastPut = put
             const out = []
             if (channels.length) {
                 out.push({ kind: "header", label: qsTr("Channels"), count: channels.length })
@@ -66,6 +90,10 @@ FocusScope {
             if (shows.length) {
                 out.push({ kind: "header", label: qsTr("Shows"), count: shows.length })
                 for (const s of shows) out.push(Object.assign({ kind: "show" }, s))
+            }
+            if (pastFound.length) {
+                out.push({ kind: "header", label: qsTr("Catch-up"), count: pastFound.length })
+                for (const s of pastFound) out.push(Object.assign({ kind: "show", past: true }, s))
             }
             if (movies.length) {
                 out.push({ kind: "header", label: qsTr("Movies"), count: movies.length })
@@ -88,10 +116,12 @@ FocusScope {
         movieCount = movies.length
         seriesCount = series.length
         results = []
+        pastFound = []
         put([])
         if (q.length >= 2) {
             pending = { tag: "search:" + tag, add: put }
             Channels.searchProgrammesLater(pending.tag, q, 40)
+            Channels.searchPastProgrammesLater("past:" + tag, q, 20)
         }
     }
     // New results, keeping the highlight on what it was on.
@@ -105,6 +135,12 @@ FocusScope {
     Connections {
         target: Channels
         function onProgrammesFound(tag, found) {
+            if (String(tag).startsWith("past:")) {
+                if (tag !== "past:" + root.showsTag || !found.length || !root.lastPut) return
+                root.pastFound = found
+                root.lastPut(root.lastShows)
+                return
+            }
             const p = root.pending
             if (!p || p.tag !== tag) return
             root.pending = null
@@ -196,6 +232,9 @@ FocusScope {
         const r = results[i]
         if (!r || r.kind === "header" || r.kind === "note") return
         if (r.kind === "ask") { ask(r.text); return }
+        if (r.kind === "recent") { field.text = r.words; runSearch(); return }
+        if (field.text.trim().length >= 2) Settings.rememberSearch(field.text)
+        if (r.past && Player.playCatchup(r.globalIndex, r, 0)) { close(); return }
         if (r.kind === "movie" || r.kind === "series") {
             close()
             vodRequested(r.kind, r.id, r)
@@ -214,6 +253,7 @@ FocusScope {
     }
     function whenText(r) {
         const now = Date.now()
+        if (r.past) return qsTr("Catch-up") + "  " + Qt.formatDate(new Date(r.start), "ddd d MMM") + "  " + timeText(r.start)
         if (r.start <= now && now < r.stop) return qsTr("On now · until %1").arg(timeText(r.stop))
         const d = new Date(r.start), t = new Date()
         const days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate())

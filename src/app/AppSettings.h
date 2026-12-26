@@ -25,6 +25,8 @@ class AppSettings : public QObject
     Q_PROPERTY(int timeshiftMb READ timeshiftMb WRITE setTimeshiftMb NOTIFY timeshiftMbChanged)
     // Channel keys of the multi-view tiles, remembered for next time.
     Q_PROPERTY(QStringList multiviewKeys READ multiviewKeys WRITE setMultiviewKeys NOTIFY multiviewKeysChanged)
+    // What was searched for, latest first (the last eight): shown as suggestions before a key is pressed.
+    Q_PROPERTY(QStringList recentSearches READ recentSearches NOTIFY recentSearchesChanged)
     // Multi-view layout: "auto", "stack", "row", "grid" or "focus".
     Q_PROPERTY(QString multiviewLayout READ multiviewLayout WRITE setMultiviewLayout NOTIFY multiviewLayoutChanged)
     // Picture-in-picture corner: 0 top right, 1 bottom right, 2 bottom left, 3 top left.
@@ -158,6 +160,9 @@ public:
     QString epgOverride() const;
     void setEpgOverride(const QString &url);
     QStringList multiviewKeys() const;
+    QStringList recentSearches() const;
+    Q_INVOKABLE void rememberSearch(const QString &words);
+    Q_INVOKABLE void forgetSearches();
     QString multiviewLayout() const;
     void setMultiviewLayout(const QString &layout);
     int pipCorner() const;
@@ -327,6 +332,7 @@ signals:
     void openSubtitlesKeyChanged();
     void profileOptionsChanged();   // one of the profile's own, or who's watching
     void multiviewKeysChanged();
+    void recentSearchesChanged();
     void multiviewLayoutChanged();
     void pipCornerChanged();
     void sourceChanged();

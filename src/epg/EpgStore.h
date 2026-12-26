@@ -53,6 +53,8 @@ public:
     // Titles containing `text` (case-insensitive for ASCII), still airing
     // or upcoming at `now`; airing ones first, then by start time.
     QVector<Programme> search(const QString &text, qint64 now, int limit) const;
+    // Titles containing `text` that ended between `from` and `now`, latest first (catch-up).
+    QVector<Programme> searchPast(const QString &text, qint64 from, qint64 now, int limit) const;
     // Programmes ending after `from` and starting before `to` (0: any time),
     // `minLen`..`maxLen` seconds long (0: any), with any of `words` in the
     // title, episode title, category or description; title and category

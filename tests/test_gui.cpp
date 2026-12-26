@@ -3595,6 +3595,17 @@ private slots:
         QVERIFY(read(QStringLiteral("src/main.cpp")).contains(QStringLiteral("\"SeriesCalendar\", calendar")));
     }
 
+    void search_suggests_and_finds_catch_up()
+    {
+        const auto read = [](const QString &name) { QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + name); return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString(); };
+        const QString search = read(QStringLiteral("qml/Search.qml"));
+        QVERIFY(search.contains(QStringLiteral("qsTr(\"Recent searches\")")));
+        QVERIFY(search.contains(QStringLiteral("qsTr(\"Trending\")")));
+        QVERIFY(search.contains(QStringLiteral("Channels.searchPastProgrammesLater")));
+        QVERIFY(search.contains(QStringLiteral("Player.playCatchup(r.globalIndex, r, 0)")));
+        QVERIFY(search.contains(QStringLiteral("Settings.rememberSearch")));
+    }
+
     void kids_hello_grows_and_any_press_skips()
     {
         QCoreApplication::setOrganizationName(QStringLiteral("RelayTests"));

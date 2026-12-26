@@ -1244,6 +1244,64 @@ void ChannelModel::searchProgrammesLater(const QString &tag, const QString &quer
     });
 }
 
+void ChannelModel::searchPastProgrammesLater(const QString &tag, const QString &query, int limit)
+{
+    if (!m_epg || query.trimmed().size() < 2 || m_members.size() <= AllGroup || catchupChannelCount() == 0) {
+        emit programmesFound(tag, {});
+        return;
+    }
+    constexpr int kMostDays = 14;
+    m_epg->searchPastLater(query.trimmed(), kMostDays, limit * 4, this, [this, tag, limit](const QVector<Programme> &found) {
+        if (m_members.size() > AllGroup) emit programmesFound(tag, pastProgrammeMaps(found, limit));
+    });
+}
+
+QVariantList ChannelModel::pastProgrammeMaps(const QVector<Programme> &found, int limit) const
+{
+    QVariantList out;
+    QSet<QString> wanted;
+    for (const Programme &p : found) wanted.insert(p.channel);
+    if (wanted.isEmpty()) return out;
+    // Per guide channel: the visible playlist channels that use it and can play the past.
+    QHash<QString, QList<int>> byEpg;
+    for (int i : m_members[AllGroup]) {
+        if (m_all[i].epgId.isEmpty() || (m_blocked && m_blocked(i))) continue;
+        if (!Catchup::supported(m_all[i], m_catchupAccount) || m_all[i].catchupDays <= 0) continue;
+        const QString id = EpgService::baseId(m_all[i].epgId);
+        if (wanted.contains(id)) byEpg[id].append(i);
+    }
+    const qint64 now = QDateTime::currentSecsSinceEpoch();
+    for (Programme p : found) {
+        const auto it = byEpg.constFind(p.channel);
+        if (it == byEpg.constEnd()) continue;
+        int pick = -1;
+        const qint64 own = [&] {
+            const Channel &c = m_all[it.value().first()];
+            return EpgService::isEventId(c.epgId) ? qint64(0) : m_epg->offsetSecs(c.epgId) - m_epg->offsetSecs(QString());
+        }();
+        p.start += own;
+        p.stop += own;
+        if (p.stop > now) continue;
+        for (int i : it.value())
+            if (p.start >= now - qint64(m_all[i].catchupDays) * 86400) { pick = i; break; }
+        if (pick < 0) continue;
+        const Channel &c = m_all[pick];
+        out.append(QVariantMap{
+            {QStringLiteral("globalIndex"), pick},
+            {QStringLiteral("number"), c.number},
+            {QStringLiteral("channelName"), c.name},
+            {QStringLiteral("logo"), logoAt(pick)},
+            {QStringLiteral("logoFallback"), logoFallbackAt(pick)},
+            {QStringLiteral("title"), p.title},
+            {QStringLiteral("episode"), p.episode},
+            {QStringLiteral("start"), double(p.start) * 1000.0},
+            {QStringLiteral("stop"), double(p.stop) * 1000.0},
+        });
+        if (out.size() >= limit) break;
+    }
+    return out;
+}
+
 QVariantList ChannelModel::findProgrammes(const QVariantMap &filter, int limit) const
 {
     if (!m_epg || m_members.size() <= AllGroup) return {};

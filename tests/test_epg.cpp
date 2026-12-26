@@ -238,6 +238,17 @@ private slots:
         QCOMPARE(epg.search(QStringLiteral("weather"), 10).size(), 1);
         QCOMPARE(epg.search(QStringLiteral("Morning"), 10).size(), 0);   // already over
         QCOMPARE(epg.search(QStringLiteral("100%"), 10).size(), 0);      // wildcards are literal
+        // Past programmes (catch-up): what ended in the last days, latest first; not what is on or coming.
+        QVector<Programme> past;
+        epg.searchPastLater(QStringLiteral("Morning"), 3, 10, &epg, [&](const QVector<Programme> &f) { past = f; });
+        QTRY_VERIFY(!past.isEmpty());
+        QCOMPARE(past[0].title, QStringLiteral("Morning & More"));
+        QVERIFY(past[0].stop <= now);
+        bool called = false;
+        QVector<Programme> none{Programme()};
+        epg.searchPastLater(QStringLiteral("Weather"), 3, 10, &epg, [&](const QVector<Programme> &f) { none = f; called = true; });
+        QTRY_VERIFY(called);
+        QVERIFY(none.isEmpty());
 
         // Search in your own words: any word, in the title, category or description;
         // title and category matches first. A time window, a length.
