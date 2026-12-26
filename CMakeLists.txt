@@ -306,6 +306,7 @@ set(RELAY_QML_FILES
     qml/QrCode.qml
     qml/QuickMenu.qml
     qml/Avatar.qml
+    qml/KidsHello.qml
     qml/ProfileEditor.qml
     qml/PictureChooser.qml
     qml/ProfileButton.qml

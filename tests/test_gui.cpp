@@ -3214,6 +3214,91 @@ private slots:
     // Who's watching? by remote: add a profile with a picture of its own, choose
     // the picture by family, and switch to it. RELAY_SHOTS: a folder to save
     // what the screens look like.
+    void kids_hello_grows_and_any_press_skips()
+    {
+        QCoreApplication::setOrganizationName(QStringLiteral("RelayTests"));
+        QCoreApplication::setApplicationName(QStringLiteral("test_gui"));
+        QSettings().remove(QStringLiteral("profiles"));
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString src = QStringLiteral(RELAY_SOURCE_DIR "/qml/");
+        QByteArray qmldir;
+        for (const char *f : {"Theme.qml", "Avatar.qml", "KidsHello.qml"}) {
+            QVERIFY(QFile::copy(src + QLatin1String(f), dir.filePath(QLatin1String(f))));
+            const QByteArray name = QByteArray(f).chopped(4);
+            qmldir += (name == "Theme" ? "singleton " : "") + name + " 1.0 " + f + "\n";
+        }
+        QFile list(dir.filePath(QStringLiteral("qmldir")));
+        QVERIFY(list.open(QIODevice::WriteOnly) && list.write(qmldir) > 0);
+        list.close();
+
+        Profiles profiles;
+        qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Profiles", &profiles);
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError")));
+        QQmlEngine engine;
+        engine.addImageProvider(QStringLiteral("profile"), new ProfilePictureProvider);
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport \".\"\n"
+                  "Window { width: 1280; height: 720; visible: true; color: Theme.background\n"
+                  "  property alias hello: h; property bool reduce: false; property int done: 0\n"
+                  "  Binding { target: Theme; property: \"reduceMotion\"; value: reduce }\n"
+                  "  KidsHello { id: h; onFinished: done++ } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QObject *hello = w->property("hello").value<QObject *>();
+        auto play = [hello] {
+            QVariant ok;
+            QMetaObject::invokeMethod(hello, "play", Q_RETURN_ARG(QVariant, ok),
+                                      Q_ARG(QVariant, QRectF(300, 300, 96, 96)), Q_ARG(QVariant, QRectF(1150, 30, 64, 64)));
+            return ok.toBool();
+        };
+        const double big = hello->property("big").toDouble();
+        QVERIFY(big > 100);
+
+        // It grows from where the picture was to the middle, says hi, then settles in the corner.
+        QVERIFY(play());
+        QVERIFY(hello->property("playing").toBool());
+        QCOMPARE(hello->property("picSize").toDouble(), 96.0);
+        QTRY_VERIFY_WITH_TIMEOUT(qAbs(hello->property("picSize").toDouble() - big) < 1, 2000);
+        QTRY_COMPARE_WITH_TIMEOUT(hello->property("words").toDouble(), 1.0, 2000);
+        QVERIFY(qAbs(hello->property("picX").toDouble() - (1280 - big) / 2) < 1);
+        QTRY_VERIFY_WITH_TIMEOUT(!hello->property("playing").toBool(), 5000);
+        QCOMPARE(w->property("done").toInt(), 1);
+        QCOMPARE(hello->property("picSize").toDouble(), 64.0);
+        QCOMPARE(hello->property("picX").toDouble(), 1150.0);
+        QCOMPARE(hello->property("words").toDouble(), 0.0);
+
+        // Any press skips it at once, and focus is handed back.
+        QVERIFY(play());
+        QTRY_VERIFY(hello->property("picSize").toDouble() > 100);
+        QTest::keyClick(window, Qt::Key_Right);
+        QVERIFY(!hello->property("playing").toBool());
+        QCOMPARE(w->property("done").toInt(), 2);
+        QVERIFY(play());
+        QTest::mouseClick(window, Qt::LeftButton, {}, QPoint(600, 300));
+        QVERIFY(!hello->property("playing").toBool());
+        QCOMPARE(w->property("done").toInt(), 3);
+
+        // Reduce motion: no hello at all. Nowhere to grow from: none either.
+        w->setProperty("reduce", true);
+        QVERIFY(!play());
+        QVERIFY(!hello->property("playing").toBool());
+        w->setProperty("reduce", false);
+        QVariant ok;
+        QMetaObject::invokeMethod(hello, "play", Q_RETURN_ARG(QVariant, ok), Q_ARG(QVariant, QVariant()), Q_ARG(QVariant, QRectF(1, 1, 64, 64)));
+        QVERIFY(!ok.toBool());
+
+        // Wired in: a chosen kids profile starts it, from the picture it was chosen by.
+        const auto read = [](const QString &name) { QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + name); return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString(); };
+        QVERIFY(read(QStringLiteral("qml/Main.qml")).contains(QStringLiteral("kidsHello.play(from, kidsHome.pictureRect())")));
+        QVERIFY(read(QStringLiteral("qml/ProfilePicker.qml")).contains(QStringLiteral("root.switched(from, fresh)")));
+        QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/KidsHello.qml")));
+    }
+
     void profiles_by_remote()
     {
         QCoreApplication::setOrganizationName(QStringLiteral("RelayTests"));

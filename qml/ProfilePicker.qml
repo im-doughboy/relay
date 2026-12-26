@@ -19,6 +19,9 @@ FocusScope {
     signal pinRequested(string mode, string reason, var onOk, string profileId)
     signal editRequested(string profileId)     // "": a new one
     signal finished()
+    // A profile was chosen: where its picture was (a rect in the window, or null), and whether this
+    // is somebody else than before (or the start), for the hello a kids profile gets.
+    signal switched(var from, bool fresh)
 
     // The pointer takes the highlight only when it moves: one left resting on the
     // screen (a Magic Remote) would pull it away from the arrows.
@@ -56,7 +59,13 @@ FocusScope {
         else guarded(() => { root.managing = true; root.below = false })
     }
     function choose(id) {
-        const done = () => { Profiles.switchTo(id); root.close() }
+        const done = () => {
+            const fresh = id !== Profiles.current || !root.closable
+            const from = root.originOf(id)
+            Profiles.switchTo(id)
+            root.close()
+            root.switched(from, fresh)
+        }
         if (id === Profiles.current) { done(); return }
         const withPin = () => {
             if (Profiles.hasPin(id)) root.pinRequested("profile", "", done, id)
@@ -66,6 +75,12 @@ FocusScope {
         if (Profiles.kids && !Profiles.isKids(id) && Parental.hasPin && !Parental.unlocked)
             root.pinRequested("verify", qsTr("Leaving a kids profile"), withPin, "")
         else withPin()
+    }
+    // Where a profile's picture is on the screen, as it is drawn.
+    function originOf(id) {
+        const i = tiles.findIndex(t => t.id === id)
+        const t = i >= 0 ? row.itemAtIndex(i) : null
+        return t && t.pic ? t.pic.mapToItem(null, 0, 0, t.pic.width, t.pic.height) : null
     }
     function edit(id) {
         const go = () => root.editRequested(id)
@@ -157,6 +172,7 @@ FocusScope {
                 id: tile
                 required property var modelData
                 required property int index
+                property alias pic: box
                 readonly property bool lit: !root.below && root.at === index
                 width: row.cell
                 height: row.height
@@ -165,6 +181,7 @@ FocusScope {
                     width: row.cell
                     height: row.cell
                     Item {
+                        id: box
                         anchors.centerIn: parent
                         width: Theme.avatar
                         height: width

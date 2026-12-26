@@ -1496,6 +1496,20 @@ Window {
         onNoticesClicked: noticesPanel.open()
     }
 
+    // The hello a kids profile gets when it is opened (any press skips it).
+    KidsHello {
+        id: kidsHello
+        z: 9
+        onFinished: win.returnFocus()
+    }
+    Connections {
+        target: profilePicker
+        function onSwitched(from, fresh) {
+            if (!fresh || !Profiles.kidsLook) return
+            Qt.callLater(() => { if (kidsHome.visible) kidsHello.play(from, kidsHome.pictureRect()) })
+        }
+    }
+
     // Anywhere a channel is chosen from: the kids home is out of the way after it.
     Connections { target: channelPanel; function onOpenedChanged() { if (channelPanel.opened) kidsHome.away = true } }
     Connections { target: guide; function onOpenedChanged() { if (guide.opened) kidsHome.away = true } }

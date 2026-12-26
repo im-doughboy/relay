@@ -23,6 +23,8 @@ FocusScope {
         { name: qsTr("Series"), picture: free(["planet", "moon", "fox"]), colour: Theme.tileSeries },
         { name: qsTr("Channels"), picture: free(["boombox", "radio-robot", "tv-robot"]), colour: Theme.tileChannels }]
 
+    // The profile picture in the corner, in the window: where the hello's picture lands.
+    function pictureRect() { return picture.mapToItem(null, 0, 0, picture.width, picture.height) }
     function press(i) {
         at = i
         above = false

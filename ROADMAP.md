@@ -215,7 +215,7 @@ Done when:
 - [ ] Two profiles with different subtitle, language and autoplay settings each get their own, and a profile added from another Relay brings its settings with it.
 - [x] The bell shows a profile's reminders and notices, and only that profile's.
 - [x] A kids profile with **Kids experience** on shows its own colours and icons on every screen, has no Settings, shows only titles its rating allows, and leaving it asks for the parental PIN.
-- [ ] Opening a kids profile greets it by name as its picture grows into the kids home; any press skips the hello, and the rows from last time are there when it ends.
+- [x] Opening a kids profile greets it by name as its picture grows into the kids home; any press skips the hello, and the rows from last time are there when it ends.
 - [x] Choosing a picture shows Relay's whole set by family, and the chosen one shows on **Who's watching?** and the profile button.
 - [ ] **What did they say?** goes back 15 seconds with subtitles in the profile's language, and turns them off again afterwards when they were off.
 - [ ] With **Beta** chosen, a pre-release installs on the computer and the TV; with **Stable**, it doesn't.
