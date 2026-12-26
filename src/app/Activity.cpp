@@ -17,6 +17,7 @@ bool Activity::eventFilter(QObject *watched, QEvent *event)
     case QEvent::Wheel:
     case QEvent::TouchBegin:
         m_last = double(QDateTime::currentMSecsSinceEpoch());
+        emit pressed();
         break;
     default:
         break;

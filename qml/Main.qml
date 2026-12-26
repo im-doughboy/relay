@@ -11,7 +11,7 @@ Window {
     property bool showSetup: !Settings.hasSource && !Session.ready
     property string playbackError: ""
     // A dialog over everything has the keyboard (the PIN, the backup offer).
-    readonly property bool dialogOpen: pinDialog.opened || setupTour.opened || channelEditor.opened || backupOffer.opened || reportOffer.opened || stillWatching.opened
+    readonly property bool dialogOpen: pinDialog.opened || setupTour.opened || channelEditor.opened || backupOffer.opened || reportOffer.opened || stillWatching.opened || versionOffer.opened
                                        || profilePicker.opened || profileEditor.opened || pictureChooser.opened || profileWatching.opened || profileContent.opened
                                        || noticesPanel.opened
     // The first playlist is in: once its channels have loaded, offer a backup.
@@ -2273,6 +2273,83 @@ Window {
             win.returnFocus()
         }
         onDismissed: win.returnFocus()
+    }
+
+    // ---- A version with the profile's language -------------------------------------------------
+    // The version playing has no sound in the language this profile listens in, another version
+    // says it has: offered once per title, at the same moment.
+    property string offeredFor: ""
+    property int offeredVersion: -1
+    Timer {
+        interval: 2000
+        repeat: true
+        running: Player.vodActive && video.playing && Settings.audioLanguage !== "" && Player.vod.sourceCount > 1
+        onTriggered: {
+            if (win.dialogOpen || vodSourcePicker.opened || video.position < 3) return
+            const key = Player.vod.key || ""
+            if (key === "" || win.offeredFor === key) return
+            const code = Settings.audioLanguage
+            if (!video.tracks("audio").length) return
+            win.offeredFor = key
+            if (video.trackInLanguage("audio", code) >= 0) return
+            const i = Vod.sourceInLanguage(Player.vod.detailsKind, Player.vod.detailsId, code, Player.vod.sourceIndex)
+            if (i < 0) return
+            const list = Vod.sources(Player.vod.detailsKind, Player.vod.detailsId)
+            if (!list[i]) return
+            win.offeredVersion = i
+            const lang = Qt.locale(code).nativeLanguageName
+            versionOffer.open(lang.charAt(0).toUpperCase() + lang.slice(1), list[i].name)
+        }
+    }
+    VersionOffer {
+        id: versionOffer
+        z: 49
+        onAccepted: {
+            win.restoreFocusAfterPin()
+            if (!Player.vodActive || win.offeredVersion < 0) return
+            const at = video.position > 0 ? video.position : (Player.vod.start || 0)
+            win.saveVodProgress()
+            Vod.switchSource(Player.vod, win.offeredVersion, at)
+        }
+        onDeclined: win.restoreFocusAfterPin()
+    }
+    Connections {
+        target: Player
+        function onVodChanged() { if (!Player.vodActive) versionOffer.close(false) }
+    }
+
+    // ---- You're watching ---------------------------------------------------------------------
+    // A movie left paused for a while: what it is and how long is left. Any press hides it.
+    YoureWatching {
+        id: youreWatching
+        z: 6
+    }
+    Timer {
+        interval: 1000
+        repeat: true
+        running: Player.vodActive && Player.vod.kind === "movie" && video.paused
+        onTriggered: {
+            if (youreWatching.shown || win.dialogOpen || vodSourcePicker.opened) return
+            if (Date.now() - Activity.lastInput() < 30000) return
+            youreWatching.title = Player.vod.title || ""
+            youreWatching.year = Player.vod.year || ""
+            youreWatching.plot = Player.vod.plot || ""
+            youreWatching.poster = Player.vod.poster || ""
+            youreWatching.secondsLeft = video.duration > 0 ? Math.max(0, video.duration - video.position) : (Player.vod.length || 0)
+            youreWatching.shown = true
+        }
+    }
+    Connections {
+        target: Activity
+        function onPressed() { youreWatching.shown = false }
+    }
+    Connections {
+        target: video
+        function onPausedChanged() { if (!video.paused) youreWatching.shown = false }
+    }
+    Connections {
+        target: Player
+        function onVodChanged() { if (!Player.vodActive) youreWatching.shown = false }
     }
 
     CopyPicker {

@@ -2911,6 +2911,7 @@ QVariantMap VodService::playback(const QVariantMap &details, int episodeIndex, b
             {QStringLiteral("subtitle"), year},
             {QStringLiteral("year"), year},
             {QStringLiteral("poster"), details.value(QStringLiteral("poster"))},
+            {QStringLiteral("plot"), details.value(QStringLiteral("plot"))},
             {QStringLiteral("start"), startAt(details)},
             {QStringLiteral("length"), lengthFromText(details.value(QStringLiteral("duration")).toString())},
         };
@@ -3255,6 +3256,52 @@ void VodService::applyTraktWatchlist(const QVariantList &entries)
 }
 
 // ---- Several playlists as one catalogue ------------------------------------------------
+
+QString VodService::languageOf(const QString &text)
+{
+    static const QHash<QString, QString> codes{
+        {"EN", "en"}, {"ENG", "en"}, {"DE", "de"}, {"GER", "de"}, {"DEU", "de"}, {"FR", "fr"}, {"FRA", "fr"}, {"FRE", "fr"},
+        {"ES", "es"}, {"SPA", "es"}, {"ESP", "es"}, {"IT", "it"}, {"ITA", "it"}, {"PT", "pt"}, {"POR", "pt"}, {"NL", "nl"},
+        {"NLD", "nl"}, {"DUT", "nl"}, {"PL", "pl"}, {"POL", "pl"}, {"TR", "tr"}, {"TUR", "tr"}, {"AR", "ar"}, {"ARA", "ar"},
+        {"RU", "ru"}, {"RUS", "ru"}, {"SV", "sv"}, {"SWE", "sv"}, {"DA", "da"}, {"DAN", "da"}, {"NO", "no"}, {"NOR", "no"},
+        {"FI", "fi"}, {"FIN", "fi"}, {"EL", "el"}, {"GRE", "el"}, {"HI", "hi"}, {"JA", "ja"}, {"JPN", "ja"}, {"KO", "ko"},
+        {"KOR", "ko"}, {"ZH", "zh"}, {"CHI", "zh"}, {"CS", "cs"}, {"CZE", "cs"}, {"HU", "hu"}, {"HUN", "hu"}, {"RO", "ro"},
+        {"RON", "ro"}, {"UA", "uk"}, {"UKR", "uk"}};
+    // "DE - Title", "DE | Title", "[DE] Title", "(DE) Title".
+    static const QRegularExpression tag(QStringLiteral("^\\s*(?:[\\[(]([A-Za-z]{2,3})[\\])]|([A-Za-z]{2,3})\\s*(?:[-|:]|$))"));
+    const QRegularExpressionMatch m = tag.match(text);
+    if (m.hasMatch()) {
+        const QString c = codes.value((m.captured(1).isEmpty() ? m.captured(2) : m.captured(1)).toUpper());
+        if (!c.isEmpty()) return c;
+    }
+    static const QVector<QPair<QRegularExpression, QString>> words = [] {
+        const QList<QPair<QString, QString>> list{
+            {"ENGLISH", "en"}, {"GERMAN|DEUTSCH", "de"}, {"FRENCH|FRAN[CÇ]AIS", "fr"}, {"SPANISH|ESPA[NÑ]OL|CASTELLANO", "es"},
+            {"ITALIAN|ITALIANO", "it"}, {"PORTUGUESE|PORTUGU[EÊ]S", "pt"}, {"DUTCH|NEDERLANDS", "nl"}, {"POLISH|POLSKI", "pl"},
+            {"TURKISH|T[UÜ]RK[CÇ]E", "tr"}, {"ARABIC", "ar"}, {"RUSSIAN", "ru"}, {"SWEDISH|SVENSKA", "sv"}, {"HINDI", "hi"}};
+        QVector<QPair<QRegularExpression, QString>> out;
+        for (const auto &p : list)
+            out.append({QRegularExpression(QStringLiteral("(?<![A-Z])(%1)(?![A-Z])").arg(p.first), QRegularExpression::CaseInsensitiveOption), p.second});
+        return out;
+    }();
+    for (const auto &p : words)
+        if (p.first.match(text).hasMatch()) return p.second;
+    return {};
+}
+
+int VodService::sourceInLanguage(const QString &kind, const QString &id, const QString &code, int except) const
+{
+    const QString k = kind == QLatin1String("episode") ? QStringLiteral("series") : kind;
+    const QVector<SourceRef> refs = m_sourcesOf.value(k + QLatin1Char(':') + id);
+    int best = -1, bestQuality = -1;
+    for (int i = 0; i < refs.size(); ++i) {
+        if (i == except || refs[i].lang != code.left(2).toLower()) continue;
+        if (m_busy && m_busy(playlistOf(refs[i]))) continue;
+        const int q = refs[i].quality > 0 ? refs[i].quality : 2;
+        if (q > bestQuality) { best = i; bestQuality = q; }
+    }
+    return best;
+}
 
 int VodService::qualityOf(const QString &title)
 {
@@ -3719,7 +3766,9 @@ VodService::Merged VodService::combined(const QVector<MergeSource> &sources)
                         if (l >= 0 && (year.isEmpty() || years[l].isEmpty())) at = l;
                     }
                 }
-                const SourceRef ref{extra, src.id, qualityOf(src.title + QLatin1Char(' ') + catName.value(src.categoryId))};
+                QString lang = languageOf(src.title);
+                if (lang.isEmpty()) lang = languageOf(catName.value(src.categoryId));
+                const SourceRef ref{extra, src.id, qualityOf(src.title + QLatin1Char(' ') + catName.value(src.categoryId)), lang};
                 const QString mergedId = extra < 0 ? src.id : prefix + src.id;
                 if (at >= 0) {
                     refs[at].append(ref);
@@ -3790,6 +3839,7 @@ QVariantList VodService::sources(const QString &kind, const QString &id) const
         out.append(QVariantMap{{QStringLiteral("index"), i}, {QStringLiteral("playlistId"), pid},
                                {QStringLiteral("name"), nameOf(refs[i])},
                                {QStringLiteral("quality"), QString::fromLatin1(names[qBound(0, refs[i].quality, 4)])},
+                               {QStringLiteral("language"), refs[i].lang},
                                {QStringLiteral("busy"), m_busy ? m_busy(pid) : false},
                                {QStringLiteral("best"), i == best}});
     }

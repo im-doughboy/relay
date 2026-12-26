@@ -263,6 +263,8 @@ set(RELAY_QML_FILES
     qml/Badges.qml
     qml/VodCredits.qml
     qml/CalendarScreen.qml
+    qml/YoureWatching.qml
+    qml/VersionOffer.qml
     qml/SourcePicker.qml
     qml/CopyPicker.qml
     qml/CastMini.qml

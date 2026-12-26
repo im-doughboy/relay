@@ -3213,6 +3213,22 @@ private slots:
         QVERIFY(src[1].toMap().value("best").toBool());
         QCOMPARE(src[1].toMap().value("name").toString(), QString("Other"));
 
+        // Which version says it has sound in a language: from "EN - " in the title.
+        QCOMPARE(src[1].toMap().value("language").toString(), QString("en"));
+        QCOMPARE(src[0].toMap().value("language").toString(), QString());
+        QCOMPARE(vod.sourceInLanguage("movie", alpha, "en", 0), 1);
+        QCOMPARE(vod.sourceInLanguage("movie", alpha, "en-US", 0), 1);
+        QCOMPARE(vod.sourceInLanguage("movie", alpha, "en", 1), -1);      // not the one already playing
+        QCOMPARE(vod.sourceInLanguage("movie", alpha, "de", 0), -1);
+        QCOMPARE(VodService::languageOf("DE - Der Pate"), QString("de"));
+        QCOMPARE(VodService::languageOf("[FR] Le Parrain"), QString("fr"));
+        QCOMPARE(VodService::languageOf("GER | Film"), QString("de"));
+        QCOMPARE(VodService::languageOf("Movies (German)"), QString("de"));
+        QCOMPARE(VodService::languageOf("Filme Deutsch HD"), QString("de"));
+        QCOMPARE(VodService::languageOf("IT: Film"), QString("it"));
+        QCOMPARE(VodService::languageOf("Hidden Figures"), QString());
+        QCOMPARE(VodService::languageOf("Germany Is Calling"), QString());   // not a word of its own
+        QCOMPARE(VodService::languageOf("XX - Film"), QString());
         // One stopped: another playlist's first, each once, not one that's recording.
         QCOMPARE(vod.nextSource("movie", alpha, {1}), 0);
         QCOMPARE(vod.nextSource("movie", alpha, {0}), 1);

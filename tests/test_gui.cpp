@@ -3606,6 +3606,20 @@ private slots:
         QVERIFY(search.contains(QStringLiteral("Settings.rememberSearch")));
     }
 
+    void player_extras_are_wired_in()
+    {
+        const auto read = [](const QString &name) { QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + name); return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString(); };
+        const QString main = read(QStringLiteral("qml/Main.qml"));
+        QVERIFY(main.contains(QStringLiteral("YoureWatching {")));
+        QVERIFY(main.contains(QStringLiteral("Vod.sourceInLanguage(")));
+        QVERIFY(main.contains(QStringLiteral("VersionOffer {")));
+        QVERIFY(main.contains(QStringLiteral("|| versionOffer.opened")));
+        QVERIFY(read(QStringLiteral("qml/YoureWatching.qml")).contains(QStringLiteral("qsTr(\"You're watching\")")));
+        const QString cmake = read(QStringLiteral("CMakeLists.txt"));
+        QVERIFY(cmake.contains(QStringLiteral("qml/YoureWatching.qml")));
+        QVERIFY(cmake.contains(QStringLiteral("qml/VersionOffer.qml")));
+    }
+
     void kids_hello_grows_and_any_press_skips()
     {
         QCoreApplication::setOrganizationName(QStringLiteral("RelayTests"));

@@ -346,6 +346,10 @@ public:
     // Surprise me: a title of this page's kind the viewer hasn't watched, well rated when ratings are known,
     // that the profile may see ({} when there is none).
     Q_INVOKABLE QVariantMap surprise() const;
+    // The language a title or category name says its sound is in ("de" for "DE - Title", "[GERMAN]"...), or "".
+    static QString languageOf(const QString &title);
+    // The best version (index into sources()) other than `except` that says it has sound in `code`, or -1.
+    Q_INVOKABLE int sourceInLanguage(const QString &kind, const QString &id, const QString &code, int except) const;
     // The series this profile watches or has on My List, newest first: [{id, title, year, poster}].
     QVariantList watchedSeries(int limit = 40) const;
     // Series with a new episode this week (SeriesCalendar): their covers say so.
@@ -488,7 +492,7 @@ private:
     QVariantMap shelfItem(const VodModel::Row &r) const;
 
     // ---- several playlists ----
-    struct SourceRef { int extra = -1; QString id; int quality = 0; };   // extra -1: this playlist
+    struct SourceRef { int extra = -1; QString id; int quality = 0; QString lang; };   // extra -1: this playlist; lang: "de", from the title or category ("" when it doesn't say)
     struct Extra { QString playlistId, name; VodService *svc = nullptr; bool always = false; };
     int extraIndex(const VodService *svc) const {
         for (int i = 0; i < m_extras.size(); ++i) if (m_extras[i].svc == svc) return i;
