@@ -3336,6 +3336,9 @@ private slots:
         const QString main = read(QStringLiteral("qml/Main.qml"));
         QVERIFY(main.contains(QStringLiteral("running: Theme.black && !screenSaver.active")));
         QVERIFY(main.contains(QStringLiteral("!video.playing && Date.now() - last > win.saverMinutes * 60000")));
+        // What had the focus when it went dark has it again after (arrows worked nowhere before).
+        QVERIFY(main.contains(QStringLiteral("win.saverFocus = win.activeFocusItem")));
+        QVERIFY(main.contains(QStringLiteral("back.forceActiveFocus()")));
         QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/ScreenSaver.qml")));
     }
 

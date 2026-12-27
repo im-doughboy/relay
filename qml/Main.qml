@@ -2119,6 +2119,7 @@ Window {
     }
     // The True black look on an OLED screen: a menu left still goes dark (see ScreenSaver).
     property double saverWoke: 0
+    property var saverFocus: null     // what had the focus when the screen went dark: it gets it back
     readonly property int saverMinutes: 5
     Timer {
         interval: 15000
@@ -2126,13 +2127,24 @@ Window {
         running: Theme.black && !screenSaver.active
         onTriggered: {
             const last = Math.max(Activity.lastInput(), win.saverWoke)
-            if (!video.playing && Date.now() - last > win.saverMinutes * 60000) screenSaver.active = true
+            if (!video.playing && Date.now() - last > win.saverMinutes * 60000) {
+                win.saverFocus = win.activeFocusItem
+                screenSaver.active = true
+            }
         }
     }
     ScreenSaver {
         id: screenSaver
         z: 70
-        onWoke: { active = false; win.saverWoke = Date.now(); win.returnFocus() }
+        onWoke: {
+            active = false
+            win.saverWoke = Date.now()
+            const back = win.saverFocus
+            win.saverFocus = null
+            // The control that had the focus, when it is still there; else the usual place.
+            if (back && back.visible && back.enabled && !showSetup && !win.dialogOpen) back.forceActiveFocus()
+            else win.returnFocus()
+        }
     }
     // Hours of playing with nobody pressing anything: ask (and count down).
     property double lastInputSeen: Date.now()

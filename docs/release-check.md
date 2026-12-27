@@ -34,7 +34,7 @@ someone looked at it on the computer or the TV. Nothing here is ticked in ROADMA
 | My List | `my_list_and_trakt_watchlist` | button and row: 26 Dec | no |
 | Two subtitles, What did they say? | unit tests | Replay on a film (26 Dec): went back 15 s. Found and fixed: it threw an error on the TV (`trackInLanguage` missing there, which also hit the version offer). **Not seen:** its message or subtitles (this film has none, the TV's player can't show a video's own subtitles, and Subtitle search needs a key). Two subtitles not tried | **not tried** |
 | Launch links | unit tests | cold start (guide, favorites) and a link sent while Relay is open (search, movies, channel 5084): 26 Dec. Found and fixed: a link sent while Relay was open was ignored | `relay://` on Windows not tried |
-| Looks, accent, OLED screen saver | test_gui | accent: yes. Screen saver: no | no |
+| Looks, accent, OLED screen saver | test_gui | accent: yes. Screen saver on the TV (26 Dec, five minutes idle, True black): came, moved its mark, woke on a press. Found and fixed: after waking, the arrows did nothing and no focus showed. The TV's own screen saver (a clock, then "screen off") also comes at about five minutes and covers it first | no |
 | Profiles, kids, bell, age limits | many | see the notes below | not tried |
 | Motion and feel, Reduce motion | test_gui | partly (the notes below) | no |
 
