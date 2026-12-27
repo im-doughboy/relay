@@ -1740,6 +1740,40 @@ private slots:
         QCOMPARE(again.currentIndex(), 2);
     }
 
+    // Closing Relay while watching from a group (a category, a Favorites list) and opening it again
+    // puts you on that channel in that group, not in All channels.
+    void last_channel_comes_back_in_its_group()
+    {
+        AppSettings settings;
+        settings.saveM3u(QStringLiteral("http://test/list.m3u"));
+        {
+            ChannelModel model;
+            model.setPlaylist(M3uParser::parse(sample()));
+            PlayerController player(&model, &settings);
+            player.restoreAfterLoad();
+            player.tune(1, 4);                                   // Sports One, from the Sports group
+        }
+        ChannelModel model;
+        model.setPlaylist(M3uParser::parse(sample()));
+        QCOMPARE(model.currentGroup(), int(ChannelModel::AllGroup));
+        PlayerController again(&model, &settings);
+        again.restoreAfterLoad();
+        QCOMPARE(again.currentIndex(), 1);
+        QCOMPARE(again.zapGroup(), 4);                            // zapping stays in Sports
+        QCOMPARE(model.currentGroup(), 4);                        // and the list opens on it
+        again.channelUp();
+        QCOMPARE(again.currentIndex(), 3);
+        // A channel picked from All channels comes back in All channels.
+        again.tune(2, int(ChannelModel::AllGroup));
+        ChannelModel model2;
+        model2.setPlaylist(M3uParser::parse(sample()));
+        PlayerController third(&model2, &settings);
+        third.restoreAfterLoad();
+        QCOMPARE(third.currentIndex(), 2);
+        QCOMPARE(model2.currentGroup(), int(ChannelModel::AllGroup));
+        settings.clearSource();
+    }
+
     void channel_keys()
     {
         Channel a; a.url = QStringLiteral("http://h:80/user/pass/12345");

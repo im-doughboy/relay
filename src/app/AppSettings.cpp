@@ -264,6 +264,12 @@ void AppSettings::setLastChannelUrl(const QString &k)
     if (!m_active.isEmpty()) m_s.setValue(key("lastChannel") + m_profileSuffix, k);
 }
 
+QString AppSettings::lastGroup() const { return m_s.value(key("lastGroup") + m_profileSuffix).toString(); }
+void AppSettings::setLastGroup(const QString &name)
+{
+    if (!m_active.isEmpty()) m_s.setValue(key("lastGroup") + m_profileSuffix, name);
+}
+
 QString AppSettings::ensureActive()
 {
     if (m_active.isEmpty()) setActive(createPlaylist(QString()));

@@ -152,6 +152,7 @@ void PlayerController::tune(int globalIndex, int fromGroup)
     clearCopy();
     emit startedOver();
     m_settings->setLastChannelUrl(m_channels->keyAt(globalIndex));   // a channel id, not its address
+    m_settings->setLastGroup(m_zapGroup);                            // and the group it was chosen from
     if (m_vodActive) {          // picking a channel ends the movie
         m_vodActive = false;
         m_vod.clear();
@@ -467,12 +468,21 @@ void PlayerController::restoreAfterLoad()
     // First unlocked one, or the first a kids profile may watch.
     if (idx >= 0 && (blockedNow(idx) || m_channels->isBarred(idx))) idx = m_channels->step(-1, 0, ChannelModel::AllGroup);
     if (idx < 0) return;
+    // In the group it was chosen from (a Favorites list, a category), when it is still in it.
+    int group = -1;
+    const int saved = m_channels->groupIndex(m_settings->lastGroup());
+    if (saved >= 0 && saved != ChannelModel::AllGroup) {
+        const int before = m_channels->currentGroup();
+        m_channels->setCurrentGroup(saved);
+        if (m_channels->rowOf(idx) >= 0) group = saved;
+        else m_channels->setCurrentGroup(before);
+    }
     if (m_vodActive) {
         // A movie is on: remember the channel for afterwards, don't start it.
         m_current = idx;
-        m_zapGroup = m_channels->groupName(m_channels->groupOfChannel(idx));
+        m_zapGroup = m_channels->groupName(group >= 0 ? group : m_channels->groupOfChannel(idx));
     } else {
-        tune(idx);
+        tune(idx, group);
     }
     m_previous = -1;   // nothing to go back to yet
     emit currentChanged();

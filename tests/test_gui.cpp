@@ -3636,6 +3636,7 @@ private slots:
         const auto read = [](const QString &name) { QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + name); return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString(); };
         const QString main = read(QStringLiteral("qml/Main.qml"));
         QVERIFY(main.contains(QStringLiteral("StationScreen {")));
+        QVERIFY(main.contains(QStringLiteral("z: 0            // above the picture, below every panel")));   // a panel opened over a station must show
         QVERIFY(main.contains(QStringLiteral("video.videoWidth === 0")));
         QVERIFY(main.contains(QStringLiteral("if (video.videoWidth > 0) win.audioOnly = false")));
         const QString screen = read(QStringLiteral("qml/StationScreen.qml"));

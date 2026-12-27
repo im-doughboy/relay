@@ -1204,7 +1204,7 @@ Window {
     StationScreen {
         id: stationScreen
         anchors.fill: parent
-        z: 1
+        z: 0            // above the picture, below every panel (the channel list, the guide, menus)
         shown: win.audioOnly && !guide.opened && Player.hasChannel && !Player.vodActive && !multiView.opened
     }
     InfoBar { id: infoBar; video: video; visible: !Player.vodActive && !quickMenu.opened }

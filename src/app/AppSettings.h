@@ -179,6 +179,8 @@ public:
     void setMultiviewKeys(const QStringList &keys);
     QString lastChannelUrl() const;              // a channel key (older versions: an address)
     void setLastChannelUrl(const QString &key);
+    QString lastGroup() const;                   // the group the last channel was chosen from (a group id)
+    void setLastGroup(const QString &name);
     // Each profile remembers its own channel: "" for the main one, ".<id>" otherwise.
     bool mainProfile() const { return m_profileSuffix.isEmpty(); }
     void setProfileSuffix(const QString &suffix)
