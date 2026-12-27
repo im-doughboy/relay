@@ -1184,6 +1184,29 @@ Window {
     }
 
     // ---- Overlays -----------------------------------------------------------
+    // Radio: sound with no picture shows the station's screen, not black.
+    property bool audioOnly: false
+    Timer {
+        // Sound for a few seconds with no picture; a group called Radio is taken at its word sooner.
+        interval: /radio/i.test(Player.currentGroup) ? 800 : 4000
+        running: Player.hasChannel && !Player.vodActive && video.playing && video.videoWidth === 0 && !win.audioOnly
+        onTriggered: win.audioOnly = true
+    }
+    Connections {
+        target: video
+        function onVideoInfoChanged() { if (video.videoWidth > 0) win.audioOnly = false }
+    }
+    Connections {
+        target: Player
+        function onCurrentChanged() { win.audioOnly = false }
+        function onVodChanged() { win.audioOnly = false }
+    }
+    StationScreen {
+        id: stationScreen
+        anchors.fill: parent
+        z: 1
+        shown: win.audioOnly && !guide.opened && Player.hasChannel && !Player.vodActive && !multiView.opened
+    }
     InfoBar { id: infoBar; video: video; visible: !Player.vodActive && !quickMenu.opened }
 
     PipView {

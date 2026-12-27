@@ -3628,6 +3628,19 @@ private slots:
         QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("src/vod/FreeFilms.cpp")));
     }
 
+    void radio_channels_show_a_station_screen()
+    {
+        const auto read = [](const QString &name) { QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + name); return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString(); };
+        const QString main = read(QStringLiteral("qml/Main.qml"));
+        QVERIFY(main.contains(QStringLiteral("StationScreen {")));
+        QVERIFY(main.contains(QStringLiteral("video.videoWidth === 0")));
+        QVERIFY(main.contains(QStringLiteral("if (video.videoWidth > 0) win.audioOnly = false")));
+        const QString screen = read(QStringLiteral("qml/StationScreen.qml"));
+        QVERIFY(screen.contains(QStringLiteral("Player.currentLogo")));
+        QVERIFY(screen.contains(QStringLiteral("Player.nowProgram")));
+        QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/StationScreen.qml")));
+    }
+
     void kids_hello_grows_and_any_press_skips()
     {
         QCoreApplication::setOrganizationName(QStringLiteral("RelayTests"));

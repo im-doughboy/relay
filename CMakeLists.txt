@@ -265,6 +265,7 @@ set(RELAY_QML_FILES
     qml/VodCredits.qml
     qml/CalendarScreen.qml
     qml/YoureWatching.qml
+    qml/StationScreen.qml
     qml/VersionOffer.qml
     qml/SourcePicker.qml
     qml/CopyPicker.qml
