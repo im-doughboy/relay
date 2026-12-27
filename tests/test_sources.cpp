@@ -4997,6 +4997,63 @@ private slots:
         QSettings().clear();
     }
 
+    // Backups made by every version from 0.6 on open in this one: written the way that version wrote them
+    // (0.6 and earlier plain, 0.7 on locked, 0.8 on with profiles, history and notices).
+    void backups_from_older_versions_restore()
+    {
+        const QString pass = QStringLiteral("grüne Katze 7");
+        struct Old { QString version; bool locked; bool profiles; };
+        for (const Old &old : {Old{"0.6.0", false, false}, Old{"0.7.0", true, false}, Old{"0.8.1", true, true}, Old{"0.9.0", true, true}}) {
+            QTemporaryDir dir;
+            const QString data = dir.path() + QStringLiteral("/data");
+            QDir().mkpath(data);
+            QSettings().clear();
+            QJsonObject settings{
+                {"playlists/order", QJsonArray{"p1"}}, {"playlists/active", "p1"},
+                {"playlists/p1/name", "Old box"}, {"playlists/p1/type", "m3u"},
+                {"playlists/p1/m3u", "http://provider.example/get.php?username=a&password=b"},
+                {"view/pictureShape", "4:3"}};
+            QJsonObject files{
+                {"schedule.json", "{\"items\":[]}"},
+                {"playlists/p1/library.json", "{\"favorites\":[\"s:7\"],\"recent\":[\"s:9\"]}"}};
+            if (old.profiles) {
+                settings.insert("profiles/order", QJsonArray{"p118532"});
+                files.insert("history.p118532.json", "{\"entries\":[]}");
+                files.insert("notices.p118532.json", "{\"notices\":[]}");
+            }
+            QJsonObject root{{"relayBackup", 1}, {"version", old.version}, {"created", "2025-03-01T10:00:00"},
+                             {"playlistNames", QJsonArray{"Old box"}}, {"settings", settings}, {"files", files}};
+            QByteArray bytes = QJsonDocument(root).toJson(QJsonDocument::Indented);
+            if (old.locked) bytes = BackupLock::lock(bytes, pass, "2025-03-01T10:00:00");
+            const QString file = dir.filePath(QStringLiteral("old.relaybackup"));
+            QFile out(file);
+            QVERIFY(out.open(QIODevice::WriteOnly));
+            out.write(bytes);
+            out.close();
+
+            AppSettings settingsNow;
+            UserLibrary libraryNow(data + QStringLiteral("/library.json"));
+            Backup backup(&settingsNow, &libraryNow, data);
+            const QVariantMap d = backup.describe(file, old.locked ? pass : QString());
+            QVERIFY2(d.value("ok").toBool(), qPrintable(old.version));
+            QCOMPARE(d.value("locked").toBool(), old.locked);
+            QCOMPARE(d.value("playlists").toStringList(), QStringList{"Old box"});
+            QCOMPARE(backup.restoreFrom(file, old.locked ? pass : QString()), QString());
+            QSettings().clear();
+            QVERIFY2(Backup::applyPending(data), qPrintable(old.version));
+            AppSettings restored;
+            QCOMPARE(restored.playlistIds(), QStringList{"p1"});
+            QCOMPARE(restored.m3uLocation(), QStringLiteral("http://provider.example/get.php?username=a&password=b"));
+            UserLibrary library(data + QStringLiteral("/playlists/p1/library.json"));
+            QVERIFY2(library.isFavorite(QStringLiteral("s:7")), qPrintable(old.version));
+            QCOMPARE(library.recent().value(0), QStringLiteral("s:9"));
+            QVERIFY(QFile::exists(data + QStringLiteral("/schedule.json")));
+            QCOMPARE(QFile::exists(data + QStringLiteral("/history.p118532.json")), old.profiles);
+            restored.clearSource();
+            QSettings().clear();
+        }
+    }
+
     void favorites_lists()
     {
         QTemporaryDir dir;

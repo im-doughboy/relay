@@ -3,6 +3,52 @@
 What has to be run on the computer and the TV before 1.0 ships (see **Everything works** in
 ROADMAP.md), and what has been noticed on the way.
 
+## The matrix (26 December)
+
+"Tests" means the PC test suite (it runs on every push, Windows, Linux and the TV build). "By eye" means
+someone looked at it on the computer or the TV. Nothing here is ticked in ROADMAP.md until the row has both
+(or the part that can't be tested says why).
+
+### What people bring in
+
+| Kind | Tests | By eye, with a real one |
+| --- | --- | --- |
+| M3U playlist (link or file, groups, logos, catch-up attributes, movies and series inside it) | `m3u_basic`, `m3u_extgrp_and_missing_name`, `m3u_catchup_attrs`, `m3u_skips_movies_and_series`, `m3u_keeps_all_vod_playlist`, `m3u_rejects_garbage`, `vod_m3u_catalogue` | TV: done many times (playlists 1 and 2) |
+| Xtream Codes (server, user, password, or a pasted `get.php` link) | `xtream_pasted_link`, `xtream_urls`, `xtream_auth`, `xtream_streams`, `xtream_credentials_from_m3u_link`, `xtream_guide_from_m3u_link` | TV: done many times |
+| Portal (MAC address, Stalker) | `portal_parsing`, `portal_movies_and_series`, `portal_catchup` | **Not tried with a real portal** |
+| Guide: XMLTV plain, gzip whole, gzip in 5-byte chunks, from the file, from a link, several links | test_epg (`gzip` rows, guide from `guide.xml.gz`), `splitAddresses` | TV: done (guide of the playlist in use) |
+| Backups: made by 0.6, 0.7, 0.8.1 and 0.9 | `backups_from_older_versions_restore` (each version's format, locked or plain, with and without profiles), `backup_round_trip` | **Not tried with a file a real old Relay wrote** |
+| Plex, Jellyfin, Emby, shared folders (own media) | `own_media`, `own_media_names`, `own_media_smb_live` | **Not tried with a real Plex, Jellyfin or Emby** |
+| Trakt (sign in, watched, ratings, scrobbles, watchlist, a lost sign-in) | `trakt_watched`, `trakt_sign_in_without_secret`, `trakt_sign_in_lost_is_announced`, `trakt_relays_own_app`, `trakt_ratings`, `trakt_scrobbles_once`, `my_list_and_trakt_watchlist` | **Not tried with a real Trakt account** (the My List box, the sign-in refused case) |
+
+### The CHANGELOG, by area (1.0 part)
+
+| Feature | Tests | TV by eye | PC by eye |
+| --- | --- | --- | --- |
+| Free films | `free_films`, `free_films_can_be_turned_off` | list, play (MP4), found by search: 26 Dec | no |
+| Radio channels | `radio_channels_show_a_station_screen` (wiring only) | station screen on a real radio channel: 26 Dec | no |
+| You're watching, version offer | `player_extras_are_wired_in`, `vod_combined_sources` | You're watching: 26 Dec. **Version offer never seen** (needs a title with two language-tagged versions) | no |
+| Search (suggestions, catch-up) | `recent_searches`, test_epg, test_gui | suggestions: 26 Dec. **No catch-up result seen** (the playlist keeps no archive) | no |
+| Series calendar and badges | `series_calendar`, `series_calendar_is_on_the_series_page` | calendar, "New episode" badge: 26 Dec. 4K badge not seen | no |
+| Top lists, services, Surprise me | `top_lists`, `top_lists_show_on_the_home_page` | rows and Surprise me: 26 Dec | no |
+| My List | `my_list_and_trakt_watchlist` | button and row: 26 Dec | no |
+| Two subtitles, What did they say? | unit tests | **not tried** | **not tried** |
+| Launch links | unit tests | **not tried on the TV** | not tried |
+| Looks, accent, OLED screen saver | test_gui | accent: yes. Screen saver: no | no |
+| Profiles, kids, bell, age limits | many | see the notes below | not tried |
+| Motion and feel, Reduce motion | test_gui | partly (the notes below) | no |
+
+Everything from 0.9 and earlier was released and used; walk it again at the end of this check.
+
+### Still to do for this item
+
+1. The three "not tried" real services above (portal, Plex or Jellyfin or Emby, Trakt): needs the owner's accounts.
+2. A backup written by a real 0.6 and a real 0.8 Relay, restored into this one (a build of each tag, or a file the owner kept).
+3. The two-subtitles and What did they say? boxes, on the TV and the computer.
+4. Launch links on the TV (launch parameters) and `relay://` on Windows.
+5. A walk through every screen, on the TV and the computer, against CHANGELOG.md.
+6. The macOS nightly's red run was never read.
+
 ## Noticed, to check or fix
 
 - TV: a live channel that fails says "R to retry", a keyboard key.
