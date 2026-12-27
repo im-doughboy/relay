@@ -1,5 +1,6 @@
 #include "TvVideo.h"
 
+#include "app/Languages.h"
 #include "vod/SceneFinder.h"
 
 #include "TvPlayer.h"
@@ -138,6 +139,7 @@ TvVideo::TvVideo(QQuickItem *parent) : QQuickItem(parent)
         emit durationChanged();
         emit seekableChanged();
     });
+    connect(p, &TvPlayer::audioLanguages, this, [this](const QStringList &languages) { if (owns()) m_audioLanguages = languages; });
     connect(p, &TvPlayer::videoInfo, this, [this](int w, int h, double fps, const QString &vc, const QString &ac) {
         if (!owns()) return;
         if (w > 0) m_videoW = w;
@@ -455,6 +457,13 @@ void TvVideo::seek(double seconds, bool relative)
 
 // Sound tracks, subtitles and pausing live TV come with later work on the TV.
 QVariantList TvVideo::tracks(const QString &) const { return {}; }
+int TvVideo::trackInLanguage(const QString &type, const QString &code) const
+{
+    if (type != QLatin1String("audio") || code.isEmpty()) return -1;
+    for (int i = 0; i < m_audioLanguages.size(); ++i)
+        if (Languages::matches(code, m_audioLanguages.at(i), QString())) return i;
+    return -1;
+}
 void TvVideo::setTrack(const QString &, int) {}
 void TvVideo::seekLive(double) {}
 void TvVideo::goLive() {}
@@ -720,6 +729,7 @@ void TvVideo::setVod(bool v)
 void TvVideo::resetInfo()
 {
     m_videoW = m_videoH = 0;
+    m_audioLanguages.clear();
     m_fps = 0;
     m_vcodec.clear();
     m_acodec.clear();

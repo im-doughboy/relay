@@ -56,6 +56,8 @@ signals:
     void positionChanged(double seconds);
     void durationChanged(double seconds);
     void videoInfo(int width, int height, double fps, const QString &videoCodec, const QString &audioCodec);
+    // The languages the file's sound tracks say they are in ("en", "fr"...), once the TV has read the file.
+    void audioLanguages(const QStringList &languages);
 
 private:
     TvPlayer();

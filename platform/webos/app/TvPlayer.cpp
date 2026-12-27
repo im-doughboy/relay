@@ -310,6 +310,10 @@ void TvPlayer::handleEvent(int generation, const QByteArray &payload)
         emit videoInfo(v.value(QStringLiteral("width")).toInt(), v.value(QStringLiteral("height")).toInt(),
                        v.value(QStringLiteral("frame_rate")).toDouble(), v.value(QStringLiteral("codec")).toVariant().toString(),
                        a.value(QStringLiteral("codec")).toVariant().toString());
+        QStringList languages;
+        for (const QJsonValue &t : program.value(QStringLiteral("audioTrackInfo")).toArray())
+            languages << t.toObject().value(QStringLiteral("language")).toString();
+        emit audioLanguages(languages);
     }
     if (e.contains(QStringLiteral("videoInfo"))) {
         const QJsonObject v = e.value(QStringLiteral("videoInfo")).toObject();

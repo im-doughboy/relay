@@ -78,6 +78,9 @@ public:
     Q_INVOKABLE void pickUp();
     Q_INVOKABLE void seek(double seconds, bool relative = true);
     Q_INVOKABLE QVariantList tracks(const QString &type) const;
+    // The track in this language (-1 when none): the TV's player lists the sound tracks but can't
+    // switch them or show a video's own subtitles, so subtitles are never found here.
+    Q_INVOKABLE int trackInLanguage(const QString &type, const QString &code) const;
     Q_INVOKABLE void setTrack(const QString &type, int id);
     Q_INVOKABLE void seekLive(double seconds);
     Q_INVOKABLE void goLive();
@@ -207,6 +210,7 @@ private:
     int m_videoW = 0, m_videoH = 0;
     double m_fps = 0;
     QString m_vcodec, m_acodec;
+    QStringList m_audioLanguages;
     bool m_vod = false;
     double m_position = 0, m_duration = 0;
     double m_startSeconds = 0;      // where a movie starts when it opens
