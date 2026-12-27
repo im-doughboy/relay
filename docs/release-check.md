@@ -33,7 +33,7 @@ someone looked at it on the computer or the TV. Nothing here is ticked in ROADMA
 | Top lists, services, Surprise me | `top_lists`, `top_lists_show_on_the_home_page` | rows and Surprise me: 26 Dec | no |
 | My List | `my_list_and_trakt_watchlist` | button and row: 26 Dec | no |
 | Two subtitles, What did they say? | unit tests | **not tried** | **not tried** |
-| Launch links | unit tests | **not tried on the TV** | not tried |
+| Launch links | unit tests | cold start (guide, favorites) and a link sent while Relay is open (search, movies, channel 5084): 26 Dec. Found and fixed: a link sent while Relay was open was ignored | `relay://` on Windows not tried |
 | Looks, accent, OLED screen saver | test_gui | accent: yes. Screen saver: no | no |
 | Profiles, kids, bell, age limits | many | see the notes below | not tried |
 | Motion and feel, Reduce motion | test_gui | partly (the notes below) | no |

@@ -21,3 +21,9 @@ QByteArray tvLoginsFile();
 // (its player among them): the TV's activity manager launches Relay through
 // the app manager three seconds later, and Relay quits.
 void tvRestartApp();
+
+// Hears the TV's "relaunch" when Relay is already open and is started again with launch parameters
+// (a link from another app): `onLink` gets the parameters as JSON, on Relay's own thread.
+#include <functional>
+#include <QString>
+void tvWatchRelaunch(std::function<void(const QString &)> onLink);

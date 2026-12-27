@@ -777,6 +777,10 @@ int main(int argc, char *argv[])
 
     // The link Relay was started with, once the screens listen.
     if (!launchLink.isEmpty()) QTimer::singleShot(0, launchLinks, [launchLinks, launchLink] { launchLinks->open(launchLink); });
+#ifdef RELAY_WEBOS
+    // Started again from another app while open: the TV says so on the bus.
+    tvWatchRelaunch([launchLinks](const QString &parameters) { launchLinks->open(parameters); });
+#endif
 
     // Open straight into live TV, like a set-top box.
     if (cli.isSet(playlistOpt)) session->addM3u(cli.value(playlistOpt));

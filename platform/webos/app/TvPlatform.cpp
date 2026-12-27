@@ -55,6 +55,34 @@ bool onRestartScheduled(LSHandle *, LSMessage *msg, void *)
 }
 } // namespace
 
+namespace {
+std::function<void(const QString &)> g_onLink;
+bool onLifeEvent(LSHandle *, LSMessage *msg, void *)
+{
+    const QByteArray payload(LSMessageGetPayload(msg));
+    qInfo().noquote() << "TV: app event" << payload.left(300);
+    const QJsonObject o = QJsonDocument::fromJson(payload).object();
+    if (o.value(QStringLiteral("event")).toString() == QLatin1String("relaunch") && g_onLink) {
+        const QJsonValue p = o.value(QStringLiteral("parameters"));
+        const QString text = p.isObject() ? QString::fromUtf8(QJsonDocument(p.toObject()).toJson(QJsonDocument::Compact)) : p.toString();
+        QMetaObject::invokeMethod(qApp, [text] { g_onLink(text); }, Qt::QueuedConnection);   // the bus has its own thread
+    }
+    return true;
+}
+} // namespace
+
+void tvWatchRelaunch(std::function<void(const QString &)> onLink)
+{
+    g_onLink = std::move(onLink);
+    LSHandle *ls = tvLuna();
+    LSError err;
+    LSErrorInit(&err);
+    if (!ls || !LSCall(ls, "luna://com.webos.service.applicationmanager/registerApp", "{\"subscribe\":true}", onLifeEvent, nullptr, nullptr, &err)) {
+        qWarning().noquote() << "TV: couldn't listen for launch links:" << (err.message ? err.message : "no bus");
+        LSErrorFree(&err);
+    }
+}
+
 void tvRestartApp()
 {
     const QByteArray env = qgetenv("APPID");
