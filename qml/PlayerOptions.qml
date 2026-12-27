@@ -107,7 +107,7 @@ FocusScope {
               fixed: audioTracks.length < 2 },
             { id: "delay", label: qsTr("Lip-sync"), value: delayText(Settings.audioDelayMs) },
             { id: "sub", label: qsTr("Subtitles / captions"), key: "C",
-              value: s ? s.label : (subTracks.length ? qsTr("Off") : qsTr("None on this channel")),
+              value: s ? s.label : (subTracks.length ? qsTr("Off") : (movie ? qsTr("None in this video") : qsTr("None on this channel"))),
               fixed: subTracks.length === 0 },
             { id: "deint", label: qsTr("Deinterlacing"),
               value: (deinterlaceModes.find(x => x.value === Settings.deinterlace) || deinterlaceModes[0]).label },
@@ -256,7 +256,9 @@ FocusScope {
                     readonly property string rowId: modelData.id
                     readonly property bool sel: index === root.current && !root.onBack
                     width: parent.width
-                    height: 68
+                    // 68 px a row, less when the panel holds more rows than the screen has room for
+                    // (the last row used to run under the hint at the bottom).
+                    height: Math.max(44, Math.min(68, Math.floor((root.height - 76 - 64 - 4 * (root.rows.length - 1)) / root.rows.length)))
                     radius: 8
                     color: sel ? Theme.focus : (rowMouse.containsMouse ? Theme.raised : "transparent")
                     border.width: sel ? 2 : 0
@@ -267,8 +269,9 @@ FocusScope {
                         hoverEnabled: true
                         onClicked: { root.current = index; if (!modelData.fixed) root.change(modelData.id, 1) }
                     }
+                    readonly property int pad: Math.max(3, Math.round((height - 48) / 2))
                     Row {
-                        x: 14; y: 10
+                        x: 14; y: rowItem.pad
                         spacing: 8
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
@@ -280,7 +283,7 @@ FocusScope {
                     }
                     Text {
                         x: 14
-                        y: 34
+                        y: rowItem.pad + 22
                         width: parent.width - 28 - 84
                         text: modelData.value
                         color: modelData.fixed ? Theme.textMuted : Theme.text

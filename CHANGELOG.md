@@ -5,6 +5,7 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 1.0.0
 
+- **Picture & sound fits the TV's screen.** With ten rows the last ones ran under the hint at the bottom; the rows now share the room, and a movie without subtitles says "None in this video" instead of "None on this channel".
 - **Panels open over a radio channel's station screen.** The channel list and menus were hidden behind it.
 - **Radio channels.** A channel with sound and no picture shows a station screen (its logo, name and what's on, with how far it is) instead of a black picture.
 - **Free films.** Movies & series lists public-domain films from the Internet Archive (feature films from 1930 and earlier, the most watched first) under **Free films**, next to your provider's, and with no provider at all. Relay builds the list itself and checks that each film plays; it builds it again once a week. Turn it off in Settings → Movies & series.
