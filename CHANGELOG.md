@@ -5,6 +5,7 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 1.0.0
 
+- **Closing Relay on the TV soon after picking a profile works again.** While the playlists and movie lists were still loading, Relay could take over ten seconds to close and the TV then forced it shut; it now leaves within a few seconds, with everything saved.
 - **Settings opened from a movie no longer has the playback bar drawn over it.**
 - **Two subtitles show together on the TV, and on the computer when the first set is also found by search.** The second set used to replace the first; the two are now kept apart, the second above. On the TV, Second subtitles no longer throws an error.
 - **Picture & sound fits the TV's screen.** With ten rows the last ones ran under the hint at the bottom; the rows now share the room, and a movie without subtitles says "None in this video" instead of "None on this channel".
