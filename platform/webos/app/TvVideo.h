@@ -82,6 +82,7 @@ public:
     // switch them or show a video's own subtitles, so subtitles are never found here.
     Q_INVOKABLE int trackInLanguage(const QString &type, const QString &code) const;
     Q_INVOKABLE void setTrack(const QString &type, int id);
+    Q_INVOKABLE void setSecondTrack(int) {}   // no tracks to pick on the TV; Second subtitles use Subtitle search
     Q_INVOKABLE void seekLive(double seconds);
     Q_INVOKABLE void goLive();
     Q_INVOKABLE void stop();

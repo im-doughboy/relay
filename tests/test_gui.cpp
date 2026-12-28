@@ -3275,6 +3275,29 @@ private slots:
         }
     }
 
+    // The TV's video item must have every method the screens call on `video` (the PC's has them
+    // all): a missing one only shows as a TypeError when somebody presses the button on the TV.
+    void tv_video_has_every_method_the_screens_call()
+    {
+        auto read = [](const QString &path) {
+            QFile f(path);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        const QString tv = read(QStringLiteral(RELAY_SOURCE_DIR "/platform/webos/app/TvVideo.h"));
+        QVERIFY(!tv.isEmpty());
+        QRegularExpression call(QStringLiteral("\\bvideo\\.(\\w+)\\("));
+        QSet<QString> names;
+        QDirIterator it(QStringLiteral(RELAY_SOURCE_DIR "/qml"), {QStringLiteral("*.qml")}, QDir::Files);
+        while (it.hasNext()) {
+            const QString text = read(it.next());
+            for (auto m = call.globalMatch(text); m.hasNext();) names.insert(m.next().captured(1));
+        }
+        QVERIFY(names.size() > 10);
+        names.remove(QStringLiteral("chapters"));   // asked for only when it exists
+        for (const QString &name : std::as_const(names))
+            QVERIFY2(tv.contains(QStringLiteral(" ") + name + QStringLiteral("(")), qPrintable(QStringLiteral("TvVideo lacks ") + name));
+    }
+
     void screen_saver_goes_dark_and_any_press_wakes_it()
     {
         QTemporaryDir dir;
@@ -3511,7 +3534,8 @@ private slots:
                   "    function setSecondTrack(id) { second = id }\n"
                   "  }\n"
                   "  property var subs: QtObject { property var cues: []; property string label: ''; property string text: ''\n"
-                  "    property bool asSecond: false; property bool wantSecond: false; property bool searching: false }\n"
+                  "    property var cues2: []; property string label2: ''; property string text2: ''\n"
+                  "    property bool asSecond: cues2.length > 0; property bool wantSecond: false; property bool searching: false }\n"
                   "  property alias s: ss\n"
                   "  SecondSubtitles { id: ss; video: t.vid; ext: t.subs; canSearch: true; language: 'fi'\n"
                   "    onSearchRequested: (l) => t.searches = t.searches.concat([l]) }\n"
@@ -3539,15 +3563,14 @@ private slots:
         // The set that came: it shows as the second, and the first set isn't touched.
         subs->setProperty("searching", false);
         subs->setProperty("wantSecond", false);
-        subs->setProperty("asSecond", true);
-        subs->setProperty("cues", QVariantList{QVariantMap{}});
-        subs->setProperty("label", QStringLiteral("FI · 1/3"));
+        subs->setProperty("cues2", QVariantList{QVariantMap{}});
+        subs->setProperty("label2", QStringLiteral("FI · 1/3"));
         QCOMPARE(status(), QStringLiteral("FI · 1/3"));
         QCOMPARE(vid->property("first").toInt(), 3);
         // Off turns the second off and only the second.
         QVERIFY(next(1).contains(QStringLiteral("off")));
         QVERIFY(!subs->property("asSecond").toBool());
-        QCOMPARE(subs->property("cues").toList().size(), 0);
+        QCOMPARE(subs->property("cues2").toList().size(), 0);
         QCOMPARE(vid->property("first").toInt(), 3);
         QCOMPARE(status(), QStringLiteral("Off"));
         // Without a language chosen, there's no search step and it says why when nothing else is left.
@@ -3556,9 +3579,10 @@ private slots:
         // Wired in the player: both sets draw, the second above, and the setting is the profile's.
         const auto read = [](const QString &name) { QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + name); return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString(); };
         const QString main = read(QStringLiteral("qml/Main.qml"));
-        QVERIFY(main.contains(QStringLiteral("extSubs.asSecond ? font.pixelSize * 2.6 : 0")));
+        QVERIFY(main.contains(QStringLiteral("text: extSubs.text2")));
+        QVERIFY(main.contains(QStringLiteral("cues2 = list; label2 = name")));   // a second set found by search is kept apart from the first, so both show (the TV has no own tracks)
         QVERIFY(main.contains(QStringLiteral("language: Settings.secondSubtitleLanguage")));
-        QVERIFY(main.contains(QStringLiteral("if (!asSecond) { video.setTrack(\"sub\", -1); secondSubs.off() }")));
+        QVERIFY(main.contains(QStringLiteral("video.setSecondTrack(-1)             // ...and any own track")));
         QVERIFY(read(QStringLiteral("qml/PlayerOptions.qml")).contains(QStringLiteral("id: \"second\"")));
         QVERIFY(read(QStringLiteral("qml/SetupScreen.qml")).contains(QStringLiteral("Settings.secondSubtitleLanguage")));
         QVERIFY(read(QStringLiteral("qml/ProfileWatching.qml")).contains(QStringLiteral("secondSubtitleLanguage")));

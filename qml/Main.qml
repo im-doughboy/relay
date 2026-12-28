@@ -1347,11 +1347,17 @@ Window {
         // None in the subtitle language: English ones, translated by the AI as it plays.
         readonly property string language: Settings.subtitleLanguage === "off" ? "" : Settings.subtitleLanguage
         property bool fallback: false
-        property bool asSecond: false    // what's showing is the second set, above the video's own
+        // The second set (Second subtitles), kept apart from the first: both show at once, the second
+        // above. On the PC the first may be the video's own track; on the TV there are none, so both
+        // come from Subtitle search.
+        property var cues2: []
+        property string label2: ""
+        property string text2: ""
+        readonly property bool asSecond: cues2.length > 0
         property bool wantSecond: false  // what's being fetched is for that
         property int generation: 0
         property var todo: []            // cue indexes still to translate, in order
-        function clear() { cues = []; label = ""; found = []; pick = -1; searching = false; text = ""; fallback = false; asSecond = false; wantSecond = false; todo = []; generation++ }
+        function clear() { cues = []; label = ""; found = []; pick = -1; searching = false; text = ""; fallback = false; cues2 = []; label2 = ""; text2 = ""; wantSecond = false; todo = []; generation++ }
         function translate() {
             generation++
             const pos = video.position
@@ -1370,10 +1376,15 @@ Window {
             Ai.translateLines(lines, language, generation * 100000 + start)
         }
         function show(list, name) {
+            if (wantSecond) {
+                wantSecond = false
+                cues2 = list; label2 = name; text2 = ""
+                toast.show(qsTr("Second subtitles: %1").arg(name))
+                return
+            }
             cues = list; label = name
-            asSecond = wantSecond
-            wantSecond = false
-            if (!asSecond) { video.setTrack("sub", -1); secondSubs.off() }   // one set, unless it was asked for as the second
+            video.setTrack("sub", -1)            // a new first set replaces the video's own...
+            video.setSecondTrack(-1)             // ...and any own track that was the second (a second set found by search stays)
             toast.show(qsTr("Subtitles: %1").arg(name))
         }
         function find(dir) {
@@ -1393,15 +1404,22 @@ Window {
             searching = true
             Vod.fetchSubtitle(f.fileId, (f.lang || "").toUpperCase() + " · " + (pick + 1) + "/" + found.length)
         }
-        function update() {
-            if (!cues.length) { text = ""; return }
-            const pos = anchorPos + (video.paused ? 0 : (Date.now() - anchorAt) / 1000)
-            let lo = 0, hi = cues.length - 1, at = -1
+        function lineAt(list, pos) {
+            let lo = 0, hi = list.length - 1, at = -1
             while (lo <= hi) {
                 const mid = (lo + hi) >> 1
-                if (cues[mid].start <= pos) { at = mid; lo = mid + 1 } else hi = mid - 1
+                if (list[mid].start <= pos) { at = mid; lo = mid + 1 } else hi = mid - 1
             }
-            text = at >= 0 && pos < cues[at].end ? cues[at].text : ""
+            return at >= 0 && pos < list[at].end ? list[at].text : ""
+        }
+        function fetchSecond(f, total) {
+            searching = true
+            Vod.fetchSubtitle(f.fileId, (f.lang || "").toUpperCase() + " · 1/" + total)
+        }
+        function update() {
+            const pos = anchorPos + (video.paused ? 0 : (Date.now() - anchorAt) / 1000)
+            text = cues.length ? lineAt(cues, pos) : ""
+            text2 = cues2.length ? lineAt(cues2, pos) : ""
         }
     }
     Connections {
@@ -1440,7 +1458,7 @@ Window {
         function onSubtitlesFound(key, found) {
             if (!Player.vodActive || key !== Player.vod.key) return
             extSubs.searching = false
-            extSubs.found = found
+            if (!extSubs.wantSecond) extSubs.found = found   // the second set's results stay out of the first's list
             if (replay.searching && !found.length) {
                 replay.none()
                 return
@@ -1452,7 +1470,8 @@ Window {
                 Vod.searchSubtitles(Player.vod, "en")
                 return
             }
-            if (!found.length) { extSubs.wantSecond = false; if (!extSubs.asSecond) extSubs.label = qsTr("None found"); toast.show(qsTr("No subtitles found in that language")); return }
+            if (!found.length) { const second = extSubs.wantSecond; extSubs.wantSecond = false; if (!second) extSubs.label = qsTr("None found"); toast.show(qsTr("No subtitles found in that language")); return }
+            if (extSubs.wantSecond) { extSubs.fetchSecond(found[0], found.length); return }
             extSubs.pick = 0
             extSubs.fetch(found[0])
         }
@@ -1492,17 +1511,33 @@ Window {
             extSubs.show(cues, name || qsTr("From the phone"))
         }
     }
-    Timer { interval: 100; repeat: true; running: extSubs.cues.length > 0; onTriggered: extSubs.update() }
+    Timer { interval: 100; repeat: true; running: extSubs.cues.length > 0 || extSubs.cues2.length > 0; onTriggered: extSubs.update() }
     Text {
         visible: extSubs.text.length > 0 && Player.vodActive
         z: 4
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: (vodOsd.shown ? 210 : parent.height * 0.07) + (extSubs.asSecond ? font.pixelSize * 2.6 : 0)   // the second set sits above the video's own
+        anchors.bottomMargin: vodOsd.shown ? 210 : parent.height * 0.07
         width: parent.width * 0.8
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
         text: extSubs.text
+        color: "white"
+        font.pixelSize: Math.max(24, parent.height * 0.045)
+        style: Text.Outline
+        styleColor: "black"
+    }
+    // The second set, above the first (and above the video's own track, which draws at the same place).
+    Text {
+        visible: extSubs.text2.length > 0 && Player.vodActive
+        z: 4
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: (vodOsd.shown ? 210 : parent.height * 0.07) + font.pixelSize * 2.6
+        width: parent.width * 0.8
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.Wrap
+        text: extSubs.text2
         color: "white"
         font.pixelSize: Math.max(24, parent.height * 0.045)
         style: Text.Outline
@@ -2054,7 +2089,7 @@ Window {
         onSleepRequested: (minutes) => win.setSleepTimer(minutes)
         foundSubtitles: extSubs.status
         onFindSubtitlesRequested: (dir) => extSubs.find(dir)
-        secondStatus: { playerOptions.subTracks; extSubs.cues; extSubs.asSecond; return secondSubs.status() }   // tracks and sets change: read again
+        secondStatus: { playerOptions.subTracks; extSubs.cues2; return secondSubs.status() }   // tracks and sets change: read again
         onSecondSubtitlesRequested: (dir) => toast.show(secondSubs.next(dir))
         onReplayRequested: replay.go()
         onSettingsRequested: (words) => win.openSetupAt(words)

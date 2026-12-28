@@ -2224,6 +2224,7 @@ private slots:
         QVERIFY(!L::parse("{\"@system_native_app\":true}").valid());
         QVERIFY(!L::parse("{broken").valid());
         // A running Relay hears a second one.
+        L::setServerNameForTests(QStringLiteral("RelayLaunchLinksTest%1").arg(QCoreApplication::applicationPid()));
         LaunchLink first;
         QVERIFY(first.listen());
         QSignalSpy heard(&first, &LaunchLink::requested);

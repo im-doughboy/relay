@@ -5,6 +5,7 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 1.0.0
 
+- **Two subtitles show together on the TV, and on the computer when the first set is also found by search.** The second set used to replace the first; the two are now kept apart, the second above. On the TV, Second subtitles no longer throws an error.
 - **Picture & sound fits the TV's screen.** With ten rows the last ones ran under the hint at the bottom; the rows now share the room, and a movie without subtitles says "None in this video" instead of "None on this channel".
 - **Panels open over a radio channel's station screen.** The channel list and menus were hidden behind it.
 - **Radio channels.** A channel with sound and no picture shows a station screen (its logo, name and what's on, with how far it is) instead of a black picture.

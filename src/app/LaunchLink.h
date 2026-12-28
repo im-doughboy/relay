@@ -29,6 +29,9 @@ public:
     bool listen();
 
     Q_INVOKABLE void open(const QString &argument);
+    // The tests use a name of their own, so a Relay that is open on the same computer (it would
+    // hear their links first) can't fail them.
+    static void setServerNameForTests(const QString &name);
 signals:
     void requested(const QString &action, const QString &text);
 

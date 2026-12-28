@@ -3,7 +3,7 @@ import QtQuick
 // Two subtitles at once, for two people watching together: the first set as ever, and a second one
 // above it in the same look. The second is another of the video's own text tracks, or a set found
 // by Subtitle search in the profile's second language. Each turns off on its own.
-// Main gives it the player and the subtitles Relay shows itself (ext: cues, label, text, asSecond,
+// Main gives it the player and the subtitles Relay shows itself (ext: cues2, label2, asSecond,
 // wantSecond, searching).
 QtObject {
     id: root
@@ -17,7 +17,7 @@ QtObject {
     // What the row says: Off, a track's name, or the language found.
     function status() {
         const t = video.tracks("sub").find(x => x.second)
-        return t ? t.label : (ext.asSecond && ext.cues.length ? ext.label : qsTr("Off"))
+        return t ? t.label : (ext.cues2.length ? ext.label2 : qsTr("Off"))
     }
     function options() {
         const list = [{ kind: "off", label: qsTr("Off") }]
@@ -28,7 +28,7 @@ QtObject {
     }
     function off() {
         video.setSecondTrack(-1)
-        if (ext.asSecond) { ext.cues = []; ext.label = ""; ext.text = ""; ext.asSecond = false }
+        ext.cues2 = []; ext.label2 = ""; ext.text2 = ""
         ext.wantSecond = false
     }
     // The next choice (or the one before), in a ring that ends at Off.

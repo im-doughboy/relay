@@ -56,7 +56,9 @@ LaunchLink::Link LaunchLink::parse(const QString &argument)
     return fromUrl(arg);
 }
 
-QString LaunchLink::serverName() { return QStringLiteral("RelayLaunchLinks"); }
+static QString s_serverName = QStringLiteral("RelayLaunchLinks");
+QString LaunchLink::serverName() { return s_serverName; }
+void LaunchLink::setServerNameForTests(const QString &name) { s_serverName = name; }
 
 bool LaunchLink::forward(const QString &argument)
 {
