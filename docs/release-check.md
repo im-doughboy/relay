@@ -68,6 +68,8 @@ Everything from 0.9 and earlier was released and used; walk it again at the end 
   Backups and Playlists all viewed on the TV on 27 Dec: text fits, nothing cut off, focus ring shows
   (also For you, Series with its New episode badge, Recordings and its empty state, Notices and the
   profile chooser: fine, hints name the remote's buttons)
+  Also the favorites list, Search (the TV's keyboard comes up), and the Kids profile (Legend): its home
+  (Movies, Series, Channels) and Movies with Free films cut down to the one film its limit allows.
   (Profiles and the sub-screens not yet).
 - Age limits, tried on the TV at 7+ with a real catalogue (83,000 movies): nothing seen was rated
   above 7+ (Movies and Series). Changed since: ages are looked up in the background after start when
