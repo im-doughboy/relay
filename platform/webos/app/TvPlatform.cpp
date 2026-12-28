@@ -62,6 +62,11 @@ bool onLifeEvent(LSHandle *, LSMessage *msg, void *)
     const QByteArray payload(LSMessageGetPayload(msg));
     qInfo().noquote() << "TV: app event" << payload.left(300);
     const QJsonObject o = QJsonDocument::fromJson(payload).object();
+    // The TV's "close" is enough to leave: the window system's own quit message
+    // did not always follow it while Relay was busy loading, and the TV then
+    // forced Relay shut after 10 s.
+    if (o.value(QStringLiteral("event")).toString() == QLatin1String("close"))
+        QMetaObject::invokeMethod(qApp, [] { qInfo("TV: asked to close Relay (life event)"); QCoreApplication::quit(); }, Qt::QueuedConnection);
     if (o.value(QStringLiteral("event")).toString() == QLatin1String("relaunch") && g_onLink) {
         const QJsonValue p = o.value(QStringLiteral("parameters"));
         const QString text = p.isObject() ? QString::fromUtf8(QJsonDocument(p.toObject()).toJson(QJsonDocument::Compact)) : p.toString();

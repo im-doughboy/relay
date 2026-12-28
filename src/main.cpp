@@ -813,10 +813,10 @@ int main(int argc, char *argv[])
     // Quitting soon after a playlist or the movie lists were picked: a pooled
     // task is still reading them, can't be stopped, and ~QCoreApplication waits
     // for it, which a TV's system won't (it kills Relay after 10 s). What those
-    // tasks produce is thrown away anyway, so after a few seconds the rest of
+    // tasks produce is thrown away anyway, so after a moment the rest of
     // the shutdown runs here without them: everything is saved and freed as
     // usual, then Relay leaves.
-    if (!QThreadPool::globalInstance()->waitForDone(3000)) {
+    if (!QThreadPool::globalInstance()->waitForDone(1500)) {
         qInfo() << "Quit: background work still running, leaving without it";
         qDeleteAll(app.children());
         cleanupPool()->waitForDone();
