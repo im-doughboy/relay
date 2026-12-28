@@ -3277,6 +3277,16 @@ private slots:
 
     // The TV's video item must have every method the screens call on `video` (the PC's has them
     // all): a missing one only shows as a TypeError when somebody presses the button on the TV.
+    void settings_draws_over_the_player_controls()
+    {
+        QFile f(QStringLiteral(RELAY_SOURCE_DIR "/qml/Main.qml"));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const QString main = QString::fromUtf8(f.readAll());
+        const int at = main.indexOf(QStringLiteral("id: setupLoader"));
+        QVERIFY(at > 0);
+        QVERIFY(main.mid(at, 200).contains(QStringLiteral("z: 24")));   // the controls (z: 5) used to draw over Settings opened from a movie
+    }
+
     void tv_video_has_every_method_the_screens_call()
     {
         auto read = [](const QString &path) {

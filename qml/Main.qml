@@ -2444,6 +2444,7 @@ Window {
     Loader {
         id: setupLoader
         anchors.fill: parent
+        z: 24            // over the player's controls (5) and the guide (10); under pickers, dialogs and offers
         focus: win.showSetup
         active: false
         function make(inBackground) {

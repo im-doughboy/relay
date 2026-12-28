@@ -51,7 +51,8 @@ Everything from 0.9 and earlier was released and used; walk it again at the end 
 
 ## Noticed, to check or fix
 
-- TV: a live channel that fails says "R to retry", a keyboard key.
+- TV: a live channel that fails says "OK to retry" now (checked in the code, 27 Dec).
+- Settings opened from a movie had the playback bar drawn over it (fixed 27 Dec, seen on the TV).
 - TV: a pointer resting on the screen (Magic Remote) can take the highlight from the arrows.
   Fixed on **Who's watching?** and the picture chooser; check the other screens.
 - TV guide: from deep in a long channel list, the arrows take one press per row to reach the
