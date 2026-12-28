@@ -66,6 +66,8 @@ Everything from 0.9 and earlier was released and used; walk it again at the end 
   Check them by eye on the computer. A profile added from another Relay at home should bring its
   settings (unit tested, not yet tried between two Relays). Settings → Watching, Movies & series, Your own media, TV and remote, Privacy and AI,
   Backups and Playlists all viewed on the TV on 27 Dec: text fits, nothing cut off, focus ring shows
+  (also For you, Series with its New episode badge, Recordings and its empty state, Notices and the
+  profile chooser: fine, hints name the remote's buttons)
   (Profiles and the sub-screens not yet).
 - Age limits, tried on the TV at 7+ with a real catalogue (83,000 movies): nothing seen was rated
   above 7+ (Movies and Series). Changed since: ages are looked up in the background after start when
