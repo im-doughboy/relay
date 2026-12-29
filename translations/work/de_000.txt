@@ -1,0 +1,400 @@
+0|Wird geladen…
+1|Schlüssel wird geprüft…
+2|Mit %1 verbunden.
+3|Schlüssel entfernt.
+4|Ollama antwortet, hat aber noch keine Modelle (ollama pull, auf diesem Computer).
+5|Mit Ollama verbunden.
+6|Frage läuft…
+7|Antwort: %1
+8|Der Schlüssel wurde nicht akzeptiert.
+9|Zu viele Anfragen, oder das Konto hat kein Guthaben mehr.
+10|Es hat mit einem Fehler geantwortet (%1).
+11|Nicht erreichbar (%1).
+12|Die Übersetzung der KI passte nicht zu den Untertiteln.
+13|Die KI hat nicht gesagt, wonach gesucht werden soll.
+14|Die KI ist nicht verbunden.
+15|Es hat die Antwort verweigert.
+16|Die Antwort konnte nicht gelesen werden.
+17|Meine Playlist
+18|Diese Datei konnte nicht geöffnet werden.
+19|Diese Datei ist zu groß für ein Relay-Backup.
+20|Dieses Backup ist gesperrt. Geben Sie die Passphrase ein.
+21|Diese Passphrase öffnet dieses Backup nicht.
+22|Das ist keine Relay-Backup-Datei.
+23|Keine Datei ausgewählt.
+24|Relay konnte das Backup nicht sperren.
+25|An diesem Ort kann nicht geschrieben werden.
+26|Die Wiederherstellung konnte nicht vorbereitet werden.
+27|Wählen Sie eine Passphrase mit mindestens %1 Zeichen; am besten sind ein paar Wörter.
+28|Backup auf Ihrem Handy gespeichert
+29|Backup auf Ihr Handy holen
+30|Noch kein Backup
+31|Backup erstellen
+32|Ihre Sender sind eingerichtet. Backup erstellen?
+33|Eine Datei mit Ihren Playlists (und deren Zugangsdaten), Favoriten und Einstellungen. Stellen Sie sie auf einem anderen Computer oder Fernseher wieder her, und alles ist in einem Schritt eingerichtet. Sie ist mit einer Passphrase gesperrt: Ohne sie kann das Backup nicht geöffnet werden, und Relay kann es nicht wiederherstellen.
+34|Passphrase
+35|Mindestens %1 Zeichen
+36|Noch einmal dieselbe
+37|Dieselbe wie die erste
+38|Auf diesem Computer speichern…
+39|Die beiden Passphrasen stimmen nicht überein.
+40|Auf mein Handy herunterladen
+41|Nicht jetzt
+42|Scannen Sie den Code mit der Kamera Ihres Handys, wählen Sie auf der Relay-Seite eine Passphrase und tippen Sie auf Backup herunterladen. Die Relay-Seite ist schon auf Ihrem Handy geöffnet? Dann ist sie jetzt dort.
+43|Dieser Fernseher ist gerade nicht in einem Heimnetzwerk.
+44|Dieser Computer ist gerade nicht in einem Heimnetzwerk.
+45|Schließen
+46|Relay-Backup speichern
+47|Relay-Backups (*.relaybackup)
+48|Backup gespeichert
+49|Hinweise, %1 neu
+50|Demnächst
+51|Fügen Sie in den Einstellungen einen TMDB-Schlüssel hinzu, um zu sehen, wann neue Folgen kommen.
+52|Die Serien, die Sie ansehen, werden gesucht…
+53|Für die Serien, die Sie ansehen oder auf Meine Liste haben, sind keine neuen Folgen angekündigt.
+54|S%1 E%2
+55|Zurück zum Schließen
+56|Esc zum Schließen
+57|Start auf %1…
+58|Wiedergabe auf %1
+59|Live-Sender brauchen auf einem Chromecast einige Sekunden zum Starten.
+60|Der Fernseher braucht eventuell einige Sekunden zum Starten.
+61|10 Sekunden zurück
+62|Wiedergabe
+63|Pause
+64|30 Sekunden vor
+65|Das Nächste in der Warteschlange abspielen
+66|Nächste Folge
+67|Woandershin streamen
+68|Streamen beenden
+69|Als Nächstes: %1
+70|(+%1 weitere)
+71|← → vor- und zurückspulen   ·   ↑ ↓ eine Minute   ·   Leertaste Pause   ·   Menü: während der Wiedergabe stöbern
+72|↑ ↓ und die Senderliste wechseln den Sender auf dem Fernseher
+73|Geben Sie eine Adresse wie 192.168.1.20 ein
+74|Chromecast bei %1
+75|Pausiert auf %1
+76|%n als Nächstes||%n als Nächstes
+77|Pause / Wiedergabe
+78|Streaming-Bildschirm
+79|Streamen auf…
+80|Streamen auf %1
+81|Gerät per Adresse hinzufügen…
+82|Chromecast
+83|Smart-TV / DLNA
+84|Chromecasts und Smart-TVs in Ihrem Netzwerk werden gesucht…
+85|Nichts gefunden. Der Fernseher oder Chromecast muss eingeschaltet und im selben Netzwerk wie dieser Computer sein. Wenn Windows fragt, ob Relay das Netzwerk verwenden darf, erlauben Sie private Netzwerke.
+86|F5 sucht erneut · A fügt ein Gerät per Adresse hinzu · Entf entfernt eines aus der Liste
+87|IP-Adresse des Chromecasts oder Beschreibungsadresse eines Fernsehers
+88|Hinzufügen
+89|Abbrechen
+90|Dieses Gerät ist nicht mehr da · erneut suchen
+91|Nichts zu streamen
+92|Das Freigeben des Streams auf diesem Computer konnte nicht gestartet werden
+93|Sender auf einem Handy oder Computer bearbeiten
+94|Scannen Sie den Code mit der Kamera Ihres Handys oder öffnen Sie die Adresse in einem Browser auf einem Computer im selben Netzwerk. Wählen Sie viele Sender aus und blenden Sie sie aus, benennen Sie sie um, fügen Sie sie einer Liste hinzu oder sortieren Sie sie, und senden Sie die Änderungen dann an Relay.
+95|Relay ist gerade nicht in einem Heimnetzwerk, daher ist der Editor nicht erreichbar.
+96|Fertig
+97|Favoriten
+98|Zuletzt gesehen
+99|Alle Sender
+100|Zu Favoriten hinzugefügt
+101|Aus Favoriten entfernt
+102|Sender ausgeblendet · in den Playlist-Einstellungen wieder einblenden
+103|Sender ausgeblendet · in den Playlist-Einstellungen wieder einblenden (S)
+104|Zurückgeholt
+105|Aus %1 entfernt
+106|Neue Favoritenliste
+107|Sport, Kinder, Nachrichten…
+108|Fügen Sie ihr Sender über die Optionen eines Senders hinzu.
+109|Fügen Sie ihr Sender mit Umschalt+F hinzu oder klicken Sie mit der rechten Maustaste auf einen Sender.
+110|Nur Ihre eigenen Listen können gelöscht werden
+111|Nur Ihre eigenen Listen können gelöscht werden · H blendet eine Playlist-Gruppe aus
+112|Wählen Sie Liste löschen noch einmal, um „%1“ zu löschen (die Sender bleiben in der Playlist)
+113|Drücken Sie noch einmal Entf, um die Liste „%1“ zu löschen (die Sender bleiben in der Playlist)
+114|Liste „%1“ gelöscht
+115|Ihre eigenen Listen werden gelöscht, nicht ausgeblendet
+116|Drücken Sie Entf, um eine Ihrer Listen zu löschen
+117|Gruppe „%1“ ausgeblendet · in den Playlist-Einstellungen wieder einblenden
+118|Gruppe „%1“ ausgeblendet · in den Playlist-Einstellungen wieder einblenden (S)
+119|Sender umbenennen
+120|Favoriten und Alle Sender können nicht umbenannt werden
+121|Liste umbenennen
+122|Gruppe umbenennen
+123|Zuletzt gesehen ist in der Reihenfolge, in der Sie gesehen haben
+124|Alle Sender behält die Reihenfolge der Playlist · verschieben Sie Sender innerhalb einer Gruppe oder der Favoriten
+125|Favoriten und Alle Sender bleiben immer oben
+126|Legen Sie zuerst in den Einstellungen eine Jugendschutz-PIN fest
+127|Legen Sie zuerst in den Einstellungen (S) eine Jugendschutz-PIN fest
+128|Geben Sie die PIN ein, um Sperren zu ändern
+129|Sender gesperrt · zum Abspielen ist die PIN nötig
+130|Sender entsperrt
+131|Sender oder Playlist-Gruppen sperren
+132|Gruppe gesperrt · ihre Sender brauchen zum Abspielen die PIN
+133|Gruppe entsperrt
+134|Aus Favoriten entfernen
+135|Zu Favoriten hinzufügen
+136|Favoritenlisten…
+137|Aus dieser Liste entfernen
+138|Sender ausblenden
+139|Sender entsperren
+140|Sender sperren (PIN)
+141|Umbenennen…
+142|Programmdaten…
+143|Nach oben
+144|Nach unten
+145|Ansehen
+146|Im Multi-View ansehen
+147|Neue Favoritenliste…
+148|Liste löschen
+149|Gruppe ausblenden
+150|Gruppe entsperren
+151|Gruppe sperren (PIN)
+152|Senderprüfung beenden
+153|Sender prüfen
+154|Tote Sender ausblenden (%1)
+155|%1 Sender ausgeblendet · in den Playlist-Einstellungen wieder einblenden
+156|%1 Sender ausgeblendet · in den Playlist-Einstellungen wieder einblenden (S)
+157|Sender von A–Z sortieren
+158|Senderreihenfolge zurücksetzen
+159|Gruppen
+160|Bei der Prüfung nicht funktionsfähig
+161|Bei der Prüfung langsam
+162|Noch keine Favoriten.\nFügen Sie einen über die Optionen eines Senders hinzu.
+163|Noch keine Favoriten.\nWählen Sie einen Sender und drücken Sie F, oder klicken Sie mit der rechten Maustaste darauf.
+164|Sender, die Sie ansehen, erscheinen hier, die neuesten zuerst.
+165|Keine Sender in dieser Gruppe
+166|%1 · OK zum Rückgängigmachen
+167|OK oder Rot halten: Gruppenoptionen
+168|OK halten: Gruppenoptionen
+169|OK oder Rot halten: Senderoptionen
+170|OK halten: Senderoptionen
+171|N neue Liste  ·  E umbenennen  ·  Strg+↑↓ verschieben  ·  H ausblenden  ·  C prüfen  ·  / suchen  ·  Rechtsklick für mehr
+172|F Favorit  ·  Umschalt+F Listen  ·  E umbenennen  ·  Strg+↑↓ verschieben  ·  H ausblenden  ·  K sperren  ·  / suchen
+173|Liste „%1“ erstellt · fügen Sie Sender über deren Optionen hinzu
+174|Liste „%1“ erstellt · fügen Sie Sender mit Umschalt+F hinzu
+175|Liste in „%1“ umbenannt
+176|In „%1“ umbenannt
+177|Ursprünglicher Name wiederhergestellt
+178|Gruppe in „%1“ umbenannt
+179|Ursprünglicher Gruppenname wiederhergestellt
+180|Dieses Gerät antwortet nicht wie ein Chromecast. Fire-TV- und Roku-Geräte unterstützen kein Chromecast-Streaming (ein Fire TV kann es mit einer Empfänger-App wie AirScreen).
+181|Unter %1 hat nichts geantwortet. Prüfen Sie die Adresse und ob das Gerät eingeschaltet und in diesem Netzwerk ist.
+182|Verbindung zum Chromecast fehlgeschlagen: %1
+183|Der Chromecast konnte seinen Player nicht starten
+184|Der Chromecast konnte diesen Stream nicht abspielen
+185|Der Chromecast wurde mit einem Fehler beendet
+186|Der Sender wurde auf dem Fernseher beendet
+187|Sender
+188|Programm
+189|Filme & Serien
+190|Aufnahmen
+191|Multi-View
+192|Suche
+193|Untertitel
+194|Bild und Ton
+195|Streaming · beenden oder verschieben
+196|Auf einen Fernseher oder Chromecast streamen
+197|Bild-in-Bild schließen
+198|Bild-in-Bild
+199|Ton ein
+200|Stummschalten (Scrollen für Lautstärke)
+201|Vollbild verlassen
+202|Vollbild
+203|Einstellungen
+204|Tastenkürzel
+205|%1 ist mit %2 verknüpft
+206|%1 wird nicht für %2 verwendet
+207|dieser Sender
+208|läuft
+209|von Ihnen verknüpft
+210|könnte ein anderer Sender sein
+211|belegt: Aufnahme
+212|Einen Sender mit %1 verknüpfen
+213|Andere Versionen von %1
+214|Sendername
+215|Anderen Sender verknüpfen…
+216|Kein Sender mit diesem Namen
+217|OK: verknüpfen   ·   Zurück
+218|OK: abspielen   ·   ←: nicht derselbe Sender   ·   Zurück: schließen
+219|Eingabe: verknüpfen   ·   Esc: zurück
+220|Eingabe: abspielen   ·   ←: nicht derselbe Sender   ·   Esc: schließen
+221|Der Fernseher hat den Stream nicht akzeptiert
+222|Der Fernseher hat die Wiedergabe nicht gestartet
+223|Der Fernseher wurde mit einem Fehler beendet
+224|Der Fernseher konnte dies nicht abspielen
+225|Diese Playlist enthält keine Programmadresse. Geben Sie im Feld „Programmadresse (EPG)“ in den Playlist-Einstellungen (S) eine ein.
+226| %1 von %2
+227|Programmdatei nicht gefunden: %1
+228|Für das Programm konnte keine temporäre Datei erstellt werden.
+229|Programm%1 wird heruntergeladen…
+230|Programm%1 wird heruntergeladen… %2 MB
+231|Download des Programms fehlgeschlagen (HTTP %1).
+232|Download des Programms fehlgeschlagen: %1
+233|Programm wird aktualisiert…
+234|Programm wird aktualisiert… %1%
+235|Die Programmdatenbank konnte nicht geschrieben werden: %1
+236|Die Programmdatei konnte nicht gelesen werden.
+237|Programmaktualisierung abgebrochen.
+238|Das Programm wurde geladen, aber keiner seiner Sender passt zu dieser Playlist.
+239|Die Programmdatei enthält keine Sendungen.
+240|Das Programm konnte nicht gespeichert werden: %1
+241|Keine Sendung
+242|Ausblenden
+243|Einblenden
+244|Top-Tipps für Sie
+245|Abseits der gewohnten Pfade
+246|Weil Sie %1 geliebt haben
+247|Weil Ihnen %1 gefallen hat
+248|Weil Sie %1 zu Ende gesehen haben
+249|Weil Sie %1 gesehen haben
+250|%1 und %2
+251|%1, wie %2
+252|Trakt empfiehlt es Ihnen
+253|In derselben Kategorie wie %1
+254| und
+255|Etwas anderes: %1
+256|Gratis-Filme
+257|Heute
+258|Morgen
+259|Gestern
+260|Keine Aufzeichnung für diese Sendung · der Sender läuft live
+261|Aufnahme beendet · sie ist in Aufnahmen
+262|Aufnahme abgebrochen
+263|Diese Sendung ist vorbei · drücken Sie OK, um sie als Aufzeichnung anzusehen
+264|Diese Sendung ist vorbei · drücken Sie Eingabe, um sie als Aufzeichnung anzusehen
+265|Diese Sendung ist vorbei
+266|%1 wird jetzt aufgenommen
+267|%1 wird aufgenommen
+268|Nicht mehr jede Folge von %1 aufnehmen
+269|Das Aufnehmen einer Serie braucht Programmdaten für diesen Sender
+270|Jede Folge von %1 wird auf diesem Sender aufgenommen
+271|Erinnerung entfernt
+272|Erinnerungen brauchen Programmdaten für diesen Sender
+273|Erinnerungen gibt es für Sendungen, die noch nicht begonnen haben
+274|Ich erinnere Sie, wenn %1 beginnt
+275|Keine Aufzeichnung für diese Sendung
+276|Von Anfang an ansehen
+277|Aufnahme abbrechen
+278|Aufnehmen
+279|Nicht mehr jede Folge aufnehmen
+280|Jede Folge aufnehmen
+281|Erinnerung entfernen
+282|Erinnere mich
+283|Sendergruppen
+284|Aufzeichnung ansehen
+285|Von Anfang an
+286|Serienaufnahme beenden
+287|Serie aufnehmen
+288|OK oder Rot halten: aufnehmen, erinnern, Favorit, ausblenden…
+289|OK halten: aufnehmen, erinnern, Favorit, ausblenden…
+290|Jetzt
+291|Programm schließen
+292|🔒 Gesperrter Sender
+293|Keine Programminformationen
+294|Keine Programmdaten
+295|● Jede Folge wird aufgenommen
+296|● Aufnahme läuft · OK halten: Optionen
+297|● Aufnahme läuft (R zum Abbrechen)
+298|◷ Erinnerung gesetzt · OK halten: Optionen
+299|◷ Erinnerung gesetzt (M zum Entfernen)
+300|↺ Aufzeichnung · OK zum Ansehen
+301|↺ Aufzeichnung · Eingabe zum Ansehen
+302|↺ OK halten: von Anfang an ansehen
+303|↺ B: von Anfang an ansehen
+304|🔒 Gesperrt · OK und PIN eingeben zum Ansehen
+305|🔒 Gesperrt · Eingabe und PIN eingeben zum Ansehen
+306|Automatisch
+307|Über die Programm-ID der Playlist oder den Sendernamen zuordnen
+308|Keine Programmdaten
+309|Diesen Sender ohne Programm anzeigen
+310|Programmdaten: automatisch
+311|Programmdaten für %1 ausgeschaltet
+312|%1 verwendet jetzt die Programmdaten von %2
+313|Nicht verschoben
+314|%1 später
+315|%1 früher
+316|Programmdaten für %1
+317|Programmsender finden
+318|Geben Sie einen Namen ein, z. B. bbc one
+319|Kein Programmsender passt dazu
+320|Die Liste der Programmsender füllt sich bei der nächsten Programmaktualisierung (Einstellungen → Programm aktualisieren).
+321|Angezeigte Programmdaten:
+322|30 Min. früher
+323|Gruppe · 1 Sender
+324|Gruppe · %L1 Sender
+325|Sender
+326|Ausgeblendete Gruppen und Sender
+327|Ausgeblendete Einträge erscheinen weder in der Senderliste noch im Programm oder beim Senderwechsel. Wählen Sie einen aus und drücken Sie OK, um ihn wieder einzublenden.
+328|Ausgeblendete Einträge erscheinen weder in der Senderliste noch im Programm oder beim Senderwechsel. Wählen Sie einen aus und drücken Sie Eingabe, um ihn wieder einzublenden.
+329|Nichts ist ausgeblendet. Wählen Sie in der Senderliste in den Optionen eines Senders oder einer Gruppe Ausblenden.
+330|Nichts ist ausgeblendet. Drücken Sie in der Senderliste auf einem Sender oder einer Gruppe H, um sie auszublenden.
+331|Sicher?
+332|Halten…
+333|OK halten
+334|Halten
+335|Noch %1 Std. %2 Min.
+336|Noch %1 Min.
+337|↺  B: ab %1 ansehen
+338|↺  B: von Anfang an
+339|Weiter
+340|I  mehr Infos
+341|TV-Programm
+342|Filme, Serien und Aufnahmen
+343|Bild-in-Bild tauschen
+344|Playlist wechseln
+345|Was läuft
+346|Zuletzt gesehener Sender
+347|Sendung von Anfang an ansehen
+348|Stumm
+349|Untertitel
+350|Tonspur
+351|Bildformat
+352|Im externen Player öffnen
+353|Sender neu verbinden
+354|Taste %1
+355|%1 macht während der Wiedergabe schon etwas anderes. Wählen Sie eine andere Taste.
+356|%1 wird schon für „%2“ verwendet. Ändern Sie zuerst diese, oder wählen Sie eine andere Taste.
+357|%1: %2
+358|%1 wird jetzt für „%2“ verwendet. Ändern Sie zuerst diese.
+359|%1: zurück zu %2
+360|Tasten während der Wiedergabe
+361|Drücken Sie die neue Taste für „%1“ · Esc, um die aktuelle zu behalten
+362|Eingabe (oder ein Klick), dann die neue Taste · Entf stellt die übliche Taste wieder her. Pfeile, Eingabe, Esc, Zahlen und Lautstärketasten bleiben, wie sie sind.
+363|war %1
+364|Taste drücken…
+365|Alle Tasten zurücksetzen
+366|Alle Tasten sind wieder die üblichen
+367|Hallo, %1!
+368|Filme
+369|Serien
+370|OK zum Öffnen
+371|Zu %1 hinzugefügt
+372|%1 zur neuen Liste %2 hinzugefügt
+373|Favoritenlisten
+374|Neue Liste…
+375|Name der neuen Liste
+376|Liste erstellen
+377|Listen erscheinen als Gruppen unter Alle Sender. Benennen Sie eine Liste um, verschieben oder löschen Sie sie in der Gruppenspalte.
+378|Die Einstellungen sind gesperrt
+379|Multi-View braucht einen Computer: Der Fernseher zeigt ein Bild auf einmal
+380|Dieser Sender ist gesperrt
+381|Bild-in-Bild geschlossen
+382|Bild-in-Bild braucht einen Computer: Der Fernseher zeigt ein Bild auf einmal
+383|%1 in der Ecke · W schließt es
+384|%1 in der Ecke · wählen Sie einen Sender zum Ansehen · Bilder tauschen finden Sie im Schnellmenü
+385|%1 in der Ecke · wählen Sie einen Sender zum Ansehen · X tauscht
+386|W setzt einen Sender in die Ecke
+387|Das Tauschen funktioniert beim Live-Fernsehen
+388|%1 wird bis zum Ende aufgenommen
+389|Aufnahme für eine Stunde
+390|Keine Programmdaten für diesen Sender
+391|Dieser Sender hat keine Aufzeichnungen
+392|%1 läuft
+393|Das war die letzte Folge
+394|Kein Sender namens „%1“
+395|Lautstärke %1%
+396|%1 hat es nicht abgespielt. Versuchen Sie eine andere Quelle:
+397|Diese Quelle
+398|Der Videodecoder der Grafikkarte ist ausgefallen · Relay hat bis zum Neustart auf Software-Decodierung umgestellt
+399|Zurück zu Live

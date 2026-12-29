@@ -1,0 +1,383 @@
+1200|Automatisch prüfen: aus
+1201|Updates: Beta
+1202|Updates: Stabil
+1203|Hinweise ausblenden
+1204|Neuigkeiten
+1205|GitHub-Token (für eine private Kopie des Relay-Repositorys)
+1206|Backup: Ihre Playlists (mit Zugangsdaten), Favoriten, ausgeblendete und gesperrte Sender, Namen, Reihenfolge, Weiterschauen, Erinnerungen und Einstellungen in einer Datei, mit einer Passphrase gesperrt und auf Ihr Handy heruntergeladen.
+1207|Auf mein Handy sichern…
+1208|Von meinem Handy wiederherstellen…
+1209|Backup: speichert Ihre Playlists (mit Zugangsdaten), Favoriten, ausgeblendete und gesperrte Sender, Namen, Reihenfolge, Weiterschauen, Erinnerungen und Einstellungen in einer Datei, mit einer Passphrase gesperrt.
+1210|Seine Passphrase
+1211|Sichern…
+1212|Wiederherstellen…
+1213|Von meinem Handy…
+1214|Wiederherstellen und Relay neu starten
+1215|Stimmt etwas nicht? Holen Sie sich einen Bericht auf Ihr Handy (Zugangsdaten und Server unkenntlich gemacht) und öffnen Sie dort ein ausgefülltes GitHub-Issue.
+1216|Stimmt etwas nicht? Speichern Sie einen Bericht (Zugangsdaten und Server unkenntlich gemacht) und öffnen Sie ein ausgefülltes GitHub-Issue, an das Sie ihn anhängen.
+1217|Ein Problem melden…
+1218|Relay-Backup auswählen
+1219|Relay-Backups (*.relaybackup *.relay-backup)
+1220|Das gesperrte Backup von %1 wiederherstellen? Es ersetzt die Playlists, Favoriten und Einstellungen, die Relay jetzt hat.
+1221|Das Backup von %1 (%2) wiederherstellen? Es ersetzt die Playlists, Favoriten und Einstellungen, die Relay jetzt hat.
+1222|keine Playlists
+1223|Relay ist nur ein Player. Verwenden Sie Playlists eines Anbieters, den Sie abonniert haben, oder Ihres eigenen Tuners.
+1224|↑ ↓ auswählen · → oder OK zum Öffnen · Zurück kehrt hierher zurück
+1225|Einstellungen schließen
+1226|%1 Sender ausgeblendet. Sie sind in den Einstellungen aufgelistet, falls Sie welche zurückhaben möchten.
+1227|Nichts auszublenden
+1228|Sender aufräumen
+1229|Schritt %1 von %2. Nichts ändert sich, bis Sie Anwenden wählen.
+1230|Ihre Sender werden durchgesehen…
+1231|Ihre Playlist hat Sender aus diesen Ländern. Entfernen Sie den Haken bei denen, die Sie nie ansehen, und Relay blendet sie aus (Sie können sie in den Einstellungen zurückholen).
+1232|Sender, die nicht angeben, aus welchem Land sie sind, werden immer behalten.
+1233|Ihre Stadt oder Postleitzahl findet Ihre lokalen Sender und unterscheidet Ost von West. Sie bleibt auf diesem Gerät.
+1234|Stadt (z. B. „Harrisburg, PA“) oder Postleitzahl
+1235|%1 lokale Sender für %2 gefunden.
+1236|Kein Sender in Ihrer Playlist nennt diesen Ort. Lokale Sender tragen oft die Stadt oder das Rufzeichen.
+1237|%1 Sender gibt es als Ost- und West-Feed. Für Ihre Gegend ist der %2-Feed der, der zu Ihrer Ortszeit läuft.
+1238|Ost
+1239|West
+1240|%1 Sender gibt es als Ost- und West-Feed. Nennen Sie uns Ihre Gegend, und wir schlagen einen vor.
+1241|Ost behalten
+1242|West behalten
+1243|Beide behalten
+1244|%1 Sender sind eine weitere Kopie eines Senders, den Sie in besserer Qualität haben (derselbe Name in HD, FHD oder 4K). Relay behält jeweils die beste Kopie.
+1245|Keine Duplikate gefunden.
+1246|Die überzähligen Kopien ausblenden: ja
+1247|Die überzähligen Kopien ausblenden: nein
+1248|Insgesamt blendet Anwenden %1 Ihrer %2 Sender aus.
+1249|Scannen Sie den Code mit der Kamera Ihres Handys und antworten Sie auf der Relay-Seite. Was Sie wählen, erscheint auch hier.
+1250|Stattdessen hier antworten
+1251|Anwenden
+1252|Überspringen
+1253|Mein Handy verwenden
+1254|Zu behaltende Länder
+1255|Ihre Gegend
+1256|Duplikate
+1257|Live-TV ansehen
+1258|Vorheriger / nächster Sender (CH + − auch)
+1259|Zu einer Sendernummer gehen
+1260|Was läuft (nochmal: mehr Details)
+1261|Schnellmenü (Filme, Programm, Einstellungen…)
+1262|Multi-View · Bild-in-Bild
+1263|Die Optionen des markierten Senders oder der Gruppe
+1264|Direkt nach einem Entfernen: rückgängig machen
+1265|Navigieren
+1266|Ansehen (vergangene Sendungen: Aufzeichnung)
+1267|Optionen: aufnehmen, erinnern, Favorit, ausblenden, Sendergruppen
+1268|Direkt nach dem Abbrechen einer Aufnahme oder Erinnerung: rückgängig machen
+1269|Zurück zu jetzt
+1270|Navigieren · öffnen
+1271|Filme · Serien · Aufnahmen · für Sie
+1272|Die Optionen einer Aufnahme oder Folge: entfernen, gesehen, Warteschlange
+1273|Einen Schritt zurück
+1274|Einen Film oder eine Folge abspielen
+1275|10 Sekunden zurück / vor
+1276|30 Sekunden zurück / vor
+1277|Steuerung ein- oder ausblenden
+1278|Die Schaltflächen unter der Suchleiste
+1279|Anhalten und zurückgehen
+1280|Farbtasten (Kürzel)
+1281|Optionen in den Programm- und Senderlisten · eine Aufnahme entfernen · eine Folge als gesehen markieren
+1282|Eine Folge zur Warteschlange hinzufügen · Bild-in-Bild
+1283|Das gerade Gelöschte rückgängig machen
+1284|Vorheriger / nächster Sender
+1285|Die laufende Sendung aufnehmen
+1286|Tonspur (Sprache)
+1287|Bild & Ton, Lippensynchronität, Einschlaftimer
+1288|Im externen Player öffnen (Einstellungen)
+1289|Stumm · Lautstärke
+1290|Gehe zu
+1291|Multi-View (bis zu vier Sender)
+1292|Tauschen · Bild-in-Bild verschieben
+1293|Einstellungen (auch: diese Tasten ändern)
+1294|Diese Liste
+1295|Schließen · zurückgehen
+1296|Eine Seite nach oben / unten
+1297|Jede Folge aufnehmen (Serie)
+1298|Favorit · den Sender ausblenden
+1299|Favorit
+1300|Ihre eigenen Listen: hinzufügen, entfernen
+1301|Neue Liste (in der Gruppenspalte)
+1302|Umbenennen
+1303|Mit der PIN sperren
+1304|Programmdaten: von Hand auswählen, ihre Zeiten verschieben
+1305|Den Sender oder die Gruppe verschieben
+1306|Rechtsklick
+1307|Alles oben Genannte
+1308|Filme und Serien
+1309|Filme · Serien · Aufnahmen
+1310|Sortieren
+1311|Aus Weiterschauen entfernen
+1312|Folge gesehen / nicht gesehen
+1313|1 Minute zurück / vor
+1314|10 Minuten zurück / vor
+1315|Von vorn beginnen
+1316|Ton · Untertitel
+1317|Bildformat · Bild und Ton, Geschwindigkeit
+1318|Eine Kachel auswählen
+1319|Ihren Sender wechseln
+1320|Einen Sender hinzufügen · entfernen
+1321|Nächster / vorheriger Sender in der Kachel
+1322|Layout
+1323|Die ausgewählte im Vollbild ansehen
+1324|Bei der Magic Remote funktioniert auch der Zeiger: zeigen und klicken, Scrollen für die Lautstärke. Zurück geht immer einen Schritt zurück.
+1325|Mit der Maus: über das Bild fahren für die Menüleiste · auf das Bild klicken für die Senderliste · Doppelklick für Vollbild · Rechtsklick für das, was läuft · Scrollen für die Lautstärke
+1326|beste
+1327|nicht abgespielt
+1328|Quelle %1
+1329|↑ ↓ auswählen   ·   OK: ab dort abspielen   ·   Zurück: schließen
+1330|↑ ↓ auswählen   ·   Eingabe: ab dort abspielen   ·   Esc: schließen
+1331|Bis %1
+1332|Als Nächstes: %1
+1333|Radio
+1334|Relay wird geschlossen
+1335|Es wird angehalten
+1336|Der Fernseher schaltet sich aus
+1337|Sehen Sie noch %1?
+1338|Sehen Sie noch zu?
+1339|%1 in %2:%3, wenn niemand antwortet.
+1340|Später noch einmal fragen
+1341|Ohne erneutes Nachfragen abspielen
+1342|Ich bin fertig
+1343|Was dann passiert, und die Erlaubnis des Fernsehers…
+1344|Ihr Abo „%1“ ist abgelaufen
+1345|Ihr Abo „%1“ endet heute
+1346|Ihr Abo „%1“ endet morgen
+1347|Ihr Abo „%1“ endet in %2 Tagen
+1348|Seine Sender und Filme laufen nicht, bis es bei Ihrem Anbieter verlängert wird.
+1349|Am %1. Verlängern Sie es bei Ihrem Anbieter, um weiter zu sehen.
+1350|Verlängern Sie es bei Ihrem Anbieter, um weiter zu sehen.
+1351|Zurück: heute nicht mehr
+1352|Heute nicht mehr
+1353|Das Konto ist abgelaufen
+1354|Das Konto ist am %1 abgelaufen
+1355|Bis %1 (endet heute)
+1356|Bis %1 (endet morgen)
+1357|Bis %1 (in %2 Tagen)
+1358|Schalten Sie in den Einstellungen „Live-TV pausieren“ ein, um zurückzuspulen
+1359|Schon live
+1360|%1 hinter Live
+1361|· %1 gespeichert
+1362|10 Sekunden vor
+1363|Die Vorschau wurde nicht abgespielt
+1364|Der Trailer wurde nicht abgespielt
+1365|Der Schlüssel funktioniert.
+1366|TMDB hat diesen Schlüssel nicht akzeptiert.
+1367|TMDB nicht erreichbar. Prüfen Sie die Internetverbindung.
+1368|TMDB hat mit HTTP %1 geantwortet.
+1369|Rückgängig · Grün
+1370|Rückgängig · Strg+Z
+1371|Top 10 heute
+1372|Diese Woche im Trend
+1373|Top 100
+1374|Auf %1
+1375|Klassische Filme
+1376|Klassische Serien
+1377|Kein Trailer
+1378|Trailer brauchen yt-dlp
+1379|Der Trailer ist nicht verfügbar
+1380|yt-dlp konnte nicht ausgeführt werden
+1381|Geben Sie die Client ID Ihrer Trakt-App ein.
+1382|Code wird bei Trakt angefordert…
+1383|Trakt nicht erreichbar. Prüfen Sie die Internetverbindung.
+1384|Trakt hat diese Client ID nicht akzeptiert.
+1385|Trakt hat mit HTTP %1 geantwortet.
+1386|Warten darauf, dass Sie den Code auf Trakt eingeben…
+1387|Der Code ist abgelaufen. Beginnen Sie von vorn.
+1388|Die Anmeldung wurde auf Trakt abgelehnt.
+1389|Trakt hat die Anmeldung abgelehnt. Versuchen Sie es später erneut.
+1390|Trakt hat das Client Secret nicht akzeptiert. Neue Trakt-Apps haben keines: Lassen Sie es leer.
+1391|Trakt hat Relay abgemeldet · melden Sie sich in den Einstellungen erneut an
+1392|Zu Ihrem Trakt-Verlauf hinzugefügt
+1393|Relay konnte den Player des Fernsehers nicht erreichen.
+1394|Der Fernseher hat Relay kein Videofenster gegeben.
+1395|Dieser Sender ist mit %1 geschützt, das Relay noch nicht abspielen kann.
+1396|Dieser Sender ist geschützt, und dieses Relay kann ihn nicht entschlüsseln.
+1397|Der Sender hat aufgehört zu senden.
+1398|Das Stream-Relay von Relay wurde nicht gestartet.
+1399|Der Player des Fernsehers hat nicht geantwortet (%1).
+1400|Der Player des Fernsehers hat diesen Stream abgelehnt.
+1401|Der Player des Fernsehers hat diesen Stream abgelehnt (%1).
+1402|Der Player des Fernsehers wurde beendet (Fehler %1).
+1403|Der Player des Fernsehers wurde beendet: %1 (%2).
+1404|Der Fernseher hat nicht geantwortet. Versuchen Sie es erneut und wählen Sie auf dem Fernseher Akzeptieren.
+1405|Der Fernseher hat nicht geantwortet.
+1406|Der Fernseher wird gefragt… wählen Sie auf dem Bildschirm Akzeptieren.
+1407|Der Fernbedienungsdienst des Fernsehers hat Relay abgewiesen.
+1408|Der Fernseher hat die Verbindung geschlossen.
+1409|Der Fernbedienungsdienst des Fernsehers ist nicht erreichbar.
+1410|Der Fernseher hat Nein gesagt.
+1411|Der Fernseher ließ sich nicht ausschalten: %1
+1412|Der Sender ließ sich nicht öffnen.
+1413|Relay kann diesen Sender auf dem Fernseher nicht als kleines Bild zeigen.
+1414|Die Vorschau hat ihre Szene nicht erreicht.
+1415|Relay %1 wird installiert…
+1416|Relay %1 ist verfügbar
+1417|Sie verwenden %1. Beim Aktualisieren bleiben Ihre Playlists und Einstellungen erhalten; Relay schließt sich und öffnet sich wieder.
+1418|Erneut versuchen
+1419|Herunterladen
+1420|Später
+1421|Zurück: nicht jetzt
+1422|Es wird nach Updates gesucht…
+1423|Die Relay-Versionen konnten nicht abgerufen werden. Solange das Repository privat ist, braucht Relay ein GitHub-Token (unten).
+1424|Noch keine Versionen, oder das Token kann das Repository nicht lesen.
+1425|GitHub hat das Token nicht akzeptiert.
+1426|GitHub nicht erreichbar. Prüfen Sie die Internetverbindung.
+1427|GitHub hat mit HTTP %1 geantwortet.
+1428|Keine Version gefunden.
+1429|Relay ist auf dem neuesten Stand (%1).
+1430|Relay ist auf dem neuesten Stand
+1431|Die Release-Seite wird geöffnet
+1432|Das Update konnte nicht gespeichert werden: %1
+1433|Relay %1 wird heruntergeladen…
+1434|Der Download ist fehlgeschlagen (%1). Versuchen Sie es später erneut.
+1435|Der Download war unvollständig.
+1436|Der Download passte nicht zur Version (Prüfsumme).
+1437|Relay %1 wird installiert · Relay öffnet sich gleich wieder
+1438|Das Installationsprogramm konnte nicht gestartet werden. Es liegt in %1
+1439|Diese Version hat keinen %1-Ton. %2 hat einen.
+1440|Von hier wechseln
+1441|Noch nichts vorzuschlagen
+1442|Nur Kategorien Ihres Anbieters können gesperrt werden
+1443|Kategorie gesperrt
+1444|Kategorie entsperrt
+1445|Reihenfolge: %1
+1446|Zu Favoriten hinzugefügt
+1447|Aus Favoriten entfernt
+1448|Aus Weiterschauen entfernt
+1449|Filme und Serien suchen
+1450|Aus Favoriten entfernen
+1451|Zu Favoriten hinzufügen
+1452|Diese Playlist hat keine Filme oder Serien.
+1453|Nichts in Arbeit. Filme und Folgen, die Sie beginnen, erscheinen hier.
+1454|Noch nichts auf Meine Liste. Öffnen Sie einen Titel und wählen Sie Zu Meine Liste hinzufügen.
+1455|Noch keine Favoriten. Öffnen Sie einen Titel und wählen Sie Zu Favoriten hinzufügen.
+1456|Noch keine Favoriten. Drücken Sie F auf einem Poster, um einen hinzuzufügen.
+1457|Altersfreigaben werden geprüft…
+1458|Hier ist nichts.
+1459|Erfunden von
+1460|Regie
+1461|Drehbuch
+1462|Besetzung
+1463|Genres
+1464|Altersfreigabe
+1465|Jahr: %1
+1466|Länge: %1
+1467|Bewertung: ★ %1
+1468|Info
+1469|Zur Warteschlange hinzugefügt: %1
+1470|Schon in der Warteschlange
+1471|Als nicht gesehen markiert
+1472|Als gesehen markiert
+1473|Nichts für mich
+1474|Gefällt mir
+1475|Liebe ich!
+1476|Bewertung entfernt
+1477| · auf Trakt bewertet
+1478|Zu Meine Liste hinzugefügt · und zu Ihrer Trakt-Merkliste
+1479|Zu Meine Liste hinzugefügt
+1480|Aus Meine Liste entfernt
+1481|Ab %1 fortsetzen
+1482|%1 abspielen
+1483|Von Anfang an abspielen
+1484|Folgen
+1485|Quelle: %1 (%2 insgesamt)
+1486|Trailer ansehen
+1487|Eine Vorschau ansehen
+1488|%1 zur Warteschlange hinzufügen
+1489|die nächste Folge
+1490|Zur Warteschlange hinzufügen
+1491|Auf Meine Liste
+1492|Zu Meine Liste hinzufügen
+1493|In Ihren Favoriten
+1494|Als nicht gesehen markieren
+1495|Als gesehen markieren
+1496|Abspann & mehr Infos
+1497|im Browser geöffnet
+1498|1 Staffel
+1499|%1 Staffeln
+1500|Besetzung: %1
+1501|Erfunden von: %1
+1502|Regie: %1
+1503|Wir glauben, dass Sie das lieben werden!
+1504|↑ ↓ auswählen   ·   Eingabe: ausführen   ·   E: Folgen   ·   M: Trailer-Ton   ·   Esc: zurück
+1505|↑ ↓ auswählen   ·   Eingabe: ausführen   ·   M: Trailer-Ton   ·   Esc: zurück
+1506|Folge %1
+1507|✓ Gesehen
+1508|%1 übrig
+1509|  ·  → von Anfang an
+1510|Als Nächstes
+1511|OK: abspielen   ·   OK halten: Optionen (gesehen, Warteschlange)   ·   ← Staffeln   ·   Zurück
+1512|Eingabe: abspielen   ·   Q: zur Warteschlange hinzufügen   ·   ← Staffeln   ·   W: gesehen   ·   Esc: zurück
+1513|Vorschau schließen
+1514|Trailer schließen
+1515|Trailer
+1516|Überrasch mich
+1517|Live-TV
+1518|Läuft jetzt für Sie
+1519|Zuletzt hinzugefügt
+1520|Am besten bewertet
+1521|In Favoriten
+1522|Noch keine Titel
+1523|Mehr Infos
+1524|Alle ansehen ›
+1525|Alle ansehen
+1526|Fortsetzen
+1527|Nächste Folge starten
+1528|%1 s
+1529|%1 Min. %2 s
+1530|Ton
+1531|Untertitel
+1532|UT
+1533|Wiederholen
+1534|Bild
+1535|Quelle: %1
+1536|Quelle
+1537|Weiter ▸
+1538|Live ⇥
+1539|Multi-View (zurück zu Live-TV)
+1540|%1 Min. drin
+1541|Standardreihenfolge
+1542|A–Z
+1543|Neueste
+1544|Filme und Serien werden geladen…
+1545|Filme und Serien werden geladen… %1 MB
+1546|der Server hat keine Liste gesendet
+1547|Filme und Serien werden gelesen…
+1548|Filme und Serien konnten nicht geladen werden: %1.
+1549|die Listen des Servers sind leer
+1550|Das Portal ist noch nicht angemeldet. Laden Sie die Playlist neu.
+1551|Filme und Serien werden geladen… %1%
+1552|Dieses Portal hat keine Filme oder Serien.
+1553|Filme und Serien konnten nicht geladen werden: %1
+1554|Staffel %1
+1555|Das Portal hat keine Folgen für diese Serie aufgelistet.
+1556|Die Folgen konnten nicht geladen werden: %1
+1557|Meine Liste
+1558|Weiterschauen
+1559|Alle Filme
+1560|Alle Serien
+1561|Sonstiges
+1562|OpenSubtitles hat den Schlüssel nicht akzeptiert. Prüfen Sie ihn unter Einstellungen → Filme & Serien.
+1563|Das heutige Limit von OpenSubtitles ist erreicht. Versuchen Sie es morgen erneut.
+1564|OpenSubtitles nicht erreichbar.
+1565|OpenSubtitles hat mit einem Fehler geantwortet (%1).
+1566|Die Untertitelsuche ist für Filme und Folgen.
+1567|Diese Untertiteldatei wurde nicht geladen.
+1568|über JustWatch
+1569|Dokumentationen
+1570|Stand-up und Specials
+1571|Die Filme und Serien dieser Playlist sind nicht geladen
+1572|Der Server hat keine Folgen für diese Serie aufgelistet.
+1573|Neue Folge
+1574|Es gibt nichts abzuspielen
+1575|%1 konnte die Adresse dieses Films nicht liefern
+1576|%1 hat diese Folge nicht
+1577|Hier kann die Quelle nicht gewechselt werden
+1578|Die Details des Titels wurden nicht geladen
+1579|Für Sie
+1580|Sie sehen gerade
+1581|Drücken Sie OK, um fortzufahren
+1582|Drücken Sie die Leertaste, um fortzufahren

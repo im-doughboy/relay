@@ -1,0 +1,400 @@
+400|Bild-in-Bild für die Senderprüfung geschlossen
+401|%1 antwortet wieder unter der eigenen Adresse
+402|Die Adresse von %1 antwortet nicht · Ersatzadresse %2 wird verwendet
+403|%1 Sender werden geprüft · Live-TV pausiert, bis es fertig ist
+404|Prüfung beendet: Ihr Anbieter hat keine freie Verbindung mehr
+405|Prüfung bei %1 von %2 beendet: %3 funktionieren, %4 langsam, %5 funktionieren nicht
+406|Geprüft: %1 funktionieren, %2 langsam, %3 funktionieren nicht
+407|%1 wurde beendet · Wiedergabe von %2
+408|%1 wurde beendet · %2 wird abgespielt
+409|Eine andere Kopie dieses Senders wird gesucht…
+410|Keine Kopie läuft · Sender wird erneut versucht…
+411|%1 wurde beendet · weiter mit %2
+412|eine andere Quelle
+413|Nichts läuft
+414|Das war das Ende
+415|weiter hier
+416|Streaming beendet · weiter hier
+417|Leertaste spielt es hier ab
+418|wieder hier ansehen
+419|Streaming beendet · %1
+420|Kein Sender %1
+421|In %1 geöffnet · hier pausiert
+422|In %1 geöffnet · drücken Sie %2, um hier wieder anzusehen
+423|Sie sehen %1
+424|Verbindung unterbrochen · wird neu verbunden…
+425|OK zum Wiederholen  ·  Zurück für Live-TV
+426|OK zum Wiederholen  ·  Zurück, um zurückzugehen
+427|OK zum Wiederholen  ·  ↑ ↓ zum Senderwechsel
+428|R zum Wiederholen  ·  Esc für Live-TV
+429|R zum Wiederholen  ·  Esc, um zurückzugehen
+430|R zum Wiederholen  ·  ↑ ↓ zum Senderwechsel
+431|Stumm
+432|Noch nichts zum Zurückspulen gespeichert
+433|Live
+434|Fügen Sie in den Einstellungen (S) eine weitere Playlist hinzu, um zwischen ihnen zu wechseln
+435|Abspielen ab
+436|Intro überspringen
+437|Rückblick überspringen
+438|Abspann überspringen
+439|Suche läuft…
+440| (wird übersetzt…)
+441|Zweite Untertitel: %1
+442|Untertitel: %1
+443|Aus
+444|Untertitel aus
+445|Keine in Ihrer Sprache: englische werden mit der KI übersetzt
+446|Keine gefunden
+447|Keine Untertitel in dieser Sprache gefunden
+448|Übersetzung beendet: %1
+449|Spielen Sie zuerst einen Film oder eine Folge ab, und senden Sie dann dessen Untertitel
+450|Vom Handy
+451|„%1“ ist gesperrt
+452|Handy gekoppelt · es ist jetzt eine Fernbedienung
+453|Dieser Sender
+454|Relay
+455|Filme & Serien
+456|Einschalten
+457|Keine auf diesem Sender
+458|Bild & Ton
+459|Ein
+460|Bilder tauschen
+461|Ecke und großes Bild
+462|Ton ist an
+463|Aufnahme beenden
+464|Andere Versionen
+465|Prüfung beenden
+466|Tote Sender ausblenden
+467|Einschlaftimer
+468|Festlegen
+469|%1 Min.
+470|Profile
+471|Hinweise
+472|%1 neu
+473|Fernhilfe
+474|Relay verlassen
+475|Untertitel gibt es im Player des Fernsehers noch nicht
+476|Keine Untertitel auf diesem Sender
+477|Senderinfo
+478|Senderliste
+479|Andere Versionen…
+480|Sender dieser Gruppe prüfen
+481|Bild, Ton und Einschlaftimer (noch %1 Min.)
+482|Bild, Ton und Einschlaftimer
+483|Multi-View (Blau)
+484| (Gelb)
+485|Streaming…
+486|Auf einen Fernseher streamen…
+487|Dieser Sender ist nicht mehr in der Playlist
+488|REC %1
+489|REC
+490|Untertitel für das, was läuft
+491|Untertitel (*.srt *.vtt)
+492|Keine Untertitel in dieser Datei
+493|Einschlaftimer: 30 weitere Minuten
+494|Vom Einschlaftimer beendet.
+495|Beendet: Niemand hat zugesehen.
+496|Einschlaftimer: Ende in %1 s
+497|Weiterschauen
+498|Im Vollbild ansehen
+499|OK  TV-Programm   ·   ←  Senderliste   ·   ∧ ∨  Sender   ·   →  was läuft   ·   Zurück  Startseite
+500|OK  TV-Programm   ·   ←  Senderliste   ·   ∧ ∨  Sender   ·   →  was läuft   ·   Zurück  Schnellmenü
+501|Nichts hat von selbst gespielt. Versuchen Sie eine andere Quelle:
+502|Ein anderes Relay zu Hause hat Profile: Fügen Sie sie unter Einstellungen → Profile hinzu.
+503|Es wurde keine Szene zum Anzeigen gefunden.
+504|Untertitel für Hörgeschädigte
+505|Spur %1
+506|UT
+507| · extern
+508|Dieser Sender ist geschützt, und die Playlist liefert seine Schlüssel nicht.
+509|Dieser Sender ist mit %1 geschützt, das Relay auf einem Computer nicht abspielen kann.
+510|Die Verbindung zu diesem Video ist abgebrochen.
+511|Dieses Video kann gerade nicht abgespielt werden.
+512|Die Verbindung zu diesem Sender ist abgebrochen.
+513|Dieser Sender läuft gerade nicht.
+514|Der Anbieter hat abgelehnt: Die höchste für Ihre Zugangsdaten erlaubte Zahl von Geräten sieht schon zu. Beenden Sie es auf dem anderen Gerät (zum Beispiel dem Fernseher) und versuchen Sie es erneut.
+515|Der Anbieter hat die Zugangsdaten abgelehnt. Prüfen Sie, ob sie abgelaufen sind.
+516|Der Anbieter hat es gerade nicht.
+517|Der Anbieter hat mit Fehler %1 geantwortet.
+518|Multi-View auf dem Fernseher zeigt zwei Sender
+519|Multi-View zeigt bis zu vier Sender
+520|Dieser Sender wird schon angezeigt
+521|Zurück beendet Multi-View
+522|Esc beendet Multi-View
+523|Auto
+524|Gestapelt
+525|Nebeneinander
+526|Raster
+527|Fokus
+528|Layout: %1
+529|Pausiert
+530|Läuft
+531|🔒 Gesperrt · auswählen und OK für die PIN drücken
+532|🔒 Gesperrt · auswählen und Eingabe für die PIN drücken
+533|%1 wird geladen…
+534|%1 konnte nicht geladen werden: %2
+535|Dieser Sender ist nicht mehr in der Playlist
+536|(Viele Anbieter erlauben nur einen oder zwei Streams gleichzeitig.)
+537|+  Sender hinzufügen
+538|Vorheriger Sender
+539|Nächster Sender
+540|Sender wechseln
+541|Entfernen
+542|OK: Sender wechseln   ·   OK halten: Optionen   ·   Zurück: im Vollbild ansehen
+543|30 Sekunden zurück
+544|30 Sekunden vor
+545|Einen Sender hinzufügen
+546|Dieses Bild entfernen
+547|Favoriten werden für die verwendete Playlist gespeichert
+548|%1 zu Favoriten hinzugefügt
+549|%1 aus Favoriten entfernt
+550|Sendernamen oder -nummer eingeben
+551|Sender von %1 werden geladen…
+552|Nichts gefunden
+553|Nichts in dieser Gruppe
+554|◀ ▶ Gruppen und Sender   ·   OK auswählen   ·   OK halten: Favoriten   ·   Hoch: Suche und Playlists   ·   Zurück
+555|Tab: andere Playlist
+556|Läuft jetzt
+557|Löschen
+558|Relay %1 ist bereit
+559|Sie haben Später gewählt
+560|Aktualisieren
+561|Anmelden
+562|Einstellungen öffnen
+563|1 neue Folge
+564|%1 neue Folgen
+565|Öffnen
+566|Alle löschen
+567|Trakt hat Relay abgemeldet
+568|TMDB hat den Schlüssel nicht akzeptiert
+569|OpenSubtitles hat den Schlüssel nicht akzeptiert
+570|Der KI-Schlüssel wurde nicht akzeptiert
+571|GitHub hat das Update-Token nicht akzeptiert
+572|%1 hat die Anmeldung nicht akzeptiert
+573|Ein Medienserver hat die Anmeldung nicht akzeptiert
+574|%1 hat die Zugangsdaten abgelehnt
+575|Eine Playlist hat die Zugangsdaten abgelehnt
+576|Eine Anmeldung braucht Aufmerksamkeit
+577|Melden Sie sich erneut an, damit das Gesehene synchron bleibt
+578|Poster und Details brauchen einen funktionierenden Schlüssel
+579|Die Untertitelsuche braucht einen funktionierenden Schlüssel
+580|Vorschläge und Übersetzung brauchen einen funktionierenden Schlüssel
+581|Relay kann nicht nach neuen Versionen suchen, bis es ersetzt oder entfernt wird
+582|Melden Sie sich unter Ihre eigenen Medien erneut an
+583|Der Name oder das Passwort ist falsch, oder der Anbieter hat das Konto gesperrt
+584|Nichts Neues
+585|OK zum Auswählen  ·  Zurück zum Schließen
+586|Eingabe zum Auswählen  ·  Esc zum Schließen
+587|%1 entfernt.
+588|Code wird bei Plex angefordert…
+589|Rufen Sie auf Ihrem Handy oder Computer plex.tv/link auf und geben Sie den Code ein.
+590|Der Code ist abgelaufen. Versuchen Sie es erneut.
+591|Bei Plex angemeldet. Ihre Server werden gesucht…
+592|Angemeldet, aber keiner Ihrer Plex-Server hat geantwortet.
+593|%1 hinzugefügt.
+594|Angemeldet, aber in diesem Konto gibt es keinen Plex-Server.
+595|Geben Sie die Adresse der Freigabe ein, z. B. smb://nas/video.
+596|Freigabe wird gesucht…
+597|Ordner wird gesucht…
+598|Server wird gesucht…
+599|%1 gefunden. Melden Sie sich mit Ihrem Namen und Passwort an.
+600|%1 gefunden. Quick Connect ist dort ausgeschaltet: Melden Sie sich mit Ihrem Namen und Passwort an.
+601|Quick Connect wurde nicht gestartet: Melden Sie sich mit Ihrem Namen und Passwort an.
+602|Jellyfin: Ihr Profil, dann Quick Connect
+603|Öffnen Sie in Jellyfin auf Ihrem Handy oder Computer Ihr Profil, wählen Sie Quick Connect und geben Sie den Code ein. Oder melden Sie sich mit Ihrem Namen und Passwort an.
+604|Quick Connect wurde beendet. Versuchen Sie es erneut.
+605|Anmeldung läuft…
+606|Dieser Name und dieses Passwort haben nicht funktioniert.
+607|Die Antwort des Servers enthielt keine Anmeldung.
+608|Gefunden. Der Ordner verlangt Name und Passwort.
+609|Diese Adresse ist kein WebDAV-Ordner.
+610|Gefunden. Die Freigabe verlangt Name und Passwort.
+611|Die Freigabe ließ sich nicht öffnen. Prüfen Sie die Adresse und ob der Computer oder das NAS eingeschaltet ist.
+612|Die Freigabe hat die Anmeldung nicht akzeptiert.
+613|Die Freigabe ließ sich nicht öffnen. Prüfen Sie, ob der Computer oder das NAS eingeschaltet ist.
+614|Relay konnte im Heimnetzwerk nicht suchen.
+615|DLNA-Server werden gesucht…
+616|Kein DLNA-Server hat geantwortet. Prüfen Sie, ob die Freigabe im Server eingeschaltet ist und ob er im selben Netzwerk ist.
+617|Scannen Sie den Code mit der Kamera des Handys oder öffnen Sie %1 in dessen Browser.
+618|Kopplungscode
+619|die Adresse
+620|Vom Handy aus einrichten
+621|Von Ihrem Handy: Es wurde nicht geladen. %1
+622|Anbieter wird von Ihrem Handy hinzugefügt… %1
+623|Scannen Sie den Code mit der Kamera Ihres Handys. Die Relay-Seite öffnet sich auf dem Handy bereits gekoppelt: Wählen Sie unter Backup wiederherstellen die Backup-Datei.
+624|Scannen Sie den Code mit der Kamera Ihres Handys. Die Relay-Seite öffnet sich auf dem Handy bereits gekoppelt: Was Sie dort eingeben, landet im Feld mit dem orangefarbenen Rand.
+625|Öffnen Sie auf einem Computer <b>%1</b> und geben Sie den Code <b>%2</b> ein.
+626|Nur Geräte in Ihrem Heimnetzwerk können sie öffnen. Der QR-Code koppelt ein Handy und ändert sich alle 15 Minuten.
+627|Relay-Crew
+628|Tiere
+629|Weltraum
+630|Fantasy
+631|Freundliche Monster
+632|Alltagshelden
+633|Sport
+634|Schurken
+635|Bild auswählen
+636|PIN von %1 eingeben
+637|Geben Sie Ihre PIN ein
+638|Geben Sie Ihre PIN ein, um sie zu entfernen
+639|Geben Sie Ihre aktuelle PIN ein
+640|Wählen Sie eine neue vierstellige PIN
+641|Geben Sie die neue PIN noch einmal ein
+642|Falsche PIN
+643|Zu viele Versuche. Warten Sie %1 s.
+644|Die PINs stimmten nicht überein. Versuchen Sie es erneut.
+645|Die PIN konnte nicht gespeichert werden
+646|Wählen Sie zuerst in den Einstellungen (S) den anderen Player aus
+647|Der externe Player ist nicht mehr unter %1
+648|%1 konnte nicht gestartet werden
+649|Original
+650|16:9
+651|4:3
+652|Fenster füllen (zuschneiden)
+653|Strecken
+654|Immer
+655|Bild: %1
+656|Nur eine Tonspur
+657|Keine Tonspuren
+658|Ton: %1
+659|Keine Untertitel
+660|Niedrig
+661|Hoch
+662|Keine
+663|Ton %1 ms später
+664|Ton %1 ms früher
+665|Lippensynchronität
+666|Untertitel
+667|Keine in diesem Video
+668|Deinterlacing
+669|Dialogverstärkung
+670|Nachtmodus
+671|Untertitel suchen
+672|Bei OpenSubtitles suchen
+673|Was haben sie gesagt?
+674|15 Sekunden zurück, mit Untertiteln
+675|Zweite Untertitel
+676|Untertiteldatei
+677|Eine .srt-Datei öffnen…
+678|Geschwindigkeit
+679|Normal
+680|Ton- und Untertiteleinstellungen
+681|Einstellungen öffnen…
+682|Einstellungen zum Überspringen von Intro und Abspann
+683|Stoppt in %1 Min.
+684|Zurück
+685|↑ ↓ auswählen  ·  ← → ändern  ·  Zurück schließen\nBildformat, Lippensynchronität und Deinterlacing werden gemerkt.
+686|↑ ↓ auswählen  ·  ← → ändern  ·  Esc schließen\nBildformat, Lippensynchronität und Deinterlacing werden gemerkt.
+687|Playlists
+688|Läuft gerade
+689|OK wechseln  ·  1–9 Schnellwahl  ·  Zurück schließen
+690|Eingabe wechseln  ·  1–9 Schnellwahl  ·  S in den Einstellungen verwalten  ·  Esc schließen
+691|Vorschau
+692|Es gibt gerade keine Vorschau: Ihr Anbieter hat keine freie Verbindung
+693|Wer sieht zu: %1
+694|Was %1 ansehen darf
+695|Für diese Playlist. Ein Kinderprofil hat nur die angehakten Sendergruppen. Filme und Serien: Bei einer Altersgrenze gelten die Haken für Titel ohne Altersfreigabe; bei Alle wird alles angezeigt. ← → Sender, Filme, Serien · OK hakt an · Zurück ist fertig.
+696|Keine Sendergruppen: Warten Sie, bis die Playlist geladen ist.
+697|Keine Kategorien in den %1 dieser Playlist.
+698|Noch einmal OK zum Entfernen
+699|Nur angehakte Kategorien
+700|Alle
+701|%1+
+702|Geben Sie die Jugendschutz-PIN ein, um mehr anzuzeigen.
+703|Bild ändern
+704|Name
+705|Kinderprofil
+706|Kindermodus
+707|Ton, Untertitel und Autoplay
+708|Altersgrenze
+709|Was es zeigt
+710|PIN entfernen
+711|PIN festlegen
+712|Profil entfernen
+713|Weiter
+714|Profil hinzufügen
+715|Dieser Name ist leer oder schon vergeben.
+716|Geben Sie Ihrem Profil einen Namen.
+717|Legen Sie zuerst eine Jugendschutz-PIN fest (Einstellungen > Jugendschutz): Sie wird beim Verlassen eines Kinderprofils abgefragt.
+718|Name des Profils
+719|Geben Sie die Jugendschutz-PIN ein, um den Kindermodus auszuschalten.
+720|Geben Sie die Jugendschutz-PIN ein, um zu wählen, was es zeigt.
+721|Profil erstellen
+722|Ein Profil hinzufügen
+723|Profil wechseln
+724|Profile hinzufügen und wechseln
+725|Ein Kinderprofil verlassen
+726|Profile verwalten
+727|Wer sieht zu?
+728|Kinder
+729|Wie das Video es vorgibt
+730|Tonsprache
+731|Untertitelsprache
+732|Untertitelgröße
+733|Klein
+734|Groß
+735|Sehr groß
+736|Hinter den Untertiteln
+737|Nur eine Kontur
+738|Ein dunkles Feld
+739|Stark
+740|Nächste Folge abspielen
+741|Trailer und Vorschauen von selbst
+742|Sprache, in der Relay angezeigt wird
+743|Wie das System
+744|Aussehen
+745|Echtes Schwarz
+746|Hoher Kontrast
+747|Akzentfarbe
+748|Bernstein
+749|Blau
+750|Grün
+751|Rosa
+752|Violett
+753|Rot
+754|Einstellungen von %1
+755|Ich
+756|Das Konto ist abgelaufen.
+757|Diese Adresse hat geantwortet, aber nicht wie ein Xtream-Codes-Server. Prüfen Sie die Serveradresse.
+758|Falscher Benutzername oder falsches Passwort.
+759|Das Konto ist am %1 abgelaufen.
+760|Der Anbieter hat dieses Konto gesperrt.
+761|Der Anbieter hat dieses Konto deaktiviert.
+762|Das Konto ist nicht aktiv (der Server sagt „%1“).
+763|Der Server hat die Anmeldung abgelehnt. Prüfen Sie Benutzername und Passwort oder ob das Konto noch aktiv ist.
+764|Unter dieser Adresse wurde nichts gefunden. Prüfen Sie sie und den Port.
+765|Der Server ist ausgelastet oder begrenzt Verbindungen, vielleicht weil ein anderes Gerät das Konto nutzt. Versuchen Sie es in einer Minute erneut.
+766|Relay findet diesen Server nicht. Prüfen Sie die Adresse.
+767|Der Server hat die Verbindung verweigert. Prüfen Sie Adresse und Port.
+768|Der Server antwortet nicht. Prüfen Sie die Adresse oder versuchen Sie es später erneut.
+769|Die sichere Verbindung des Servers ist fehlgeschlagen. Versuchen Sie die Adresse mit http:// statt https://.
+770|Der Server hat die Verbindung ohne Antwort geschlossen. Versuchen Sie es in einer Minute erneut.
+771|Der Server hat mit einem Fehler geantwortet (HTTP %1).
+772|Relay konnte den Server nicht erreichen. Prüfen Sie Adresse und Netzwerk.
+773|1 Sender
+774|%1 Sender
+775|1 Film
+776|%1 Filme
+777|%1 Serien
+778|Programm gefunden
+779|kein Programm
+780|bis %1
+781|1 Bildschirm gleichzeitig
+782|%1 Bildschirme gleichzeitig
+783|Angemeldet: %1
+784|Wählen Sie Xtream Codes, M3U-Link oder Portal (MAC).
+785|Füllen Sie Server, Benutzername und Passwort aus.
+786|Füllen Sie den Playlist-Link aus.
+787|Das ist keine Webadresse.
+788|Dieser Link hat keine Playlist geliefert. Prüfen Sie, ob es der M3U-Link des Anbieters ist.
+789|Playlist gefunden: %1.
+790|1 Sender oder Video
+791|%1 Sender und Videos
+792|Arabisch
+793|Lateinamerika
+794|Der Server hat die Anmeldung nicht akzeptiert.
+795|Der Server hat nicht geantwortet. Prüfen Sie die Adresse und ob er eingeschaltet ist.
+796|Der Server hat mit einem Fehler geantwortet (%1).
+797|Auswählen
+798|OK
+799|Zurück zur Reihe

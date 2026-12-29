@@ -1,0 +1,400 @@
+800|Verschieben
+801|Die Aufnahmedatei konnte nicht erstellt werden: %1
+802|Vom Sender wurde nichts empfangen.
+803|Die Aufnahme konnte nicht geschrieben werden: %1
+804|der Server hat mit HTTP %1 geantwortet
+805|der Stream ist zu Ende
+806|der Server hat keine Playlist gesendet
+807|die Playlist enthält keine Streams
+808|Dieser Sender ist verschlüsselt und kann nicht aufgenommen werden.
+809|Das Format dieses Senders kann noch nicht aufgenommen werden.
+810|Aufgenommen
+811|Geplant
+812|Erinnerungen
+813|● Aufnahme läuft · verbindet neu… · %1
+814|● Aufnahme läuft · %1
+815|Fehlgeschlagen
+816|Verpasst (Relay lief nicht)
+817|Erinnerung eine Minute vorher
+818|Wird aufgenommen
+819|Aufnahme beendet
+820|Drücken Sie noch einmal Entf, um diese Aufnahme zu löschen
+821|Aufnahme gelöscht
+822|Gespeichert unter %1
+823|1 Folge geplant
+824|%1 Folgen geplant
+825|nächste: %1
+826|Gerade keine Folgen im Programm
+827|Wird aufgenommen (Serie)
+828|Noch keine Aufnahmen. Halten Sie im Programm OK auf einer Sendung und wählen Sie dann Aufnehmen.
+829|Nichts geplant. Halten Sie im Programm OK auf einer künftigen Sendung und wählen Sie dann Aufnehmen.
+830|Keine Serien. Halten Sie im Programm OK auf einer Sendung und wählen Sie dann Jede Folge aufnehmen.
+831|Keine Erinnerungen. Halten Sie im Programm OK auf einer künftigen Sendung und wählen Sie dann Erinnere mich.
+832|Noch keine Aufnahmen. Drücken Sie im Programm R auf einer Sendung, um sie aufzunehmen, oder Strg+R beim Ansehen.
+833|Nichts geplant. Drücken Sie im Programm R auf einer künftigen Sendung.
+834|Keine Serien. Drücken Sie im Programm Umschalt+R auf einer Sendung, um jede Folge auf diesem Sender aufzunehmen.
+835|Keine Erinnerungen. Drücken Sie im Programm M auf einer künftigen Sendung.
+836|OK abspielen   ·   OK halten: Optionen (entfernen)   ·   Zurück zum Fernsehen
+837|Eingabe abspielen   ·   Entf entfernen (zweimal für eine Aufnahme)   ·   Tab Filme   ·   Esc zurück zum Fernsehen
+838|Löschen
+839|◷  Beginnt jetzt
+840|◷  Beginnt in einer Minute
+841|Ansehen  (OK)
+842|Ansehen  (Eingabe)
+843|Schließen
+844|Original: %1 · leer lassen, um es wiederherzustellen
+845|Speichern
+846|15 Sekunden zurück
+847|15 Sekunden zurück · Untertitel werden gesucht…
+848|15 Sekunden zurück · keine Untertitel auf diesem Sender
+849|15 Sekunden zurück · keine Untertitel für dieses Video
+850|Nirgendwo Untertitel für dieses Video
+851|Der Bericht konnte dort nicht gespeichert werden (%1).
+852|Ein Problem melden
+853|Der Bericht enthält die Version von Relay, dieses System, einige Einstellungen und das Protokoll. Zugangsdaten, Server und Namen sind unkenntlich gemacht, aber er verrät, welche Sender und Titel abgespielt wurden, und Issues auf GitHub sind öffentlich: Sehen Sie ihn durch, bevor Sie ihn anhängen. Relay sendet von sich aus nichts.
+854|Erneut speichern…
+855|1. Bericht speichern…
+856|Durchsehen
+857|2. Ein GitHub-Issue öffnen und ihn anhängen
+858|Scannen Sie den Code mit der Kamera Ihres Handys. Die Relay-Seite dort hat den Bericht zum Herunterladen und das GitHub-Issue zum Öffnen. Die Seite ist schon auf Ihrem Handy geöffnet? Dann ist sie jetzt dort.
+859|Gespeichert.
+860|Bericht speichern
+861|Textdateien (*.txt)
+862|Vorzeitig beendet, weil Relay geschlossen wurde.
+863|Der Sender ist nicht mehr in der Playlist.
+864|Aufnahme fehlgeschlagen: %1
+865|%1 wird aufgenommen
+866|Aufnahme beendet: %1
+867|Eine andere Playlist war geöffnet.
+868|%1 konnte nicht aufgenommen werden: Seine Playlist ist nicht die geöffnete
+869|Letzte Suchen
+870|Im Trend
+871|Sendungen nach Uhrzeit
+872|Sendungen
+873|Aufzeichnung
+874|In Ihren eigenen Worten
+875|KI wird gefragt…
+876|Nichts in Ihren Playlists passt dazu.
+877|Läuft jetzt · bis %1
+878|Sender, Sendungen, Filme und Serien suchen
+879|Sender und Sendungen suchen
+880|OK: ansehen · OK halten: zu Favoriten hinzufügen oder entfernen · Zurück: schließen
+881|Nichts gefunden für „%1“
+882|Film
+883|Jetzt:
+884|✦  KI fragen: „%1“
+885|Nur diese Wörter und die Uhrzeit gehen an die KI; Relay sucht selbst in Ihren Playlists.
+886|Suche: %1
+887|Wählen Sie zuerst in den Einstellungen eine Sprache für die zweiten Untertitel
+888|Keine weiteren Untertitel, die damit angezeigt werden könnten
+889|Untertitel auf %1 werden gesucht…
+890|Zweite Untertitel aus
+891|%1 Live-Sender
+892| · Filme und Serien vom Server
+893| · %1 Filme und %2 Folgen
+894|Die Senderliste konnte nicht aktualisiert werden: %1
+895|Einstellungen durchsuchen
+896|Geben Sie ein Wort aus dem Namen der Einstellung ein
+897|Nichts in den Einstellungen enthält diese Wörter.
+898|Suche schließen
+899|Läuft
+900|Ihre eigenen Medien
+901|TV und Fernbedienung
+902|Datenschutz und KI
+903|Backups
+904|Backup von Ihrem Handy wiederherstellen
+905|Playlist von Ihrem Handy hinzufügen
+906|„%1“ von Ihrem Handy ändern
+907|Wird hinzugefügt…
+908|Hinzugefügt: 1 Sender
+909|Hinzugefügt: %1 Sender
+910|Noch kein Programm geladen.
+911|%L1 Sendungen · aktualisiert %2
+912|Playlist-Datei auswählen
+913|Playlists (*.m3u *.m3u8)
+914|Alle Dateien (*)
+915|Fügen Sie Ihre Playlist hinzu, um mit dem Ansehen zu beginnen
+916|Weitere Playlist hinzufügen
+917|Einstellungen · %1
+918|Es gibt noch kein Backup von Relay. Mit einem ist ein anderer Computer oder Fernseher in einem Schritt eingerichtet, und nichts geht verloren, wenn dieser zurückgesetzt wird.
+919|Code des Handys ausblenden
+920|Koppeln Sie Ihr Handy und geben Sie die Adresse darauf ein: Sie landet im Feld mit dem orangefarbenen Rand.
+921|Lange Adresse? Geben Sie sie stattdessen auf Ihrem Handy ein: keine App nötig, sie öffnet sich im Browser des Handys im selben WLAN.
+922|Handy-Fernbedienung: ein
+923|Mit meinem Handy tippen
+924|Playlist
+925|läuft
+926|Wechseln
+927|+  Weitere Playlist hinzufügen
+928|Eine vom Handy hinzufügen
+929|Diese vom Handy ändern
+930|Name dieser Playlist
+931|Name (optional)
+932|z. B. Hauptanbieter
+933|M3U-Playlist
+934|Xtream Codes
+935|Portal (MAC)
+936|Playlist-URL oder -Datei
+937|Beginnt mit http:// oder https://, oder ist eine Datei
+938|Hat einen Servernamen
+939|Datei auswählen…
+940|Portal-Adresse
+941|Beginnt mit http:// oder https://
+942|MAC-Adresse (die bei Ihrem Anbieter registrierte)
+943|Sechs Paare aus Buchstaben und Zahlen, wie 00:1A:79:00:00:00
+944|Für Stalker-/Ministra-Portale: Live-TV, Programm, Aufzeichnung, Filme und Serien.
+945|Serveradresse · oder fügen Sie den ganzen get.php-Link des Anbieters ein
+946|Benutzername
+947|Passwort
+948|Unverändert
+949|HLS (.m3u8) statt MPEG-TS verwenden
+950|Programmadresse (EPG) — optional; mehrere mit Kommas trennen
+951|Leer lassen, um das eigene Programm der Playlist zu verwenden
+952|Auch das eigene Programm der Playlist verwenden: ein
+953|Auch das eigene Programm der Playlist verwenden: aus
+954|User-Agent — optional
+955|Leer lassen, außer Ihr Anbieter verlangt einen bestimmten
+956|Ersatz-Serveradressen — optional, durch Kommas getrennt
+957|Weitere Adressen Ihres Anbieters, die verwendet werden, wenn diese nicht antwortet
+958|Ersatzadresse %1 wird verwendet: Die eigene der Playlist hat nicht geantwortet.
+959|Speichern und neu laden
+960|Playlist laden
+961|Playlist hinzufügen
+962|Zurück zum Fernsehen
+963|Playlist:
+964|Ausgeblendet (%1)
+965|Meine Sender aufräumen…
+966|Sender auf einem Handy bearbeiten…
+967|Die Playlist (neue und geänderte Sender) aktualisieren, solange Relay geöffnet ist
+968|Nur beim Start von Relay
+969|Alle 6 Stunden
+970|Alle 12 Stunden
+971|Jeden Tag
+972|Programm:
+973|Wird aktualisiert…
+974|Programm aktualisieren
+975|Programm aktualisieren alle
+976|6 Stunden
+977|12 Stunden
+978|Tag
+979|2 Tage
+980|Programmdaten behalten für (ab der nächsten Aktualisierung; weniger Tage aktualisieren schneller)
+981|3 Tage
+982|8 Tage
+983|14 Tage
+984|Sender ohne Programm mit kostenlosen öffentlichen Programmen füllen: ein
+985|Sender ohne Programm mit kostenlosen öffentlichen Programmen füllen: aus
+986|Programmzeiten für diese ganze Playlist falsch? Verschieben Sie alle Programmdaten (ein Sender: seine Optionen in der Senderliste).
+987|Programmzeiten für diese ganze Playlist falsch? Verschieben Sie alle Programmdaten (ein Sender: U in der Senderliste).
+988|Relay hat festgestellt, dass die Zeiten des Programms falsch waren, und sie durch Vergleich mit einem öffentlichen Programm um %1 verschoben.
+989|Rückgängig
+990|− 30 Min.
+991|+ 30 Min.
+992|Aufzeichnung: %1 Sender behalten vergangene Sendungen · drücken Sie im Programm OK auf einer ↺-Sendung
+993|Aufzeichnung: %1 Sender behalten vergangene Sendungen · drücken Sie im Programm Eingabe auf einer ↺-Sendung
+994|Aufzeichnung: keine Sender mit vergangenen Sendungen
+995|Wiedergabe & Aufnahme
+996|Live-TV pausieren: Speicherplatz für den Live-Puffer. Mehr Platz erlaubt längeres Pausieren und Zurückspulen (etwa 25 Minuten HD pro GB).
+997|Ton- und Untertitelsprache, Untertitelaussehen, Dialogverstärkung und was von selbst abgespielt wird, gehören %1: Jedes Profil hat seine eigenen.
+998|Tonsprache: Filme, Serien und Sender starten darin, wenn sie sie haben. Sie können beim Ansehen trotzdem wechseln.
+999|Untertitel in Filmen und Serien
+1000|Zweite Untertitel, für zwei Personen, die zusammen ansehen: die Sprache, die die Untertitelsuche beim Ansehen sucht (Bild & Ton → Zweite Untertitel)
+1001|Wenn eine Folge endet
+1002|Die nächste abspielen
+1003|Anhalten
+1004|Aussehen: das eigene von Relay, echtes Schwarz für OLED-Bildschirme oder hoher Kontrast
+1005|Akzentfarbe: der Fokus, die Hervorhebung und die Hauptschaltflächen
+1006|Deinterlacing (glättet den Kammeffekt mancher 1080i-Sport- und Nachrichtensender)
+1007|Videodecodierung (wechseln Sie zu Software, wenn das Bild Fehler zeigt oder schwarz bleibt)
+1008|Grafikkarte
+1009|Software
+1010|Aufnahmen werden gespeichert unter: %1
+1011|Ändern…
+1012|Speicherort für Aufnahmen wählen
+1013|Filme und Serien:
+1014|wird geladen…
+1015|%1 Filme · %2 Serien · Zurück, dann Filme & Serien, zum Stöbern
+1016|%1 Filme · %2 Serien · V drücken zum Stöbern
+1017|noch nicht geladen
+1018|Filme aktualisieren
+1019|Gespeichert. Poster füllen sich beim Stöbern.
+1020|TMDB akzeptiert den gespeicherten Schlüssel nicht mehr. Geben Sie ihn erneut ein oder entfernen Sie ihn.
+1021|Poster und Details von TMDB: ein. Filme und Serien, die ohne Poster, Handlung, Besetzung oder Folgennamen kommen, erhalten sie von TMDB.
+1022|Poster und Details von TMDB: aus. Mit Ihrem eigenen kostenlosen TMDB-Schlüssel (themoviedb.org → Einstellungen → API) erhalten Filme und Serien, die ohne Poster, Handlung, Besetzung oder Folgennamen kommen, sie von TMDB. Ihre Titel werden zum Nachschlagen an TMDB gesendet.
+1023|Schlüssel ersetzen
+1024|TMDB-API-Schlüssel oder Lese-Zugriffstoken
+1025|Gespeichert
+1026|Wird geprüft…
+1027|Schlüssel speichern
+1028|Entfernt. Bereits angezeigte Poster bleiben, bis Relay neu startet.
+1029|Dieses Produkt verwendet die TMDB-API, wird aber nicht von TMDB unterstützt oder zertifiziert.
+1030|Trailer: Filme und Serien spielen nach einem Moment den Trailer eines Titels (von Ihrem Anbieter oder TMDB) leise dahinter ab. Mehr Infos → Trailer spielt ihn mit Ton ab.
+1031|yt-dlp ist nicht installiert, daher öffnen sich YouTube-Trailer stattdessen im Browser.
+1032|Trailer spielen von selbst: ein
+1033|Trailer spielen von selbst: aus
+1034|Vorschauen: Ein Titel ohne Trailer, den Relay abspielen kann, zeigt stattdessen eine halbe Minute von sich selbst, als Vorschau gekennzeichnet. Das nutzt eine Verbindung zu Ihrem Anbieter, daher hält Live-TV an, solange Filme und Serien geöffnet ist, und kommt zurück, wenn Sie gehen, und es gibt keine, solange Ihr Konto keine freie Verbindung hat. Sie zählt nicht als gesehen.
+1035|Vorschauen: ein
+1036|Vorschauen: aus
+1037|Gesehen bei: Wie weit in einem Film oder einer Folge er als gesehen gilt (und Weiterschauen verlässt).
+1038|Gesehen bei %1%
+1039|Intro, Rückblick und Abspann überspringen: eine Schaltfläche zum Drücken, während sie laufen, oder von selbst übersprungen. Die Zeiten stammen aus den Kapiteln der Datei, dann von TheIntroDB und IntroDB (mit einem TMDB-Schlüssel).
+1040|Intro überspringen: eine Schaltfläche
+1041|Intro überspringen: von selbst
+1042|Intro überspringen: aus
+1043|Untertitelsuche: ein. Während ein Film oder eine Folge läuft, lädt Untertitel suchen (in den Player-Optionen) sie in Ihrer Untertitelsprache von OpenSubtitles.
+1044|Untertitelsuche: ein. Während ein Film oder eine Folge läuft, lädt Untertitel suchen (in den Player-Optionen oder S) sie in Ihrer Untertitelsprache von OpenSubtitles.
+1045|Untertitelsuche: aus. Mit Ihrem eigenen kostenlosen OpenSubtitles-API-Schlüssel (opensubtitles.com → Ihr Profil → API consumers) lädt Untertitel suchen sie in Ihrer Untertitelsprache. Titel, Staffel und Folge werden zum Nachschlagen an OpenSubtitles gesendet.
+1046|OpenSubtitles-API-Schlüssel
+1047|Schlüssel entfernen
+1048|Weiterschauen folgt Ihnen zwischen den Relays zu Hause: Beenden Sie einen Film auf dem Fernseher und sehen Sie ihn auf dem Computer zu Ende, im Profil mit demselben Namen. Nur Titel und die Stelle, bis zu der Sie gekommen sind, gehen zwischen ihnen hin und her, in Ihrem Heimnetzwerk. Ist Trakt verbunden, erscheint auch, wo Sie in einer App, die Trakt informiert, pausiert haben.
+1049|Mit Relays zu Hause teilen: ein
+1050|Mit Relays zu Hause teilen: aus
+1051|Sendernamen bereinigen: nimmt Länderkennungen (US |, [DE]), Qualitätskennungen (HD, FHD, 4K), Symbole und Emojis aus den Namen, die Sie sehen. Nur die Anzeige ändert sich: Programm, Favoriten, Sperren und Kopien funktionieren weiter mit den eigenen Namen der Playlist, und ein Name, den Sie selbst eingegeben haben, bleibt. Zwei Sender, die sich nur durch eine Kennung unterscheiden, behalten sie.
+1052|Sendernamen bereinigen: ein
+1053|Sendernamen bereinigen: aus
+1054|Text, der aus Sendernamen entfernt wird — durch Kommas trennen
+1055|Zum Beispiel: VIP, PPV, ★ — dann OK auf der Tastatur zum Speichern
+1056|Zum Beispiel: VIP, PPV, ★ — Eingabe zum Speichern drücken
+1057|Logos aus offenen Logo-Projekten: Sender, deren Playlist kein Logo liefert oder eines, das nicht lädt, erhalten eines aus den Projekten iptv-org und tv-logos. Relay lädt deren öffentliche Listen (von GitHub) etwa einmal pro Woche herunter und gleicht Ihre Sender auf diesem Gerät ab; es werden keine Sendernamen irgendwohin gesendet. Die Bilder werden von öffentlichen Hosts wie GitHub geladen. Ein Logo, das Ihre Playlist liefert, wird nie ersetzt, und ein Sender, der aus mehreren Ländern sein könnte, bleibt unberührt.
+1058|Logos aus offenen Logo-Projekten: ein
+1059|Logos aus offenen Logo-Projekten: aus
+1060|Wenn ein Sender, Film oder eine Folge nicht mehr funktioniert, macht Relay mit einer anderen Kopie weiter: einer anderen Qualität oder einer anderen Playlist, die ihn hat. Klicken Sie mit der rechten Maustaste auf das Bild eines Senders (Zurück auf einer TV-Fernbedienung) und wählen Sie Andere Versionen, um Kopien selbst zu wechseln oder zu verknüpfen.
+1061|Zu einer funktionierenden Kopie wechseln: ein
+1062|Zu einer funktionierenden Kopie wechseln: aus
+1063|Serien spielen die nächste Folge von selbst ab, bis in die nächste Staffel. Nach drei hintereinander, ohne dass jemand etwas drückt, fragt Relay, ob Sie noch zusehen.
+1064|Gratis-Filme: gemeinfreie Filme aus dem Internet Archive, in Filme & Serien neben denen Ihres Anbieters gelistet und ganz ohne Anbieter abspielbar. Relay erstellt die Liste selbst und prüft, ob jeder Film abspielt.
+1065|Gratis-Filme: ein
+1066|Gratis-Filme: aus
+1067|„Sehen Sie noch zu?“ fragen: ein
+1068|„Sehen Sie noch zu?“ fragen: aus
+1069|Es fragt auch nach vier Stunden von allem, ohne dass jemand eine Taste drückt. Wenn niemand rechtzeitig antwortet oder der Einschlaftimer abläuft:
+1070|Dann: Relay schließen
+1071|Dann: anhalten und so lassen
+1072|Dann: den Fernseher ausschalten
+1073|Dann: anhalten, und der Computer geht nach seinen eigenen Einstellungen in den Ruhezustand
+1074|Relay kann den Fernseher ausschalten.
+1075|Um den Fernseher auszuschalten, braucht Relay einmal die Erlaubnis des Fernsehers: Der Fernseher fragt auf dem Bildschirm. Ohne sie schließt sich Relay stattdessen.
+1076|Erlaubnis des Fernsehers vergessen
+1077|Warten auf den Fernseher…
+1078|Relay den Fernseher ausschalten lassen
+1079|Wartet %1 Min. auf eine Antwort
+1080|Alle Playlists zusammen: Die Filme und Serien jeder Playlist erscheinen als eine Liste, jeder Titel einmal. Es wird von der besten Quelle abgespielt (4K vor FHD vor HD); die Seite eines Titels und der Player können zu einer anderen wechseln, und wenn eine nicht abspielt, bietet Relay die anderen an.
+1081|Filme & Serien aus allen Playlists: ein
+1082|Filme & Serien aus allen Playlists: aus
+1083|Ihre Plex-, Jellyfin- oder Emby-Filme und -Serien neben denen des Anbieters, in denselben Bildschirmen. Sie spielen direkt von Ihrem Server, und Gesehen-Markierungen und die Stelle, an der Sie aufgehört haben, bleiben mit ihm synchron.
+1084|SMB-Freigaben, WebDAV-Ordner und DLNA-Server funktionieren auch: Relay unterscheidet Filme und Folgen an ihren Datei- und Ordnernamen („Serie/Staffel 1/Serie S01E02.mkv“, „Film (2020).mkv“), und ihre Gesehen-Markierungen bleiben in Relay.
+1085|%1 Filme · %2 Folgen
+1086|Bei Plex anmelden
+1087|Jellyfin hinzufügen
+1088|Emby hinzufügen
+1089|SMB-Freigabe hinzufügen
+1090|WebDAV-Ordner hinzufügen
+1091|DLNA-Server suchen
+1092|Jetzt aktualisieren
+1093|Adresse Ihres Emby-Servers
+1094|Adresse des WebDAV-Ordners
+1095|Adresse der Freigabe
+1096|Adresse Ihres Jellyfin-Servers
+1097|Suchen
+1098|Eine Adresse oder ein Passwort mit der Fernbedienung einzutippen ist mühsam: Schalten Sie die Handy-Fernbedienung ein (Steuerung) und tippen Sie es auf Ihrem Handy.
+1099|KI
+1100|Optional: Alles andere funktioniert auch ohne. Verbinden Sie Claude, ChatGPT oder Gemini mit einem API-Schlüssel von der Entwickler-Website des Unternehmens (ein Chat-Abo enthält keinen, und das Unternehmen berechnet, was genutzt wird), oder ein Modell auf einem Computer zu Hause mit Ollama. Sie wird für Für Sie verwendet, später für die Untertitelübersetzung und die Suche in Ihren eigenen Worten.
+1101|Welche KI
+1102|Ollama zu Hause
+1103|%1: Schlüssel gespeichert.
+1104|Holen Sie sich einen Schlüssel bei platform.claude.com (API keys).
+1105|Holen Sie sich einen Schlüssel bei platform.openai.com (API keys).
+1106|Holen Sie sich einen Schlüssel bei aistudio.google.com (Get API key).
+1107|API-Schlüssel
+1108|Fügen Sie den Schlüssel auf Ihrem Handy ein: Er landet im Feld mit dem orangefarbenen Rand.
+1109|Ein Schlüssel ist lang: Schalten Sie die Handy-Fernbedienung ein (Steuerung) und fügen Sie ihn auf Ihrem Handy ein.
+1110|Der Computer, auf dem Ollama läuft
+1111|Modell
+1112|Ausprobieren
+1113|Gesendetes ausblenden
+1114|Zuletzt Gesendetes anzeigen
+1115|Was gesendet wird: Titel, Ihre Bewertungen und wie weit Sie gekommen sind, oder die zu übersetzenden Untertitelzeilen. Nie Ihre Zugangsdaten, Serveradressen oder Stream-Links: Relay entfernt sie aus allem, bevor es gesendet wird.
+1116|Trakt
+1117|Trakt: angemeldet als %1.
+1118|Trakt: angemeldet.
+1119|Filme und Folgen, die Sie ansehen, werden Ihrem Trakt-Verlauf hinzugefügt, und was Sie auf Trakt gesehen haben, erscheint hier als gesehen.
+1120|Zuletzt synchronisiert %1.
+1121|Trakt: aus. Halten Sie Ihren Trakt-Verlauf aktuell und sehen Sie, was Sie auf Trakt gesehen haben. Wählen Sie Trakt verbinden und geben Sie dann den Code, den Relay zeigt, auf trakt.tv/activate auf Ihrem Handy oder Computer ein.
+1122|Trakt: aus. Halten Sie Ihren Trakt-Verlauf aktuell und sehen Sie, was Sie auf Trakt gesehen haben. Um Ihre eigene Trakt-App zu verwenden: Wählen Sie auf developer.trakt.tv Create an App (Trakt verlangt zuerst, ein GitHub-Konto zu verbinden) und geben Sie dann unten deren Client ID ein. Neue Trakt-Apps haben kein Client Secret: Lassen Sie es leer, außer Ihre App hat eines.
+1123|Trakt verbinden
+1124|Meine eigene Trakt-App verwenden…
+1125|Client ID
+1126|Client Secret (ältere Apps)
+1127|Die App von Relay verwenden
+1128|Scannen Sie den Code mit Ihrem Handy oder rufen Sie %1 auf Ihrem Handy oder Computer auf und geben Sie ein:
+1129|Rufen Sie auf Ihrem Handy oder Computer %1 auf und geben Sie diesen Code ein:
+1130|trakt.tv/activate öffnen
+1131|Senden, was ich ansehe: ein
+1132|Senden, was ich ansehe: aus
+1133|Jetzt synchronisieren
+1134|Abmelden
+1135|Steuerung
+1136|Fernbedienungen und Controller: PC-Fernbedienungen im TV-Stil und Medientasten funktionieren, wie sie sind (OK, Zurück, Home, Menü, Programm…).
+1137|Diese Relay-Version wurde ohne Unterstützung für Gamecontroller gebaut.
+1138|Controller verbunden: %1.
+1139|Gamecontroller (Xbox, PlayStation, Switch) funktionieren, wenn sie verbunden sind, per Kabel oder Bluetooth.
+1140|Controller: A OK · B zurück · X Menü · Y Programm · LB/RB 30 s zurück/vor · LT/RT Seite · rechter Stick Lautstärke · Start Wiedergabe/Pause · View was läuft · Xbox-/PS-Taste Home
+1141|Handy-Fernbedienung: aus
+1142|Gekoppelte Handys vergessen (%1)
+1143|Verwenden Sie ein Handy im selben WLAN als Fernbedienung: keine App nötig, sie öffnet sich im Browser des Handys.
+1144|Nur Handys in Ihrem Heimnetzwerk, die diesen Code kennen, können sie verwenden.
+1145|Nur Handys in Ihrem Heimnetzwerk, die diesen Code kennen, können sie verwenden. Wenn Windows fragt, ob Relay das Netzwerk verwenden darf, erlauben Sie private Netzwerke.
+1146|Oberflächengröße (Text, Listen und Schaltflächen)
+1147|Bewegung reduzieren: ein
+1148|Bewegung reduzieren: aus
+1149|Bewegung reduzieren schaltet jede Animation ab: Drücken, Gleiten und Einblenden. Verwenden Sie es, wenn Relay auf diesem Fernseher langsam wirkt.
+1150|Meine Fernbedienung hat Farbtasten: ein
+1151|Meine Fernbedienung hat Farbtasten: aus
+1152|Ein: Hinweise nennen die Tasten Rot, Grün, Gelb und Blau als Kürzel. OK halten öffnet die Optionen einer Zeile in jedem Fall. Relay schaltet dies beim ersten Drücken einer Farbtaste von selbst ein.
+1153|Die neue Größe wird beim nächsten Start von Relay verwendet.
+1154|Relay jetzt neu starten
+1155|Tasten beim Ansehen: die üblichen (H zeigt sie).
+1156|Tasten beim Ansehen: 1 geändert.
+1157|Tasten beim Ansehen: %1 geändert.
+1158|Tasten ändern…
+1159|Externer Player: %1 · drücken Sie %2 beim Ansehen, um den Sender oder Film darin zu öffnen.
+1160|Externer Player: keiner. Wählen Sie das Programm eines anderen Players (VLC, mpv, MPC…), um einen Sender oder Film mit %1 darin zu öffnen.
+1161|Player auswählen…
+1162|Keinen verwenden
+1163|Programm des anderen Players auswählen
+1164|Programme (*.exe)
+1165|Läuft gerade: %1. Jedes Profil hat seine eigenen Favoriten, sein Weiterschauen, seine Listen, zuletzt gesehenen Sender und sein Trakt-Konto. Ein Kinderprofil zeigt nur die Gruppen und Kategorien, die Sie wählen, und das Verlassen verlangt die Jugendschutz-PIN.
+1166|Profil wechseln…
+1167|Profile verwalten…
+1168|Profil hinzufügen…
+1169|Kinderprofil hinzufügen…
+1170|Legen Sie zuerst eine Jugendschutz-PIN fest (Jugendschutz): Sie wird beim Verlassen eines Kinderprofils abgefragt.
+1171|Auf einem anderen Relay zu Hause: %1. Fügen Sie sie hier hinzu, und Weiterschauen folgt jedem zwischen beiden. PINs und was ein Kinderprofil zeigt, werden auf jedem Relay festgelegt.
+1172|Kinder
+1173|Hinzufügen
+1174|Diese Namen sind hier schon vergeben.
+1175|Jugendschutz
+1176|Jugendschutz-PIN: aus. Mit einer PIN können Sie Sender und Gruppen (in deren Optionen in der Senderliste) und Filmkategorien (in den Optionen einer Kategorie) sperren.
+1177|Jugendschutz-PIN: aus. Mit einer PIN können Sie Sender und Gruppen (K in der Senderliste) und Filmkategorien (K auf einer Kategorie) sperren.
+1178|Jugendschutz-PIN: ein · %1 gesperrt · %2
+1179|entsperrt, bis Relay geschlossen wird
+1180|gesperrt
+1181|PIN festlegen…
+1182|Sie brauchen sie, um gesperrte Sender anzusehen
+1183|PIN ändern…
+1184|PIN entfernen…
+1185|Sperren bleiben erhalten, aber nichts fragt nach einer PIN
+1186|Jetzt sperren
+1187|Einstellungen brauchen die PIN: ein
+1188|Einstellungen brauchen die PIN: aus
+1189|Updates, Backup & Hilfe
+1190|Updates: Dies ist Relay %1.
+1191|Relay %1 ist verfügbar.
+1192|Relay sucht beim Start und alle sechs Stunden nach einer neuen Version und fragt vor dem Installieren.
+1193|Die Suche nach neuen Versionen ist ausgeschaltet.
+1194|Beta: neue Versionen einige Tage früher, vor allen anderen. Sie sind weniger getestet. Wenn Sie wieder Stabil wählen, behalten Sie, was Sie haben, und warten auf die nächste stabile Version.
+1195|Stabil: die Versionen, die alle bekommen. Wählen Sie Beta, um neue Versionen einige Tage früher zu erhalten.
+1196|Auf %1 aktualisieren
+1197|%1 holen
+1198|Jetzt prüfen
+1199|Automatisch prüfen: ein
