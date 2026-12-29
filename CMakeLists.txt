@@ -10,6 +10,9 @@ find_package(Qt6 6.4 REQUIRED COMPONENTS
     Core Gui Quick QuickControls2 Network Concurrent OpenGL Sql)
 # Qt's own key handling (RemoteInput); its own package from Qt 6.9, inside Gui before.
 find_package(Qt6 QUIET OPTIONAL_COMPONENTS GuiPrivate)
+# Relay's own words in other languages (translations/*.ts into the resources). Without Qt's
+# linguist tools it still builds, in English.
+find_package(Qt6 QUIET OPTIONAL_COMPONENTS LinguistTools)
 find_package(ZLIB REQUIRED)
 find_package(OpenSSL REQUIRED COMPONENTS Crypto)   # locked backups
 
@@ -117,6 +120,7 @@ add_library(relay_core STATIC
     src/app/BackupLock.h           src/app/BackupLock.cpp
     src/app/Activity.h             src/app/Activity.cpp
     src/app/LaunchLink.h           src/app/LaunchLink.cpp
+    src/app/Translations.h         src/app/Translations.cpp
     src/app/Fonts.h                src/app/Fonts.cpp
     src/app/Languages.h            src/app/Languages.cpp
     src/epg/Programme.h
@@ -345,6 +349,17 @@ qt_add_qml_module(relay
 )
 
 target_link_libraries(relay PRIVATE relay_core Qt6::QuickControls2)
+
+if(Qt6LinguistTools_FOUND)
+    # Spanish, Portuguese, French, German, Turkish and Arabic (right to left). `cmake --build . --target update_translations`
+    # collects the words from the screens and the code into the .ts files; the .qm files are made in
+    # the build and embedded as :/i18n/relay_<code>.qm (Translations loads them).
+    qt_add_translations(TARGETS relay
+        TS_FILES translations/relay_es.ts translations/relay_pt.ts translations/relay_fr.ts
+                 translations/relay_de.ts translations/relay_tr.ts translations/relay_ar.ts
+        RESOURCE_PREFIX /i18n
+        SOURCES ${RELAY_QML_FILES})
+endif()
 
 # Windows: copy the mpv DLL next to relay.exe so it runs from the build folder.
 if(WIN32 AND MPV_DIR)

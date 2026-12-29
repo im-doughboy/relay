@@ -7,6 +7,9 @@ import Relay.Video
 
 Window {
     id: win
+    // Arabic reads right to left: rows, lists and anchors on the screens mirror.
+    LayoutMirroring.enabled: Translations.rtl
+    LayoutMirroring.childrenInherit: true
     property bool startFullscreen: false
     property bool showSetup: !Settings.hasSource && !Session.ready
     property string playbackError: ""

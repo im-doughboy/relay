@@ -3,6 +3,7 @@
 #include "app/Parental.h"
 #include "app/ProfilePictures.h"
 #include "app/Profiles.h"
+#include "app/Translations.h"
 #include "app/RemoteInput.h"
 #include "app/UserLibrary.h"
 #include "models/ChannelModel.h"
@@ -3277,6 +3278,26 @@ private slots:
 
     // The TV's video item must have every method the screens call on `video` (the PC's has them
     // all): a missing one only shows as a TypeError when somebody presses the button on the TV.
+    // The display language: the six .ts files exist for the languages named, the profile screen
+    // offers it, and Arabic mirrors the layout.
+    void display_language_is_wired()
+    {
+        auto read = [](const QString &rel) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + rel);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        const QString cmake = read(QStringLiteral("CMakeLists.txt"));
+        for (const char *code : {"es", "pt", "fr", "de", "tr", "ar"}) {
+            const QString ts = QStringLiteral("translations/relay_%1.ts").arg(QLatin1String(code));
+            QVERIFY2(cmake.contains(ts), qPrintable(ts + QStringLiteral(" is not in CMakeLists.txt")));
+            QVERIFY2(read(ts).contains(QStringLiteral("language=\"%1\"").arg(QLatin1String(code))), qPrintable(ts));
+        }
+        QVERIFY(read(QStringLiteral("qml/ProfileWatching.qml")).contains(QStringLiteral("name: \"displayLanguage\"")));
+        const QString main = read(QStringLiteral("qml/Main.qml"));
+        QVERIFY(main.contains(QStringLiteral("LayoutMirroring.enabled: Translations.rtl")));
+        QVERIFY(read(QStringLiteral("src/main.cpp")).contains(QStringLiteral("engine.retranslate()")));
+    }
+
     void settings_draws_over_the_player_controls()
     {
         QFile f(QStringLiteral(RELAY_SOURCE_DIR "/qml/Main.qml"));
@@ -3795,6 +3816,8 @@ private slots:
         qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Profiles", &profiles);
         qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Parental", &parental);
         qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Settings", &settings);
+        Translations translations;
+        qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Translations", &translations);
 
         QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError")));
         QQmlEngine engine;

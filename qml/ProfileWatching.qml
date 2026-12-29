@@ -37,6 +37,8 @@ FocusScope {
               choices: [{ label: qsTr("On"), value: true }, { label: qsTr("Off"), value: false }] },
             { name: "autoplayPreviews", label: qsTr("Trailers and previews by themselves"),
               choices: [{ label: qsTr("On"), value: true }, { label: qsTr("Off"), value: false }] })
+        out.push({ name: "displayLanguage", label: qsTr("Language Relay is shown in"),
+                   choices: [{ label: qsTr("As the system"), value: "" }].concat(Translations.languages) })
         // A kids profile with Kids experience has its own colours.
         if (!Profiles.experience(profileId)) out.push(
             { name: "theme", label: qsTr("Look"),

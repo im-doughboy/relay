@@ -2,6 +2,7 @@
 #include "app/Backup.h"
 #include "app/BackupLock.h"
 #include "app/LaunchLink.h"
+#include "app/Translations.h"
 #include "vod/TopLists.h"
 #include "vod/SeriesCalendar.h"
 #include "vod/FreeFilms.h"
@@ -1743,6 +1744,42 @@ private slots:
 
     // Closing Relay while watching from a group (a category, a Favorites list) and opening it again
     // puts you on that channel in that group, not in All channels.
+    // Relay's own words in a profile's display language: the system's until changed, one of the
+    // languages the roadmap names, Arabic reading right to left, and each profile its own.
+    void display_language()
+    {
+        using T = Translations;
+        QCOMPARE(T::supported(), (QStringList{"en", "es", "pt", "fr", "de", "tr", "ar"}));
+        QCOMPARE(T::resolve(QStringLiteral("es")), QStringLiteral("es"));
+        QCOMPARE(T::resolve(QStringLiteral(" AR ")), QStringLiteral("ar"));
+        QCOMPARE(T::resolve(QString(), QLocale(QLocale::Portuguese, QLocale::Brazil)), QStringLiteral("pt"));   // "" is the system's
+        QCOMPARE(T::resolve(QStringLiteral("xx"), QLocale(QLocale::French, QLocale::Canada)), QStringLiteral("fr"));
+        QCOMPARE(T::resolve(QString(), QLocale(QLocale::Japanese)), QStringLiteral("en"));              // none of ours: as written
+        QVERIFY(T::isRtl(QStringLiteral("ar")));
+        QVERIFY(!T::isRtl(QStringLiteral("es")));
+        QCOMPARE(T::nativeName(QStringLiteral("tr")), QString::fromUtf8("Türkçe"));
+        Translations t;
+        QSignalSpy changed(&t, &Translations::changed);
+        t.apply(QStringLiteral("en"));
+        QCOMPARE(changed.size(), 0);                    // nothing to change
+        QCOMPARE(t.languages().size(), 7);
+        // Each profile has its own.
+        QSettings().remove(QStringLiteral("profiles"));
+        QSettings().remove(QStringLiteral("player"));
+        Profiles profiles;
+        AppSettings settings;
+        const QString other = profiles.add(QStringLiteral("Other"), false);
+        QCOMPARE(settings.displayLanguage(), QString());
+        settings.setDisplayLanguage(QStringLiteral(" ES "));
+        QCOMPARE(settings.displayLanguage(), QStringLiteral("es"));
+        settings.setDisplayLanguage(QStringLiteral("klingon"));
+        QCOMPARE(settings.displayLanguage(), QString());   // not one of ours: the system's
+        settings.setDisplayLanguage(QStringLiteral("ar"));
+        QCOMPARE(settings.profileValue(other, QStringLiteral("displayLanguage")).toString(), QString());
+        QSettings().remove(QStringLiteral("profiles"));
+        QSettings().remove(QStringLiteral("player"));
+    }
+
     void last_channel_comes_back_in_its_group()
     {
         AppSettings settings;

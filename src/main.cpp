@@ -3,6 +3,7 @@
 #include "app/SetupTour.h"
 #include "app/Activity.h"
 #include "app/LaunchLink.h"
+#include "app/Translations.h"
 #include "app/SecretStore.h"
 #include "app/Fonts.h"
 #include "app/Log.h"
@@ -717,6 +718,11 @@ int main(int argc, char *argv[])
     auto *launchLinks = new LaunchLink(&app);
     launchLinks->listen();
     qmlRegisterSingletonInstance("Relay.Core", 1, 0, "LaunchLinks", launchLinks);
+    // Relay's own words in the profile's display language (the system's until changed).
+    auto *translations = new Translations(&app);
+    qmlRegisterSingletonInstance("Relay.Core", 1, 0, "Translations", translations);
+    translations->apply(settings->displayLanguage());
+    QObject::connect(settings, &AppSettings::profileOptionsChanged, translations, [settings, translations] { translations->apply(settings->displayLanguage()); });
     phone->setBackupHandlers([backup](const QString &f) { return backup->describe(f); },
                              [backup](const QString &f, const QString &pass) { return backup->restoreFrom(f, pass); },
                              [backup] { backup->restart(); });
@@ -732,6 +738,7 @@ int main(int argc, char *argv[])
     engine.setNetworkAccessManagerFactory(&imageCache);
     // Qt.quit() in the screens ("Leave Relay"): on the TV nothing was listening, so it did nothing.
     QObject::connect(&engine, &QQmlEngine::quit, &app, &QCoreApplication::quit);
+    QObject::connect(translations, &Translations::changed, &engine, [&engine] { engine.retranslate(); });
     engine.setInitialProperties({{QStringLiteral("startFullscreen"), cli.isSet(fullscreenOpt)}});
     const qint64 servicesReady = startup.elapsed();
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,

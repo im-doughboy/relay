@@ -40,6 +40,8 @@ class AppSettings : public QObject
     Q_PROPERTY(QString audioLanguage READ audioLanguage WRITE setAudioLanguage NOTIFY profileOptionsChanged)
     Q_PROPERTY(QString subtitleLanguage READ subtitleLanguage WRITE setSubtitleLanguage NOTIFY profileOptionsChanged)
     Q_PROPERTY(QString secondSubtitleLanguage READ secondSubtitleLanguage WRITE setSecondSubtitleLanguage NOTIFY profileOptionsChanged)
+    // The language Relay's own words are shown in ("" = the system's); each profile's own.
+    Q_PROPERTY(QString displayLanguage READ displayLanguage WRITE setDisplayLanguage NOTIFY profileOptionsChanged)
     // How subtitles look: size 0 small … 3 very large, and a box behind them.
     Q_PROPERTY(int subtitleSize READ subtitleSize WRITE setSubtitleSize NOTIFY profileOptionsChanged)
     Q_PROPERTY(bool subtitleBox READ subtitleBox WRITE setSubtitleBox NOTIFY profileOptionsChanged)
@@ -237,6 +239,8 @@ public:
     void setSubtitleLanguage(QString v);
     QString secondSubtitleLanguage() const;
     void setSecondSubtitleLanguage(QString v);
+    QString displayLanguage() const;
+    void setDisplayLanguage(QString v);
     bool hardwareDecoding() const;
     void setHardwareDecoding(bool v);
     int audioDelayMs() const;
