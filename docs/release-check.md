@@ -172,6 +172,10 @@ Everything from 0.9 and earlier was released and used; walk it again at the end 
   offer it, one on **Beta** must (Settings → Updates → Check now), install it, and then be
   offered `-beta.2` and later the stable `v<version>`. The TV can't update from inside Relay yet
   (its package isn't on the release; that is the LG TVs item), so the TV half of the box waits.
+  Checked on 29 Dec without a tag: `update_versions` and `update_channels` pass (a beta is offered only to Beta,
+  Stable keeps GitHub's "latest", a beta is offered the next beta and then the version, Stable never goes back), and the
+  Windows, Linux and macOS workflows publish a suffixed tag as a pre-release. **Not seen:** a real pre-release, and the
+  webOS workflow keeps its package as a build artifact only, it doesn't attach it to the release.
 - **Memory on the TV, half an hour of browsing** (17 December, a webOS 10 TV with about 1.7 GB):
   a test playlist of 10,000 channels, 20,000 movies and 3,000 episodes added to the owner's own
   libraries (about 88,000 movies and 35,000 series from other playlists). Movies & series, the
