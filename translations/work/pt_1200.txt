@@ -1,0 +1,383 @@
+1200|Verificar automaticamente: desativado
+1201|Atualizações: Beta
+1202|Atualizações: Estável
+1203|Ocultar notas
+1204|Novidades
+1205|Token do GitHub (para uma cópia privada do repositório do Relay)
+1206|Backup: suas listas de reprodução (com os logins), favoritos, canais ocultos e bloqueados, nomes, ordem, Continuar assistindo, lembretes e configurações em um só arquivo, bloqueado com uma senha e baixado no seu celular.
+1207|Fazer backup no meu celular…
+1208|Restaurar do meu celular…
+1209|Backup: salva suas listas de reprodução (com os logins), favoritos, canais ocultos e bloqueados, nomes, ordem, Continuar assistindo, lembretes e configurações em um só arquivo, bloqueado com uma senha.
+1210|A senha dele
+1211|Fazer backup…
+1212|Restaurar…
+1213|Do meu celular…
+1214|Restaurar e reiniciar o Relay
+1215|Algo errado? Receba um relatório no celular (logins e servidores ocultados) e abra lá um problema do GitHub já preenchido.
+1216|Algo errado? Salve um relatório (logins e servidores ocultados) e abra um problema do GitHub já preenchido para anexá-lo.
+1217|Relatar um problema…
+1218|Escolha um backup do Relay
+1219|Backups do Relay (*.relaybackup *.relay-backup)
+1220|Restaurar o backup bloqueado de %1? Ele substitui as listas de reprodução, favoritos e configurações que o Relay tem agora.
+1221|Restaurar o backup de %1 (%2)? Ele substitui as listas de reprodução, favoritos e configurações que o Relay tem agora.
+1222|sem listas de reprodução
+1223|O Relay é só um player. Use listas de reprodução de um provedor que você assina ou do seu próprio sintonizador.
+1224|↑ ↓ escolher · → ou OK para entrar · Voltar retorna aqui
+1225|Fechar configurações
+1226|%1 canais ocultados. Eles estão listados em Configurações se você quiser algum de volta.
+1227|Nada para ocultar
+1228|Organize seus canais
+1229|Passo %1 de %2. Nada muda até você escolher Aplicar.
+1230|Examinando seus canais…
+1231|Sua lista de reprodução tem canais destes países. Desmarque os que você nunca assiste e o Relay os oculta (você pode trazê-los de volta em Configurações).
+1232|Os canais que não dizem de que país são sempre mantidos.
+1233|Sua cidade, ou seu CEP, encontra suas emissoras locais e diferencia Leste de Oeste. Fica neste dispositivo.
+1234|Cidade (como “Harrisburg, PA”) ou CEP
+1235|Encontradas %1 emissoras locais para %2.
+1236|Nenhum canal da sua lista de reprodução cita esse lugar. As emissoras locais costumam levar a cidade ou o indicativo.
+1237|%1 canais vêm em uma transmissão Leste e uma Oeste. Para sua região, a transmissão %2 é a que está no ar no seu horário local.
+1238|Leste
+1239|Oeste
+1240|%1 canais vêm em uma transmissão Leste e uma Oeste. Diga-nos sua região e sugeriremos uma.
+1241|Manter Leste
+1242|Manter Oeste
+1243|Manter as duas
+1244|%1 canais são outra cópia de um que você tem em melhor qualidade (o mesmo nome em HD, FHD ou 4K). O Relay guarda a melhor cópia de cada um.
+1245|Nenhuma duplicata encontrada.
+1246|Ocultar as cópias extras: sim
+1247|Ocultar as cópias extras: não
+1248|No total, Aplicar oculta %1 dos seus %2 canais.
+1249|Escaneie o código com a câmera do celular e responda na página do Relay. O que você escolher aparece aqui também.
+1250|Responder aqui
+1251|Aplicar
+1252|Pular
+1253|Usar meu celular
+1254|Países a manter
+1255|Sua região
+1256|Duplicatas
+1257|Assistindo à TV ao vivo
+1258|Canal anterior / próximo (CH + − também)
+1259|Ir para um número de canal
+1260|O que está passando (de novo: mais detalhes)
+1261|Menu rápido (Filmes, guia, configurações…)
+1262|Multivisão · imagem sobre imagem
+1263|As opções do canal ou grupo destacado
+1264|Logo após uma remoção: desfazer
+1265|Mover-se
+1266|Assistir (programas passados: reprise)
+1267|Opções: gravar, lembrar, favoritar, ocultar, grupos de canais
+1268|Logo após cancelar uma gravação ou lembrete: desfazer
+1269|Voltar para agora
+1270|Mover-se · abrir
+1271|Filmes · séries · gravações · para você
+1272|As opções de uma gravação ou episódio: remover, assistido, fila
+1273|Voltar um passo
+1274|Reproduzindo um filme ou episódio
+1275|Voltar / avançar 10 segundos
+1276|Voltar / avançar 30 segundos
+1277|Mostrar ou ocultar os controles
+1278|Os botões sob a barra de busca
+1279|Parar e voltar
+1280|Botões coloridos (atalhos)
+1281|Opções nas listas do guia e de canais · remover uma gravação · marcar um episódio como assistido
+1282|Adicionar um episódio à fila · imagem sobre imagem
+1283|Desfazer o que você acabou de excluir
+1284|Canal anterior / próximo
+1285|Gravar o programa que está passando
+1286|Faixa de áudio (idioma)
+1287|Imagem e som, sincronia labial, timer de desligamento
+1288|Abrir no player externo (Configurações)
+1289|Silenciar · volume
+1290|Ir para
+1291|Multivisão (até quatro canais)
+1292|Trocar · mover a imagem sobre imagem
+1293|Configurações (também: alterar estas teclas)
+1294|Esta lista
+1295|Fechar · voltar
+1296|Uma página para cima / baixo
+1297|Gravar todos os episódios (série)
+1298|Favoritar · ocultar o canal
+1299|Favoritar
+1300|Suas próprias listas: adicionar a, remover de
+1301|Nova lista (na coluna de grupos)
+1302|Renomear
+1303|Bloquear com o PIN
+1304|Programação do guia: escolher à mão, mover os horários
+1305|Mover o canal ou grupo
+1306|Botão direito
+1307|Tudo o que está acima
+1308|Filmes e séries
+1309|Filmes · séries · gravações
+1310|Ordenar
+1311|Remover de Continuar assistindo
+1312|Episódio assistido / não assistido
+1313|Voltar / avançar 1 minuto
+1314|Voltar / avançar 10 minutos
+1315|Recomeçar
+1316|Áudio · legendas
+1317|Formato da imagem · imagem e som, velocidade
+1318|Selecionar um bloco
+1319|Trocar o canal dele
+1320|Adicionar · remover um canal
+1321|Próximo / anterior canal no bloco
+1322|Layout
+1323|Assistir o selecionado em tela cheia
+1324|No Magic Remote o ponteiro também funciona: aponte e clique, role para o volume. Voltar sempre volta um passo.
+1325|Com o mouse: passe-o sobre a imagem para a barra de menus · clique na imagem para a lista de canais · clique duas vezes para tela cheia · botão direito para o que está passando · role para o volume
+1326|melhor
+1327|não reproduziu
+1328|Fonte %1
+1329|↑ ↓ escolher   ·   OK: reproduzir a partir dali   ·   Voltar: fechar
+1330|↑ ↓ escolher   ·   Enter: reproduzir a partir dali   ·   Esc: fechar
+1331|Até %1
+1332|A seguir: %1
+1333|Rádio
+1334|O Relay fecha
+1335|Ele para
+1336|A TV desliga
+1337|Você ainda está assistindo a %1?
+1338|Você ainda está assistindo?
+1339|%1 em %2:%3 se ninguém responder.
+1340|Perguntar de novo depois
+1341|Reproduzir sem perguntar de novo
+1342|Já terminei
+1343|O que acontece depois, e a permissão da TV…
+1344|Sua assinatura “%1” terminou
+1345|Sua assinatura “%1” termina hoje
+1346|Sua assinatura “%1” termina amanhã
+1347|Sua assinatura “%1” termina em %2 dias
+1348|Os canais e filmes dela não vão reproduzir até ela ser renovada com seu provedor.
+1349|Em %1. Renove com seu provedor para continuar assistindo.
+1350|Renove com seu provedor para continuar assistindo.
+1351|Voltar: não de novo hoje
+1352|Não de novo hoje
+1353|A conta terminou
+1354|A conta terminou em %1
+1355|Até %1 (termina hoje)
+1356|Até %1 (termina amanhã)
+1357|Até %1 (em %2 dias)
+1358|Ative “Pausar TV ao vivo” em Configurações para retroceder
+1359|Já está ao vivo
+1360|%1 atrás do ao vivo
+1361|· %1 salvos
+1362|Avançar 10 segundos
+1363|A prévia não reproduziu
+1364|O trailer não reproduziu
+1365|A chave funciona.
+1366|O TMDB não aceitou esta chave.
+1367|Não foi possível alcançar o TMDB. Verifique a conexão com a internet.
+1368|O TMDB respondeu com HTTP %1.
+1369|Desfazer · Verde
+1370|Desfazer · Ctrl+Z
+1371|Top 10 de hoje
+1372|Em alta esta semana
+1373|Top 100
+1374|Em %1
+1375|Filmes clássicos
+1376|Séries clássicas
+1377|Sem trailer
+1378|Os trailers precisam do yt-dlp
+1379|O trailer não está disponível
+1380|Não foi possível executar o yt-dlp
+1381|Digite o Client ID do seu aplicativo do Trakt.
+1382|Pedindo um código ao Trakt…
+1383|Não foi possível alcançar o Trakt. Verifique a conexão com a internet.
+1384|O Trakt não aceitou este Client ID.
+1385|O Trakt respondeu com HTTP %1.
+1386|Aguardando você digitar o código no Trakt…
+1387|O código expirou. Comece de novo.
+1388|O login foi recusado no Trakt.
+1389|O Trakt recusou o login. Tente de novo mais tarde.
+1390|O Trakt não aceitou o Client Secret. Aplicativos novos do Trakt não têm um: deixe vazio.
+1391|O Trakt desconectou o Relay · entre de novo em Configurações
+1392|Adicionado ao seu histórico do Trakt
+1393|O Relay não conseguiu alcançar o player da TV.
+1394|A TV não deu ao Relay uma janela de vídeo.
+1395|Este canal é protegido com %1, que o Relay ainda não consegue reproduzir.
+1396|Este canal é protegido, e este Relay não consegue descriptografá-lo.
+1397|O canal parou de enviar.
+1398|O retransmissor de transmissão do Relay não iniciou.
+1399|O player da TV não respondeu (%1).
+1400|O player da TV recusou esta transmissão.
+1401|O player da TV recusou esta transmissão (%1).
+1402|O player da TV parou (erro %1).
+1403|O player da TV parou: %1 (%2).
+1404|A TV não respondeu. Tente de novo e escolha Aceitar na TV.
+1405|A TV não respondeu.
+1406|Perguntando à TV… escolha Aceitar na tela.
+1407|O serviço de controle remoto da TV recusou o Relay.
+1408|A TV fechou a conexão.
+1409|Não foi possível alcançar o serviço de controle remoto da TV.
+1410|A TV disse não.
+1411|A TV não desligou: %1
+1412|O canal não abriu.
+1413|O Relay não consegue mostrar este canal em uma imagem pequena na TV.
+1414|A prévia não chegou à cena dela.
+1415|Instalando o Relay %1…
+1416|O Relay %1 está disponível
+1417|Você está na %1. Atualizar mantém suas listas de reprodução e configurações; o Relay fecha e abre de novo.
+1418|Tentar de novo
+1419|Baixar
+1420|Depois
+1421|Voltar: agora não
+1422|Procurando atualizações…
+1423|Não foi possível ver as versões do Relay. Enquanto o repositório for privado, o Relay precisa de um token do GitHub (abaixo).
+1424|Ainda sem versões, ou o token não consegue ler o repositório.
+1425|O GitHub não aceitou o token.
+1426|Não foi possível alcançar o GitHub. Verifique a conexão com a internet.
+1427|O GitHub respondeu com HTTP %1.
+1428|Nenhuma versão encontrada.
+1429|O Relay está atualizado (%1).
+1430|O Relay está atualizado
+1431|Abrindo a página da versão
+1432|Não foi possível salvar a atualização: %1
+1433|Baixando o Relay %1…
+1434|O download falhou (%1). Tente de novo mais tarde.
+1435|O download ficou incompleto.
+1436|O download não correspondeu à versão (checksum).
+1437|Instalando o Relay %1 · o Relay abrirá de novo em instantes
+1438|Não foi possível iniciar o instalador. Ele está em %1
+1439|Esta versão não tem som %1. A %2 tem.
+1440|Trocar, a partir daqui
+1441|Nada a sugerir ainda
+1442|Só as categorias do seu provedor podem ser bloqueadas
+1443|Categoria bloqueada
+1444|Categoria desbloqueada
+1445|Ordem: %1
+1446|Adicionado aos favoritos
+1447|Removido dos favoritos
+1448|Removido de Continuar assistindo
+1449|Buscar filmes e séries
+1450|Remover dos favoritos
+1451|Adicionar aos favoritos
+1452|Esta lista de reprodução não tem filmes nem séries.
+1453|Nada em andamento. Os filmes e episódios que você começa aparecem aqui.
+1454|Nada em Minha lista ainda. Abra um título e escolha Adicionar à Minha lista.
+1455|Ainda sem favoritos. Abra um título e escolha Adicionar aos favoritos.
+1456|Ainda sem favoritos. Pressione F em um pôster para adicionar um.
+1457|Verificando classificações etárias…
+1458|Nada aqui.
+1459|Criado por
+1460|Direção
+1461|Roteiristas
+1462|Elenco
+1463|Gêneros
+1464|Classificação etária
+1465|Ano: %1
+1466|Duração: %1
+1467|Nota: ★ %1
+1468|Sobre
+1469|Adicionado à fila: %1
+1470|Já está na fila
+1471|Marcado como não assistido
+1472|Marcado como assistido
+1473|Não é para mim
+1474|Eu gosto
+1475|Adorei!
+1476|Avaliação removida
+1477| · avaliado no Trakt
+1478|Adicionado à Minha lista · e à sua lista de desejos do Trakt
+1479|Adicionado à Minha lista
+1480|Removido da Minha lista
+1481|Retomar de %1
+1482|Reproduzir %1
+1483|Reproduzir desde o início
+1484|Episódios
+1485|Fonte: %1 (%2 no total)
+1486|Assistir ao trailer
+1487|Assistir a uma prévia
+1488|Adicionar %1 à fila
+1489|o próximo episódio
+1490|Adicionar à fila
+1491|Na Minha lista
+1492|Adicionar à Minha lista
+1493|Nos seus favoritos
+1494|Marcar como não assistido
+1495|Marcar como assistido
+1496|Créditos e mais informações
+1497|aberto no navegador
+1498|1 temporada
+1499|%1 temporadas
+1500|Elenco: %1
+1501|Criado por: %1
+1502|Direção: %1
+1503|Achamos que você vai adorar!
+1504|↑ ↓ escolher   ·   Enter: fazer   ·   E: episódios   ·   M: som do trailer   ·   Esc: voltar
+1505|↑ ↓ escolher   ·   Enter: fazer   ·   M: som do trailer   ·   Esc: voltar
+1506|Episódio %1
+1507|✓ Assistido
+1508|%1 restantes
+1509|  ·  → desde o início
+1510|A seguir
+1511|OK: reproduzir   ·   Segure OK: opções (assistido, fila)   ·   ← temporadas   ·   Voltar
+1512|Enter: reproduzir   ·   Q: adicionar à fila   ·   ← temporadas   ·   W: assistido   ·   Esc: voltar
+1513|Fechar a prévia
+1514|Fechar o trailer
+1515|Trailer
+1516|Surpreenda-me
+1517|TV ao vivo
+1518|No ar agora para você
+1519|Adicionados recentemente
+1520|Mais bem avaliados
+1521|Nos favoritos
+1522|Ainda sem títulos
+1523|Mais informações
+1524|Ver tudo ›
+1525|Ver tudo
+1526|Retomar
+1527|Iniciar o próximo episódio
+1528|%1 s
+1529|%1 min %2 s
+1530|Áudio
+1531|Legendas
+1532|Leg.
+1533|Repetir
+1534|Imagem
+1535|Fonte: %1
+1536|Fonte
+1537|Próximo ▸
+1538|Ao vivo ⇥
+1539|Multivisão (voltar à TV ao vivo)
+1540|%1 min
+1541|Ordem padrão
+1542|A–Z
+1543|Mais recentes
+1544|Carregando filmes e séries…
+1545|Carregando filmes e séries… %1 MB
+1546|o servidor não enviou uma lista
+1547|Lendo filmes e séries…
+1548|Não foi possível carregar filmes e séries: %1.
+1549|as listas do servidor estão vazias
+1550|O portal ainda não está conectado. Recarregue a lista de reprodução.
+1551|Carregando filmes e séries… %1%
+1552|Este portal não tem filmes nem séries.
+1553|Não foi possível carregar filmes e séries: %1
+1554|Temporada %1
+1555|O portal não tem episódios listados para esta série.
+1556|Não foi possível carregar os episódios: %1
+1557|Minha lista
+1558|Continuar assistindo
+1559|Todos os filmes
+1560|Todas as séries
+1561|Outros
+1562|O OpenSubtitles não aceitou a chave. Verifique em Configurações → Filmes e séries.
+1563|O limite de hoje do OpenSubtitles foi atingido. Tente de novo amanhã.
+1564|Não foi possível alcançar o OpenSubtitles.
+1565|O OpenSubtitles respondeu com um erro (%1).
+1566|A busca de legendas é para filmes e episódios.
+1567|Esse arquivo de legendas não carregou.
+1568|via JustWatch
+1569|Documentários
+1570|Stand-up e especiais
+1571|Os filmes e séries dessa lista de reprodução não estão carregados
+1572|O servidor não tem episódios listados para esta série.
+1573|Novo episódio
+1574|Não há nada para reproduzir
+1575|%1 não conseguiu dar o endereço deste filme
+1576|%1 não tem este episódio
+1577|Isto não pode trocar de fonte
+1578|Os detalhes do título não carregaram
+1579|Para você
+1580|Você está assistindo
+1581|Pressione OK para continuar
+1582|Pressione Espaço para continuar
