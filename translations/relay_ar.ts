@@ -420,7 +420,14 @@
     <message numerus="yes">
         <location line="+1"/>
         <source>%n up next</source>
-        <translation><numerusform>%n في قائمة الانتظار</numerusform><numerusform>%n في قائمة الانتظار</numerusform><numerusform>%n في قائمة الانتظار</numerusform><numerusform>%n في قائمة الانتظار</numerusform><numerusform>%n في قائمة الانتظار</numerusform><numerusform>%n في قائمة الانتظار</numerusform></translation>
+        <translation>
+            <numerusform>%n في قائمة الانتظار</numerusform>
+            <numerusform>%n في قائمة الانتظار</numerusform>
+            <numerusform>%n في قائمة الانتظار</numerusform>
+            <numerusform>%n في قائمة الانتظار</numerusform>
+            <numerusform>%n في قائمة الانتظار</numerusform>
+            <numerusform>%n في قائمة الانتظار</numerusform>
+        </translation>
     </message>
     <message>
         <location line="+29"/>
@@ -565,7 +572,7 @@
 <context>
     <name>ChannelModel</name>
     <message>
-        <location filename="../src/models/ChannelModel.cpp" line="+23"/>
+        <location filename="../src/models/ChannelModel.cpp" line="+24"/>
         <location line="+324"/>
         <source>Favorites</source>
         <translation>المفضلة</translation>
@@ -648,17 +655,17 @@
     <message>
         <location line="+5"/>
         <source>Choose Delete list again to delete &quot;%1&quot; (its channels stay in the playlist)</source>
-        <translation>اختر حذف القائمة مرة أخرى لحذف "%1" (تبقى قنواتها في قائمة التشغيل)</translation>
+        <translation>اختر حذف القائمة مرة أخرى لحذف &quot;%1&quot; (تبقى قنواتها في قائمة التشغيل)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Press Delete again to delete the list &quot;%1&quot; (its channels stay in the playlist)</source>
-        <translation>اضغط Delete مرة أخرى لحذف القائمة "%1" (تبقى قنواتها في قائمة التشغيل)</translation>
+        <translation>اضغط Delete مرة أخرى لحذف القائمة &quot;%1&quot; (تبقى قنواتها في قائمة التشغيل)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>List &quot;%1&quot; deleted</source>
-        <translation>تم حذف القائمة "%1"</translation>
+        <translation>تم حذف القائمة &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -673,12 +680,12 @@
     <message>
         <location line="+3"/>
         <source>Group &quot;%1&quot; hidden · unhide it in Playlist settings</source>
-        <translation>تم إخفاء المجموعة "%1" · أظهرها من جديد في إعدادات قائمة التشغيل</translation>
+        <translation>تم إخفاء المجموعة &quot;%1&quot; · أظهرها من جديد في إعدادات قائمة التشغيل</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Group &quot;%1&quot; hidden · unhide it in Playlist settings (S)</source>
-        <translation>تم إخفاء المجموعة "%1" · أظهرها من جديد في إعدادات قائمة التشغيل (S)</translation>
+        <translation>تم إخفاء المجموعة &quot;%1&quot; · أظهرها من جديد في إعدادات قائمة التشغيل (S)</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -703,12 +710,12 @@
     <message>
         <location line="+5"/>
         <source>Recently watched is in the order you watched</source>
-        <translation>"شوهدت مؤخرًا" بترتيب مشاهدتك</translation>
+        <translation>&quot;شوهدت مؤخرًا&quot; بترتيب مشاهدتك</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>All channels keeps the playlist&apos;s order · move channels inside a group or Favorites</source>
-        <translation>"كل القنوات" تحافظ على ترتيب قائمة التشغيل · انقل القنوات داخل مجموعة أو داخل المفضلة</translation>
+        <translation>&quot;كل القنوات&quot; تحافظ على ترتيب قائمة التشغيل · انقل القنوات داخل مجموعة أو داخل المفضلة</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -960,22 +967,22 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location line="+25"/>
         <source>List &quot;%1&quot; made · add channels from their options</source>
-        <translation>تم إنشاء القائمة "%1" · أضف قنوات من خياراتها</translation>
+        <translation>تم إنشاء القائمة &quot;%1&quot; · أضف قنوات من خياراتها</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>List &quot;%1&quot; made · add channels with Shift+F</source>
-        <translation>تم إنشاء القائمة "%1" · أضف قنوات باستخدام Shift+F</translation>
+        <translation>تم إنشاء القائمة &quot;%1&quot; · أضف قنوات باستخدام Shift+F</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>List renamed to &quot;%1&quot;</source>
-        <translation>تمت إعادة تسمية القائمة إلى "%1"</translation>
+        <translation>تمت إعادة تسمية القائمة إلى &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Renamed to &quot;%1&quot;</source>
-        <translation>تمت إعادة التسمية إلى "%1"</translation>
+        <translation>تمت إعادة التسمية إلى &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -985,7 +992,7 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location line="+3"/>
         <source>Group renamed to &quot;%1&quot;</source>
-        <translation>تمت إعادة تسمية المجموعة إلى "%1"</translation>
+        <translation>تمت إعادة تسمية المجموعة إلى &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -1252,7 +1259,7 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../src/epg/EpgService.cpp" line="+172"/>
         <source>This playlist doesn&apos;t include a guide address. Enter one in the &quot;Guide (EPG) address&quot; field in Playlist settings (S).</source>
-        <translation>لا تتضمن قائمة التشغيل هذه عنوان دليل. أدخل واحدًا في حقل "عنوان الدليل (EPG)" في إعدادات قائمة التشغيل (S).</translation>
+        <translation>لا تتضمن قائمة التشغيل هذه عنوان دليل. أدخل واحدًا في حقل &quot;عنوان الدليل (EPG)&quot; في إعدادات قائمة التشغيل (S).</translation>
     </message>
     <message>
         <location line="+98"/>
@@ -2073,7 +2080,7 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location line="+2"/>
         <source>%1 is already used for “%2”. Change that one first, or pick another key.</source>
-        <translation>%1 مستخدم بالفعل لـ "%2". غيّر ذلك أولًا، أو اختر مفتاحًا آخر.</translation>
+        <translation>%1 مستخدم بالفعل لـ &quot;%2&quot;. غيّر ذلك أولًا، أو اختر مفتاحًا آخر.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -2083,7 +2090,7 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location line="+6"/>
         <source>%1 is now used for “%2”. Change that one first.</source>
-        <translation>%1 مستخدم الآن لـ "%2". غيّر ذلك أولًا.</translation>
+        <translation>%1 مستخدم الآن لـ &quot;%2&quot;. غيّر ذلك أولًا.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -2098,7 +2105,7 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location line="+13"/>
         <source>Press the new key for “%1” · Esc to keep the current one</source>
-        <translation>اضغط المفتاح الجديد لـ "%1" · Esc للإبقاء على الحالي</translation>
+        <translation>اضغط المفتاح الجديد لـ &quot;%1&quot; · Esc للإبقاء على الحالي</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -2217,7 +2224,7 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location line="+10"/>
         <source>Lists appear as groups under All channels. Rename, move or delete a list from the groups column.</source>
-        <translation>تظهر القوائم كمجموعات تحت "كل القنوات". أعد تسمية قائمة أو انقلها أو احذفها من عمود المجموعات.</translation>
+        <translation>تظهر القوائم كمجموعات تحت &quot;كل القنوات&quot;. أعد تسمية قائمة أو انقلها أو احذفها من عمود المجموعات.</translation>
     </message>
 </context>
 <context>
@@ -2315,7 +2322,7 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location line="+31"/>
         <source>No channel called &quot;%1&quot;</source>
-        <translation>لا توجد قناة باسم "%1"</translation>
+        <translation>لا توجد قناة باسم &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+36"/>
@@ -2623,7 +2630,7 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location line="+153"/>
         <source>&quot;%1&quot; is locked</source>
-        <translation>"%1" مقفلة</translation>
+        <translation>&quot;%1&quot; مقفلة</translation>
     </message>
     <message>
         <location line="+25"/>
@@ -3108,7 +3115,7 @@ Select a channel and press F, or right-click it.</source>
         <location line="+7"/>
         <location line="+635"/>
         <source>&quot;%1&quot; is locked</source>
-        <translation>"%1" مقفلة</translation>
+        <translation>&quot;%1&quot; مقفلة</translation>
     </message>
     <message>
         <location line="-627"/>
@@ -3369,7 +3376,7 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location line="+1"/>
         <source>You chose Later</source>
-        <translation>اخترت "لاحقًا"</translation>
+        <translation>اخترت &quot;لاحقًا&quot;</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -4187,6 +4194,11 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <source>Who&apos;s watching: %1</source>
         <translation>من يشاهد: %1</translation>
     </message>
+    <message>
+        <location line="+13"/>
+        <source>Private session</source>
+        <translation>جلسة خاصة</translation>
+    </message>
 </context>
 <context>
     <name>ProfileContent</name>
@@ -4218,7 +4230,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location line="+8"/>
         <source>For this playlist. A kids profile has only the ticked channel groups. Movies and series: under an age limit, the ticks are for titles with no age rating; with All, everything shows. ← → Channels, Movies, Series · OK ticks · Back is done.</source>
-        <translation>لقائمة التشغيل هذه. الملف الشخصي للأطفال فيه مجموعات القنوات المعلَّمة فقط. الأفلام والمسلسلات: تحت حدّ العمر، تخص العلامات العناوين التي بلا تصنيف عمري؛ ومع "الكل" يظهر كل شيء. ← → القنوات، الأفلام، المسلسلات · OK يعلّم · رجوع للإنهاء.</translation>
+        <translation>لقائمة التشغيل هذه. الملف الشخصي للأطفال فيه مجموعات القنوات المعلَّمة فقط. الأفلام والمسلسلات: تحت حدّ العمر، تخص العلامات العناوين التي بلا تصنيف عمري؛ ومع &quot;الكل&quot; يظهر كل شيء. ← → القنوات، الأفلام، المسلسلات · OK يعلّم · رجوع للإنهاء.</translation>
     </message>
     <message>
         <location line="+32"/>
@@ -4265,11 +4277,12 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     </message>
     <message>
         <location line="+11"/>
+        <location line="+130"/>
         <source>Enter the parental PIN to show more.</source>
         <translation>أدخل الرقم السري للرقابة الأبوية لإظهار المزيد.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="-126"/>
         <source>Change picture</source>
         <translation>تغيير الصورة</translation>
     </message>
@@ -4286,17 +4299,19 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location line="+0"/>
         <location line="+2"/>
+        <location line="+5"/>
         <source>On</source>
         <translation>قيد التشغيل</translation>
     </message>
     <message>
-        <location line="-2"/>
+        <location line="-7"/>
         <location line="+2"/>
+        <location line="+5"/>
         <source>Off</source>
         <translation>متوقف</translation>
     </message>
     <message>
-        <location line="-1"/>
+        <location line="-6"/>
         <source>Kids experience</source>
         <translation>تجربة الأطفال</translation>
     </message>
@@ -4311,7 +4326,12 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <translation>حدّ العمر</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
+        <source>Hide %1</source>
+        <translation>إخفاء: %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>What it shows</source>
         <translation>ما يعرضه</translation>
     </message>
@@ -4376,7 +4396,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <translation>أدخل الرقم السري للرقابة الأبوية لاختيار ما تعرضه.</translation>
     </message>
     <message>
-        <location line="+62"/>
+        <location line="+73"/>
         <source>Make your profile</source>
         <translation>أنشئ ملفك الشخصي</translation>
     </message>
@@ -4608,7 +4628,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
 <context>
     <name>Profiles</name>
     <message>
-        <location filename="../src/app/Profiles.cpp" line="+213"/>
+        <location filename="../src/app/Profiles.cpp" line="+214"/>
         <source>Me</source>
         <translation>أنا</translation>
     </message>
@@ -4616,13 +4636,13 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
 <context>
     <name>ProviderTest</name>
     <message>
-        <location filename="../src/app/Subscriptions.cpp" line="+116"/>
         <location filename="../src/sources/ProviderTest.cpp" line="+54"/>
+        <location filename="../src/app/Subscriptions.cpp" line="+116"/>
         <source>The account has expired.</source>
         <translation>انتهت صلاحية الحساب.</translation>
     </message>
     <message>
-        <location filename="../src/sources/ProviderTest.cpp" line="-15"/>
+        <location line="-15"/>
         <source>That address answered, but not like an Xtream Codes server. Check the server address.</source>
         <translation>استجاب هذا العنوان، لكن ليس مثل خادم Xtream Codes. تحقق من عنوان الخادم.</translation>
     </message>
@@ -4649,7 +4669,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location line="+2"/>
         <source>The account isn&apos;t active (the server says &quot;%1&quot;).</source>
-        <translation>الحساب غير نشط (يقول الخادم "%1").</translation>
+        <translation>الحساب غير نشط (يقول الخادم &quot;%1&quot;).</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -4993,7 +5013,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location line="+10"/>
         <source>&quot;%1&quot; is locked</source>
-        <translation>"%1" مقفلة</translation>
+        <translation>&quot;%1&quot; مقفلة</translation>
     </message>
     <message>
         <location line="+16"/>
@@ -5458,7 +5478,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location line="+9"/>
         <source>Nothing found for &quot;%1&quot;</source>
-        <translation>لم يتم العثور على شيء لـ "%1"</translation>
+        <translation>لم يتم العثور على شيء لـ &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+119"/>
@@ -5473,7 +5493,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location line="+24"/>
         <source>✦  Ask the AI: “%1”</source>
-        <translation>✦  اسأل الذكاء الاصطناعي: "%1"</translation>
+        <translation>✦  اسأل الذكاء الاصطناعي: &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -5663,7 +5683,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location line="+1"/>
         <source>Change “%1” from your phone</source>
-        <translation>غيّر "%1" من هاتفك</translation>
+        <translation>غيّر &quot;%1&quot; من هاتفك</translation>
     </message>
     <message>
         <location line="+21"/>
@@ -5705,12 +5725,12 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location line="+0"/>
         <location line="+1768"/>
         <location line="+0"/>
-        <location line="+379"/>
+        <location line="+383"/>
         <source>All files (*)</source>
         <translation>كل الملفات (*)</translation>
     </message>
     <message>
-        <location line="-2076"/>
+        <location line="-2080"/>
         <source>Add your playlist to start watching</source>
         <translation>أضف قائمة التشغيل لتبدأ المشاهدة</translation>
     </message>
@@ -5786,12 +5806,12 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location line="+688"/>
         <location line="+294"/>
         <location line="+179"/>
-        <location line="+644"/>
+        <location line="+648"/>
         <source>Remove</source>
         <translation>إزالة</translation>
     </message>
     <message>
-        <location line="-1793"/>
+        <location line="-1797"/>
         <source>+  Add another playlist</source>
         <translation>+  إضافة قائمة تشغيل أخرى</translation>
     </message>
@@ -5974,12 +5994,12 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location line="+767"/>
         <location line="+46"/>
         <location line="+297"/>
-        <location line="+519"/>
+        <location line="+523"/>
         <source>Cancel</source>
         <translation>إلغاء</translation>
     </message>
     <message>
-        <location line="-1624"/>
+        <location line="-1628"/>
         <source>Back to TV</source>
         <translation>رجوع إلى التلفاز</translation>
     </message>
@@ -6427,19 +6447,19 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location line="+99"/>
         <location line="+374"/>
         <location line="+165"/>
-        <location line="+479"/>
+        <location line="+483"/>
         <source>Saved</source>
         <translation>تم الحفظ</translation>
     </message>
     <message>
-        <location line="-1111"/>
+        <location line="-1115"/>
         <location line="+473"/>
-        <location line="+577"/>
+        <location line="+581"/>
         <source>Checking…</source>
         <translation>جارٍ التحقق…</translation>
     </message>
     <message>
-        <location line="-1050"/>
+        <location line="-1054"/>
         <location line="+100"/>
         <location line="+373"/>
         <source>Save key</source>
@@ -6643,12 +6663,12 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location line="+4"/>
         <source>Ask “Are you still watching?”: on</source>
-        <translation>اسأل "هل ما زلت تشاهد؟": قيد التشغيل</translation>
+        <translation>اسأل &quot;هل ما زلت تشاهد؟&quot;: قيد التشغيل</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Ask “Are you still watching?”: off</source>
-        <translation>اسأل "هل ما زلت تشاهد؟": متوقف</translation>
+        <translation>اسأل &quot;هل ما زلت تشاهد؟&quot;: متوقف</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -6728,7 +6748,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location line="+1"/>
         <source>SMB shares, WebDAV folders and DLNA servers work too: Relay tells movies and episodes apart by their file and folder names (&quot;Show/Season 1/Show S01E02.mkv&quot;, &quot;Film (2020).mkv&quot;), and their watched marks stay in Relay.</source>
-        <translation>مشاركات SMB ومجلدات WebDAV وخوادم DLNA تعمل أيضًا: يميّز Relay الأفلام عن الحلقات من أسماء ملفاتها ومجلداتها ("Show/Season 1/Show S01E02.mkv"، "Film (2020).mkv")، وتبقى علامات مشاهدتها في Relay.</translation>
+        <translation>مشاركات SMB ومجلدات WebDAV وخوادم DLNA تعمل أيضًا: يميّز Relay الأفلام عن الحلقات من أسماء ملفاتها ومجلداتها (&quot;Show/Season 1/Show S01E02.mkv&quot;، &quot;Film (2020).mkv&quot;)، وتبقى علامات مشاهدتها في Relay.</translation>
     </message>
     <message>
         <location line="+24"/>
@@ -6819,7 +6839,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location line="+8"/>
         <source>Optional: everything else works without it. Connect Claude, ChatGPT or Gemini with an API key from the company&apos;s developer site (a chat subscription doesn&apos;t include one, and the company charges for what&apos;s used), or a model on a computer at home with Ollama. It&apos;s used for For you, and later for subtitle translation and search in your own words.</source>
-        <translation>اختياري: كل شيء آخر يعمل بدونه. اربط Claude أو ChatGPT أو Gemini بمفتاح API من موقع المطورين للشركة (اشتراك الدردشة لا يتضمن واحدًا، والشركة تحاسب على ما يُستخدم)، أو نموذجًا على كمبيوتر في المنزل عبر Ollama. يُستخدم في "لك"، ولاحقًا لترجمة الترجمة النصية والبحث بكلماتك الخاصة.</translation>
+        <translation>اختياري: كل شيء آخر يعمل بدونه. اربط Claude أو ChatGPT أو Gemini بمفتاح API من موقع المطورين للشركة (اشتراك الدردشة لا يتضمن واحدًا، والشركة تحاسب على ما يُستخدم)، أو نموذجًا على كمبيوتر في المنزل عبر Ollama. يُستخدم في &quot;لك&quot;، ولاحقًا لترجمة الترجمة النصية والبحث بكلماتك الخاصة.</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -6873,12 +6893,12 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     </message>
     <message>
         <location line="+6"/>
-        <location line="+605"/>
+        <location line="+609"/>
         <source>Save</source>
         <translation>حفظ</translation>
     </message>
     <message>
-        <location line="-598"/>
+        <location line="-602"/>
         <source>Model</source>
         <translation>النموذج</translation>
     </message>
@@ -7154,8 +7174,12 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     </message>
     <message>
         <location line="+21"/>
+        <source>Watching now: %1. Each profile has its own favourites, Continue watching, lists, recently watched channels and Trakt account. A kids profile shows only the groups and categories you choose, and leaving it asks for the parental PIN. A private session keeps nothing you watch: no history, Continue watching, recent channels, For you or Trakt, until you end it, choose another profile or close Relay.</source>
+        <translation>يشاهد الآن: %1. لكل ملف شخصي مفضلاته وقائمة متابعة المشاهدة وقوائمه والقنوات التي شوهدت مؤخراً وحساب Trakt الخاص به. يعرض ملف الأطفال المجموعات والفئات التي تختارها فقط، ويطلب الخروج منه رمز PIN الخاص بالأهل. الجلسة الخاصة لا تحتفظ بأي شيء تشاهده: لا سجل ولا متابعة المشاهدة ولا القنوات الأخيرة ولا «لك» ولا Trakt، حتى تنهيها أو تختار ملفاً شخصياً آخر أو تغلق Relay.</translation>
+    </message>
+    <message>
         <source>Watching now: %1. Each profile has its own favourites, Continue watching, lists, recently watched channels and Trakt account. A kids profile shows only the groups and categories you choose, and leaving it asks for the parental PIN.</source>
-        <translation>يشاهد الآن: %1. لكل ملف شخصي مفضلته ومتابعة المشاهدة وقوائمه وقنواته المشاهدة مؤخرًا وحساب Trakt الخاص به. الملف الشخصي للأطفال يعرض المجموعات والفئات التي تختارها فقط، ومغادرته تطلب الرقم السري للرقابة الأبوية.</translation>
+        <translation type="vanished">يشاهد الآن: %1. لكل ملف شخصي مفضلته ومتابعة المشاهدة وقوائمه وقنواته المشاهدة مؤخرًا وحساب Trakt الخاص به. الملف الشخصي للأطفال يعرض المجموعات والفئات التي تختارها فقط، ومغادرته تطلب الرقم السري للرقابة الأبوية.</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -7166,6 +7190,16 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location line="+4"/>
         <source>Manage profiles…</source>
         <translation>إدارة الملفات الشخصية…</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>End private session</source>
+        <translation>إنهاء الجلسة الخاصة</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Start private session</source>
+        <translation>بدء جلسة خاصة</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -7523,7 +7557,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location line="+8"/>
         <source>City (like “Harrisburg, PA”) or ZIP code</source>
-        <translation>المدينة (مثل "Harrisburg, PA") أو الرمز البريدي</translation>
+        <translation>المدينة (مثل &quot;Harrisburg, PA&quot;) أو الرمز البريدي</translation>
     </message>
     <message>
         <location line="+12"/>
@@ -7593,7 +7627,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location line="+7"/>
         <source>In all, Apply hides %1 of your %2 channels.</source>
-        <translation>إجمالًا، يخفي "تطبيق" %1 من قنواتك البالغة %2.</translation>
+        <translation>إجمالًا، يخفي &quot;تطبيق&quot; %1 من قنواتك البالغة %2.</translation>
     </message>
     <message>
         <location line="+18"/>
@@ -8278,22 +8312,22 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/SubscriptionBanner.qml" line="+42"/>
         <source>Your “%1” subscription has ended</source>
-        <translation>انتهى اشتراكك في "%1"</translation>
+        <translation>انتهى اشتراكك في &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Your “%1” subscription ends today</source>
-        <translation>ينتهي اشتراكك في "%1" اليوم</translation>
+        <translation>ينتهي اشتراكك في &quot;%1&quot; اليوم</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Your “%1” subscription ends tomorrow</source>
-        <translation>ينتهي اشتراكك في "%1" غدًا</translation>
+        <translation>ينتهي اشتراكك في &quot;%1&quot; غدًا</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Your “%1” subscription ends in %2 days</source>
-        <translation>ينتهي اشتراكك في "%1" خلال %2 أيام</translation>
+        <translation>ينتهي اشتراكك في &quot;%1&quot; خلال %2 أيام</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -8355,11 +8389,44 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     </message>
 </context>
 <context>
+    <name>ThemeBlocks</name>
+    <message>
+        <location filename="../src/vod/ThemeBlocks.cpp" line="+21"/>
+        <source>Horror</source>
+        <translation>الرعب</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Violence</source>
+        <translation>العنف</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Gore</source>
+        <translation>مشاهد الدموية</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>War</source>
+        <translation>الحرب</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Drug use</source>
+        <translation>تعاطي المخدرات</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Nudity</source>
+        <translation>العري</translation>
+    </message>
+</context>
+<context>
     <name>TimeshiftBar</name>
     <message>
         <location filename="../qml/TimeshiftBar.qml" line="+31"/>
         <source>Turn on “Pause live TV” in Settings to rewind</source>
-        <translation>فعّل "إيقاف التلفاز المباشر مؤقتًا" في الإعدادات للرجوع</translation>
+        <translation>فعّل &quot;إيقاف التلفاز المباشر مؤقتًا&quot; في الإعدادات للرجوع</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8531,7 +8598,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
 <context>
     <name>TraktService</name>
     <message>
-        <location filename="../src/app/Trakt.cpp" line="+206"/>
+        <location filename="../src/app/Trakt.cpp" line="+207"/>
         <location line="+8"/>
         <source>Enter your Trakt app&apos;s Client ID.</source>
         <translation>أدخل Client ID لتطبيق Trakt الخاص بك.</translation>
@@ -8597,64 +8664,52 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
 <context>
     <name>TvPlayer</name>
     <message>
-        <location filename="../platform/webos/app/TvPlayer.cpp" line="+123"/>
         <source>Relay couldn&apos;t reach the TV&apos;s player.</source>
-        <translation>تعذّر على Relay الوصول إلى مشغّل التلفاز.</translation>
+        <translation type="vanished">تعذّر على Relay الوصول إلى مشغّل التلفاز.</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>The TV gave Relay no video window.</source>
-        <translation>لم يعطِ التلفاز Relay نافذة فيديو.</translation>
+        <translation type="vanished">لم يعطِ التلفاز Relay نافذة فيديو.</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>This channel is protected, and the playlist doesn&apos;t give its keys.</source>
-        <translation>هذه القناة محمية، وقائمة التشغيل لا تعطي مفاتيحها.</translation>
+        <translation type="vanished">هذه القناة محمية، وقائمة التشغيل لا تعطي مفاتيحها.</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>This channel is protected with %1, which Relay can&apos;t play yet.</source>
-        <translation>هذه القناة محمية بـ %1، الذي لا يستطيع Relay تشغيله بعد.</translation>
+        <translation type="vanished">هذه القناة محمية بـ %1، الذي لا يستطيع Relay تشغيله بعد.</translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>This channel is protected, and this Relay can&apos;t decrypt it.</source>
-        <translation>هذه القناة محمية، ولا يستطيع هذا Relay فك تشفيرها.</translation>
+        <translation type="vanished">هذه القناة محمية، ولا يستطيع هذا Relay فك تشفيرها.</translation>
     </message>
     <message>
-        <location line="+34"/>
         <source>The channel stopped sending.</source>
-        <translation>توقفت القناة عن الإرسال.</translation>
+        <translation type="vanished">توقفت القناة عن الإرسال.</translation>
     </message>
     <message>
-        <location line="+13"/>
         <source>Relay&apos;s stream relay didn&apos;t start.</source>
-        <translation>لم يبدأ مرحِّل البث في Relay.</translation>
+        <translation type="vanished">لم يبدأ مرحِّل البث في Relay.</translation>
     </message>
     <message>
-        <location line="+26"/>
         <source>The TV&apos;s player didn&apos;t answer (%1).</source>
-        <translation>لم يستجب مشغّل التلفاز (%1).</translation>
+        <translation type="vanished">لم يستجب مشغّل التلفاز (%1).</translation>
     </message>
     <message>
-        <location line="+27"/>
         <source>The TV&apos;s player refused this stream.</source>
-        <translation>رفض مشغّل التلفاز هذا البث.</translation>
+        <translation type="vanished">رفض مشغّل التلفاز هذا البث.</translation>
     </message>
     <message>
-        <location line="+0"/>
         <source>The TV&apos;s player refused this stream (%1).</source>
-        <translation>رفض مشغّل التلفاز هذا البث (%1).</translation>
+        <translation type="vanished">رفض مشغّل التلفاز هذا البث (%1).</translation>
     </message>
     <message>
-        <location line="+62"/>
         <source>The TV&apos;s player stopped (error %1).</source>
-        <translation>توقف مشغّل التلفاز (الخطأ %1).</translation>
+        <translation type="vanished">توقف مشغّل التلفاز (الخطأ %1).</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>The TV&apos;s player stopped: %1 (%2).</source>
-        <translation>توقف مشغّل التلفاز: %1 (%2).</translation>
+        <translation type="vanished">توقف مشغّل التلفاز: %1 (%2).</translation>
     </message>
 </context>
 <context>
@@ -8708,44 +8763,35 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
 <context>
     <name>TvSoftDecoder</name>
     <message>
-        <location filename="../platform/webos/app/TvSoftDecoder.cpp" line="+124"/>
         <source>The channel didn&apos;t open.</source>
-        <translation>لم تُفتح القناة.</translation>
+        <translation type="vanished">لم تُفتح القناة.</translation>
     </message>
     <message>
-        <location line="+21"/>
-        <location line="+13"/>
-        <location line="+25"/>
         <source>Relay can&apos;t show this channel in a small picture on the TV.</source>
-        <translation>لا يستطيع Relay عرض هذه القناة في صورة صغيرة على التلفاز.</translation>
+        <translation type="vanished">لا يستطيع Relay عرض هذه القناة في صورة صغيرة على التلفاز.</translation>
     </message>
     <message>
-        <location line="-18"/>
         <source>No scene to show was found.</source>
-        <translation>لم يتم العثور على مشهد للعرض.</translation>
+        <translation type="vanished">لم يتم العثور على مشهد للعرض.</translation>
     </message>
     <message>
-        <location line="+66"/>
         <source>The channel stopped sending.</source>
-        <translation>توقفت القناة عن الإرسال.</translation>
+        <translation type="vanished">توقفت القناة عن الإرسال.</translation>
     </message>
 </context>
 <context>
     <name>TvVideo</name>
     <message>
-        <location filename="../platform/webos/app/TvVideo.cpp" line="+80"/>
         <source>The preview didn&apos;t get to its scene.</source>
-        <translation>لم تصل المعاينة إلى مشهدها.</translation>
+        <translation type="vanished">لم تصل المعاينة إلى مشهدها.</translation>
     </message>
     <message>
-        <location line="+178"/>
         <source>No scene to show was found.</source>
-        <translation>لم يتم العثور على مشهد للعرض.</translation>
+        <translation type="vanished">لم يتم العثور على مشهد للعرض.</translation>
     </message>
     <message>
-        <location line="+264"/>
         <source>The channel stopped sending.</source>
-        <translation>توقفت القناة عن الإرسال.</translation>
+        <translation type="vanished">توقفت القناة عن الإرسال.</translation>
     </message>
 </context>
 <context>
@@ -8927,7 +8973,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location line="+58"/>
         <source>&quot;%1&quot; is locked</source>
-        <translation>"%1" مقفلة</translation>
+        <translation>&quot;%1&quot; مقفلة</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -9012,7 +9058,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location line="+2"/>
         <source>Nothing found for &quot;%1&quot;</source>
-        <translation>لم يتم العثور على شيء لـ "%1"</translation>
+        <translation>لم يتم العثور على شيء لـ &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -9716,7 +9762,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
 <context>
     <name>VodService</name>
     <message>
-        <location filename="../src/vod/VodService.cpp" line="+102"/>
+        <location filename="../src/vod/VodService.cpp" line="+103"/>
         <source>%1 min in</source>
         <translation>مضت %1 دقيقة</translation>
     </message>

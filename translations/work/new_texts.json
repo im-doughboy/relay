@@ -1,0 +1,90 @@
+{
+ "Private session": {
+  "es": "Sesión privada",
+  "pt": "Sessão privada",
+  "fr": "Session privée",
+  "de": "Privater Modus",
+  "tr": "Gizli oturum",
+  "ar": "جلسة خاصة"
+ },
+ "Hide %1": {
+  "es": "Ocultar: %1",
+  "pt": "Ocultar: %1",
+  "fr": "Masquer : %1",
+  "de": "Ausblenden: %1",
+  "tr": "Gizle: %1",
+  "ar": "إخفاء: %1"
+ },
+ "Watching now: %1. Each profile has its own favourites, Continue watching, lists, recently watched channels and Trakt account. A kids profile shows only the groups and categories you choose, and leaving it asks for the parental PIN. A private session keeps nothing you watch: no history, Continue watching, recent channels, For you or Trakt, until you end it, choose another profile or close Relay.": {
+  "es": "Viendo ahora: %1. Cada perfil tiene sus propios favoritos, Seguir viendo, listas, canales vistos recientemente y cuenta de Trakt. Un perfil infantil solo muestra los grupos y categorías que elijas, y salir de él pide el PIN parental. Una sesión privada no guarda nada de lo que ves: ni historial, ni Seguir viendo, ni canales recientes, ni Para ti, ni Trakt, hasta que la termines, elijas otro perfil o cierres Relay.",
+  "pt": "Assistindo agora: %1. Cada perfil tem seus próprios favoritos, Continuar assistindo, listas, canais assistidos recentemente e conta do Trakt. Um perfil infantil mostra apenas os grupos e categorias que você escolher, e sair dele pede o PIN dos pais. Uma sessão privada não guarda nada do que você assiste: nem histórico, nem Continuar assistindo, nem canais recentes, nem Para você, nem Trakt, até você encerrá-la, escolher outro perfil ou fechar o Relay.",
+  "fr": "Profil actuel : %1. Chaque profil a ses propres favoris, sa liste Reprendre la lecture, ses listes, ses chaînes regardées récemment et son compte Trakt. Un profil enfant n'affiche que les groupes et catégories que vous choisissez, et le quitter demande le code parental. Une session privée ne conserve rien de ce que vous regardez : ni historique, ni Reprendre la lecture, ni chaînes récentes, ni Pour vous, ni Trakt, jusqu'à ce que vous la terminiez, changiez de profil ou fermiez Relay.",
+  "de": "Gerade aktiv: %1. Jedes Profil hat eigene Favoriten, Weiterschauen, Listen, zuletzt gesehene Sender und ein eigenes Trakt-Konto. Ein Kinderprofil zeigt nur die Gruppen und Kategorien, die Sie wählen, und das Verlassen verlangt die Jugendschutz-PIN. Ein privater Modus speichert nichts von dem, was Sie ansehen: keinen Verlauf, kein Weiterschauen, keine zuletzt gesehenen Sender, kein Für Sie und nichts bei Trakt, bis Sie ihn beenden, ein anderes Profil wählen oder Relay schließen.",
+  "tr": "Şu an izleyen: %1. Her profilin kendi favorileri, İzlemeye devam et listesi, listeleri, son izlenen kanalları ve Trakt hesabı vardır. Çocuk profili yalnızca seçtiğiniz grupları ve kategorileri gösterir, ondan çıkmak ebeveyn PIN'ini ister. Gizli oturum izlediğiniz hiçbir şeyi kaydetmez: geçmiş, İzlemeye devam et, son kanallar, Sizin için ve Trakt yok; siz bitirene, başka bir profil seçene veya Relay'i kapatana kadar.",
+  "ar": "يشاهد الآن: %1. لكل ملف شخصي مفضلاته وقائمة متابعة المشاهدة وقوائمه والقنوات التي شوهدت مؤخراً وحساب Trakt الخاص به. يعرض ملف الأطفال المجموعات والفئات التي تختارها فقط، ويطلب الخروج منه رمز PIN الخاص بالأهل. الجلسة الخاصة لا تحتفظ بأي شيء تشاهده: لا سجل ولا متابعة المشاهدة ولا القنوات الأخيرة ولا «لك» ولا Trakt، حتى تنهيها أو تختار ملفاً شخصياً آخر أو تغلق Relay."
+ },
+ "End private session": {
+  "es": "Terminar sesión privada",
+  "pt": "Encerrar sessão privada",
+  "fr": "Terminer la session privée",
+  "de": "Privaten Modus beenden",
+  "tr": "Gizli oturumu bitir",
+  "ar": "إنهاء الجلسة الخاصة"
+ },
+ "Start private session": {
+  "es": "Iniciar sesión privada",
+  "pt": "Iniciar sessão privada",
+  "fr": "Démarrer une session privée",
+  "de": "Privaten Modus starten",
+  "tr": "Gizli oturum başlat",
+  "ar": "بدء جلسة خاصة"
+ },
+ "Horror": {
+  "es": "Terror",
+  "pt": "Terror",
+  "fr": "Horreur",
+  "de": "Horror",
+  "tr": "Korku",
+  "ar": "الرعب"
+ },
+ "Violence": {
+  "es": "Violencia",
+  "pt": "Violência",
+  "fr": "Violence",
+  "de": "Gewalt",
+  "tr": "Şiddet",
+  "ar": "العنف"
+ },
+ "Gore": {
+  "es": "Gore",
+  "pt": "Gore",
+  "fr": "Gore",
+  "de": "Gore",
+  "tr": "Aşırı kan",
+  "ar": "مشاهد الدموية"
+ },
+ "War": {
+  "es": "Guerra",
+  "pt": "Guerra",
+  "fr": "Guerre",
+  "de": "Krieg",
+  "tr": "Savaş",
+  "ar": "الحرب"
+ },
+ "Drug use": {
+  "es": "Consumo de drogas",
+  "pt": "Uso de drogas",
+  "fr": "Usage de drogues",
+  "de": "Drogenkonsum",
+  "tr": "Uyuşturucu kullanımı",
+  "ar": "تعاطي المخدرات"
+ },
+ "Nudity": {
+  "es": "Desnudez",
+  "pt": "Nudez",
+  "fr": "Nudité",
+  "de": "Nacktheit",
+  "tr": "Çıplaklık",
+  "ar": "العري"
+ }
+}

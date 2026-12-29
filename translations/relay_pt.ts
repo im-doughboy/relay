@@ -420,7 +420,10 @@
     <message numerus="yes">
         <location line="+1"/>
         <source>%n up next</source>
-        <translation><numerusform>%n a seguir</numerusform><numerusform>%n a seguir</numerusform></translation>
+        <translation>
+            <numerusform>%n a seguir</numerusform>
+            <numerusform>%n a seguir</numerusform>
+        </translation>
     </message>
     <message>
         <location line="+29"/>
@@ -565,7 +568,7 @@
 <context>
     <name>ChannelModel</name>
     <message>
-        <location filename="../src/models/ChannelModel.cpp" line="+23"/>
+        <location filename="../src/models/ChannelModel.cpp" line="+24"/>
         <location line="+324"/>
         <source>Favorites</source>
         <translation>Favoritos</translation>
@@ -648,17 +651,17 @@
     <message>
         <location line="+5"/>
         <source>Choose Delete list again to delete &quot;%1&quot; (its channels stay in the playlist)</source>
-        <translation>Escolha Excluir lista de novo para excluir "%1" (os canais continuam na lista de reprodução)</translation>
+        <translation>Escolha Excluir lista de novo para excluir &quot;%1&quot; (os canais continuam na lista de reprodução)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Press Delete again to delete the list &quot;%1&quot; (its channels stay in the playlist)</source>
-        <translation>Pressione Delete de novo para excluir a lista "%1" (os canais continuam na lista de reprodução)</translation>
+        <translation>Pressione Delete de novo para excluir a lista &quot;%1&quot; (os canais continuam na lista de reprodução)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>List &quot;%1&quot; deleted</source>
-        <translation>Lista "%1" excluída</translation>
+        <translation>Lista &quot;%1&quot; excluída</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -673,12 +676,12 @@
     <message>
         <location line="+3"/>
         <source>Group &quot;%1&quot; hidden · unhide it in Playlist settings</source>
-        <translation>Grupo "%1" oculto · mostre-o de novo nas configurações da lista de reprodução</translation>
+        <translation>Grupo &quot;%1&quot; oculto · mostre-o de novo nas configurações da lista de reprodução</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Group &quot;%1&quot; hidden · unhide it in Playlist settings (S)</source>
-        <translation>Grupo "%1" oculto · mostre-o de novo nas configurações da lista de reprodução (S)</translation>
+        <translation>Grupo &quot;%1&quot; oculto · mostre-o de novo nas configurações da lista de reprodução (S)</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -960,22 +963,22 @@ Selecione um canal e pressione F, ou clique com o botão direito nele.</translat
     <message>
         <location line="+25"/>
         <source>List &quot;%1&quot; made · add channels from their options</source>
-        <translation>Lista "%1" criada · adicione canais pelas opções deles</translation>
+        <translation>Lista &quot;%1&quot; criada · adicione canais pelas opções deles</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>List &quot;%1&quot; made · add channels with Shift+F</source>
-        <translation>Lista "%1" criada · adicione canais com Shift+F</translation>
+        <translation>Lista &quot;%1&quot; criada · adicione canais com Shift+F</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>List renamed to &quot;%1&quot;</source>
-        <translation>Lista renomeada para "%1"</translation>
+        <translation>Lista renomeada para &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Renamed to &quot;%1&quot;</source>
-        <translation>Renomeado para "%1"</translation>
+        <translation>Renomeado para &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -985,7 +988,7 @@ Selecione um canal e pressione F, ou clique com o botão direito nele.</translat
     <message>
         <location line="+3"/>
         <source>Group renamed to &quot;%1&quot;</source>
-        <translation>Grupo renomeado para "%1"</translation>
+        <translation>Grupo renomeado para &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -1252,7 +1255,7 @@ Selecione um canal e pressione F, ou clique com o botão direito nele.</translat
     <message>
         <location filename="../src/epg/EpgService.cpp" line="+172"/>
         <source>This playlist doesn&apos;t include a guide address. Enter one in the &quot;Guide (EPG) address&quot; field in Playlist settings (S).</source>
-        <translation>Esta lista de reprodução não inclui um endereço de guia. Digite um no campo "Endereço do guia (EPG)" nas configurações da lista de reprodução (S).</translation>
+        <translation>Esta lista de reprodução não inclui um endereço de guia. Digite um no campo &quot;Endereço do guia (EPG)&quot; nas configurações da lista de reprodução (S).</translation>
     </message>
     <message>
         <location line="+98"/>
@@ -2315,7 +2318,7 @@ Selecione um canal e pressione F, ou clique com o botão direito nele.</translat
     <message>
         <location line="+31"/>
         <source>No channel called &quot;%1&quot;</source>
-        <translation>Nenhum canal chamado "%1"</translation>
+        <translation>Nenhum canal chamado &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+36"/>
@@ -2623,7 +2626,7 @@ Selecione um canal e pressione F, ou clique com o botão direito nele.</translat
     <message>
         <location line="+153"/>
         <source>&quot;%1&quot; is locked</source>
-        <translation>"%1" está bloqueado</translation>
+        <translation>&quot;%1&quot; está bloqueado</translation>
     </message>
     <message>
         <location line="+25"/>
@@ -3108,7 +3111,7 @@ Selecione um canal e pressione F, ou clique com o botão direito nele.</translat
         <location line="+7"/>
         <location line="+635"/>
         <source>&quot;%1&quot; is locked</source>
-        <translation>"%1" está bloqueado</translation>
+        <translation>&quot;%1&quot; está bloqueado</translation>
     </message>
     <message>
         <location line="-627"/>
@@ -4187,6 +4190,11 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
         <source>Who&apos;s watching: %1</source>
         <translation>Quem está assistindo: %1</translation>
     </message>
+    <message>
+        <location line="+13"/>
+        <source>Private session</source>
+        <translation>Sessão privada</translation>
+    </message>
 </context>
 <context>
     <name>ProfileContent</name>
@@ -4265,11 +4273,12 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
     </message>
     <message>
         <location line="+11"/>
+        <location line="+130"/>
         <source>Enter the parental PIN to show more.</source>
         <translation>Digite o PIN de controle parental para mostrar mais.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="-126"/>
         <source>Change picture</source>
         <translation>Alterar imagem</translation>
     </message>
@@ -4286,17 +4295,19 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
     <message>
         <location line="+0"/>
         <location line="+2"/>
+        <location line="+5"/>
         <source>On</source>
         <translation>Ativado</translation>
     </message>
     <message>
-        <location line="-2"/>
+        <location line="-7"/>
         <location line="+2"/>
+        <location line="+5"/>
         <source>Off</source>
         <translation>Desativado</translation>
     </message>
     <message>
-        <location line="-1"/>
+        <location line="-6"/>
         <source>Kids experience</source>
         <translation>Experiência infantil</translation>
     </message>
@@ -4311,7 +4322,12 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
         <translation>Limite de idade</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
+        <source>Hide %1</source>
+        <translation>Ocultar: %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>What it shows</source>
         <translation>O que mostra</translation>
     </message>
@@ -4376,7 +4392,7 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
         <translation>Digite o PIN de controle parental para escolher o que ela mostra.</translation>
     </message>
     <message>
-        <location line="+62"/>
+        <location line="+73"/>
         <source>Make your profile</source>
         <translation>Crie seu perfil</translation>
     </message>
@@ -4608,7 +4624,7 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
 <context>
     <name>Profiles</name>
     <message>
-        <location filename="../src/app/Profiles.cpp" line="+213"/>
+        <location filename="../src/app/Profiles.cpp" line="+214"/>
         <source>Me</source>
         <translation>Eu</translation>
     </message>
@@ -4616,13 +4632,13 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
 <context>
     <name>ProviderTest</name>
     <message>
-        <location filename="../src/app/Subscriptions.cpp" line="+116"/>
         <location filename="../src/sources/ProviderTest.cpp" line="+54"/>
+        <location filename="../src/app/Subscriptions.cpp" line="+116"/>
         <source>The account has expired.</source>
         <translation>A conta expirou.</translation>
     </message>
     <message>
-        <location filename="../src/sources/ProviderTest.cpp" line="-15"/>
+        <location line="-15"/>
         <source>That address answered, but not like an Xtream Codes server. Check the server address.</source>
         <translation>Esse endereço respondeu, mas não como um servidor Xtream Codes. Verifique o endereço do servidor.</translation>
     </message>
@@ -4649,7 +4665,7 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
     <message>
         <location line="+2"/>
         <source>The account isn&apos;t active (the server says &quot;%1&quot;).</source>
-        <translation>A conta não está ativa (o servidor diz "%1").</translation>
+        <translation>A conta não está ativa (o servidor diz &quot;%1&quot;).</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -4993,7 +5009,7 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
     <message>
         <location line="+10"/>
         <source>&quot;%1&quot; is locked</source>
-        <translation>"%1" está bloqueado</translation>
+        <translation>&quot;%1&quot; está bloqueado</translation>
     </message>
     <message>
         <location line="+16"/>
@@ -5458,7 +5474,7 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
     <message>
         <location line="+9"/>
         <source>Nothing found for &quot;%1&quot;</source>
-        <translation>Nada encontrado para "%1"</translation>
+        <translation>Nada encontrado para &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+119"/>
@@ -5705,12 +5721,12 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
         <location line="+0"/>
         <location line="+1768"/>
         <location line="+0"/>
-        <location line="+379"/>
+        <location line="+383"/>
         <source>All files (*)</source>
         <translation>Todos os arquivos (*)</translation>
     </message>
     <message>
-        <location line="-2076"/>
+        <location line="-2080"/>
         <source>Add your playlist to start watching</source>
         <translation>Adicione sua lista de reprodução para começar a assistir</translation>
     </message>
@@ -5786,12 +5802,12 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
         <location line="+688"/>
         <location line="+294"/>
         <location line="+179"/>
-        <location line="+644"/>
+        <location line="+648"/>
         <source>Remove</source>
         <translation>Remover</translation>
     </message>
     <message>
-        <location line="-1793"/>
+        <location line="-1797"/>
         <source>+  Add another playlist</source>
         <translation>+  Adicionar outra lista de reprodução</translation>
     </message>
@@ -5974,12 +5990,12 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
         <location line="+767"/>
         <location line="+46"/>
         <location line="+297"/>
-        <location line="+519"/>
+        <location line="+523"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location line="-1624"/>
+        <location line="-1628"/>
         <source>Back to TV</source>
         <translation>Voltar para a TV</translation>
     </message>
@@ -6427,19 +6443,19 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
         <location line="+99"/>
         <location line="+374"/>
         <location line="+165"/>
-        <location line="+479"/>
+        <location line="+483"/>
         <source>Saved</source>
         <translation>Salvo</translation>
     </message>
     <message>
-        <location line="-1111"/>
+        <location line="-1115"/>
         <location line="+473"/>
-        <location line="+577"/>
+        <location line="+581"/>
         <source>Checking…</source>
         <translation>Verificando…</translation>
     </message>
     <message>
-        <location line="-1050"/>
+        <location line="-1054"/>
         <location line="+100"/>
         <location line="+373"/>
         <source>Save key</source>
@@ -6728,7 +6744,7 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
     <message>
         <location line="+1"/>
         <source>SMB shares, WebDAV folders and DLNA servers work too: Relay tells movies and episodes apart by their file and folder names (&quot;Show/Season 1/Show S01E02.mkv&quot;, &quot;Film (2020).mkv&quot;), and their watched marks stay in Relay.</source>
-        <translation>Compartilhamentos SMB, pastas WebDAV e servidores DLNA também funcionam: o Relay distingue filmes de episódios pelos nomes de arquivo e de pasta ("Série/Temporada 1/Série S01E02.mkv", "Filme (2020).mkv"), e as marcas de assistido deles ficam no Relay.</translation>
+        <translation>Compartilhamentos SMB, pastas WebDAV e servidores DLNA também funcionam: o Relay distingue filmes de episódios pelos nomes de arquivo e de pasta (&quot;Série/Temporada 1/Série S01E02.mkv&quot;, &quot;Filme (2020).mkv&quot;), e as marcas de assistido deles ficam no Relay.</translation>
     </message>
     <message>
         <location line="+24"/>
@@ -6873,12 +6889,12 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
     </message>
     <message>
         <location line="+6"/>
-        <location line="+605"/>
+        <location line="+609"/>
         <source>Save</source>
         <translation>Salvar</translation>
     </message>
     <message>
-        <location line="-598"/>
+        <location line="-602"/>
         <source>Model</source>
         <translation>Modelo</translation>
     </message>
@@ -7154,8 +7170,12 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
     </message>
     <message>
         <location line="+21"/>
+        <source>Watching now: %1. Each profile has its own favourites, Continue watching, lists, recently watched channels and Trakt account. A kids profile shows only the groups and categories you choose, and leaving it asks for the parental PIN. A private session keeps nothing you watch: no history, Continue watching, recent channels, For you or Trakt, until you end it, choose another profile or close Relay.</source>
+        <translation>Assistindo agora: %1. Cada perfil tem seus próprios favoritos, Continuar assistindo, listas, canais assistidos recentemente e conta do Trakt. Um perfil infantil mostra apenas os grupos e categorias que você escolher, e sair dele pede o PIN dos pais. Uma sessão privada não guarda nada do que você assiste: nem histórico, nem Continuar assistindo, nem canais recentes, nem Para você, nem Trakt, até você encerrá-la, escolher outro perfil ou fechar o Relay.</translation>
+    </message>
+    <message>
         <source>Watching now: %1. Each profile has its own favourites, Continue watching, lists, recently watched channels and Trakt account. A kids profile shows only the groups and categories you choose, and leaving it asks for the parental PIN.</source>
-        <translation>Assistindo agora: %1. Cada perfil tem seus próprios favoritos, Continuar assistindo, listas, canais assistidos recentemente e conta do Trakt. Um perfil infantil mostra só os grupos e categorias que você escolher, e sair dele pede o PIN de controle parental.</translation>
+        <translation type="vanished">Assistindo agora: %1. Cada perfil tem seus próprios favoritos, Continuar assistindo, listas, canais assistidos recentemente e conta do Trakt. Um perfil infantil mostra só os grupos e categorias que você escolher, e sair dele pede o PIN de controle parental.</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -7166,6 +7186,16 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
         <location line="+4"/>
         <source>Manage profiles…</source>
         <translation>Gerenciar perfis…</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>End private session</source>
+        <translation>Encerrar sessão privada</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Start private session</source>
+        <translation>Iniciar sessão privada</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -8355,6 +8385,39 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
     </message>
 </context>
 <context>
+    <name>ThemeBlocks</name>
+    <message>
+        <location filename="../src/vod/ThemeBlocks.cpp" line="+21"/>
+        <source>Horror</source>
+        <translation>Terror</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Violence</source>
+        <translation>Violência</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Gore</source>
+        <translation>Gore</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>War</source>
+        <translation>Guerra</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Drug use</source>
+        <translation>Uso de drogas</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Nudity</source>
+        <translation>Nudez</translation>
+    </message>
+</context>
+<context>
     <name>TimeshiftBar</name>
     <message>
         <location filename="../qml/TimeshiftBar.qml" line="+31"/>
@@ -8531,7 +8594,7 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
 <context>
     <name>TraktService</name>
     <message>
-        <location filename="../src/app/Trakt.cpp" line="+206"/>
+        <location filename="../src/app/Trakt.cpp" line="+207"/>
         <location line="+8"/>
         <source>Enter your Trakt app&apos;s Client ID.</source>
         <translation>Digite o Client ID do seu aplicativo do Trakt.</translation>
@@ -8597,64 +8660,52 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
 <context>
     <name>TvPlayer</name>
     <message>
-        <location filename="../platform/webos/app/TvPlayer.cpp" line="+123"/>
         <source>Relay couldn&apos;t reach the TV&apos;s player.</source>
-        <translation>O Relay não conseguiu alcançar o player da TV.</translation>
+        <translation type="vanished">O Relay não conseguiu alcançar o player da TV.</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>The TV gave Relay no video window.</source>
-        <translation>A TV não deu ao Relay uma janela de vídeo.</translation>
+        <translation type="vanished">A TV não deu ao Relay uma janela de vídeo.</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>This channel is protected, and the playlist doesn&apos;t give its keys.</source>
-        <translation>Este canal é protegido, e a lista de reprodução não fornece as chaves dele.</translation>
+        <translation type="vanished">Este canal é protegido, e a lista de reprodução não fornece as chaves dele.</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>This channel is protected with %1, which Relay can&apos;t play yet.</source>
-        <translation>Este canal é protegido com %1, que o Relay ainda não consegue reproduzir.</translation>
+        <translation type="vanished">Este canal é protegido com %1, que o Relay ainda não consegue reproduzir.</translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>This channel is protected, and this Relay can&apos;t decrypt it.</source>
-        <translation>Este canal é protegido, e este Relay não consegue descriptografá-lo.</translation>
+        <translation type="vanished">Este canal é protegido, e este Relay não consegue descriptografá-lo.</translation>
     </message>
     <message>
-        <location line="+34"/>
         <source>The channel stopped sending.</source>
-        <translation>O canal parou de enviar.</translation>
+        <translation type="vanished">O canal parou de enviar.</translation>
     </message>
     <message>
-        <location line="+13"/>
         <source>Relay&apos;s stream relay didn&apos;t start.</source>
-        <translation>O retransmissor de transmissão do Relay não iniciou.</translation>
+        <translation type="vanished">O retransmissor de transmissão do Relay não iniciou.</translation>
     </message>
     <message>
-        <location line="+26"/>
         <source>The TV&apos;s player didn&apos;t answer (%1).</source>
-        <translation>O player da TV não respondeu (%1).</translation>
+        <translation type="vanished">O player da TV não respondeu (%1).</translation>
     </message>
     <message>
-        <location line="+27"/>
         <source>The TV&apos;s player refused this stream.</source>
-        <translation>O player da TV recusou esta transmissão.</translation>
+        <translation type="vanished">O player da TV recusou esta transmissão.</translation>
     </message>
     <message>
-        <location line="+0"/>
         <source>The TV&apos;s player refused this stream (%1).</source>
-        <translation>O player da TV recusou esta transmissão (%1).</translation>
+        <translation type="vanished">O player da TV recusou esta transmissão (%1).</translation>
     </message>
     <message>
-        <location line="+62"/>
         <source>The TV&apos;s player stopped (error %1).</source>
-        <translation>O player da TV parou (erro %1).</translation>
+        <translation type="vanished">O player da TV parou (erro %1).</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>The TV&apos;s player stopped: %1 (%2).</source>
-        <translation>O player da TV parou: %1 (%2).</translation>
+        <translation type="vanished">O player da TV parou: %1 (%2).</translation>
     </message>
 </context>
 <context>
@@ -8708,44 +8759,35 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
 <context>
     <name>TvSoftDecoder</name>
     <message>
-        <location filename="../platform/webos/app/TvSoftDecoder.cpp" line="+124"/>
         <source>The channel didn&apos;t open.</source>
-        <translation>O canal não abriu.</translation>
+        <translation type="vanished">O canal não abriu.</translation>
     </message>
     <message>
-        <location line="+21"/>
-        <location line="+13"/>
-        <location line="+25"/>
         <source>Relay can&apos;t show this channel in a small picture on the TV.</source>
-        <translation>O Relay não consegue mostrar este canal em uma imagem pequena na TV.</translation>
+        <translation type="vanished">O Relay não consegue mostrar este canal em uma imagem pequena na TV.</translation>
     </message>
     <message>
-        <location line="-18"/>
         <source>No scene to show was found.</source>
-        <translation>Nenhuma cena para mostrar foi encontrada.</translation>
+        <translation type="vanished">Nenhuma cena para mostrar foi encontrada.</translation>
     </message>
     <message>
-        <location line="+66"/>
         <source>The channel stopped sending.</source>
-        <translation>O canal parou de enviar.</translation>
+        <translation type="vanished">O canal parou de enviar.</translation>
     </message>
 </context>
 <context>
     <name>TvVideo</name>
     <message>
-        <location filename="../platform/webos/app/TvVideo.cpp" line="+80"/>
         <source>The preview didn&apos;t get to its scene.</source>
-        <translation>A prévia não chegou à cena dela.</translation>
+        <translation type="vanished">A prévia não chegou à cena dela.</translation>
     </message>
     <message>
-        <location line="+178"/>
         <source>No scene to show was found.</source>
-        <translation>Nenhuma cena para mostrar foi encontrada.</translation>
+        <translation type="vanished">Nenhuma cena para mostrar foi encontrada.</translation>
     </message>
     <message>
-        <location line="+264"/>
         <source>The channel stopped sending.</source>
-        <translation>O canal parou de enviar.</translation>
+        <translation type="vanished">O canal parou de enviar.</translation>
     </message>
 </context>
 <context>
@@ -8927,7 +8969,7 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
     <message>
         <location line="+58"/>
         <source>&quot;%1&quot; is locked</source>
-        <translation>"%1" está bloqueado</translation>
+        <translation>&quot;%1&quot; está bloqueado</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -9012,7 +9054,7 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
     <message>
         <location line="+2"/>
         <source>Nothing found for &quot;%1&quot;</source>
-        <translation>Nada encontrado para "%1"</translation>
+        <translation>Nada encontrado para &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -9716,7 +9758,7 @@ O formato da imagem, a sincronia labial e o desentrelaçamento são lembrados.</
 <context>
     <name>VodService</name>
     <message>
-        <location filename="../src/vod/VodService.cpp" line="+102"/>
+        <location filename="../src/vod/VodService.cpp" line="+103"/>
         <source>%1 min in</source>
         <translation>%1 min</translation>
     </message>

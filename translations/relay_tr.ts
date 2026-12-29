@@ -230,7 +230,7 @@
     <message>
         <location line="+12"/>
         <source>Scan the code with your phone&apos;s camera choose a passphrase on Relay&apos;s page and tap Download the backup. Already have Relay&apos;s page open on your phone? It&apos;s there now.</source>
-        <translation>Kodu telefonunuzun kamerasıyla tarayın, Relay sayfasında bir parola seçin ve Yedeği indir'e dokunun. Relay sayfası telefonunuzda zaten açık mı? Şimdi orada.</translation>
+        <translation>Kodu telefonunuzun kamerasıyla tarayın, Relay sayfasında bir parola seçin ve Yedeği indir&apos;e dokunun. Relay sayfası telefonunuzda zaten açık mı? Şimdi orada.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -281,7 +281,7 @@
     <message>
         <location line="+14"/>
         <source>Add a TMDB key in Settings to see when new episodes come.</source>
-        <translation>Yeni bölümlerin ne zaman geldiğini görmek için Ayarlar'dan bir TMDB anahtarı ekleyin.</translation>
+        <translation>Yeni bölümlerin ne zaman geldiğini görmek için Ayarlar&apos;dan bir TMDB anahtarı ekleyin.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -291,7 +291,7 @@
     <message>
         <location line="+1"/>
         <source>No new episodes are announced for the series you watch or have on My List.</source>
-        <translation>İzlediğiniz ya da Listem'de olan diziler için duyurulmuş yeni bölüm yok.</translation>
+        <translation>İzlediğiniz ya da Listem&apos;de olan diziler için duyurulmuş yeni bölüm yok.</translation>
     </message>
     <message>
         <location line="+75"/>
@@ -324,7 +324,7 @@
     <message>
         <location line="+18"/>
         <source>Live channels take a few seconds to start on a Chromecast.</source>
-        <translation>Canlı kanalların Chromecast'te başlaması birkaç saniye sürer.</translation>
+        <translation>Canlı kanalların Chromecast&apos;te başlaması birkaç saniye sürer.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -420,7 +420,9 @@
     <message numerus="yes">
         <location line="+1"/>
         <source>%n up next</source>
-        <translation><numerusform>%n sırada</numerusform></translation>
+        <translation>
+            <numerusform>%n sırada</numerusform>
+        </translation>
     </message>
     <message>
         <location line="+29"/>
@@ -493,12 +495,12 @@
     <message>
         <location line="+21"/>
         <source>Looking for Chromecasts and smart TVs on your network…</source>
-        <translation>Ağınızdaki Chromecast'ler ve akıllı televizyonlar aranıyor…</translation>
+        <translation>Ağınızdaki Chromecast&apos;ler ve akıllı televizyonlar aranıyor…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Nothing found. The TV or Chromecast must be on and on the same network as this computer. If Windows asked whether Relay may use the network, allow private networks.</source>
-        <translation>Hiçbir şey bulunamadı. Televizyon ya da Chromecast açık olmalı ve bu bilgisayarla aynı ağda olmalı. Windows Relay'in ağı kullanıp kullanamayacağını sorarsa özel ağlara izin verin.</translation>
+        <translation>Hiçbir şey bulunamadı. Televizyon ya da Chromecast açık olmalı ve bu bilgisayarla aynı ağda olmalı. Windows Relay&apos;in ağı kullanıp kullanamayacağını sorarsa özel ağlara izin verin.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -508,7 +510,7 @@
     <message>
         <location line="+9"/>
         <source>Chromecast IP address, or a TV&apos;s description address</source>
-        <translation>Chromecast'in IP adresi ya da bir televizyonun açıklama adresi</translation>
+        <translation>Chromecast&apos;in IP adresi ya da bir televizyonun açıklama adresi</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -549,7 +551,7 @@
     <message>
         <location line="+10"/>
         <source>Scan the code with your phone&apos;s camera, or open the address in a browser on a computer on the same network. Pick many channels and hide, rename, add them to a list or sort them, then send the changes to Relay.</source>
-        <translation>Kodu telefonunuzun kamerasıyla tarayın ya da adresi aynı ağdaki bir bilgisayarın tarayıcısında açın. Birçok kanal seçip gizleyin, yeniden adlandırın, bir listeye ekleyin ya da sıralayın, sonra değişiklikleri Relay'e gönderin.</translation>
+        <translation>Kodu telefonunuzun kamerasıyla tarayın ya da adresi aynı ağdaki bir bilgisayarın tarayıcısında açın. Birçok kanal seçip gizleyin, yeniden adlandırın, bir listeye ekleyin ya da sıralayın, sonra değişiklikleri Relay&apos;e gönderin.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -565,7 +567,7 @@
 <context>
     <name>ChannelModel</name>
     <message>
-        <location filename="../src/models/ChannelModel.cpp" line="+23"/>
+        <location filename="../src/models/ChannelModel.cpp" line="+24"/>
         <location line="+324"/>
         <source>Favorites</source>
         <translation>Favoriler</translation>
@@ -648,17 +650,17 @@
     <message>
         <location line="+5"/>
         <source>Choose Delete list again to delete &quot;%1&quot; (its channels stay in the playlist)</source>
-        <translation>"%1" listesini silmek için Listeyi sil'i yeniden seçin (kanalları oynatma listesinde kalır)</translation>
+        <translation>&quot;%1&quot; listesini silmek için Listeyi sil&apos;i yeniden seçin (kanalları oynatma listesinde kalır)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Press Delete again to delete the list &quot;%1&quot; (its channels stay in the playlist)</source>
-        <translation>"%1" listesini silmek için Delete'e yeniden basın (kanalları oynatma listesinde kalır)</translation>
+        <translation>&quot;%1&quot; listesini silmek için Delete&apos;e yeniden basın (kanalları oynatma listesinde kalır)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>List &quot;%1&quot; deleted</source>
-        <translation>"%1" listesi silindi</translation>
+        <translation>&quot;%1&quot; listesi silindi</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -668,17 +670,17 @@
     <message>
         <location line="+1"/>
         <source>Press Delete to delete one of your lists</source>
-        <translation>Listelerinizden birini silmek için Delete'e basın</translation>
+        <translation>Listelerinizden birini silmek için Delete&apos;e basın</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Group &quot;%1&quot; hidden · unhide it in Playlist settings</source>
-        <translation>"%1" grubu gizlendi · oynatma listesi ayarlarından yeniden gösterin</translation>
+        <translation>&quot;%1&quot; grubu gizlendi · oynatma listesi ayarlarından yeniden gösterin</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Group &quot;%1&quot; hidden · unhide it in Playlist settings (S)</source>
-        <translation>"%1" grubu gizlendi · oynatma listesi ayarlarından yeniden gösterin (S)</translation>
+        <translation>&quot;%1&quot; grubu gizlendi · oynatma listesi ayarlarından yeniden gösterin (S)</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -708,7 +710,7 @@
     <message>
         <location line="+1"/>
         <source>All channels keeps the playlist&apos;s order · move channels inside a group or Favorites</source>
-        <translation>Tüm kanallar oynatma listesinin sırasını korur · kanalları bir grubun ya da Favoriler'in içinde taşıyın</translation>
+        <translation>Tüm kanallar oynatma listesinin sırasını korur · kanalları bir grubun ya da Favoriler&apos;in içinde taşıyın</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -718,17 +720,17 @@
     <message>
         <location line="+7"/>
         <source>Set a parental PIN in Settings first</source>
-        <translation>Önce Ayarlar'dan bir ebeveyn PIN'i belirleyin</translation>
+        <translation>Önce Ayarlar&apos;dan bir ebeveyn PIN&apos;i belirleyin</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Set a parental PIN in Settings (S) first</source>
-        <translation>Önce Ayarlar'dan (S) bir ebeveyn PIN'i belirleyin</translation>
+        <translation>Önce Ayarlar&apos;dan (S) bir ebeveyn PIN&apos;i belirleyin</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Enter the PIN to change locks</source>
-        <translation>Kilitleri değiştirmek için PIN'i girin</translation>
+        <translation>Kilitleri değiştirmek için PIN&apos;i girin</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -910,7 +912,7 @@ Bir kanalın seçeneklerinden bir tane ekleyin.</translation>
         <source>No favorites yet.
 Select a channel and press F, or right-click it.</source>
         <translation>Henüz favori yok.
-Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
+Bir kanal seçip F&apos;ye basın ya da ona sağ tıklayın.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -930,22 +932,22 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+27"/>
         <source>Hold OK or Red: group options</source>
-        <translation>OK ya da Kırmızı'ya basılı tutun: grup seçenekleri</translation>
+        <translation>OK ya da Kırmızı&apos;ya basılı tutun: grup seçenekleri</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Hold OK: group options</source>
-        <translation>OK'e basılı tutun: grup seçenekleri</translation>
+        <translation>OK&apos;e basılı tutun: grup seçenekleri</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Hold OK or Red: channel options</source>
-        <translation>OK ya da Kırmızı'ya basılı tutun: kanal seçenekleri</translation>
+        <translation>OK ya da Kırmızı&apos;ya basılı tutun: kanal seçenekleri</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Hold OK: channel options</source>
-        <translation>OK'e basılı tutun: kanal seçenekleri</translation>
+        <translation>OK&apos;e basılı tutun: kanal seçenekleri</translation>
     </message>
     <message>
         <location line="+12"/>
@@ -960,22 +962,22 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+25"/>
         <source>List &quot;%1&quot; made · add channels from their options</source>
-        <translation>"%1" listesi oluşturuldu · kanalları seçeneklerinden ekleyin</translation>
+        <translation>&quot;%1&quot; listesi oluşturuldu · kanalları seçeneklerinden ekleyin</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>List &quot;%1&quot; made · add channels with Shift+F</source>
-        <translation>"%1" listesi oluşturuldu · kanalları Shift+F ile ekleyin</translation>
+        <translation>&quot;%1&quot; listesi oluşturuldu · kanalları Shift+F ile ekleyin</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>List renamed to &quot;%1&quot;</source>
-        <translation>Liste "%1" olarak yeniden adlandırıldı</translation>
+        <translation>Liste &quot;%1&quot; olarak yeniden adlandırıldı</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Renamed to &quot;%1&quot;</source>
-        <translation>"%1" olarak yeniden adlandırıldı</translation>
+        <translation>&quot;%1&quot; olarak yeniden adlandırıldı</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -985,7 +987,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+3"/>
         <source>Group renamed to &quot;%1&quot;</source>
-        <translation>Grup "%1" olarak yeniden adlandırıldı</translation>
+        <translation>Grup &quot;%1&quot; olarak yeniden adlandırıldı</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -1097,7 +1099,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+0"/>
         <source>Cast to a TV or Chromecast</source>
-        <translation>Bir televizyona ya da Chromecast'e yayınla</translation>
+        <translation>Bir televizyona ya da Chromecast&apos;e yayınla</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1252,7 +1254,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location filename="../src/epg/EpgService.cpp" line="+172"/>
         <source>This playlist doesn&apos;t include a guide address. Enter one in the &quot;Guide (EPG) address&quot; field in Playlist settings (S).</source>
-        <translation>Bu oynatma listesinde bir rehber adresi yok. Oynatma listesi ayarlarındaki (S) "Rehber (EPG) adresi" alanına bir tane girin.</translation>
+        <translation>Bu oynatma listesinde bir rehber adresi yok. Oynatma listesi ayarlarındaki (S) &quot;Rehber (EPG) adresi&quot; alanına bir tane girin.</translation>
     </message>
     <message>
         <location line="+98"/>
@@ -1465,7 +1467,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+15"/>
         <source>Recording stopped · it&apos;s in Recordings</source>
-        <translation>Kayıt durduruldu · Kayıtlar'da</translation>
+        <translation>Kayıt durduruldu · Kayıtlar&apos;da</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1475,12 +1477,12 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+4"/>
         <source>This show is over · press OK to watch it from catch-up</source>
-        <translation>Bu program bitti · geriye dönük izlemek için OK'e basın</translation>
+        <translation>Bu program bitti · geriye dönük izlemek için OK&apos;e basın</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This show is over · press Enter to watch it from catch-up</source>
-        <translation>Bu program bitti · geriye dönük izlemek için Enter'a basın</translation>
+        <translation>Bu program bitti · geriye dönük izlemek için Enter&apos;a basın</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1645,12 +1647,12 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+21"/>
         <source>Hold OK or Red: record, remind, favorite, hide…</source>
-        <translation>OK ya da Kırmızı'ya basılı tutun: kaydet, hatırlat, favori, gizle…</translation>
+        <translation>OK ya da Kırmızı&apos;ya basılı tutun: kaydet, hatırlat, favori, gizle…</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Hold OK: record, remind, favorite, hide…</source>
-        <translation>OK'e basılı tutun: kaydet, hatırlat, favori, gizle…</translation>
+        <translation>OK&apos;e basılı tutun: kaydet, hatırlat, favori, gizle…</translation>
     </message>
     <message>
         <location line="+11"/>
@@ -1695,7 +1697,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+1"/>
         <source>● Recording · Hold OK: options</source>
-        <translation>● Kaydediliyor · OK'e basılı tutun: seçenekler</translation>
+        <translation>● Kaydediliyor · OK&apos;e basılı tutun: seçenekler</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -1705,7 +1707,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+1"/>
         <source>◷ Reminder set · Hold OK: options</source>
-        <translation>◷ Hatırlatıcı ayarlandı · OK'e basılı tutun: seçenekler</translation>
+        <translation>◷ Hatırlatıcı ayarlandı · OK&apos;e basılı tutun: seçenekler</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -1725,7 +1727,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+1"/>
         <source>↺ Hold OK: watch from the start</source>
-        <translation>↺ OK'e basılı tutun: baştan izle</translation>
+        <translation>↺ OK&apos;e basılı tutun: baştan izle</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -1735,12 +1737,12 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+315"/>
         <source>🔒 Locked · OK and type the PIN to watch</source>
-        <translation>🔒 Kilitli · izlemek için OK'e basıp PIN'i girin</translation>
+        <translation>🔒 Kilitli · izlemek için OK&apos;e basıp PIN&apos;i girin</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>🔒 Locked · Enter and type the PIN to watch</source>
-        <translation>🔒 Kilitli · izlemek için Enter'a basıp PIN'i girin</translation>
+        <translation>🔒 Kilitli · izlemek için Enter&apos;a basıp PIN&apos;i girin</translation>
     </message>
 </context>
 <context>
@@ -1856,22 +1858,22 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+9"/>
         <source>Hidden items don&apos;t appear in the channel list, the guide or channel up/down. Select one and press OK to show it again.</source>
-        <translation>Gizli öğeler kanal listesinde, rehberde ya da kanal yukarı/aşağıda görünmez. Birini seçip yeniden göstermek için OK'e basın.</translation>
+        <translation>Gizli öğeler kanal listesinde, rehberde ya da kanal yukarı/aşağıda görünmez. Birini seçip yeniden göstermek için OK&apos;e basın.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Hidden items don&apos;t appear in the channel list, the guide or channel up/down. Select one and press Enter to show it again.</source>
-        <translation>Gizli öğeler kanal listesinde, rehberde ya da kanal yukarı/aşağıda görünmez. Birini seçip yeniden göstermek için Enter'a basın.</translation>
+        <translation>Gizli öğeler kanal listesinde, rehberde ya da kanal yukarı/aşağıda görünmez. Birini seçip yeniden göstermek için Enter&apos;a basın.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Nothing is hidden. Choose Hide in a channel&apos;s or group&apos;s options in the channel list.</source>
-        <translation>Hiçbir şey gizli değil. Kanal listesinde bir kanalın ya da grubun seçeneklerinden Gizle'yi seçin.</translation>
+        <translation>Hiçbir şey gizli değil. Kanal listesinde bir kanalın ya da grubun seçeneklerinden Gizle&apos;yi seçin.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Nothing is hidden. Press H on a channel or group in the channel list to hide it.</source>
-        <translation>Hiçbir şey gizli değil. Kanal listesinde bir kanalı ya da grubu gizlemek için H'ye basın.</translation>
+        <translation>Hiçbir şey gizli değil. Kanal listesinde bir kanalı ya da grubu gizlemek için H&apos;ye basın.</translation>
     </message>
     <message>
         <location line="+50"/>
@@ -1899,7 +1901,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+1"/>
         <source>Hold OK</source>
-        <translation>OK'e basılı tutun</translation>
+        <translation>OK&apos;e basılı tutun</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -2050,7 +2052,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+1"/>
         <source>Cast to a TV or Chromecast</source>
-        <translation>Bir televizyona ya da Chromecast'e yayınla</translation>
+        <translation>Bir televizyona ya da Chromecast&apos;e yayınla</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -2073,7 +2075,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+2"/>
         <source>%1 is already used for “%2”. Change that one first, or pick another key.</source>
-        <translation>%1 zaten "%2" için kullanılıyor. Önce onu değiştirin ya da başka bir tuş seçin.</translation>
+        <translation>%1 zaten &quot;%2&quot; için kullanılıyor. Önce onu değiştirin ya da başka bir tuş seçin.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -2083,7 +2085,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+6"/>
         <source>%1 is now used for “%2”. Change that one first.</source>
-        <translation>%1 artık "%2" için kullanılıyor. Önce onu değiştirin.</translation>
+        <translation>%1 artık &quot;%2&quot; için kullanılıyor. Önce onu değiştirin.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -2098,7 +2100,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+13"/>
         <source>Press the new key for “%1” · Esc to keep the current one</source>
-        <translation>"%1" için yeni tuşa basın · mevcut tuşu korumak için Esc</translation>
+        <translation>&quot;%1&quot; için yeni tuşa basın · mevcut tuşu korumak için Esc</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -2275,7 +2277,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+12"/>
         <source>Recording stopped · it&apos;s in Recordings</source>
-        <translation>Kayıt durduruldu · Kayıtlar'da</translation>
+        <translation>Kayıt durduruldu · Kayıtlar&apos;da</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -2315,7 +2317,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+31"/>
         <source>No channel called &quot;%1&quot;</source>
-        <translation>"%1" adında kanal yok</translation>
+        <translation>&quot;%1&quot; adında kanal yok</translation>
     </message>
     <message>
         <location line="+36"/>
@@ -2371,7 +2373,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+1"/>
         <source>Checking stopped at %1 of %2: %3 working, %4 slow, %5 not working</source>
-        <translation>Denetim %2 kanaldan %1'inde durdu: %3 çalışıyor, %4 yavaş, %5 çalışmıyor</translation>
+        <translation>Denetim %2 kanaldan %1&apos;inde durdu: %3 çalışıyor, %4 yavaş, %5 çalışmıyor</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -2526,7 +2528,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+109"/>
         <source>Add another playlist in Settings (S) to switch between them</source>
-        <translation>Aralarında geçiş yapmak için Ayarlar'dan (S) başka bir oynatma listesi ekleyin</translation>
+        <translation>Aralarında geçiş yapmak için Ayarlar&apos;dan (S) başka bir oynatma listesi ekleyin</translation>
     </message>
     <message>
         <location line="+66"/>
@@ -2623,7 +2625,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+153"/>
         <source>&quot;%1&quot; is locked</source>
-        <translation>"%1" kilitli</translation>
+        <translation>&quot;%1&quot; kilitli</translation>
     </message>
     <message>
         <location line="+25"/>
@@ -2839,7 +2841,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
         <location line="+1"/>
         <location line="+110"/>
         <source>Leave Relay</source>
-        <translation>Relay'den çık</translation>
+        <translation>Relay&apos;den çık</translation>
     </message>
     <message>
         <location line="-101"/>
@@ -3009,7 +3011,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+228"/>
         <source>Another Relay at home has profiles: add them in Settings → Profiles.</source>
-        <translation>Evdeki başka bir Relay'de profiller var: bunları Ayarlar → Profiller'den ekleyin.</translation>
+        <translation>Evdeki başka bir Relay&apos;de profiller var: bunları Ayarlar → Profiller&apos;den ekleyin.</translation>
     </message>
 </context>
 <context>
@@ -3049,7 +3051,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+1"/>
         <source>This channel is protected with %1, which Relay can&apos;t play on a computer.</source>
-        <translation>Bu kanal, Relay'in bir bilgisayarda oynatamadığı %1 ile korunuyor.</translation>
+        <translation>Bu kanal, Relay&apos;in bir bilgisayarda oynatamadığı %1 ile korunuyor.</translation>
     </message>
     <message>
         <location line="+52"/>
@@ -3108,7 +3110,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
         <location line="+7"/>
         <location line="+635"/>
         <source>&quot;%1&quot; is locked</source>
-        <translation>"%1" kilitli</translation>
+        <translation>&quot;%1&quot; kilitli</translation>
     </message>
     <message>
         <location line="-627"/>
@@ -3183,12 +3185,12 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+41"/>
         <source>🔒 Locked · select it and press OK for the PIN</source>
-        <translation>🔒 Kilitli · seçip PIN için OK'e basın</translation>
+        <translation>🔒 Kilitli · seçip PIN için OK&apos;e basın</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>🔒 Locked · select it and press Enter for the PIN</source>
-        <translation>🔒 Kilitli · seçip PIN için Enter'a basın</translation>
+        <translation>🔒 Kilitli · seçip PIN için Enter&apos;a basın</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -3260,7 +3262,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="-84"/>
         <source>OK: change channel   ·   Hold OK: options   ·   Back: watch full screen</source>
-        <translation>OK: kanalı değiştir   ·   OK'e basılı tutun: seçenekler   ·   Geri: tam ekran izle</translation>
+        <translation>OK: kanalı değiştir   ·   OK&apos;e basılı tutun: seçenekler   ·   Geri: tam ekran izle</translation>
     </message>
     <message>
         <location line="+48"/>
@@ -3331,7 +3333,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+9"/>
         <source>◀ ▶ groups and channels   ·   OK choose   ·   Hold OK: Favorites   ·   Up: search and playlists   ·   Back</source>
-        <translation>◀ ▶ gruplar ve kanallar   ·   OK seç   ·   OK'e basılı tutun: Favoriler   ·   Yukarı: arama ve oynatma listeleri   ·   Geri</translation>
+        <translation>◀ ▶ gruplar ve kanallar   ·   OK seç   ·   OK&apos;e basılı tutun: Favoriler   ·   Yukarı: arama ve oynatma listeleri   ·   Geri</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -3369,7 +3371,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+1"/>
         <source>You chose Later</source>
-        <translation>Sonra'yı seçtiniz</translation>
+        <translation>Sonra&apos;yı seçtiniz</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -3409,7 +3411,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+20"/>
         <source>Trakt signed Relay out</source>
-        <translation>Trakt Relay'in oturumunu kapattı</translation>
+        <translation>Trakt Relay&apos;in oturumunu kapattı</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -3522,7 +3524,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+96"/>
         <source>Asking Plex for a code…</source>
-        <translation>Plex'ten kod isteniyor…</translation>
+        <translation>Plex&apos;ten kod isteniyor…</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -3539,7 +3541,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="-125"/>
         <source>Signed in to Plex. Finding your servers…</source>
-        <translation>Plex'te oturum açıldı. Sunucularınız aranıyor…</translation>
+        <translation>Plex&apos;te oturum açıldı. Sunucularınız aranıyor…</translation>
     </message>
     <message>
         <location line="+30"/>
@@ -3603,7 +3605,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+2"/>
         <source>In Jellyfin on your phone or computer, open your profile, choose Quick Connect and enter the code. Or sign in with your name and password.</source>
-        <translation>Telefonunuzdaki ya da bilgisayarınızdaki Jellyfin'de profilinizi açın, Quick Connect'i seçin ve kodu girin. Ya da adınız ve parolanızla oturum açın.</translation>
+        <translation>Telefonunuzdaki ya da bilgisayarınızdaki Jellyfin&apos;de profilinizi açın, Quick Connect&apos;i seçin ve kodu girin. Ya da adınız ve parolanızla oturum açın.</translation>
     </message>
     <message>
         <location line="+31"/>
@@ -3645,7 +3647,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+7"/>
         <source>The share didn&apos;t open. Check the address, and that the computer or NAS is on.</source>
-        <translation>Paylaşım açılmadı. Adresi ve bilgisayarın ya da NAS'ın açık olduğunu denetleyin.</translation>
+        <translation>Paylaşım açılmadı. Adresi ve bilgisayarın ya da NAS&apos;ın açık olduğunu denetleyin.</translation>
     </message>
     <message>
         <location line="+23"/>
@@ -3655,7 +3657,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+1"/>
         <source>The share didn&apos;t open. Check that the computer or NAS is on.</source>
-        <translation>Paylaşım açılmadı. Bilgisayarın ya da NAS'ın açık olduğunu denetleyin.</translation>
+        <translation>Paylaşım açılmadı. Bilgisayarın ya da NAS&apos;ın açık olduğunu denetleyin.</translation>
     </message>
     <message>
         <location line="+27"/>
@@ -3805,22 +3807,22 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location filename="../qml/PinDialog.qml" line="+48"/>
         <source>Enter %1&apos;s PIN</source>
-        <translation>%1 için PIN'i girin</translation>
+        <translation>%1 için PIN&apos;i girin</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Enter your PIN</source>
-        <translation>PIN'inizi girin</translation>
+        <translation>PIN&apos;inizi girin</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Enter your PIN to remove it</source>
-        <translation>Kaldırmak için PIN'inizi girin</translation>
+        <translation>Kaldırmak için PIN&apos;inizi girin</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Enter your current PIN</source>
-        <translation>Geçerli PIN'inizi girin</translation>
+        <translation>Geçerli PIN&apos;inizi girin</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -3830,7 +3832,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+0"/>
         <source>Enter the new PIN again</source>
-        <translation>Yeni PIN'i yeniden girin</translation>
+        <translation>Yeni PIN&apos;i yeniden girin</translation>
     </message>
     <message>
         <location line="+11"/>
@@ -3850,7 +3852,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+8"/>
         <source>The PINs didn&apos;t match. Try again.</source>
-        <translation>PIN'ler eşleşmedi. Yeniden deneyin.</translation>
+        <translation>PIN&apos;ler eşleşmedi. Yeniden deneyin.</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -3869,7 +3871,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+215"/>
         <source>Choose the other player in Settings (S) first</source>
-        <translation>Önce Ayarlar'dan (S) diğer oynatıcıyı seçin</translation>
+        <translation>Önce Ayarlar&apos;dan (S) diğer oynatıcıyı seçin</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -4053,7 +4055,7 @@ Bir kanal seçip F'ye basın ya da ona sağ tıklayın.</translation>
     <message>
         <location line="+0"/>
         <source>Search OpenSubtitles</source>
-        <translation>OpenSubtitles'ta ara</translation>
+        <translation>OpenSubtitles&apos;ta ara</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -4161,7 +4163,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+1"/>
         <source>Enter switch  ·  1–9 quick pick  ·  S manage in Settings  ·  Esc close</source>
-        <translation>Enter değiştir  ·  1–9 hızlı seçim  ·  S Ayarlar'da yönet  ·  Esc kapat</translation>
+        <translation>Enter değiştir  ·  1–9 hızlı seçim  ·  S Ayarlar&apos;da yönet  ·  Esc kapat</translation>
     </message>
 </context>
 <context>
@@ -4186,6 +4188,11 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
         <location filename="../qml/ProfileButton.qml" line="+18"/>
         <source>Who&apos;s watching: %1</source>
         <translation>Kim izliyor: %1</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Private session</source>
+        <translation>Gizli oturum</translation>
     </message>
 </context>
 <context>
@@ -4241,7 +4248,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+1"/>
         <source>Hold OK</source>
-        <translation>OK'e basılı tutun</translation>
+        <translation>OK&apos;e basılı tutun</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -4265,11 +4272,12 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     </message>
     <message>
         <location line="+11"/>
+        <location line="+130"/>
         <source>Enter the parental PIN to show more.</source>
-        <translation>Daha fazlasını göstermek için ebeveyn PIN'ini girin.</translation>
+        <translation>Daha fazlasını göstermek için ebeveyn PIN&apos;ini girin.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="-126"/>
         <source>Change picture</source>
         <translation>Resmi değiştir</translation>
     </message>
@@ -4286,17 +4294,19 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+0"/>
         <location line="+2"/>
+        <location line="+5"/>
         <source>On</source>
         <translation>Açık</translation>
     </message>
     <message>
-        <location line="-2"/>
+        <location line="-7"/>
         <location line="+2"/>
+        <location line="+5"/>
         <source>Off</source>
         <translation>Kapalı</translation>
     </message>
     <message>
-        <location line="-1"/>
+        <location line="-6"/>
         <source>Kids experience</source>
         <translation>Çocuk deneyimi</translation>
     </message>
@@ -4311,14 +4321,19 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
         <translation>Yaş sınırı</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
+        <source>Hide %1</source>
+        <translation>Gizle: %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>What it shows</source>
         <translation>Ne gösterir</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Remove PIN</source>
-        <translation>PIN'i kaldır</translation>
+        <translation>PIN&apos;i kaldır</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -4358,7 +4373,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+7"/>
         <source>Set a parental PIN first (Settings &gt; Parental controls): it&apos;s what leaving a kids profile asks for.</source>
-        <translation>Önce bir ebeveyn PIN'i belirleyin (Ayarlar &gt; Ebeveyn denetimi): çocuk profilinden çıkarken bu istenir.</translation>
+        <translation>Önce bir ebeveyn PIN&apos;i belirleyin (Ayarlar &gt; Ebeveyn denetimi): çocuk profilinden çıkarken bu istenir.</translation>
     </message>
     <message>
         <location line="+31"/>
@@ -4368,15 +4383,15 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+11"/>
         <source>Enter the parental PIN to turn Kids experience off.</source>
-        <translation>Çocuk deneyimini kapatmak için ebeveyn PIN'ini girin.</translation>
+        <translation>Çocuk deneyimini kapatmak için ebeveyn PIN&apos;ini girin.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Enter the parental PIN to choose what it shows.</source>
-        <translation>Neyi göstereceğini seçmek için ebeveyn PIN'ini girin.</translation>
+        <translation>Neyi göstereceğini seçmek için ebeveyn PIN&apos;ini girin.</translation>
     </message>
     <message>
-        <location line="+62"/>
+        <location line="+73"/>
         <source>Make your profile</source>
         <translation>Profilinizi oluşturun</translation>
     </message>
@@ -4537,7 +4552,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+2"/>
         <source>Language Relay is shown in</source>
-        <translation>Relay'in gösterildiği dil</translation>
+        <translation>Relay&apos;in gösterildiği dil</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -4608,7 +4623,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
 <context>
     <name>Profiles</name>
     <message>
-        <location filename="../src/app/Profiles.cpp" line="+213"/>
+        <location filename="../src/app/Profiles.cpp" line="+214"/>
         <source>Me</source>
         <translation>Ben</translation>
     </message>
@@ -4616,13 +4631,13 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
 <context>
     <name>ProviderTest</name>
     <message>
-        <location filename="../src/app/Subscriptions.cpp" line="+116"/>
         <location filename="../src/sources/ProviderTest.cpp" line="+54"/>
+        <location filename="../src/app/Subscriptions.cpp" line="+116"/>
         <source>The account has expired.</source>
         <translation>Hesabın süresi doldu.</translation>
     </message>
     <message>
-        <location filename="../src/sources/ProviderTest.cpp" line="-15"/>
+        <location line="-15"/>
         <source>That address answered, but not like an Xtream Codes server. Check the server address.</source>
         <translation>Bu adres yanıt verdi ama bir Xtream Codes sunucusu gibi değil. Sunucu adresini denetleyin.</translation>
     </message>
@@ -4649,7 +4664,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+2"/>
         <source>The account isn&apos;t active (the server says &quot;%1&quot;).</source>
-        <translation>Hesap etkin değil (sunucu "%1" diyor).</translation>
+        <translation>Hesap etkin değil (sunucu &quot;%1&quot; diyor).</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -4993,7 +5008,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+10"/>
         <source>&quot;%1&quot; is locked</source>
-        <translation>"%1" kilitli</translation>
+        <translation>&quot;%1&quot; kilitli</translation>
     </message>
     <message>
         <location line="+16"/>
@@ -5018,7 +5033,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+5"/>
         <source>Press Delete again to delete this recording</source>
-        <translation>Bu kaydı silmek için Delete'e yeniden basın</translation>
+        <translation>Bu kaydı silmek için Delete&apos;e yeniden basın</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -5068,52 +5083,52 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+30"/>
         <source>No recordings yet. In the guide, hold OK on a show, then choose Record.</source>
-        <translation>Henüz kayıt yok. Rehberde bir programda OK'e basılı tutun, sonra Kaydet'i seçin.</translation>
+        <translation>Henüz kayıt yok. Rehberde bir programda OK&apos;e basılı tutun, sonra Kaydet&apos;i seçin.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Nothing scheduled. In the guide, hold OK on a future show, then choose Record.</source>
-        <translation>Zamanlanmış bir şey yok. Rehberde gelecekteki bir programda OK'e basılı tutun, sonra Kaydet'i seçin.</translation>
+        <translation>Zamanlanmış bir şey yok. Rehberde gelecekteki bir programda OK&apos;e basılı tutun, sonra Kaydet&apos;i seçin.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No series. In the guide, hold OK on a show, then choose Record every episode.</source>
-        <translation>Dizi yok. Rehberde bir programda OK'e basılı tutun, sonra Her bölümü kaydet'i seçin.</translation>
+        <translation>Dizi yok. Rehberde bir programda OK&apos;e basılı tutun, sonra Her bölümü kaydet&apos;i seçin.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No reminders. In the guide, hold OK on a future show, then choose Remind me.</source>
-        <translation>Hatırlatıcı yok. Rehberde gelecekteki bir programda OK'e basılı tutun, sonra Bana hatırlat'ı seçin.</translation>
+        <translation>Hatırlatıcı yok. Rehberde gelecekteki bir programda OK&apos;e basılı tutun, sonra Bana hatırlat&apos;ı seçin.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No recordings yet. In the guide, press R on a show to record it, or Ctrl+R while watching.</source>
-        <translation>Henüz kayıt yok. Rehberde bir programı kaydetmek için R'ye basın ya da izlerken Ctrl+R'ye basın.</translation>
+        <translation>Henüz kayıt yok. Rehberde bir programı kaydetmek için R&apos;ye basın ya da izlerken Ctrl+R&apos;ye basın.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Nothing scheduled. Press R on a future show in the guide.</source>
-        <translation>Zamanlanmış bir şey yok. Rehberde gelecekteki bir programda R'ye basın.</translation>
+        <translation>Zamanlanmış bir şey yok. Rehberde gelecekteki bir programda R&apos;ye basın.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No series. In the guide, press Shift+R on a show to record every episode on that channel.</source>
-        <translation>Dizi yok. Rehberde, o kanaldaki her bölümü kaydetmek için bir programda Shift+R'ye basın.</translation>
+        <translation>Dizi yok. Rehberde, o kanaldaki her bölümü kaydetmek için bir programda Shift+R&apos;ye basın.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No reminders. Press M on a future show in the guide.</source>
-        <translation>Hatırlatıcı yok. Rehberde gelecekteki bir programda M'ye basın.</translation>
+        <translation>Hatırlatıcı yok. Rehberde gelecekteki bir programda M&apos;ye basın.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>OK play   ·   Hold OK: options (remove)   ·   Back to TV</source>
-        <translation>OK oynat   ·   OK'e basılı tutun: seçenekler (kaldır)   ·   TV'ye dön</translation>
+        <translation>OK oynat   ·   OK&apos;e basılı tutun: seçenekler (kaldır)   ·   TV&apos;ye dön</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Enter play   ·   Delete remove (twice for a recording)   ·   Tab Movies   ·   Esc back to TV</source>
-        <translation>Enter oynat   ·   Delete kaldır (kayıt için iki kez)   ·   Tab Filmler   ·   Esc TV'ye dön</translation>
+        <translation>Enter oynat   ·   Delete kaldır (kayıt için iki kez)   ·   Tab Filmler   ·   Esc TV&apos;ye dön</translation>
     </message>
     <message>
         <location line="+18"/>
@@ -5250,7 +5265,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+8"/>
         <source>The report has Relay&apos;s version, this system, a few settings and the log. Logins, servers and names are masked, but it says which channels and titles played, and issues on GitHub are public: look through it before you attach it. Relay sends nothing by itself.</source>
-        <translation>Rapor Relay'in sürümünü, bu sistemi, birkaç ayarı ve günlüğü içerir. Giriş bilgileri, sunucular ve adlar maskelenir ama hangi kanalların ve yapımların oynatıldığını söyler ve GitHub'daki sorunlar herkese açıktır: eklemeden önce gözden geçirin. Relay kendiliğinden hiçbir şey göndermez.</translation>
+        <translation>Rapor Relay&apos;in sürümünü, bu sistemi, birkaç ayarı ve günlüğü içerir. Giriş bilgileri, sunucular ve adlar maskelenir ama hangi kanalların ve yapımların oynatıldığını söyler ve GitHub&apos;daki sorunlar herkese açıktır: eklemeden önce gözden geçirin. Relay kendiliğinden hiçbir şey göndermez.</translation>
     </message>
     <message>
         <location line="+15"/>
@@ -5453,12 +5468,12 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+35"/>
         <source>OK: watch · Hold OK: add or remove Favorites · Back: close</source>
-        <translation>OK: izle · OK'e basılı tutun: Favorilere ekle ya da kaldır · Geri: kapat</translation>
+        <translation>OK: izle · OK&apos;e basılı tutun: Favorilere ekle ya da kaldır · Geri: kapat</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Nothing found for &quot;%1&quot;</source>
-        <translation>"%1" için hiçbir şey bulunamadı</translation>
+        <translation>&quot;%1&quot; için hiçbir şey bulunamadı</translation>
     </message>
     <message>
         <location line="+119"/>
@@ -5497,7 +5512,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+11"/>
         <source>Choose a second subtitle language in Settings first</source>
-        <translation>Önce Ayarlar'dan ikinci altyazı dili seçin</translation>
+        <translation>Önce Ayarlar&apos;dan ikinci altyazı dili seçin</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -5663,7 +5678,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+1"/>
         <source>Change “%1” from your phone</source>
-        <translation>"%1" öğesini telefonunuzdan değiştirin</translation>
+        <translation>&quot;%1&quot; öğesini telefonunuzdan değiştirin</translation>
     </message>
     <message>
         <location line="+21"/>
@@ -5705,12 +5720,12 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
         <location line="+0"/>
         <location line="+1768"/>
         <location line="+0"/>
-        <location line="+379"/>
+        <location line="+383"/>
         <source>All files (*)</source>
         <translation>Tüm dosyalar (*)</translation>
     </message>
     <message>
-        <location line="-2076"/>
+        <location line="-2080"/>
         <source>Add your playlist to start watching</source>
         <translation>İzlemeye başlamak için oynatma listenizi ekleyin</translation>
     </message>
@@ -5753,7 +5768,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+1"/>
         <source>Long address? Type it on your phone instead: no app to install, it opens in the phone&apos;s browser on the same Wi-Fi.</source>
-        <translation>Adres uzun mu? Onu telefonunuza yazın: yüklenecek uygulama yok, aynı Wi-Fi'daki telefonun tarayıcısında açılır.</translation>
+        <translation>Adres uzun mu? Onu telefonunuza yazın: yüklenecek uygulama yok, aynı Wi-Fi&apos;daki telefonun tarayıcısında açılır.</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -5786,12 +5801,12 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
         <location line="+688"/>
         <location line="+294"/>
         <location line="+179"/>
-        <location line="+644"/>
+        <location line="+648"/>
         <source>Remove</source>
         <translation>Kaldır</translation>
     </message>
     <message>
-        <location line="-1793"/>
+        <location line="-1797"/>
         <source>+  Add another playlist</source>
         <translation>+  Başka bir oynatma listesi ekle</translation>
     </message>
@@ -5838,7 +5853,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+19"/>
         <source>Playlist URL or file</source>
-        <translation>Oynatma listesi URL'si ya da dosyası</translation>
+        <translation>Oynatma listesi URL&apos;si ya da dosyası</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -5974,14 +5989,14 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
         <location line="+767"/>
         <location line="+46"/>
         <location line="+297"/>
-        <location line="+519"/>
+        <location line="+523"/>
         <source>Cancel</source>
         <translation>İptal</translation>
     </message>
     <message>
-        <location line="-1624"/>
+        <location line="-1628"/>
         <source>Back to TV</source>
-        <translation>TV'ye dön</translation>
+        <translation>TV&apos;ye dön</translation>
     </message>
     <message>
         <location line="+14"/>
@@ -6138,12 +6153,12 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+9"/>
         <source>Catch-up: %1 channels keep past shows · press OK on a ↺ show in the guide</source>
-        <translation>Geriye dönük: %1 kanal geçmiş programları saklıyor · rehberde bir ↺ programında OK'e basın</translation>
+        <translation>Geriye dönük: %1 kanal geçmiş programları saklıyor · rehberde bir ↺ programında OK&apos;e basın</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Catch-up: %1 channels keep past shows · press Enter on a ↺ show in the guide</source>
-        <translation>Geriye dönük: %1 kanal geçmiş programları saklıyor · rehberde bir ↺ programında Enter'a basın</translation>
+        <translation>Geriye dönük: %1 kanal geçmiş programları saklıyor · rehberde bir ↺ programında Enter&apos;a basın</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -6158,7 +6173,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+13"/>
         <source>Pause live TV: disk space for the live buffer. More space lets you pause and rewind further (about 25 minutes of HD per GB).</source>
-        <translation>Canlı TV'yi duraklat: canlı arabellek için disk alanı. Daha fazla alan daha uzun duraklatmanıza ve geri sarmanıza izin verir (GB başına yaklaşık 25 dakika HD).</translation>
+        <translation>Canlı TV&apos;yi duraklat: canlı arabellek için disk alanı. Daha fazla alan daha uzun duraklatmanıza ve geri sarmanıza izin verir (GB başına yaklaşık 25 dakika HD).</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -6258,7 +6273,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+6"/>
         <source>Look: Relay&apos;s own, true black for OLED screens, or high contrast</source>
-        <translation>Görünüm: Relay'in kendi görünümü, OLED ekranlar için gerçek siyah ya da yüksek karşıtlık</translation>
+        <translation>Görünüm: Relay&apos;in kendi görünümü, OLED ekranlar için gerçek siyah ya da yüksek karşıtlık</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -6328,7 +6343,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+7"/>
         <source>Video decoding (switch to Software if the picture shows glitches or stays black)</source>
-        <translation>Video çözme (görüntüde bozulma varsa ya da siyah kalıyorsa Yazılım'a geçin)</translation>
+        <translation>Video çözme (görüntüde bozulma varsa ya da siyah kalıyorsa Yazılım&apos;a geçin)</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -6373,7 +6388,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+1"/>
         <source>%1 movies · %2 series · press V to browse</source>
-        <translation>%1 film · %2 dizi · gezinmek için V'ye basın</translation>
+        <translation>%1 film · %2 dizi · gezinmek için V&apos;ye basın</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -6403,12 +6418,12 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+6"/>
         <source>Posters and details from TMDB: on. Movies and series that come without a poster, plot, cast or episode names get them from TMDB.</source>
-        <translation>TMDB'den afişler ve ayrıntılar: açık. Afişi, konusu, oyuncu kadrosu ya da bölüm adları olmadan gelen filmler ve diziler bunları TMDB'den alır.</translation>
+        <translation>TMDB&apos;den afişler ve ayrıntılar: açık. Afişi, konusu, oyuncu kadrosu ya da bölüm adları olmadan gelen filmler ve diziler bunları TMDB&apos;den alır.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Posters and details from TMDB: off. With your own free TMDB key (themoviedb.org → Settings → API), movies and series that come without a poster, plot, cast or episode names get them from TMDB. Their titles are sent to TMDB to look them up.</source>
-        <translation>TMDB'den afişler ve ayrıntılar: kapalı. Kendi ücretsiz TMDB anahtarınızla (themoviedb.org → Ayarlar → API), afişi, konusu, oyuncu kadrosu ya da bölüm adları olmadan gelen filmler ve diziler bunları TMDB'den alır. Aramak için başlıkları TMDB'ye gönderilir.</translation>
+        <translation>TMDB&apos;den afişler ve ayrıntılar: kapalı. Kendi ücretsiz TMDB anahtarınızla (themoviedb.org → Ayarlar → API), afişi, konusu, oyuncu kadrosu ya da bölüm adları olmadan gelen filmler ve diziler bunları TMDB&apos;den alır. Aramak için başlıkları TMDB&apos;ye gönderilir.</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -6427,19 +6442,19 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
         <location line="+99"/>
         <location line="+374"/>
         <location line="+165"/>
-        <location line="+479"/>
+        <location line="+483"/>
         <source>Saved</source>
         <translation>Kaydedildi</translation>
     </message>
     <message>
-        <location line="-1111"/>
+        <location line="-1115"/>
         <location line="+473"/>
-        <location line="+577"/>
+        <location line="+581"/>
         <source>Checking…</source>
         <translation>Denetleniyor…</translation>
     </message>
     <message>
-        <location line="-1050"/>
+        <location line="-1054"/>
         <location line="+100"/>
         <location line="+373"/>
         <source>Save key</source>
@@ -6453,12 +6468,12 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+14"/>
         <source>This product uses the TMDB API but is not endorsed or certified by TMDB.</source>
-        <translation>Bu ürün TMDB API'sini kullanır ancak TMDB tarafından onaylanmamış ya da sertifikalandırılmamıştır.</translation>
+        <translation>Bu ürün TMDB API&apos;sini kullanır ancak TMDB tarafından onaylanmamış ya da sertifikalandırılmamıştır.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Trailers: Movies and Series play a title&apos;s trailer (from your provider or TMDB) quietly behind it after a moment. More info → Trailer plays it with sound.</source>
-        <translation>Fragmanlar: Filmler ve Diziler, bir an sonra bir yapımın fragmanını (sağlayıcınızdan ya da TMDB'den) arkada sessizce oynatır. Daha fazla bilgi → Fragman onu sesle oynatır.</translation>
+        <translation>Fragmanlar: Filmler ve Diziler, bir an sonra bir yapımın fragmanını (sağlayıcınızdan ya da TMDB&apos;den) arkada sessizce oynatır. Daha fazla bilgi → Fragman onu sesle oynatır.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -6478,7 +6493,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+6"/>
         <source>Previews: a title with no trailer Relay can play shows half a minute of itself instead, marked Preview. It uses a connection to your provider, so live TV stops while Movies and Series is open and comes back when you leave, and there&apos;s none while your account has no connection to spare. It isn&apos;t counted as watched.</source>
-        <translation>Önizlemeler: Relay'in oynatabildiği fragmanı olmayan bir yapım, bunun yerine kendisinden yarım dakika gösterir ve Önizleme diye işaretlenir. Sağlayıcınızla bir bağlantı kullanır, bu yüzden Filmler ve Diziler açıkken canlı TV durur ve çıkınca geri gelir; hesabınızın boş bağlantısı yoksa önizleme olmaz. İzlenmiş sayılmaz.</translation>
+        <translation>Önizlemeler: Relay&apos;in oynatabildiği fragmanı olmayan bir yapım, bunun yerine kendisinden yarım dakika gösterir ve Önizleme diye işaretlenir. Sağlayıcınızla bir bağlantı kullanır, bu yüzden Filmler ve Diziler açıkken canlı TV durur ve çıkınca geri gelir; hesabınızın boş bağlantısı yoksa önizleme olmaz. İzlenmiş sayılmaz.</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -6493,7 +6508,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+6"/>
         <source>Watched at: how far into a movie or episode it counts as watched (and leaves Continue watching).</source>
-        <translation>İzlenmiş sayılma noktası: bir filmin ya da bölümün ne kadarı geçilince izlenmiş sayılır (ve İzlemeye devam et'ten çıkar).</translation>
+        <translation>İzlenmiş sayılma noktası: bir filmin ya da bölümün ne kadarı geçilince izlenmiş sayılır (ve İzlemeye devam et&apos;ten çıkar).</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -6503,7 +6518,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+6"/>
         <source>Skip intro, recap and credits: a button to press while they play, or skipped by themselves. The times come from the file&apos;s chapters, then TheIntroDB and IntroDB (with a TMDB key).</source>
-        <translation>Girişi, özeti ve jeneriği atla: onlar oynarken basılacak bir düğme ya da kendiliğinden atlama. Süreler dosyanın bölümlerinden, sonra TheIntroDB ve IntroDB'den gelir (bir TMDB anahtarıyla).</translation>
+        <translation>Girişi, özeti ve jeneriği atla: onlar oynarken basılacak bir düğme ya da kendiliğinden atlama. Süreler dosyanın bölümlerinden, sonra TheIntroDB ve IntroDB&apos;den gelir (bir TMDB anahtarıyla).</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -6523,17 +6538,17 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+7"/>
         <source>Subtitle search: on. While a movie or episode plays, Find subtitles (in the player&apos;s options) loads them in your subtitle language from OpenSubtitles.</source>
-        <translation>Altyazı araması: açık. Bir film ya da bölüm oynarken Altyazı bul (oynatıcının seçeneklerinde) altyazıları altyazı dilinizde OpenSubtitles'tan yükler.</translation>
+        <translation>Altyazı araması: açık. Bir film ya da bölüm oynarken Altyazı bul (oynatıcının seçeneklerinde) altyazıları altyazı dilinizde OpenSubtitles&apos;tan yükler.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Subtitle search: on. While a movie or episode plays, Find subtitles (in the player&apos;s options, or S) loads them in your subtitle language from OpenSubtitles.</source>
-        <translation>Altyazı araması: açık. Bir film ya da bölüm oynarken Altyazı bul (oynatıcının seçeneklerinde ya da S) altyazıları altyazı dilinizde OpenSubtitles'tan yükler.</translation>
+        <translation>Altyazı araması: açık. Bir film ya da bölüm oynarken Altyazı bul (oynatıcının seçeneklerinde ya da S) altyazıları altyazı dilinizde OpenSubtitles&apos;tan yükler.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Subtitle search: off. With your own free OpenSubtitles API key (opensubtitles.com → your profile → API consumers), Find subtitles loads them in your subtitle language. The title, season and episode are sent to OpenSubtitles to look them up.</source>
-        <translation>Altyazı araması: kapalı. Kendi ücretsiz OpenSubtitles API anahtarınızla (opensubtitles.com → profiliniz → API consumers), Altyazı bul altyazıları altyazı dilinizde yükler. Aramak için başlık, sezon ve bölüm OpenSubtitles'a gönderilir.</translation>
+        <translation>Altyazı araması: kapalı. Kendi ücretsiz OpenSubtitles API anahtarınızla (opensubtitles.com → profiliniz → API consumers), Altyazı bul altyazıları altyazı dilinizde yükler. Aramak için başlık, sezon ve bölüm OpenSubtitles&apos;a gönderilir.</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -6548,17 +6563,17 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+9"/>
         <source>Continue watching follows you between the Relays at home: stop a movie on the TV and finish it on the computer, in the profile with the same name. Only titles and where you got to go between them, on your home network. With Trakt connected, where you paused in any app that tells Trakt shows here too.</source>
-        <translation>İzlemeye devam et, evdeki Relay'ler arasında sizi takip eder: bir filmi televizyonda durdurun ve bilgisayarda, aynı ada sahip profilde bitirin. Aralarında yalnızca başlıklar ve nereye geldiğiniz, ev ağınızda gider. Trakt bağlıyken, Trakt'e bildiren herhangi bir uygulamada nerede durduğunuz da burada görünür.</translation>
+        <translation>İzlemeye devam et, evdeki Relay&apos;ler arasında sizi takip eder: bir filmi televizyonda durdurun ve bilgisayarda, aynı ada sahip profilde bitirin. Aralarında yalnızca başlıklar ve nereye geldiğiniz, ev ağınızda gider. Trakt bağlıyken, Trakt&apos;e bildiren herhangi bir uygulamada nerede durduğunuz da burada görünür.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Share with Relays at home: on</source>
-        <translation>Evdeki Relay'lerle paylaş: açık</translation>
+        <translation>Evdeki Relay&apos;lerle paylaş: açık</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Share with Relays at home: off</source>
-        <translation>Evdeki Relay'lerle paylaş: kapalı</translation>
+        <translation>Evdeki Relay&apos;lerle paylaş: kapalı</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -6588,12 +6603,12 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+1"/>
         <source>For example: VIP, PPV, ★ — press Enter to save</source>
-        <translation>Örneğin: VIP, PPV, ★ — kaydetmek için Enter'a basın</translation>
+        <translation>Örneğin: VIP, PPV, ★ — kaydetmek için Enter&apos;a basın</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Logos from open logo projects: channels whose playlist gives no logo, or one that doesn&apos;t load, get one from the iptv-org and tv-logos projects. Relay downloads their public lists (from GitHub) about once a week and matches your channels on this device; no channel names are sent anywhere. The pictures load from public hosts such as GitHub. A logo your playlist provides is never replaced, and a channel that could be several countries&apos; is left alone.</source>
-        <translation>Açık logo projelerinden logolar: oynatma listesi logo vermeyen ya da yüklenmeyen bir logo veren kanallar iptv-org ve tv-logos projelerinden bir logo alır. Relay herkese açık listelerini (GitHub'dan) haftada bir kadar indirir ve kanallarınızla bu cihazda eşleştirir; hiçbir kanal adı hiçbir yere gönderilmez. Resimler GitHub gibi herkese açık sunuculardan yüklenir. Oynatma listenizin verdiği logo asla değiştirilmez ve birkaç ülkeye ait olabilecek kanala dokunulmaz.</translation>
+        <translation>Açık logo projelerinden logolar: oynatma listesi logo vermeyen ya da yüklenmeyen bir logo veren kanallar iptv-org ve tv-logos projelerinden bir logo alır. Relay herkese açık listelerini (GitHub&apos;dan) haftada bir kadar indirir ve kanallarınızla bu cihazda eşleştirir; hiçbir kanal adı hiçbir yere gönderilmez. Resimler GitHub gibi herkese açık sunuculardan yüklenir. Oynatma listenizin verdiği logo asla değiştirilmez ve birkaç ülkeye ait olabilecek kanala dokunulmaz.</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -6608,7 +6623,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+10"/>
         <source>When a channel, movie or episode stops working, Relay carries on from another copy: another quality, or another playlist that has it. Right-click a channel&apos;s picture (Back on a TV remote) and choose Other versions to switch or link copies yourself.</source>
-        <translation>Bir kanal, film ya da bölüm çalışmayı bıraktığında Relay başka bir kopyadan devam eder: başka bir kalite ya da onu içeren başka bir oynatma listesi. Kopyaları kendiniz değiştirmek ya da bağlamak için bir kanalın resmine sağ tıklayın (TV kumandasında Geri) ve Diğer sürümler'i seçin.</translation>
+        <translation>Bir kanal, film ya da bölüm çalışmayı bıraktığında Relay başka bir kopyadan devam eder: başka bir kalite ya da onu içeren başka bir oynatma listesi. Kopyaları kendiniz değiştirmek ya da bağlamak için bir kanalın resmine sağ tıklayın (TV kumandasında Geri) ve Diğer sürümler&apos;i seçin.</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -6628,7 +6643,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+7"/>
         <source>Free films: public-domain films from the Internet Archive, listed in Movies &amp; series next to your provider&apos;s, and playable with no provider at all. Relay builds the list itself and checks that each film plays.</source>
-        <translation>Ücretsiz filmler: Internet Archive'dan kamu malı filmler, Filmler ve diziler'de sağlayıcınızınkilerin yanında listelenir ve hiç sağlayıcı olmadan da oynatılabilir. Relay listeyi kendisi oluşturur ve her filmin oynadığını denetler.</translation>
+        <translation>Ücretsiz filmler: Internet Archive&apos;dan kamu malı filmler, Filmler ve diziler&apos;de sağlayıcınızınkilerin yanında listelenir ve hiç sağlayıcı olmadan da oynatılabilir. Relay listeyi kendisi oluşturur ve her filmin oynadığını denetler.</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -6643,12 +6658,12 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+4"/>
         <source>Ask “Are you still watching?”: on</source>
-        <translation>"Hâlâ izliyor musunuz?" diye sor: açık</translation>
+        <translation>&quot;Hâlâ izliyor musunuz?&quot; diye sor: açık</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Ask “Are you still watching?”: off</source>
-        <translation>"Hâlâ izliyor musunuz?" diye sor: kapalı</translation>
+        <translation>&quot;Hâlâ izliyor musunuz?&quot; diye sor: kapalı</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -6658,7 +6673,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+6"/>
         <source>Then: close Relay</source>
-        <translation>O zaman: Relay'i kapat</translation>
+        <translation>O zaman: Relay&apos;i kapat</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -6683,7 +6698,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+1"/>
         <source>To turn off the TV, Relay needs the TV&apos;s permission once: the TV asks on screen. Without it, Relay closes instead.</source>
-        <translation>Televizyonu kapatmak için Relay'in bir kez televizyonun iznine ihtiyacı var: televizyon ekranda sorar. İzin olmadan Relay bunun yerine kapanır.</translation>
+        <translation>Televizyonu kapatmak için Relay&apos;in bir kez televizyonun iznine ihtiyacı var: televizyon ekranda sorar. İzin olmadan Relay bunun yerine kapanır.</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -6698,7 +6713,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+0"/>
         <source>Let Relay turn off the TV</source>
-        <translation>Relay'in televizyonu kapatmasına izin ver</translation>
+        <translation>Relay&apos;in televizyonu kapatmasına izin ver</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -6708,7 +6723,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+10"/>
         <source>All playlists together: the movies and series of every playlist show as one list, each title once. It plays from the best source (4K before FHD before HD); a title&apos;s page and the player can switch to another, and if one won&apos;t play Relay offers the others.</source>
-        <translation>Tüm oynatma listeleri bir arada: her oynatma listesinin filmleri ve dizileri tek liste olarak görünür, her yapım bir kez. En iyi kaynaktan oynatılır (4K, FHD'den, FHD de HD'den önce); bir yapımın sayfası ve oynatıcı başka bir kaynağa geçebilir ve biri oynamazsa Relay diğerlerini sunar.</translation>
+        <translation>Tüm oynatma listeleri bir arada: her oynatma listesinin filmleri ve dizileri tek liste olarak görünür, her yapım bir kez. En iyi kaynaktan oynatılır (4K, FHD&apos;den, FHD de HD&apos;den önce); bir yapımın sayfası ve oynatıcı başka bir kaynağa geçebilir ve biri oynamazsa Relay diğerlerini sunar.</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -6728,7 +6743,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+1"/>
         <source>SMB shares, WebDAV folders and DLNA servers work too: Relay tells movies and episodes apart by their file and folder names (&quot;Show/Season 1/Show S01E02.mkv&quot;, &quot;Film (2020).mkv&quot;), and their watched marks stay in Relay.</source>
-        <translation>SMB paylaşımları, WebDAV klasörleri ve DLNA sunucuları da çalışır: Relay filmleri ve bölümleri dosya ve klasör adlarından ayırt eder ("Dizi/Sezon 1/Dizi S01E02.mkv", "Film (2020).mkv") ve izlendi işaretleri Relay'de kalır.</translation>
+        <translation>SMB paylaşımları, WebDAV klasörleri ve DLNA sunucuları da çalışır: Relay filmleri ve bölümleri dosya ve klasör adlarından ayırt eder (&quot;Dizi/Sezon 1/Dizi S01E02.mkv&quot;, &quot;Film (2020).mkv&quot;) ve izlendi işaretleri Relay&apos;de kalır.</translation>
     </message>
     <message>
         <location line="+24"/>
@@ -6738,7 +6753,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+16"/>
         <source>Sign in to Plex</source>
-        <translation>Plex'te oturum aç</translation>
+        <translation>Plex&apos;te oturum aç</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -6819,7 +6834,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+8"/>
         <source>Optional: everything else works without it. Connect Claude, ChatGPT or Gemini with an API key from the company&apos;s developer site (a chat subscription doesn&apos;t include one, and the company charges for what&apos;s used), or a model on a computer at home with Ollama. It&apos;s used for For you, and later for subtitle translation and search in your own words.</source>
-        <translation>İsteğe bağlı: geri kalan her şey onsuz da çalışır. Claude, ChatGPT ya da Gemini'yi şirketin geliştirici sitesinden alınan bir API anahtarıyla bağlayın (sohbet aboneliği bir tane içermez ve şirket kullanılanı ücretlendirir) ya da evdeki bir bilgisayardaki bir modeli Ollama ile bağlayın. Sizin için bölümünde kullanılır, daha sonra altyazı çevirisi ve kendi sözlerinizle arama için.</translation>
+        <translation>İsteğe bağlı: geri kalan her şey onsuz da çalışır. Claude, ChatGPT ya da Gemini&apos;yi şirketin geliştirici sitesinden alınan bir API anahtarıyla bağlayın (sohbet aboneliği bir tane içermez ve şirket kullanılanı ücretlendirir) ya da evdeki bir bilgisayardaki bir modeli Ollama ile bağlayın. Sizin için bölümünde kullanılır, daha sonra altyazı çevirisi ve kendi sözlerinizle arama için.</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -6873,12 +6888,12 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     </message>
     <message>
         <location line="+6"/>
-        <location line="+605"/>
+        <location line="+609"/>
         <source>Save</source>
         <translation>Kaydet</translation>
     </message>
     <message>
-        <location line="-598"/>
+        <location line="-602"/>
         <source>Model</source>
         <translation>Model</translation>
     </message>
@@ -6925,7 +6940,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+1"/>
         <source>Movies and episodes you watch are added to your Trakt history, and what you&apos;ve watched on Trakt shows as watched here.</source>
-        <translation>İzlediğiniz filmler ve bölümler Trakt geçmişinize eklenir ve Trakt'te izlediğiniz şeyler burada izlendi olarak görünür.</translation>
+        <translation>İzlediğiniz filmler ve bölümler Trakt geçmişinize eklenir ve Trakt&apos;te izlediğiniz şeyler burada izlendi olarak görünür.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -6935,17 +6950,17 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+2"/>
         <source>Trakt: off. Keep your Trakt history up to date and see what you&apos;ve watched on Trakt. Choose Connect Trakt, then enter the code Relay shows at trakt.tv/activate on your phone or computer.</source>
-        <translation>Trakt: kapalı. Trakt geçmişinizi güncel tutun ve Trakt'te izlediklerinizi görün. Trakt'i bağla'yı seçin, sonra Relay'in gösterdiği kodu telefonunuzda ya da bilgisayarınızda trakt.tv/activate adresinde girin.</translation>
+        <translation>Trakt: kapalı. Trakt geçmişinizi güncel tutun ve Trakt&apos;te izlediklerinizi görün. Trakt&apos;i bağla&apos;yı seçin, sonra Relay&apos;in gösterdiği kodu telefonunuzda ya da bilgisayarınızda trakt.tv/activate adresinde girin.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Trakt: off. Keep your Trakt history up to date and see what you&apos;ve watched on Trakt. To use your own Trakt app: on developer.trakt.tv choose Create an App (Trakt asks you to connect a GitHub account first), then enter its Client ID below. New Trakt apps have no Client Secret: leave that empty unless your app has one.</source>
-        <translation>Trakt: kapalı. Trakt geçmişinizi güncel tutun ve Trakt'te izlediklerinizi görün. Kendi Trakt uygulamanızı kullanmak için: developer.trakt.tv adresinde Create an App'i seçin (Trakt önce bir GitHub hesabı bağlamanızı ister), sonra aşağıya onun Client ID'sini girin. Yeni Trakt uygulamalarının Client Secret'ı yoktur: uygulamanızda yoksa boş bırakın.</translation>
+        <translation>Trakt: kapalı. Trakt geçmişinizi güncel tutun ve Trakt&apos;te izlediklerinizi görün. Kendi Trakt uygulamanızı kullanmak için: developer.trakt.tv adresinde Create an App&apos;i seçin (Trakt önce bir GitHub hesabı bağlamanızı ister), sonra aşağıya onun Client ID&apos;sini girin. Yeni Trakt uygulamalarının Client Secret&apos;ı yoktur: uygulamanızda yoksa boş bırakın.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Connect Trakt</source>
-        <translation>Trakt'i bağla</translation>
+        <translation>Trakt&apos;i bağla</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -6965,7 +6980,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+14"/>
         <source>Use Relay&apos;s app</source>
-        <translation>Relay'in uygulamasını kullan</translation>
+        <translation>Relay&apos;in uygulamasını kullan</translation>
     </message>
     <message>
         <location line="+29"/>
@@ -7015,7 +7030,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+1"/>
         <source>This copy of Relay was built without game controller support.</source>
-        <translation>Relay'in bu kopyası oyun kolu desteği olmadan derlendi.</translation>
+        <translation>Relay&apos;in bu kopyası oyun kolu desteği olmadan derlendi.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -7045,7 +7060,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+8"/>
         <source>Use a phone on the same Wi-Fi as a remote: no app to install, it opens in the phone&apos;s browser.</source>
-        <translation>Aynı Wi-Fi'daki bir telefonu kumanda olarak kullanın: yüklenecek uygulama yok, telefonun tarayıcısında açılır.</translation>
+        <translation>Aynı Wi-Fi&apos;daki bir telefonu kumanda olarak kullanın: yüklenecek uygulama yok, telefonun tarayıcısında açılır.</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -7055,7 +7070,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+1"/>
         <source>Only phones on your home network that know this code can use it. If Windows asks whether Relay may use the network, allow private networks.</source>
-        <translation>Yalnızca ev ağınızdaki bu kodu bilen telefonlar kullanabilir. Windows Relay'in ağı kullanıp kullanamayacağını sorarsa özel ağlara izin verin.</translation>
+        <translation>Yalnızca ev ağınızdaki bu kodu bilen telefonlar kullanabilir. Windows Relay&apos;in ağı kullanıp kullanamayacağını sorarsa özel ağlara izin verin.</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -7090,17 +7105,17 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+7"/>
         <source>On: hints name the Red, Green, Yellow and Blue buttons as shortcuts. Holding OK opens a row&apos;s options either way. Relay switches this on by itself the first time a colour button is pressed.</source>
-        <translation>Açık: ipuçları Kırmızı, Yeşil, Sarı ve Mavi düğmeleri kısayol olarak adlandırır. OK'e basılı tutmak her durumda bir satırın seçeneklerini açar. Relay bir renkli düğmeye ilk basıldığında bunu kendiliğinden açar.</translation>
+        <translation>Açık: ipuçları Kırmızı, Yeşil, Sarı ve Mavi düğmeleri kısayol olarak adlandırır. OK&apos;e basılı tutmak her durumda bir satırın seçeneklerini açar. Relay bir renkli düğmeye ilk basıldığında bunu kendiliğinden açar.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>The new size is used the next time Relay starts.</source>
-        <translation>Yeni boyut Relay'in bir sonraki başlayışında kullanılır.</translation>
+        <translation>Yeni boyut Relay&apos;in bir sonraki başlayışında kullanılır.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Restart Relay now</source>
-        <translation>Relay'i şimdi yeniden başlat</translation>
+        <translation>Relay&apos;i şimdi yeniden başlat</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -7154,8 +7169,12 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     </message>
     <message>
         <location line="+21"/>
+        <source>Watching now: %1. Each profile has its own favourites, Continue watching, lists, recently watched channels and Trakt account. A kids profile shows only the groups and categories you choose, and leaving it asks for the parental PIN. A private session keeps nothing you watch: no history, Continue watching, recent channels, For you or Trakt, until you end it, choose another profile or close Relay.</source>
+        <translation>Şu an izleyen: %1. Her profilin kendi favorileri, İzlemeye devam et listesi, listeleri, son izlenen kanalları ve Trakt hesabı vardır. Çocuk profili yalnızca seçtiğiniz grupları ve kategorileri gösterir, ondan çıkmak ebeveyn PIN'ini ister. Gizli oturum izlediğiniz hiçbir şeyi kaydetmez: geçmiş, İzlemeye devam et, son kanallar, Sizin için ve Trakt yok; siz bitirene, başka bir profil seçene veya Relay'i kapatana kadar.</translation>
+    </message>
+    <message>
         <source>Watching now: %1. Each profile has its own favourites, Continue watching, lists, recently watched channels and Trakt account. A kids profile shows only the groups and categories you choose, and leaving it asks for the parental PIN.</source>
-        <translation>Şu an izleyen: %1. Her profilin kendi favorileri, İzlemeye devam et'i, listeleri, son izlenen kanalları ve Trakt hesabı vardır. Çocuk profili yalnızca seçtiğiniz grupları ve kategorileri gösterir ve ondan çıkmak ebeveyn PIN'ini ister.</translation>
+        <translation type="vanished">Şu an izleyen: %1. Her profilin kendi favorileri, İzlemeye devam et&apos;i, listeleri, son izlenen kanalları ve Trakt hesabı vardır. Çocuk profili yalnızca seçtiğiniz grupları ve kategorileri gösterir ve ondan çıkmak ebeveyn PIN&apos;ini ister.</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -7166,6 +7185,16 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
         <location line="+4"/>
         <source>Manage profiles…</source>
         <translation>Profilleri yönet…</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>End private session</source>
+        <translation>Gizli oturumu bitir</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Start private session</source>
+        <translation>Gizli oturum başlat</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -7180,12 +7209,12 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+2"/>
         <source>Set a parental PIN first (Parental controls): it&apos;s what leaving a kids profile asks for.</source>
-        <translation>Önce bir ebeveyn PIN'i belirleyin (Ebeveyn denetimi): çocuk profilinden çıkarken bu istenir.</translation>
+        <translation>Önce bir ebeveyn PIN&apos;i belirleyin (Ebeveyn denetimi): çocuk profilinden çıkarken bu istenir.</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>On another Relay at home: %1. Add them here, and Continue watching follows each one between the two. PINs, and what a kids profile shows, are set on each Relay.</source>
-        <translation>Evdeki başka bir Relay'de: %1. Onları buraya ekleyin, İzlemeye devam et ikisi arasında her birini takip eder. PIN'ler ve çocuk profilinin gösterdikleri her Relay'de ayrı ayarlanır.</translation>
+        <translation>Evdeki başka bir Relay&apos;de: %1. Onları buraya ekleyin, İzlemeye devam et ikisi arasında her birini takip eder. PIN&apos;ler ve çocuk profilinin gösterdikleri her Relay&apos;de ayrı ayarlanır.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -7210,17 +7239,17 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+14"/>
         <source>Parental PIN: off. With a PIN you can lock channels and groups (in their options in the channel list) and movie categories (in a category&apos;s options).</source>
-        <translation>Ebeveyn PIN'i: kapalı. Bir PIN'le kanalları ve grupları (kanal listesindeki seçeneklerinden) ve film kategorilerini (bir kategorinin seçeneklerinden) kilitleyebilirsiniz.</translation>
+        <translation>Ebeveyn PIN&apos;i: kapalı. Bir PIN&apos;le kanalları ve grupları (kanal listesindeki seçeneklerinden) ve film kategorilerini (bir kategorinin seçeneklerinden) kilitleyebilirsiniz.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Parental PIN: off. With a PIN you can lock channels and groups (K in the channel list) and movie categories (K on a category).</source>
-        <translation>Ebeveyn PIN'i: kapalı. Bir PIN'le kanalları ve grupları (kanal listesinde K) ve film kategorilerini (bir kategoride K) kilitleyebilirsiniz.</translation>
+        <translation>Ebeveyn PIN&apos;i: kapalı. Bir PIN&apos;le kanalları ve grupları (kanal listesinde K) ve film kategorilerini (bir kategoride K) kilitleyebilirsiniz.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Parental PIN: on · %1 locked · %2</source>
-        <translation>Ebeveyn PIN'i: açık · %1 kilitli · %2</translation>
+        <translation>Ebeveyn PIN&apos;i: açık · %1 kilitli · %2</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -7245,12 +7274,12 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+4"/>
         <source>Change PIN…</source>
-        <translation>PIN'i değiştir…</translation>
+        <translation>PIN&apos;i değiştir…</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Remove PIN…</source>
-        <translation>PIN'i kaldır…</translation>
+        <translation>PIN&apos;i kaldır…</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -7300,12 +7329,12 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+7"/>
         <source>Beta: new versions a few days early, before everyone else. They are less tested. Choosing Stable again keeps what you have and waits for the next stable version.</source>
-        <translation>Beta: yeni sürümler herkesten birkaç gün önce. Daha az sınanmıştır. Yeniden Kararlı'yı seçmek elinizdekini korur ve bir sonraki kararlı sürümü bekler.</translation>
+        <translation>Beta: yeni sürümler herkesten birkaç gün önce. Daha az sınanmıştır. Yeniden Kararlı&apos;yı seçmek elinizdekini korur ve bir sonraki kararlı sürümü bekler.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stable: the versions everyone gets. Choose Beta to get new versions a few days early.</source>
-        <translation>Kararlı: herkesin aldığı sürümler. Yeni sürümleri birkaç gün erken almak için Beta'yı seçin.</translation>
+        <translation>Kararlı: herkesin aldığı sürümler. Yeni sürümleri birkaç gün erken almak için Beta&apos;yı seçin.</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -7375,7 +7404,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+13"/>
         <source>Backup: saves your playlists (with their logins), favorites, hidden and locked channels, names, order, Continue watching, reminders and settings in one file, locked with a passphrase.</source>
-        <translation>Yedek: oynatma listelerinizi (giriş bilgileriyle), favorilerinizi, gizli ve kilitli kanallarınızı, adlarınızı, sıralamanızı, İzlemeye devam et'i, hatırlatıcılarınızı ve ayarlarınızı bir parolayla kilitli tek dosyaya kaydeder.</translation>
+        <translation>Yedek: oynatma listelerinizi (giriş bilgileriyle), favorilerinizi, gizli ve kilitli kanallarınızı, adlarınızı, sıralamanızı, İzlemeye devam et&apos;i, hatırlatıcılarınızı ve ayarlarınızı bir parolayla kilitli tek dosyaya kaydeder.</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -7400,7 +7429,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+7"/>
         <source>Restore and restart Relay</source>
-        <translation>Geri yükle ve Relay'i yeniden başlat</translation>
+        <translation>Geri yükle ve Relay&apos;i yeniden başlat</translation>
     </message>
     <message>
         <location line="+35"/>
@@ -7430,12 +7459,12 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+8"/>
         <source>Restore the locked backup from %1? It replaces the playlists, favorites and settings Relay has now.</source>
-        <translation>%1 tarihli kilitli yedek geri yüklensin mi? Relay'in şu an sahip olduğu oynatma listelerinin, favorilerin ve ayarların yerini alır.</translation>
+        <translation>%1 tarihli kilitli yedek geri yüklensin mi? Relay&apos;in şu an sahip olduğu oynatma listelerinin, favorilerin ve ayarların yerini alır.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Restore the backup from %1 (%2)? It replaces the playlists, favorites and settings Relay has now.</source>
-        <translation>%1 tarihli yedek (%2) geri yüklensin mi? Relay'in şu an sahip olduğu oynatma listelerinin, favorilerin ve ayarların yerini alır.</translation>
+        <translation>%1 tarihli yedek (%2) geri yüklensin mi? Relay&apos;in şu an sahip olduğu oynatma listelerinin, favorilerin ve ayarların yerini alır.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -7445,7 +7474,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+9"/>
         <source>Relay is a player only. Use playlists from a provider you subscribe to or your own tuner.</source>
-        <translation>Relay yalnızca bir oynatıcıdır. Abone olduğunuz bir sağlayıcının ya da kendi tuner'ınızın oynatma listelerini kullanın.</translation>
+        <translation>Relay yalnızca bir oynatıcıdır. Abone olduğunuz bir sağlayıcının ya da kendi tuner&apos;ınızın oynatma listelerini kullanın.</translation>
     </message>
     <message>
         <location line="+43"/>
@@ -7478,7 +7507,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location filename="../qml/SetupTour.qml" line="+68"/>
         <source>Hid %1 channels. They&apos;re listed in Settings if you want any back.</source>
-        <translation>%1 kanal gizlendi. Geri istediklerinizi Ayarlar'da bulabilirsiniz.</translation>
+        <translation>%1 kanal gizlendi. Geri istediklerinizi Ayarlar&apos;da bulabilirsiniz.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -7493,7 +7522,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+8"/>
         <source>Step %1 of %2. Nothing changes until you choose Apply.</source>
-        <translation>Adım %1 / %2. Uygula'yı seçene kadar hiçbir şey değişmez.</translation>
+        <translation>Adım %1 / %2. Uygula&apos;yı seçene kadar hiçbir şey değişmez.</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -7503,7 +7532,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+13"/>
         <source>Your playlist has channels from these countries. Untick the ones you never watch and Relay hides them (you can bring them back in Settings).</source>
-        <translation>Oynatma listenizde bu ülkelerden kanallar var. Hiç izlemediklerinizin işaretini kaldırın, Relay onları gizlesin (Ayarlar'dan geri getirebilirsiniz).</translation>
+        <translation>Oynatma listenizde bu ülkelerden kanallar var. Hiç izlemediklerinizin işaretini kaldırın, Relay onları gizlesin (Ayarlar&apos;dan geri getirebilirsiniz).</translation>
     </message>
     <message>
         <location line="+48"/>
@@ -7518,12 +7547,12 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+14"/>
         <source>Your city, or your ZIP code, finds your local stations and tells East from West. It stays on this device.</source>
-        <translation>Şehriniz ya da posta kodunuz yerel kanallarınızı bulur ve Doğu'yu Batı'dan ayırır. Bu cihazda kalır.</translation>
+        <translation>Şehriniz ya da posta kodunuz yerel kanallarınızı bulur ve Doğu&apos;yu Batı&apos;dan ayırır. Bu cihazda kalır.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>City (like “Harrisburg, PA”) or ZIP code</source>
-        <translation>Şehir (örn. "Harrisburg, PA") ya da posta kodu</translation>
+        <translation>Şehir (örn. &quot;Harrisburg, PA&quot;) ya da posta kodu</translation>
     </message>
     <message>
         <location line="+12"/>
@@ -7558,12 +7587,12 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+6"/>
         <source>Keep East</source>
-        <translation>Doğu'yu koru</translation>
+        <translation>Doğu&apos;yu koru</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Keep West</source>
-        <translation>Batı'yı koru</translation>
+        <translation>Batı&apos;yı koru</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -7593,7 +7622,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+7"/>
         <source>In all, Apply hides %1 of your %2 channels.</source>
-        <translation>Toplamda Uygula, %2 kanalınızdan %1'ini gizler.</translation>
+        <translation>Toplamda Uygula, %2 kanalınızdan %1&apos;ini gizler.</translation>
     </message>
     <message>
         <location line="+18"/>
@@ -7904,7 +7933,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+1"/>
         <source>Cast to a TV or Chromecast</source>
-        <translation>Bir televizyona ya da Chromecast'e yayınla</translation>
+        <translation>Bir televizyona ya da Chromecast&apos;e yayınla</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8065,7 +8094,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+2"/>
         <source>Remove from Continue watching</source>
-        <translation>İzlemeye devam et'ten kaldır</translation>
+        <translation>İzlemeye devam et&apos;ten kaldır</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8145,7 +8174,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+11"/>
         <source>On the Magic Remote the pointer works too: point and click, scroll for volume. Back always goes back one step.</source>
-        <translation>Magic Remote'ta işaretçi de çalışır: işaret edip tıklayın, ses için kaydırın. Geri her zaman bir adım geri gider.</translation>
+        <translation>Magic Remote&apos;ta işaretçi de çalışır: işaret edip tıklayın, ses için kaydırın. Geri her zaman bir adım geri gider.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8278,22 +8307,22 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location filename="../qml/SubscriptionBanner.qml" line="+42"/>
         <source>Your “%1” subscription has ended</source>
-        <translation>"%1" aboneliğiniz sona erdi</translation>
+        <translation>&quot;%1&quot; aboneliğiniz sona erdi</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Your “%1” subscription ends today</source>
-        <translation>"%1" aboneliğiniz bugün sona eriyor</translation>
+        <translation>&quot;%1&quot; aboneliğiniz bugün sona eriyor</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Your “%1” subscription ends tomorrow</source>
-        <translation>"%1" aboneliğiniz yarın sona eriyor</translation>
+        <translation>&quot;%1&quot; aboneliğiniz yarın sona eriyor</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Your “%1” subscription ends in %2 days</source>
-        <translation>"%1" aboneliğiniz %2 gün içinde sona eriyor</translation>
+        <translation>&quot;%1&quot; aboneliğiniz %2 gün içinde sona eriyor</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -8355,11 +8384,44 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     </message>
 </context>
 <context>
+    <name>ThemeBlocks</name>
+    <message>
+        <location filename="../src/vod/ThemeBlocks.cpp" line="+21"/>
+        <source>Horror</source>
+        <translation>Korku</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Violence</source>
+        <translation>Şiddet</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Gore</source>
+        <translation>Aşırı kan</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>War</source>
+        <translation>Savaş</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Drug use</source>
+        <translation>Uyuşturucu kullanımı</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Nudity</source>
+        <translation>Çıplaklık</translation>
+    </message>
+</context>
+<context>
     <name>TimeshiftBar</name>
     <message>
         <location filename="../qml/TimeshiftBar.qml" line="+31"/>
         <source>Turn on “Pause live TV” in Settings to rewind</source>
-        <translation>Geri sarmak için Ayarlar'da "Canlı TV'yi duraklat"ı açın</translation>
+        <translation>Geri sarmak için Ayarlar&apos;da &quot;Canlı TV&apos;yi duraklat&quot;ı açın</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8445,7 +8507,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+1"/>
         <source>Couldn&apos;t reach TMDB. Check the internet connection.</source>
-        <translation>TMDB'ye ulaşılamadı. İnternet bağlantısını denetleyin.</translation>
+        <translation>TMDB&apos;ye ulaşılamadı. İnternet bağlantısını denetleyin.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8476,7 +8538,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location filename="../src/vod/TopLists.cpp" line="+62"/>
         <source>Top 10 today</source>
-        <translation>Bugünün ilk 10'u</translation>
+        <translation>Bugünün ilk 10&apos;u</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8531,26 +8593,26 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
 <context>
     <name>TraktService</name>
     <message>
-        <location filename="../src/app/Trakt.cpp" line="+206"/>
+        <location filename="../src/app/Trakt.cpp" line="+207"/>
         <location line="+8"/>
         <source>Enter your Trakt app&apos;s Client ID.</source>
-        <translation>Trakt uygulamanızın Client ID'sini girin.</translation>
+        <translation>Trakt uygulamanızın Client ID&apos;sini girin.</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Asking Trakt for a code…</source>
-        <translation>Trakt'ten kod isteniyor…</translation>
+        <translation>Trakt&apos;ten kod isteniyor…</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Couldn&apos;t reach Trakt. Check the internet connection.</source>
-        <translation>Trakt'e ulaşılamadı. İnternet bağlantısını denetleyin.</translation>
+        <translation>Trakt&apos;e ulaşılamadı. İnternet bağlantısını denetleyin.</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+54"/>
         <source>Trakt didn&apos;t accept this Client ID.</source>
-        <translation>Trakt bu Client ID'yi kabul etmedi.</translation>
+        <translation>Trakt bu Client ID&apos;yi kabul etmedi.</translation>
     </message>
     <message>
         <location line="-53"/>
@@ -8560,7 +8622,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+8"/>
         <source>Waiting for you to enter the code on Trakt…</source>
-        <translation>Kodu Trakt'te girmeniz bekleniyor…</translation>
+        <translation>Kodu Trakt&apos;te girmeniz bekleniyor…</translation>
     </message>
     <message>
         <location line="+18"/>
@@ -8571,7 +8633,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="-8"/>
         <source>Signing in was refused on Trakt.</source>
-        <translation>Oturum açma Trakt'te reddedildi.</translation>
+        <translation>Oturum açma Trakt&apos;te reddedildi.</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -8581,12 +8643,12 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+2"/>
         <source>Trakt didn&apos;t accept the Client Secret. New Trakt apps have none: leave it empty.</source>
-        <translation>Trakt Client Secret'ı kabul etmedi. Yeni Trakt uygulamalarında yoktur: boş bırakın.</translation>
+        <translation>Trakt Client Secret&apos;ı kabul etmedi. Yeni Trakt uygulamalarında yoktur: boş bırakın.</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>Trakt signed Relay out · sign in again in Settings</source>
-        <translation>Trakt Relay'in oturumunu kapattı · Ayarlar'dan yeniden oturum açın</translation>
+        <translation>Trakt Relay&apos;in oturumunu kapattı · Ayarlar&apos;dan yeniden oturum açın</translation>
     </message>
     <message>
         <location line="+136"/>
@@ -8597,64 +8659,52 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
 <context>
     <name>TvPlayer</name>
     <message>
-        <location filename="../platform/webos/app/TvPlayer.cpp" line="+123"/>
         <source>Relay couldn&apos;t reach the TV&apos;s player.</source>
-        <translation>Relay televizyonun oynatıcısına ulaşamadı.</translation>
+        <translation type="vanished">Relay televizyonun oynatıcısına ulaşamadı.</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>The TV gave Relay no video window.</source>
-        <translation>Televizyon Relay'e video penceresi vermedi.</translation>
+        <translation type="vanished">Televizyon Relay&apos;e video penceresi vermedi.</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>This channel is protected, and the playlist doesn&apos;t give its keys.</source>
-        <translation>Bu kanal korumalı ve oynatma listesi anahtarlarını vermiyor.</translation>
+        <translation type="vanished">Bu kanal korumalı ve oynatma listesi anahtarlarını vermiyor.</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>This channel is protected with %1, which Relay can&apos;t play yet.</source>
-        <translation>Bu kanal, Relay'in henüz oynatamadığı %1 ile korunuyor.</translation>
+        <translation type="vanished">Bu kanal, Relay&apos;in henüz oynatamadığı %1 ile korunuyor.</translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>This channel is protected, and this Relay can&apos;t decrypt it.</source>
-        <translation>Bu kanal korumalı ve bu Relay şifresini çözemiyor.</translation>
+        <translation type="vanished">Bu kanal korumalı ve bu Relay şifresini çözemiyor.</translation>
     </message>
     <message>
-        <location line="+34"/>
         <source>The channel stopped sending.</source>
-        <translation>Kanal yayın göndermeyi bıraktı.</translation>
+        <translation type="vanished">Kanal yayın göndermeyi bıraktı.</translation>
     </message>
     <message>
-        <location line="+13"/>
         <source>Relay&apos;s stream relay didn&apos;t start.</source>
-        <translation>Relay'in yayın aktarıcısı başlamadı.</translation>
+        <translation type="vanished">Relay&apos;in yayın aktarıcısı başlamadı.</translation>
     </message>
     <message>
-        <location line="+26"/>
         <source>The TV&apos;s player didn&apos;t answer (%1).</source>
-        <translation>Televizyonun oynatıcısı yanıt vermedi (%1).</translation>
+        <translation type="vanished">Televizyonun oynatıcısı yanıt vermedi (%1).</translation>
     </message>
     <message>
-        <location line="+27"/>
         <source>The TV&apos;s player refused this stream.</source>
-        <translation>Televizyonun oynatıcısı bu yayını reddetti.</translation>
+        <translation type="vanished">Televizyonun oynatıcısı bu yayını reddetti.</translation>
     </message>
     <message>
-        <location line="+0"/>
         <source>The TV&apos;s player refused this stream (%1).</source>
-        <translation>Televizyonun oynatıcısı bu yayını reddetti (%1).</translation>
+        <translation type="vanished">Televizyonun oynatıcısı bu yayını reddetti (%1).</translation>
     </message>
     <message>
-        <location line="+62"/>
         <source>The TV&apos;s player stopped (error %1).</source>
-        <translation>Televizyonun oynatıcısı durdu (hata %1).</translation>
+        <translation type="vanished">Televizyonun oynatıcısı durdu (hata %1).</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>The TV&apos;s player stopped: %1 (%2).</source>
-        <translation>Televizyonun oynatıcısı durdu: %1 (%2).</translation>
+        <translation type="vanished">Televizyonun oynatıcısı durdu: %1 (%2).</translation>
     </message>
 </context>
 <context>
@@ -8662,7 +8712,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location filename="../src/app/TvPower.cpp" line="+24"/>
         <source>The TV didn&apos;t answer. Try again, and choose Accept on the TV.</source>
-        <translation>Televizyon yanıt vermedi. Yeniden deneyin ve televizyonda Kabul et'i seçin.</translation>
+        <translation>Televizyon yanıt vermedi. Yeniden deneyin ve televizyonda Kabul et&apos;i seçin.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8672,12 +8722,12 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+33"/>
         <source>Asking the TV… choose Accept on the screen.</source>
-        <translation>Televizyona soruluyor… ekranda Kabul et'i seçin.</translation>
+        <translation>Televizyona soruluyor… ekranda Kabul et&apos;i seçin.</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>The TV&apos;s remote control service turned Relay away.</source>
-        <translation>Televizyonun kumanda hizmeti Relay'i geri çevirdi.</translation>
+        <translation>Televizyonun kumanda hizmeti Relay&apos;i geri çevirdi.</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -8708,44 +8758,35 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
 <context>
     <name>TvSoftDecoder</name>
     <message>
-        <location filename="../platform/webos/app/TvSoftDecoder.cpp" line="+124"/>
         <source>The channel didn&apos;t open.</source>
-        <translation>Kanal açılmadı.</translation>
+        <translation type="vanished">Kanal açılmadı.</translation>
     </message>
     <message>
-        <location line="+21"/>
-        <location line="+13"/>
-        <location line="+25"/>
         <source>Relay can&apos;t show this channel in a small picture on the TV.</source>
-        <translation>Relay bu kanalı televizyonda küçük resimde gösteremiyor.</translation>
+        <translation type="vanished">Relay bu kanalı televizyonda küçük resimde gösteremiyor.</translation>
     </message>
     <message>
-        <location line="-18"/>
         <source>No scene to show was found.</source>
-        <translation>Gösterilecek sahne bulunamadı.</translation>
+        <translation type="vanished">Gösterilecek sahne bulunamadı.</translation>
     </message>
     <message>
-        <location line="+66"/>
         <source>The channel stopped sending.</source>
-        <translation>Kanal yayın göndermeyi bıraktı.</translation>
+        <translation type="vanished">Kanal yayın göndermeyi bıraktı.</translation>
     </message>
 </context>
 <context>
     <name>TvVideo</name>
     <message>
-        <location filename="../platform/webos/app/TvVideo.cpp" line="+80"/>
         <source>The preview didn&apos;t get to its scene.</source>
-        <translation>Önizleme sahnesine ulaşamadı.</translation>
+        <translation type="vanished">Önizleme sahnesine ulaşamadı.</translation>
     </message>
     <message>
-        <location line="+178"/>
         <source>No scene to show was found.</source>
-        <translation>Gösterilecek sahne bulunamadı.</translation>
+        <translation type="vanished">Gösterilecek sahne bulunamadı.</translation>
     </message>
     <message>
-        <location line="+264"/>
         <source>The channel stopped sending.</source>
-        <translation>Kanal yayın göndermeyi bıraktı.</translation>
+        <translation type="vanished">Kanal yayın göndermeyi bıraktı.</translation>
     </message>
 </context>
 <context>
@@ -8816,7 +8857,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+21"/>
         <source>Couldn&apos;t see Relay&apos;s releases. While the repository is private, Relay needs a GitHub token (below).</source>
-        <translation>Relay'in sürümleri görülemedi. Depo özel olduğu sürece Relay'in bir GitHub belirtecine ihtiyacı var (aşağıda).</translation>
+        <translation>Relay&apos;in sürümleri görülemedi. Depo özel olduğu sürece Relay&apos;in bir GitHub belirtecine ihtiyacı var (aşağıda).</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8831,7 +8872,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+1"/>
         <source>Couldn&apos;t reach GitHub. Check the internet connection.</source>
-        <translation>GitHub'a ulaşılamadı. İnternet bağlantısını denetleyin.</translation>
+        <translation>GitHub&apos;a ulaşılamadı. İnternet bağlantısını denetleyin.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8927,7 +8968,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+58"/>
         <source>&quot;%1&quot; is locked</source>
-        <translation>"%1" kilitli</translation>
+        <translation>&quot;%1&quot; kilitli</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -8937,12 +8978,12 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+1"/>
         <source>Set a parental PIN in Settings first</source>
-        <translation>Önce Ayarlar'dan bir ebeveyn PIN'i belirleyin</translation>
+        <translation>Önce Ayarlar&apos;dan bir ebeveyn PIN&apos;i belirleyin</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Set a parental PIN in Settings (S) first</source>
-        <translation>Önce Ayarlar'dan (S) bir ebeveyn PIN'i belirleyin</translation>
+        <translation>Önce Ayarlar&apos;dan (S) bir ebeveyn PIN&apos;i belirleyin</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -8957,7 +8998,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+3"/>
         <source>Enter the PIN to change locks</source>
-        <translation>Kilitleri değiştirmek için PIN'i girin</translation>
+        <translation>Kilitleri değiştirmek için PIN&apos;i girin</translation>
     </message>
     <message>
         <location line="+43"/>
@@ -8977,7 +9018,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+6"/>
         <source>Removed from Continue watching</source>
-        <translation>İzlemeye devam et'ten kaldırıldı</translation>
+        <translation>İzlemeye devam et&apos;ten kaldırıldı</translation>
     </message>
     <message>
         <location line="+120"/>
@@ -9002,7 +9043,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+7"/>
         <source>Remove from Continue watching</source>
-        <translation>İzlemeye devam et'ten kaldır</translation>
+        <translation>İzlemeye devam et&apos;ten kaldır</translation>
     </message>
     <message>
         <location line="+32"/>
@@ -9012,7 +9053,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+2"/>
         <source>Nothing found for &quot;%1&quot;</source>
-        <translation>"%1" için hiçbir şey bulunamadı</translation>
+        <translation>&quot;%1&quot; için hiçbir şey bulunamadı</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -9022,17 +9063,17 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+1"/>
         <source>Nothing on My List yet. Open a title and choose Add to My List.</source>
-        <translation>Listem'de henüz bir şey yok. Bir yapım açın ve Listeme ekle'yi seçin.</translation>
+        <translation>Listem&apos;de henüz bir şey yok. Bir yapım açın ve Listeme ekle&apos;yi seçin.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No favorites yet. Open a title and choose Add to favorites.</source>
-        <translation>Henüz favori yok. Bir yapım açın ve Favorilere ekle'yi seçin.</translation>
+        <translation>Henüz favori yok. Bir yapım açın ve Favorilere ekle&apos;yi seçin.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No favorites yet. Press F on a poster to add one.</source>
-        <translation>Henüz favori yok. Eklemek için bir afişte F'ye basın.</translation>
+        <translation>Henüz favori yok. Eklemek için bir afişte F&apos;ye basın.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -9162,7 +9203,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+1"/>
         <source> · rated on Trakt</source>
-        <translation> · Trakt'te puanlandı</translation>
+        <translation> · Trakt&apos;te puanlandı</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -9177,17 +9218,17 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+6"/>
         <source>Added to My List · and your Trakt watchlist</source>
-        <translation>Listem'e ve Trakt izleme listenize eklendi</translation>
+        <translation>Listem&apos;e ve Trakt izleme listenize eklendi</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Added to My List</source>
-        <translation>Listem'e eklendi</translation>
+        <translation>Listem&apos;e eklendi</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Removed from My List</source>
-        <translation>Listem'den kaldırıldı</translation>
+        <translation>Listem&apos;den kaldırıldı</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -9267,7 +9308,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="-596"/>
         <source>On My List</source>
-        <translation>Listem'de</translation>
+        <translation>Listem&apos;de</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -9384,7 +9425,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+54"/>
         <source>OK: play   ·   Hold OK: options (watched, queue)   ·   ← seasons   ·   Back</source>
-        <translation>OK: oynat   ·   OK'e basılı tutun: seçenekler (izlendi, sıra)   ·   ← sezonlar   ·   Geri</translation>
+        <translation>OK: oynat   ·   OK&apos;e basılı tutun: seçenekler (izlendi, sıra)   ·   ← sezonlar   ·   Geri</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -9685,7 +9726,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+42"/>
         <source>Multi-view (back to live TV)</source>
-        <translation>Çoklu görünüm (canlı TV'ye dön)</translation>
+        <translation>Çoklu görünüm (canlı TV&apos;ye dön)</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -9695,7 +9736,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+0"/>
         <source>Cast to a TV or Chromecast</source>
-        <translation>Bir televizyona ya da Chromecast'e yayınla</translation>
+        <translation>Bir televizyona ya da Chromecast&apos;e yayınla</translation>
     </message>
     <message>
         <location line="+12"/>
@@ -9716,7 +9757,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
 <context>
     <name>VodService</name>
     <message>
-        <location filename="../src/vod/VodService.cpp" line="+102"/>
+        <location filename="../src/vod/VodService.cpp" line="+103"/>
         <source>%1 min in</source>
         <translation>%1 dk geçti</translation>
     </message>
@@ -9877,17 +9918,17 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+237"/>
         <source>OpenSubtitles didn&apos;t accept the key. Check it in Settings → Movies &amp; series.</source>
-        <translation>OpenSubtitles anahtarı kabul etmedi. Ayarlar → Filmler ve diziler'den denetleyin.</translation>
+        <translation>OpenSubtitles anahtarı kabul etmedi. Ayarlar → Filmler ve diziler&apos;den denetleyin.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>OpenSubtitles&apos; limit for today is reached. Try again tomorrow.</source>
-        <translation>OpenSubtitles'ın bugünkü sınırına ulaşıldı. Yarın yeniden deneyin.</translation>
+        <translation>OpenSubtitles&apos;ın bugünkü sınırına ulaşıldı. Yarın yeniden deneyin.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Can&apos;t reach OpenSubtitles.</source>
-        <translation>OpenSubtitles'a ulaşılamıyor.</translation>
+        <translation>OpenSubtitles&apos;a ulaşılamıyor.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -10008,12 +10049,12 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     <message>
         <location line="+34"/>
         <source>Press OK to carry on</source>
-        <translation>Devam etmek için OK'e basın</translation>
+        <translation>Devam etmek için OK&apos;e basın</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Press Space to carry on</source>
-        <translation>Devam etmek için Boşluk'a basın</translation>
+        <translation>Devam etmek için Boşluk&apos;a basın</translation>
     </message>
 </context>
 </TS>

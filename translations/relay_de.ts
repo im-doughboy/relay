@@ -420,7 +420,10 @@
     <message numerus="yes">
         <location line="+1"/>
         <source>%n up next</source>
-        <translation><numerusform>%n als Nächstes</numerusform><numerusform>%n als Nächstes</numerusform></translation>
+        <translation>
+            <numerusform>%n als Nächstes</numerusform>
+            <numerusform>%n als Nächstes</numerusform>
+        </translation>
     </message>
     <message>
         <location line="+29"/>
@@ -565,7 +568,7 @@
 <context>
     <name>ChannelModel</name>
     <message>
-        <location filename="../src/models/ChannelModel.cpp" line="+23"/>
+        <location filename="../src/models/ChannelModel.cpp" line="+24"/>
         <location line="+324"/>
         <source>Favorites</source>
         <translation>Favoriten</translation>
@@ -4187,6 +4190,11 @@ Bildformat, Lippensynchronität und Deinterlacing werden gemerkt.</translation>
         <source>Who&apos;s watching: %1</source>
         <translation>Wer sieht zu: %1</translation>
     </message>
+    <message>
+        <location line="+13"/>
+        <source>Private session</source>
+        <translation>Privater Modus</translation>
+    </message>
 </context>
 <context>
     <name>ProfileContent</name>
@@ -4265,11 +4273,12 @@ Bildformat, Lippensynchronität und Deinterlacing werden gemerkt.</translation>
     </message>
     <message>
         <location line="+11"/>
+        <location line="+130"/>
         <source>Enter the parental PIN to show more.</source>
         <translation>Geben Sie die Jugendschutz-PIN ein, um mehr anzuzeigen.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="-126"/>
         <source>Change picture</source>
         <translation>Bild ändern</translation>
     </message>
@@ -4286,17 +4295,19 @@ Bildformat, Lippensynchronität und Deinterlacing werden gemerkt.</translation>
     <message>
         <location line="+0"/>
         <location line="+2"/>
+        <location line="+5"/>
         <source>On</source>
         <translation>Ein</translation>
     </message>
     <message>
-        <location line="-2"/>
+        <location line="-7"/>
         <location line="+2"/>
+        <location line="+5"/>
         <source>Off</source>
         <translation>Aus</translation>
     </message>
     <message>
-        <location line="-1"/>
+        <location line="-6"/>
         <source>Kids experience</source>
         <translation>Kindermodus</translation>
     </message>
@@ -4311,7 +4322,12 @@ Bildformat, Lippensynchronität und Deinterlacing werden gemerkt.</translation>
         <translation>Altersgrenze</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
+        <source>Hide %1</source>
+        <translation>Ausblenden: %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>What it shows</source>
         <translation>Was es zeigt</translation>
     </message>
@@ -4376,7 +4392,7 @@ Bildformat, Lippensynchronität und Deinterlacing werden gemerkt.</translation>
         <translation>Geben Sie die Jugendschutz-PIN ein, um zu wählen, was es zeigt.</translation>
     </message>
     <message>
-        <location line="+62"/>
+        <location line="+73"/>
         <source>Make your profile</source>
         <translation>Profil erstellen</translation>
     </message>
@@ -4608,7 +4624,7 @@ Bildformat, Lippensynchronität und Deinterlacing werden gemerkt.</translation>
 <context>
     <name>Profiles</name>
     <message>
-        <location filename="../src/app/Profiles.cpp" line="+213"/>
+        <location filename="../src/app/Profiles.cpp" line="+214"/>
         <source>Me</source>
         <translation>Ich</translation>
     </message>
@@ -4616,13 +4632,13 @@ Bildformat, Lippensynchronität und Deinterlacing werden gemerkt.</translation>
 <context>
     <name>ProviderTest</name>
     <message>
-        <location filename="../src/app/Subscriptions.cpp" line="+116"/>
         <location filename="../src/sources/ProviderTest.cpp" line="+54"/>
+        <location filename="../src/app/Subscriptions.cpp" line="+116"/>
         <source>The account has expired.</source>
         <translation>Das Konto ist abgelaufen.</translation>
     </message>
     <message>
-        <location filename="../src/sources/ProviderTest.cpp" line="-15"/>
+        <location line="-15"/>
         <source>That address answered, but not like an Xtream Codes server. Check the server address.</source>
         <translation>Diese Adresse hat geantwortet, aber nicht wie ein Xtream-Codes-Server. Prüfen Sie die Serveradresse.</translation>
     </message>
@@ -5705,12 +5721,12 @@ Bildformat, Lippensynchronität und Deinterlacing werden gemerkt.</translation>
         <location line="+0"/>
         <location line="+1768"/>
         <location line="+0"/>
-        <location line="+379"/>
+        <location line="+383"/>
         <source>All files (*)</source>
         <translation>Alle Dateien (*)</translation>
     </message>
     <message>
-        <location line="-2076"/>
+        <location line="-2080"/>
         <source>Add your playlist to start watching</source>
         <translation>Fügen Sie Ihre Playlist hinzu, um mit dem Ansehen zu beginnen</translation>
     </message>
@@ -5786,12 +5802,12 @@ Bildformat, Lippensynchronität und Deinterlacing werden gemerkt.</translation>
         <location line="+688"/>
         <location line="+294"/>
         <location line="+179"/>
-        <location line="+644"/>
+        <location line="+648"/>
         <source>Remove</source>
         <translation>Entfernen</translation>
     </message>
     <message>
-        <location line="-1793"/>
+        <location line="-1797"/>
         <source>+  Add another playlist</source>
         <translation>+  Weitere Playlist hinzufügen</translation>
     </message>
@@ -5974,12 +5990,12 @@ Bildformat, Lippensynchronität und Deinterlacing werden gemerkt.</translation>
         <location line="+767"/>
         <location line="+46"/>
         <location line="+297"/>
-        <location line="+519"/>
+        <location line="+523"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location line="-1624"/>
+        <location line="-1628"/>
         <source>Back to TV</source>
         <translation>Zurück zum Fernsehen</translation>
     </message>
@@ -6427,19 +6443,19 @@ Bildformat, Lippensynchronität und Deinterlacing werden gemerkt.</translation>
         <location line="+99"/>
         <location line="+374"/>
         <location line="+165"/>
-        <location line="+479"/>
+        <location line="+483"/>
         <source>Saved</source>
         <translation>Gespeichert</translation>
     </message>
     <message>
-        <location line="-1111"/>
+        <location line="-1115"/>
         <location line="+473"/>
-        <location line="+577"/>
+        <location line="+581"/>
         <source>Checking…</source>
         <translation>Wird geprüft…</translation>
     </message>
     <message>
-        <location line="-1050"/>
+        <location line="-1054"/>
         <location line="+100"/>
         <location line="+373"/>
         <source>Save key</source>
@@ -6873,12 +6889,12 @@ Bildformat, Lippensynchronität und Deinterlacing werden gemerkt.</translation>
     </message>
     <message>
         <location line="+6"/>
-        <location line="+605"/>
+        <location line="+609"/>
         <source>Save</source>
         <translation>Speichern</translation>
     </message>
     <message>
-        <location line="-598"/>
+        <location line="-602"/>
         <source>Model</source>
         <translation>Modell</translation>
     </message>
@@ -7154,8 +7170,12 @@ Bildformat, Lippensynchronität und Deinterlacing werden gemerkt.</translation>
     </message>
     <message>
         <location line="+21"/>
+        <source>Watching now: %1. Each profile has its own favourites, Continue watching, lists, recently watched channels and Trakt account. A kids profile shows only the groups and categories you choose, and leaving it asks for the parental PIN. A private session keeps nothing you watch: no history, Continue watching, recent channels, For you or Trakt, until you end it, choose another profile or close Relay.</source>
+        <translation>Gerade aktiv: %1. Jedes Profil hat eigene Favoriten, Weiterschauen, Listen, zuletzt gesehene Sender und ein eigenes Trakt-Konto. Ein Kinderprofil zeigt nur die Gruppen und Kategorien, die Sie wählen, und das Verlassen verlangt die Jugendschutz-PIN. Ein privater Modus speichert nichts von dem, was Sie ansehen: keinen Verlauf, kein Weiterschauen, keine zuletzt gesehenen Sender, kein Für Sie und nichts bei Trakt, bis Sie ihn beenden, ein anderes Profil wählen oder Relay schließen.</translation>
+    </message>
+    <message>
         <source>Watching now: %1. Each profile has its own favourites, Continue watching, lists, recently watched channels and Trakt account. A kids profile shows only the groups and categories you choose, and leaving it asks for the parental PIN.</source>
-        <translation>Läuft gerade: %1. Jedes Profil hat seine eigenen Favoriten, sein Weiterschauen, seine Listen, zuletzt gesehenen Sender und sein Trakt-Konto. Ein Kinderprofil zeigt nur die Gruppen und Kategorien, die Sie wählen, und das Verlassen verlangt die Jugendschutz-PIN.</translation>
+        <translation type="vanished">Läuft gerade: %1. Jedes Profil hat seine eigenen Favoriten, sein Weiterschauen, seine Listen, zuletzt gesehenen Sender und sein Trakt-Konto. Ein Kinderprofil zeigt nur die Gruppen und Kategorien, die Sie wählen, und das Verlassen verlangt die Jugendschutz-PIN.</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -7166,6 +7186,16 @@ Bildformat, Lippensynchronität und Deinterlacing werden gemerkt.</translation>
         <location line="+4"/>
         <source>Manage profiles…</source>
         <translation>Profile verwalten…</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>End private session</source>
+        <translation>Privaten Modus beenden</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Start private session</source>
+        <translation>Privaten Modus starten</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -8355,6 +8385,39 @@ Bildformat, Lippensynchronität und Deinterlacing werden gemerkt.</translation>
     </message>
 </context>
 <context>
+    <name>ThemeBlocks</name>
+    <message>
+        <location filename="../src/vod/ThemeBlocks.cpp" line="+21"/>
+        <source>Horror</source>
+        <translation>Horror</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Violence</source>
+        <translation>Gewalt</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Gore</source>
+        <translation>Gore</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>War</source>
+        <translation>Krieg</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Drug use</source>
+        <translation>Drogenkonsum</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Nudity</source>
+        <translation>Nacktheit</translation>
+    </message>
+</context>
+<context>
     <name>TimeshiftBar</name>
     <message>
         <location filename="../qml/TimeshiftBar.qml" line="+31"/>
@@ -8531,7 +8594,7 @@ Bildformat, Lippensynchronität und Deinterlacing werden gemerkt.</translation>
 <context>
     <name>TraktService</name>
     <message>
-        <location filename="../src/app/Trakt.cpp" line="+206"/>
+        <location filename="../src/app/Trakt.cpp" line="+207"/>
         <location line="+8"/>
         <source>Enter your Trakt app&apos;s Client ID.</source>
         <translation>Geben Sie die Client ID Ihrer Trakt-App ein.</translation>
@@ -8597,64 +8660,52 @@ Bildformat, Lippensynchronität und Deinterlacing werden gemerkt.</translation>
 <context>
     <name>TvPlayer</name>
     <message>
-        <location filename="../platform/webos/app/TvPlayer.cpp" line="+123"/>
         <source>Relay couldn&apos;t reach the TV&apos;s player.</source>
-        <translation>Relay konnte den Player des Fernsehers nicht erreichen.</translation>
+        <translation type="vanished">Relay konnte den Player des Fernsehers nicht erreichen.</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>The TV gave Relay no video window.</source>
-        <translation>Der Fernseher hat Relay kein Videofenster gegeben.</translation>
+        <translation type="vanished">Der Fernseher hat Relay kein Videofenster gegeben.</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>This channel is protected, and the playlist doesn&apos;t give its keys.</source>
-        <translation>Dieser Sender ist geschützt, und die Playlist liefert seine Schlüssel nicht.</translation>
+        <translation type="vanished">Dieser Sender ist geschützt, und die Playlist liefert seine Schlüssel nicht.</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>This channel is protected with %1, which Relay can&apos;t play yet.</source>
-        <translation>Dieser Sender ist mit %1 geschützt, das Relay noch nicht abspielen kann.</translation>
+        <translation type="vanished">Dieser Sender ist mit %1 geschützt, das Relay noch nicht abspielen kann.</translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>This channel is protected, and this Relay can&apos;t decrypt it.</source>
-        <translation>Dieser Sender ist geschützt, und dieses Relay kann ihn nicht entschlüsseln.</translation>
+        <translation type="vanished">Dieser Sender ist geschützt, und dieses Relay kann ihn nicht entschlüsseln.</translation>
     </message>
     <message>
-        <location line="+34"/>
         <source>The channel stopped sending.</source>
-        <translation>Der Sender hat aufgehört zu senden.</translation>
+        <translation type="vanished">Der Sender hat aufgehört zu senden.</translation>
     </message>
     <message>
-        <location line="+13"/>
         <source>Relay&apos;s stream relay didn&apos;t start.</source>
-        <translation>Das Stream-Relay von Relay wurde nicht gestartet.</translation>
+        <translation type="vanished">Das Stream-Relay von Relay wurde nicht gestartet.</translation>
     </message>
     <message>
-        <location line="+26"/>
         <source>The TV&apos;s player didn&apos;t answer (%1).</source>
-        <translation>Der Player des Fernsehers hat nicht geantwortet (%1).</translation>
+        <translation type="vanished">Der Player des Fernsehers hat nicht geantwortet (%1).</translation>
     </message>
     <message>
-        <location line="+27"/>
         <source>The TV&apos;s player refused this stream.</source>
-        <translation>Der Player des Fernsehers hat diesen Stream abgelehnt.</translation>
+        <translation type="vanished">Der Player des Fernsehers hat diesen Stream abgelehnt.</translation>
     </message>
     <message>
-        <location line="+0"/>
         <source>The TV&apos;s player refused this stream (%1).</source>
-        <translation>Der Player des Fernsehers hat diesen Stream abgelehnt (%1).</translation>
+        <translation type="vanished">Der Player des Fernsehers hat diesen Stream abgelehnt (%1).</translation>
     </message>
     <message>
-        <location line="+62"/>
         <source>The TV&apos;s player stopped (error %1).</source>
-        <translation>Der Player des Fernsehers wurde beendet (Fehler %1).</translation>
+        <translation type="vanished">Der Player des Fernsehers wurde beendet (Fehler %1).</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>The TV&apos;s player stopped: %1 (%2).</source>
-        <translation>Der Player des Fernsehers wurde beendet: %1 (%2).</translation>
+        <translation type="vanished">Der Player des Fernsehers wurde beendet: %1 (%2).</translation>
     </message>
 </context>
 <context>
@@ -8708,44 +8759,35 @@ Bildformat, Lippensynchronität und Deinterlacing werden gemerkt.</translation>
 <context>
     <name>TvSoftDecoder</name>
     <message>
-        <location filename="../platform/webos/app/TvSoftDecoder.cpp" line="+124"/>
         <source>The channel didn&apos;t open.</source>
-        <translation>Der Sender ließ sich nicht öffnen.</translation>
+        <translation type="vanished">Der Sender ließ sich nicht öffnen.</translation>
     </message>
     <message>
-        <location line="+21"/>
-        <location line="+13"/>
-        <location line="+25"/>
         <source>Relay can&apos;t show this channel in a small picture on the TV.</source>
-        <translation>Relay kann diesen Sender auf dem Fernseher nicht als kleines Bild zeigen.</translation>
+        <translation type="vanished">Relay kann diesen Sender auf dem Fernseher nicht als kleines Bild zeigen.</translation>
     </message>
     <message>
-        <location line="-18"/>
         <source>No scene to show was found.</source>
-        <translation>Es wurde keine Szene zum Anzeigen gefunden.</translation>
+        <translation type="vanished">Es wurde keine Szene zum Anzeigen gefunden.</translation>
     </message>
     <message>
-        <location line="+66"/>
         <source>The channel stopped sending.</source>
-        <translation>Der Sender hat aufgehört zu senden.</translation>
+        <translation type="vanished">Der Sender hat aufgehört zu senden.</translation>
     </message>
 </context>
 <context>
     <name>TvVideo</name>
     <message>
-        <location filename="../platform/webos/app/TvVideo.cpp" line="+80"/>
         <source>The preview didn&apos;t get to its scene.</source>
-        <translation>Die Vorschau hat ihre Szene nicht erreicht.</translation>
+        <translation type="vanished">Die Vorschau hat ihre Szene nicht erreicht.</translation>
     </message>
     <message>
-        <location line="+178"/>
         <source>No scene to show was found.</source>
-        <translation>Es wurde keine Szene zum Anzeigen gefunden.</translation>
+        <translation type="vanished">Es wurde keine Szene zum Anzeigen gefunden.</translation>
     </message>
     <message>
-        <location line="+264"/>
         <source>The channel stopped sending.</source>
-        <translation>Der Sender hat aufgehört zu senden.</translation>
+        <translation type="vanished">Der Sender hat aufgehört zu senden.</translation>
     </message>
 </context>
 <context>
@@ -9716,7 +9758,7 @@ Bildformat, Lippensynchronität und Deinterlacing werden gemerkt.</translation>
 <context>
     <name>VodService</name>
     <message>
-        <location filename="../src/vod/VodService.cpp" line="+102"/>
+        <location filename="../src/vod/VodService.cpp" line="+103"/>
         <source>%1 min in</source>
         <translation>%1 Min. drin</translation>
     </message>

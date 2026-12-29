@@ -29,7 +29,7 @@
     <message>
         <location line="+32"/>
         <source>Ollama answers, but has no models yet (ollama pull, on that computer).</source>
-        <translation>Ollama répond, mais n'a pas encore de modèles (ollama pull, sur cet ordinateur).</translation>
+        <translation>Ollama répond, mais n&apos;a pas encore de modèles (ollama pull, sur cet ordinateur).</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -49,12 +49,12 @@
     <message>
         <location line="+40"/>
         <source>The key wasn&apos;t accepted.</source>
-        <translation>La clé n'a pas été acceptée.</translation>
+        <translation>La clé n&apos;a pas été acceptée.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Too many requests, or the account has no credit left.</source>
-        <translation>Trop de requêtes, ou le compte n'a plus de crédit.</translation>
+        <translation>Trop de requêtes, ou le compte n&apos;a plus de crédit.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -69,17 +69,17 @@
     <message>
         <location line="+110"/>
         <source>The AI&apos;s translation didn&apos;t line up with the subtitles.</source>
-        <translation>La traduction de l'IA ne correspondait pas aux sous-titres.</translation>
+        <translation>La traduction de l&apos;IA ne correspondait pas aux sous-titres.</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>The AI didn&apos;t say what to look for.</source>
-        <translation>L'IA n'a pas dit quoi chercher.</translation>
+        <translation>L&apos;IA n&apos;a pas dit quoi chercher.</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>AI isn&apos;t connected.</source>
-        <translation>L'IA n'est pas connectée.</translation>
+        <translation>L&apos;IA n&apos;est pas connectée.</translation>
     </message>
     <message>
         <location line="+56"/>
@@ -89,7 +89,7 @@
     <message>
         <location line="+12"/>
         <source>Its answer couldn&apos;t be read.</source>
-        <translation>Sa réponse n'a pas pu être lue.</translation>
+        <translation>Sa réponse n&apos;a pas pu être lue.</translation>
     </message>
 </context>
 <context>
@@ -105,7 +105,7 @@
     <message>
         <location filename="../src/app/Backup.cpp" line="+36"/>
         <source>Couldn&apos;t open that file.</source>
-        <translation>Impossible d'ouvrir ce fichier.</translation>
+        <translation>Impossible d&apos;ouvrir ce fichier.</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -120,12 +120,12 @@
     <message>
         <location line="+5"/>
         <source>That passphrase doesn&apos;t open this backup.</source>
-        <translation>Cette phrase secrète n'ouvre pas cette sauvegarde.</translation>
+        <translation>Cette phrase secrète n&apos;ouvre pas cette sauvegarde.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>That isn&apos;t a Relay backup file.</source>
-        <translation>Ce n'est pas un fichier de sauvegarde Relay.</translation>
+        <translation>Ce n&apos;est pas un fichier de sauvegarde Relay.</translation>
     </message>
     <message>
         <location line="+103"/>
@@ -135,13 +135,13 @@
     <message>
         <location line="+5"/>
         <source>Relay couldn&apos;t lock the backup.</source>
-        <translation>Relay n'a pas pu verrouiller la sauvegarde.</translation>
+        <translation>Relay n&apos;a pas pu verrouiller la sauvegarde.</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+2"/>
         <source>Couldn&apos;t write to that location.</source>
-        <translation>Impossible d'écrire à cet emplacement.</translation>
+        <translation>Impossible d&apos;écrire à cet emplacement.</translation>
     </message>
     <message>
         <location line="+81"/>
@@ -152,7 +152,7 @@
     <message>
         <location filename="../src/app/BackupLock.cpp" line="+48"/>
         <source>Choose a passphrase of at least %1 characters; a few words are best.</source>
-        <translation>Choisissez une phrase secrète d'au moins %1 caractères ; quelques mots, c'est l'idéal.</translation>
+        <translation>Choisissez une phrase secrète d&apos;au moins %1 caractères ; quelques mots, c&apos;est l&apos;idéal.</translation>
     </message>
 </context>
 <context>
@@ -230,17 +230,17 @@
     <message>
         <location line="+12"/>
         <source>Scan the code with your phone&apos;s camera choose a passphrase on Relay&apos;s page and tap Download the backup. Already have Relay&apos;s page open on your phone? It&apos;s there now.</source>
-        <translation>Scannez le code avec l'appareil photo de votre téléphone, choisissez une phrase secrète sur la page de Relay et touchez Télécharger la sauvegarde. La page de Relay est déjà ouverte sur votre téléphone ? Elle y est maintenant.</translation>
+        <translation>Scannez le code avec l&apos;appareil photo de votre téléphone, choisissez une phrase secrète sur la page de Relay et touchez Télécharger la sauvegarde. La page de Relay est déjà ouverte sur votre téléphone ? Elle y est maintenant.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This TV isn&apos;t on a home network right now.</source>
-        <translation>Ce téléviseur n'est pas sur un réseau domestique pour le moment.</translation>
+        <translation>Ce téléviseur n&apos;est pas sur un réseau domestique pour le moment.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This computer isn&apos;t on a home network right now.</source>
-        <translation>Cet ordinateur n'est pas sur un réseau domestique pour le moment.</translation>
+        <translation>Cet ordinateur n&apos;est pas sur un réseau domestique pour le moment.</translation>
     </message>
     <message>
         <location line="+15"/>
@@ -291,7 +291,7 @@
     <message>
         <location line="+1"/>
         <source>No new episodes are announced for the series you watch or have on My List.</source>
-        <translation>Aucun nouvel épisode n'est annoncé pour les séries que vous regardez ou avez dans Ma liste.</translation>
+        <translation>Aucun nouvel épisode n&apos;est annoncé pour les séries que vous regardez ou avez dans Ma liste.</translation>
     </message>
     <message>
         <location line="+75"/>
@@ -420,7 +420,10 @@
     <message numerus="yes">
         <location line="+1"/>
         <source>%n up next</source>
-        <translation><numerusform>%n à suivre</numerusform><numerusform>%n à suivre</numerusform></translation>
+        <translation>
+            <numerusform>%n à suivre</numerusform>
+            <numerusform>%n à suivre</numerusform>
+        </translation>
     </message>
     <message>
         <location line="+29"/>
@@ -508,7 +511,7 @@
     <message>
         <location line="+9"/>
         <source>Chromecast IP address, or a TV&apos;s description address</source>
-        <translation>Adresse IP du Chromecast, ou adresse de description d'un téléviseur</translation>
+        <translation>Adresse IP du Chromecast, ou adresse de description d&apos;un téléviseur</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -526,7 +529,7 @@
     <message>
         <location filename="../src/cast/CastService.cpp" line="+78"/>
         <source>That device isn&apos;t around any more · scan again</source>
-        <translation>Cet appareil n'est plus là · relancez la recherche</translation>
+        <translation>Cet appareil n&apos;est plus là · relancez la recherche</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -549,12 +552,12 @@
     <message>
         <location line="+10"/>
         <source>Scan the code with your phone&apos;s camera, or open the address in a browser on a computer on the same network. Pick many channels and hide, rename, add them to a list or sort them, then send the changes to Relay.</source>
-        <translation>Scannez le code avec l'appareil photo de votre téléphone, ou ouvrez l'adresse dans un navigateur sur un ordinateur du même réseau. Choisissez plusieurs chaînes et masquez-les, renommez-les, ajoutez-les à une liste ou triez-les, puis envoyez les modifications à Relay.</translation>
+        <translation>Scannez le code avec l&apos;appareil photo de votre téléphone, ou ouvrez l&apos;adresse dans un navigateur sur un ordinateur du même réseau. Choisissez plusieurs chaînes et masquez-les, renommez-les, ajoutez-les à une liste ou triez-les, puis envoyez les modifications à Relay.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Relay isn&apos;t on a home network right now, so the editor can&apos;t be reached.</source>
-        <translation>Relay n'est pas sur un réseau domestique pour le moment, l'éditeur est donc inaccessible.</translation>
+        <translation>Relay n&apos;est pas sur un réseau domestique pour le moment, l&apos;éditeur est donc inaccessible.</translation>
     </message>
     <message>
         <location line="+23"/>
@@ -565,7 +568,7 @@
 <context>
     <name>ChannelModel</name>
     <message>
-        <location filename="../src/models/ChannelModel.cpp" line="+23"/>
+        <location filename="../src/models/ChannelModel.cpp" line="+24"/>
         <location line="+324"/>
         <source>Favorites</source>
         <translation>Favoris</translation>
@@ -628,7 +631,7 @@
     <message>
         <location line="+0"/>
         <source>Add channels to it from a channel&apos;s options.</source>
-        <translation>Ajoutez-y des chaînes depuis les options d'une chaîne.</translation>
+        <translation>Ajoutez-y des chaînes depuis les options d&apos;une chaîne.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -703,12 +706,12 @@
     <message>
         <location line="+5"/>
         <source>Recently watched is in the order you watched</source>
-        <translation>Regardées récemment est dans l'ordre où vous avez regardé</translation>
+        <translation>Regardées récemment est dans l&apos;ordre où vous avez regardé</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>All channels keeps the playlist&apos;s order · move channels inside a group or Favorites</source>
-        <translation>Toutes les chaînes garde l'ordre de la liste de lecture · déplacez les chaînes dans un groupe ou dans Favoris</translation>
+        <translation>Toutes les chaînes garde l&apos;ordre de la liste de lecture · déplacez les chaînes dans un groupe ou dans Favoris</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -718,12 +721,12 @@
     <message>
         <location line="+7"/>
         <source>Set a parental PIN in Settings first</source>
-        <translation>Définissez d'abord un code parental dans Réglages</translation>
+        <translation>Définissez d&apos;abord un code parental dans Réglages</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Set a parental PIN in Settings (S) first</source>
-        <translation>Définissez d'abord un code parental dans Réglages (S)</translation>
+        <translation>Définissez d&apos;abord un code parental dans Réglages (S)</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -881,7 +884,7 @@
     <message>
         <location line="+5"/>
         <source>Reset channel order</source>
-        <translation>Rétablir l'ordre des chaînes</translation>
+        <translation>Rétablir l&apos;ordre des chaînes</translation>
     </message>
     <message>
         <location line="+25"/>
@@ -903,7 +906,7 @@
         <source>No favorites yet.
 Add one from a channel&apos;s options.</source>
         <translation>Pas encore de favoris.
-Ajoutez-en un depuis les options d'une chaîne.</translation>
+Ajoutez-en un depuis les options d&apos;une chaîne.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -980,7 +983,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+0"/>
         <source>Original name restored</source>
-        <translation>Nom d'origine rétabli</translation>
+        <translation>Nom d&apos;origine rétabli</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -990,7 +993,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+0"/>
         <source>Original group name restored</source>
-        <translation>Nom d'origine du groupe rétabli</translation>
+        <translation>Nom d&apos;origine du groupe rétabli</translation>
     </message>
 </context>
 <context>
@@ -1003,7 +1006,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+6"/>
         <source>Nothing answered at %1. Check the address, and that it&apos;s on and on this network.</source>
-        <translation>Rien n'a répondu à %1. Vérifiez l'adresse, et que l'appareil est allumé et sur ce réseau.</translation>
+        <translation>Rien n&apos;a répondu à %1. Vérifiez l&apos;adresse, et que l&apos;appareil est allumé et sur ce réseau.</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -1013,23 +1016,23 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+87"/>
         <source>The Chromecast couldn&apos;t start its player</source>
-        <translation>Le Chromecast n'a pas pu démarrer son lecteur</translation>
+        <translation>Le Chromecast n&apos;a pas pu démarrer son lecteur</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+34"/>
         <source>The Chromecast couldn&apos;t play this stream</source>
-        <translation>Le Chromecast n'a pas pu lire ce flux</translation>
+        <translation>Le Chromecast n&apos;a pas pu lire ce flux</translation>
     </message>
     <message>
         <location line="-8"/>
         <source>The Chromecast stopped with an error</source>
-        <translation>Le Chromecast s'est arrêté sur une erreur</translation>
+        <translation>Le Chromecast s&apos;est arrêté sur une erreur</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The channel stopped on the TV</source>
-        <translation>La chaîne s'est arrêtée sur le téléviseur</translation>
+        <translation>La chaîne s&apos;est arrêtée sur le téléviseur</translation>
     </message>
 </context>
 <context>
@@ -1102,12 +1105,12 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+1"/>
         <source>Close picture-in-picture</source>
-        <translation>Fermer l'image dans l'image</translation>
+        <translation>Fermer l&apos;image dans l&apos;image</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Picture-in-picture</source>
-        <translation>Image dans l'image</translation>
+        <translation>Image dans l&apos;image</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1210,7 +1213,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+1"/>
         <source>OK: play it   ·   ←: not the same channel   ·   Back: close</source>
-        <translation>OK : la lire   ·   ← : ce n'est pas la même chaîne   ·   Retour : fermer</translation>
+        <translation>OK : la lire   ·   ← : ce n&apos;est pas la même chaîne   ·   Retour : fermer</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1220,7 +1223,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+1"/>
         <source>Enter: play it   ·   ←: not the same channel   ·   Esc: close</source>
-        <translation>Entrée : la lire   ·   ← : ce n'est pas la même chaîne   ·   Échap : fermer</translation>
+        <translation>Entrée : la lire   ·   ← : ce n&apos;est pas la même chaîne   ·   Échap : fermer</translation>
     </message>
 </context>
 <context>
@@ -1228,23 +1231,23 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location filename="../src/cast/CastDevices.cpp" line="-335"/>
         <source>The TV didn&apos;t accept the stream</source>
-        <translation>Le téléviseur n'a pas accepté le flux</translation>
+        <translation>Le téléviseur n&apos;a pas accepté le flux</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>The TV didn&apos;t start playing</source>
-        <translation>Le téléviseur n'a pas démarré la lecture</translation>
+        <translation>Le téléviseur n&apos;a pas démarré la lecture</translation>
     </message>
     <message>
         <location line="+68"/>
         <source>The TV stopped with an error</source>
-        <translation>Le téléviseur s'est arrêté sur une erreur</translation>
+        <translation>Le téléviseur s&apos;est arrêté sur une erreur</translation>
     </message>
     <message>
         <location line="+0"/>
         <location line="+21"/>
         <source>The TV couldn&apos;t play this</source>
-        <translation>Le téléviseur n'a pas pu lire ceci</translation>
+        <translation>Le téléviseur n&apos;a pas pu lire ceci</translation>
     </message>
 </context>
 <context>
@@ -1252,7 +1255,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location filename="../src/epg/EpgService.cpp" line="+172"/>
         <source>This playlist doesn&apos;t include a guide address. Enter one in the &quot;Guide (EPG) address&quot; field in Playlist settings (S).</source>
-        <translation>Cette liste de lecture n'inclut pas d'adresse de guide. Saisissez-en une dans le champ « Adresse du guide (EPG) » des réglages de la liste de lecture (S).</translation>
+        <translation>Cette liste de lecture n&apos;inclut pas d&apos;adresse de guide. Saisissez-en une dans le champ « Adresse du guide (EPG) » des réglages de la liste de lecture (S).</translation>
     </message>
     <message>
         <location line="+98"/>
@@ -1302,7 +1305,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+48"/>
         <source>Couldn&apos;t write the guide database: %1</source>
-        <translation>Impossible d'écrire la base de données du guide : %1</translation>
+        <translation>Impossible d&apos;écrire la base de données du guide : %1</translation>
     </message>
     <message>
         <location line="+22"/>
@@ -1327,7 +1330,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+9"/>
         <source>Couldn&apos;t save the guide: %1</source>
-        <translation>Impossible d'enregistrer le guide : %1</translation>
+        <translation>Impossible d&apos;enregistrer le guide : %1</translation>
     </message>
 </context>
 <context>
@@ -1440,7 +1443,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location filename="../qml/Guide.qml" line="+83"/>
         <source>Today</source>
-        <translation>Aujourd'hui</translation>
+        <translation>Aujourd&apos;hui</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1455,7 +1458,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+43"/>
         <source>No catch-up for this show · showing the channel live</source>
-        <translation>Pas de replay pour cette émission · la chaîne s'affiche en direct</translation>
+        <translation>Pas de replay pour cette émission · la chaîne s&apos;affiche en direct</translation>
     </message>
     <message>
         <location line="+19"/>
@@ -1500,7 +1503,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+10"/>
         <source>No longer recording every episode of %1</source>
-        <translation>%1 n'est plus enregistrée à chaque épisode</translation>
+        <translation>%1 n&apos;est plus enregistrée à chaque épisode</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -1525,7 +1528,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+1"/>
         <source>Reminders are for shows that haven&apos;t started</source>
-        <translation>Les rappels concernent les émissions qui n'ont pas commencé</translation>
+        <translation>Les rappels concernent les émissions qui n&apos;ont pas commencé</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1572,7 +1575,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
         <location line="+7"/>
         <location line="+166"/>
         <source>Cancel recording</source>
-        <translation>Annuler l'enregistrement</translation>
+        <translation>Annuler l&apos;enregistrement</translation>
     </message>
     <message>
         <location line="-166"/>
@@ -1583,7 +1586,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="-159"/>
         <source>Stop recording every episode</source>
-        <translation>Arrêter d'enregistrer chaque épisode</translation>
+        <translation>Arrêter d&apos;enregistrer chaque épisode</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -1635,7 +1638,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+19"/>
         <source>Stop recording series</source>
-        <translation>Arrêter d'enregistrer la série</translation>
+        <translation>Arrêter d&apos;enregistrer la série</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -1753,7 +1756,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+0"/>
         <source>Match by the playlist&apos;s guide id or the channel&apos;s name</source>
-        <translation>Faire correspondre par l'identifiant de guide de la liste de lecture ou le nom de la chaîne</translation>
+        <translation>Faire correspondre par l&apos;identifiant de guide de la liste de lecture ou le nom de la chaîne</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1856,22 +1859,22 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+9"/>
         <source>Hidden items don&apos;t appear in the channel list, the guide or channel up/down. Select one and press OK to show it again.</source>
-        <translation>Les éléments masqués n'apparaissent pas dans la liste des chaînes, le guide ni le changement de chaîne +/-. Sélectionnez-en un et appuyez sur OK pour le réafficher.</translation>
+        <translation>Les éléments masqués n&apos;apparaissent pas dans la liste des chaînes, le guide ni le changement de chaîne +/-. Sélectionnez-en un et appuyez sur OK pour le réafficher.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Hidden items don&apos;t appear in the channel list, the guide or channel up/down. Select one and press Enter to show it again.</source>
-        <translation>Les éléments masqués n'apparaissent pas dans la liste des chaînes, le guide ni le changement de chaîne +/-. Sélectionnez-en un et appuyez sur Entrée pour le réafficher.</translation>
+        <translation>Les éléments masqués n&apos;apparaissent pas dans la liste des chaînes, le guide ni le changement de chaîne +/-. Sélectionnez-en un et appuyez sur Entrée pour le réafficher.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Nothing is hidden. Choose Hide in a channel&apos;s or group&apos;s options in the channel list.</source>
-        <translation>Rien n'est masqué. Choisissez Masquer dans les options d'une chaîne ou d'un groupe dans la liste des chaînes.</translation>
+        <translation>Rien n&apos;est masqué. Choisissez Masquer dans les options d&apos;une chaîne ou d&apos;un groupe dans la liste des chaînes.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Nothing is hidden. Press H on a channel or group in the channel list to hide it.</source>
-        <translation>Rien n'est masqué. Appuyez sur H sur une chaîne ou un groupe dans la liste des chaînes pour le masquer.</translation>
+        <translation>Rien n&apos;est masqué. Appuyez sur H sur une chaîne ou un groupe dans la liste des chaînes pour le masquer.</translation>
     </message>
     <message>
         <location line="+50"/>
@@ -1942,7 +1945,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+105"/>
         <source>I  more info</source>
-        <translation>I  plus d'infos</translation>
+        <translation>I  plus d&apos;infos</translation>
     </message>
 </context>
 <context>
@@ -1970,12 +1973,12 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+1"/>
         <source>Picture-in-picture</source>
-        <translation>Image dans l'image</translation>
+        <translation>Image dans l&apos;image</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Swap picture-in-picture</source>
-        <translation>Échanger l'image dans l'image</translation>
+        <translation>Échanger l&apos;image dans l&apos;image</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -2010,7 +2013,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+1"/>
         <source>Watch the show from the start</source>
-        <translation>Regarder l'émission depuis le début</translation>
+        <translation>Regarder l&apos;émission depuis le début</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -2035,7 +2038,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+1"/>
         <source>Picture shape</source>
-        <translation>Format de l'image</translation>
+        <translation>Format de l&apos;image</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -2073,7 +2076,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+2"/>
         <source>%1 is already used for “%2”. Change that one first, or pick another key.</source>
-        <translation>%1 est déjà utilisée pour « %2 ». Modifiez d'abord celle-là, ou choisissez une autre touche.</translation>
+        <translation>%1 est déjà utilisée pour « %2 ». Modifiez d&apos;abord celle-là, ou choisissez une autre touche.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -2083,7 +2086,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+6"/>
         <source>%1 is now used for “%2”. Change that one first.</source>
-        <translation>%1 est maintenant utilisée pour « %2 ». Modifiez d'abord celle-là.</translation>
+        <translation>%1 est maintenant utilisée pour « %2 ». Modifiez d&apos;abord celle-là.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -2098,7 +2101,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+13"/>
         <source>Press the new key for “%1” · Esc to keep the current one</source>
-        <translation>Appuyez sur la nouvelle touche pour « %1 » · Échap pour garder l'actuelle</translation>
+        <translation>Appuyez sur la nouvelle touche pour « %1 » · Échap pour garder l&apos;actuelle</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -2240,12 +2243,12 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+10"/>
         <source>Picture-in-picture closed</source>
-        <translation>Image dans l'image fermée</translation>
+        <translation>Image dans l&apos;image fermée</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Picture-in-picture needs a computer: the TV shows one picture at a time</source>
-        <translation>L'image dans l'image nécessite un ordinateur : le téléviseur affiche une image à la fois</translation>
+        <translation>L&apos;image dans l&apos;image nécessite un ordinateur : le téléviseur affiche une image à la fois</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -2270,7 +2273,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+1"/>
         <source>Swapping works while watching live TV</source>
-        <translation>L'échange fonctionne pendant la télévision en direct</translation>
+        <translation>L&apos;échange fonctionne pendant la télévision en direct</translation>
     </message>
     <message>
         <location line="+12"/>
@@ -2280,7 +2283,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+4"/>
         <source>Recording %1 until it ends</source>
-        <translation>Enregistrement de %1 jusqu'à la fin</translation>
+        <translation>Enregistrement de %1 jusqu&apos;à la fin</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -2295,7 +2298,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+5"/>
         <source>This channel has no catch-up</source>
-        <translation>Cette chaîne n'a pas de replay</translation>
+        <translation>Cette chaîne n&apos;a pas de replay</translation>
     </message>
     <message>
         <location line="+23"/>
@@ -2310,7 +2313,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+9"/>
         <source>That was the last episode</source>
-        <translation>C'était le dernier épisode</translation>
+        <translation>C&apos;était le dernier épisode</translation>
     </message>
     <message>
         <location line="+31"/>
@@ -2325,7 +2328,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+34"/>
         <source>%1 didn&apos;t play it. Try another source:</source>
-        <translation>%1 ne l'a pas lu. Essayez une autre source :</translation>
+        <translation>%1 ne l&apos;a pas lu. Essayez une autre source :</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -2336,7 +2339,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="-144"/>
         <source>The graphics card&apos;s video decoder failed · Relay switched to software decoding until it restarts</source>
-        <translation>Le décodeur vidéo de la carte graphique a échoué · Relay est passé au décodage logiciel jusqu'au redémarrage</translation>
+        <translation>Le décodeur vidéo de la carte graphique a échoué · Relay est passé au décodage logiciel jusqu&apos;au redémarrage</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -2346,7 +2349,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+23"/>
         <source>Picture-in-picture closed for the channel check</source>
-        <translation>Image dans l'image fermée pour la vérification des chaînes</translation>
+        <translation>Image dans l&apos;image fermée pour la vérification des chaînes</translation>
     </message>
     <message>
         <location line="+35"/>
@@ -2356,17 +2359,17 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+1"/>
         <source>%1&apos;s address isn&apos;t answering · using backup address %2</source>
-        <translation>L'adresse de %1 ne répond pas · utilisation de l'adresse de secours %2</translation>
+        <translation>L&apos;adresse de %1 ne répond pas · utilisation de l&apos;adresse de secours %2</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Checking %1 channels · live TV is paused until it&apos;s done</source>
-        <translation>Vérification de %1 chaînes · la télévision en direct est en pause jusqu'à la fin</translation>
+        <translation>Vérification de %1 chaînes · la télévision en direct est en pause jusqu&apos;à la fin</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Checking stopped: your provider has no connection to spare</source>
-        <translation>Vérification arrêtée : votre fournisseur n'a plus de connexion disponible</translation>
+        <translation>Vérification arrêtée : votre fournisseur n&apos;a plus de connexion disponible</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -2381,17 +2384,17 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+35"/>
         <source>%1 stopped · playing it from %2</source>
-        <translation>%1 s'est arrêtée · lecture depuis %2</translation>
+        <translation>%1 s&apos;est arrêtée · lecture depuis %2</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 stopped · playing %2</source>
-        <translation>%1 s'est arrêtée · lecture de %2</translation>
+        <translation>%1 s&apos;est arrêtée · lecture de %2</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Looking for another copy of this channel…</source>
-        <translation>Recherche d'une autre copie de cette chaîne…</translation>
+        <translation>Recherche d&apos;une autre copie de cette chaîne…</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -2401,7 +2404,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+20"/>
         <source>%1 stopped · carrying on from %2</source>
-        <translation>%1 s'est arrêtée · reprise depuis %2</translation>
+        <translation>%1 s&apos;est arrêtée · reprise depuis %2</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -2411,12 +2414,12 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+51"/>
         <source>Nothing is playing</source>
-        <translation>Rien n'est en lecture</translation>
+        <translation>Rien n&apos;est en lecture</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>That was the end</source>
-        <translation>C'était la fin</translation>
+        <translation>C&apos;était la fin</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -2516,7 +2519,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="-528"/>
         <source>Nothing saved to rewind yet</source>
-        <translation>Rien d'enregistré pour revenir en arrière</translation>
+        <translation>Rien d&apos;enregistré pour revenir en arrière</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -2526,7 +2529,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+109"/>
         <source>Add another playlist in Settings (S) to switch between them</source>
-        <translation>Ajoutez une autre liste de lecture dans Réglages (S) pour passer de l'une à l'autre</translation>
+        <translation>Ajoutez une autre liste de lecture dans Réglages (S) pour passer de l&apos;une à l&apos;autre</translation>
     </message>
     <message>
         <location line="+66"/>
@@ -2593,7 +2596,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+69"/>
         <source>None in your language: translating English ones with the AI</source>
-        <translation>Aucun dans votre langue : traduction des sous-titres anglais avec l'IA</translation>
+        <translation>Aucun dans votre langue : traduction des sous-titres anglais avec l&apos;IA</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -2613,7 +2616,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+6"/>
         <source>Play a movie or episode first, then send its subtitles</source>
-        <translation>Lancez d'abord un film ou un épisode, puis envoyez ses sous-titres</translation>
+        <translation>Lancez d&apos;abord un film ou un épisode, puis envoyez ses sous-titres</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -2628,7 +2631,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+25"/>
         <source>Phone paired · it&apos;s a remote now</source>
-        <translation>Téléphone associé · c'est maintenant une télécommande</translation>
+        <translation>Téléphone associé · c&apos;est maintenant une télécommande</translation>
     </message>
     <message>
         <location line="+100"/>
@@ -2718,7 +2721,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
         <location line="+1"/>
         <location line="+131"/>
         <source>Picture-in-picture</source>
-        <translation>Image dans l'image</translation>
+        <translation>Image dans l&apos;image</translation>
     </message>
     <message>
         <location line="-130"/>
@@ -2761,7 +2764,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="-124"/>
         <source>Stop recording</source>
-        <translation>Arrêter l'enregistrement</translation>
+        <translation>Arrêter l&apos;enregistrement</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -2914,7 +2917,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+1"/>
         <source>Close picture-in-picture</source>
-        <translation>Fermer l'image dans l'image</translation>
+        <translation>Fermer l&apos;image dans l&apos;image</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -2934,7 +2937,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+83"/>
         <source>That channel isn&apos;t in the playlist any more</source>
-        <translation>Cette chaîne n'est plus dans la liste de lecture</translation>
+        <translation>Cette chaîne n&apos;est plus dans la liste de lecture</translation>
     </message>
     <message>
         <location line="+23"/>
@@ -3004,7 +3007,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+33"/>
         <source>Nothing played it by itself. Try another source:</source>
-        <translation>Rien ne s'est lancé tout seul. Essayez une autre source :</translation>
+        <translation>Rien ne s&apos;est lancé tout seul. Essayez une autre source :</translation>
     </message>
     <message>
         <location line="+228"/>
@@ -3017,7 +3020,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location filename="../src/player/MpvItem.cpp" line="+365"/>
         <source>No scene to show was found.</source>
-        <translation>Aucune scène à afficher n'a été trouvée.</translation>
+        <translation>Aucune scène à afficher n&apos;a été trouvée.</translation>
     </message>
     <message>
         <location line="+77"/>
@@ -3069,27 +3072,27 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+1"/>
         <source>This channel isn&apos;t playing right now.</source>
-        <translation>Cette chaîne n'est pas en lecture pour le moment.</translation>
+        <translation>Cette chaîne n&apos;est pas en lecture pour le moment.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>The provider turned it away: the most devices allowed on your login are already watching. Stop it on the other device (the TV, say) and try again.</source>
-        <translation>Le fournisseur l'a refusé : le nombre maximal d'appareils autorisés sur votre identifiant regarde déjà. Arrêtez sur l'autre appareil (le téléviseur, par exemple) et réessayez.</translation>
+        <translation>Le fournisseur l&apos;a refusé : le nombre maximal d&apos;appareils autorisés sur votre identifiant regarde déjà. Arrêtez sur l&apos;autre appareil (le téléviseur, par exemple) et réessayez.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The provider refused the login. Check that it hasn&apos;t expired.</source>
-        <translation>Le fournisseur a refusé l'identifiant. Vérifiez qu'il n'a pas expiré.</translation>
+        <translation>Le fournisseur a refusé l&apos;identifiant. Vérifiez qu&apos;il n&apos;a pas expiré.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The provider doesn&apos;t have it right now.</source>
-        <translation>Le fournisseur ne l'a pas pour le moment.</translation>
+        <translation>Le fournisseur ne l&apos;a pas pour le moment.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The provider answered with error %1.</source>
-        <translation>Le fournisseur a répondu par l'erreur %1.</translation>
+        <translation>Le fournisseur a répondu par l&apos;erreur %1.</translation>
     </message>
 </context>
 <context>
@@ -3102,7 +3105,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+0"/>
         <source>Multi-view shows up to four channels</source>
-        <translation>Le multi-écran affiche jusqu'à quatre chaînes</translation>
+        <translation>Le multi-écran affiche jusqu&apos;à quatre chaînes</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -3204,12 +3207,12 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="-445"/>
         <source>This channel isn&apos;t in the playlist any more</source>
-        <translation>Cette chaîne n'est plus dans la liste de lecture</translation>
+        <translation>Cette chaîne n&apos;est plus dans la liste de lecture</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>(Many providers allow only one or two streams at a time.)</source>
-        <translation>(Beaucoup de fournisseurs n'autorisent qu'un ou deux flux à la fois.)</translation>
+        <translation>(Beaucoup de fournisseurs n&apos;autorisent qu&apos;un ou deux flux à la fois.)</translation>
     </message>
     <message>
         <location line="+52"/>
@@ -3414,42 +3417,42 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+1"/>
         <source>TMDB didn&apos;t accept the key</source>
-        <translation>TMDB n'a pas accepté la clé</translation>
+        <translation>TMDB n&apos;a pas accepté la clé</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>OpenSubtitles didn&apos;t accept the key</source>
-        <translation>OpenSubtitles n'a pas accepté la clé</translation>
+        <translation>OpenSubtitles n&apos;a pas accepté la clé</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The AI key wasn&apos;t accepted</source>
-        <translation>La clé de l'IA n'a pas été acceptée</translation>
+        <translation>La clé de l&apos;IA n&apos;a pas été acceptée</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>GitHub didn&apos;t accept the update token</source>
-        <translation>GitHub n'a pas accepté le jeton de mise à jour</translation>
+        <translation>GitHub n&apos;a pas accepté le jeton de mise à jour</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 didn&apos;t accept the sign-in</source>
-        <translation>%1 n'a pas accepté la connexion</translation>
+        <translation>%1 n&apos;a pas accepté la connexion</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>A media server didn&apos;t accept the sign-in</source>
-        <translation>Un serveur multimédia n'a pas accepté la connexion</translation>
+        <translation>Un serveur multimédia n&apos;a pas accepté la connexion</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 turned the login away</source>
-        <translation>%1 a refusé l'identifiant</translation>
+        <translation>%1 a refusé l&apos;identifiant</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>A playlist turned the login away</source>
-        <translation>Une liste de lecture a refusé l'identifiant</translation>
+        <translation>Une liste de lecture a refusé l&apos;identifiant</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -3479,7 +3482,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+1"/>
         <source>Relay can&apos;t look for new versions until it is replaced or removed</source>
-        <translation>Relay ne peut pas chercher de nouvelles versions tant qu'il n'est pas remplacé ou supprimé</translation>
+        <translation>Relay ne peut pas chercher de nouvelles versions tant qu&apos;il n&apos;est pas remplacé ou supprimé</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -3522,7 +3525,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+96"/>
         <source>Asking Plex for a code…</source>
-        <translation>Demande d'un code à Plex…</translation>
+        <translation>Demande d&apos;un code à Plex…</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -3544,7 +3547,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+30"/>
         <source>Signed in, but none of your Plex servers answered.</source>
-        <translation>Connecté, mais aucun de vos serveurs Plex n'a répondu.</translation>
+        <translation>Connecté, mais aucun de vos serveurs Plex n&apos;a répondu.</translation>
     </message>
     <message>
         <location line="+11"/>
@@ -3558,12 +3561,12 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="-723"/>
         <source>Signed in, but there&apos;s no Plex server on this account.</source>
-        <translation>Connecté, mais il n'y a aucun serveur Plex sur ce compte.</translation>
+        <translation>Connecté, mais il n&apos;y a aucun serveur Plex sur ce compte.</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Type the share&apos;s address, such as smb://nas/video.</source>
-        <translation>Saisissez l'adresse du partage, comme smb://nas/video.</translation>
+        <translation>Saisissez l&apos;adresse du partage, comme smb://nas/video.</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -3593,7 +3596,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+8"/>
         <source>Quick Connect didn&apos;t start: sign in with your name and password.</source>
-        <translation>Quick Connect n'a pas démarré : connectez-vous avec votre nom et votre mot de passe.</translation>
+        <translation>Quick Connect n&apos;a pas démarré : connectez-vous avec votre nom et votre mot de passe.</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -3608,7 +3611,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+31"/>
         <source>Quick Connect stopped. Try again.</source>
-        <translation>Quick Connect s'est arrêté. Réessayez.</translation>
+        <translation>Quick Connect s&apos;est arrêté. Réessayez.</translation>
     </message>
     <message>
         <location line="+11"/>
@@ -3620,7 +3623,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
         <location line="+365"/>
         <location line="+129"/>
         <source>That name and password didn&apos;t work.</source>
-        <translation>Ce nom et ce mot de passe n'ont pas fonctionné.</translation>
+        <translation>Ce nom et ce mot de passe n&apos;ont pas fonctionné.</translation>
     </message>
     <message>
         <location line="-481"/>
@@ -3635,7 +3638,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+5"/>
         <source>That address isn&apos;t a WebDAV folder.</source>
-        <translation>Cette adresse n'est pas un dossier WebDAV.</translation>
+        <translation>Cette adresse n&apos;est pas un dossier WebDAV.</translation>
     </message>
     <message>
         <location line="+124"/>
@@ -3645,22 +3648,22 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+7"/>
         <source>The share didn&apos;t open. Check the address, and that the computer or NAS is on.</source>
-        <translation>Le partage ne s'est pas ouvert. Vérifiez l'adresse, et que l'ordinateur ou le NAS est allumé.</translation>
+        <translation>Le partage ne s&apos;est pas ouvert. Vérifiez l&apos;adresse, et que l&apos;ordinateur ou le NAS est allumé.</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>The share didn&apos;t accept the sign-in.</source>
-        <translation>Le partage n'a pas accepté la connexion.</translation>
+        <translation>Le partage n&apos;a pas accepté la connexion.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The share didn&apos;t open. Check that the computer or NAS is on.</source>
-        <translation>Le partage ne s'est pas ouvert. Vérifiez que l'ordinateur ou le NAS est allumé.</translation>
+        <translation>Le partage ne s&apos;est pas ouvert. Vérifiez que l&apos;ordinateur ou le NAS est allumé.</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Relay couldn&apos;t look on the home network.</source>
-        <translation>Relay n'a pas pu chercher sur le réseau domestique.</translation>
+        <translation>Relay n&apos;a pas pu chercher sur le réseau domestique.</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -3670,7 +3673,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+22"/>
         <source>No DLNA server answered. Check that sharing is on in the server, and that it&apos;s on the same network.</source>
-        <translation>Aucun serveur DLNA n'a répondu. Vérifiez que le partage est activé sur le serveur, et qu'il est sur le même réseau.</translation>
+        <translation>Aucun serveur DLNA n&apos;a répondu. Vérifiez que le partage est activé sur le serveur, et qu&apos;il est sur le même réseau.</translation>
     </message>
 </context>
 <context>
@@ -3678,22 +3681,22 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location filename="../qml/PhonePairing.qml" line="+26"/>
         <source>Scan the code with the phone&apos;s camera, or open %1 in its browser.</source>
-        <translation>Scannez le code avec l'appareil photo du téléphone, ou ouvrez %1 dans son navigateur.</translation>
+        <translation>Scannez le code avec l&apos;appareil photo du téléphone, ou ouvrez %1 dans son navigateur.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This TV isn&apos;t on a home network right now.</source>
-        <translation>Ce téléviseur n'est pas sur un réseau domestique pour le moment.</translation>
+        <translation>Ce téléviseur n&apos;est pas sur un réseau domestique pour le moment.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This computer isn&apos;t on a home network right now.</source>
-        <translation>Cet ordinateur n'est pas sur un réseau domestique pour le moment.</translation>
+        <translation>Cet ordinateur n&apos;est pas sur un réseau domestique pour le moment.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Pairing code</source>
-        <translation>Code d'association</translation>
+        <translation>Code d&apos;association</translation>
     </message>
 </context>
 <context>
@@ -3701,7 +3704,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location filename="../src/app/PhoneRemote.cpp" line="+166"/>
         <source>the address</source>
-        <translation>l'adresse</translation>
+        <translation>l&apos;adresse</translation>
     </message>
 </context>
 <context>
@@ -3724,22 +3727,22 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+10"/>
         <source>Scan the code with your phone&apos;s camera. Relay&apos;s page opens on the phone, already paired: choose the backup file under Restore a backup.</source>
-        <translation>Scannez le code avec l'appareil photo de votre téléphone. La page de Relay s'ouvre sur le téléphone, déjà associée : choisissez le fichier de sauvegarde sous Restaurer une sauvegarde.</translation>
+        <translation>Scannez le code avec l&apos;appareil photo de votre téléphone. La page de Relay s&apos;ouvre sur le téléphone, déjà associée : choisissez le fichier de sauvegarde sous Restaurer une sauvegarde.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Scan the code with your phone&apos;s camera. Relay&apos;s page opens on the phone, already paired: what you type there goes into the box with the orange border.</source>
-        <translation>Scannez le code avec l'appareil photo de votre téléphone. La page de Relay s'ouvre sur le téléphone, déjà associée : ce que vous saisissez là va dans la case à bordure orange.</translation>
+        <translation>Scannez le code avec l&apos;appareil photo de votre téléphone. La page de Relay s&apos;ouvre sur le téléphone, déjà associée : ce que vous saisissez là va dans la case à bordure orange.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This TV isn&apos;t on a home network right now.</source>
-        <translation>Ce téléviseur n'est pas sur un réseau domestique pour le moment.</translation>
+        <translation>Ce téléviseur n&apos;est pas sur un réseau domestique pour le moment.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This computer isn&apos;t on a home network right now.</source>
-        <translation>Cet ordinateur n'est pas sur un réseau domestique pour le moment.</translation>
+        <translation>Cet ordinateur n&apos;est pas sur un réseau domestique pour le moment.</translation>
     </message>
     <message>
         <location line="+15"/>
@@ -3749,7 +3752,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+9"/>
         <source>Only devices on your home network can open it. The QR code pairs one phone and changes every 15 minutes.</source>
-        <translation>Seuls les appareils de votre réseau domestique peuvent l'ouvrir. Le code QR associe un téléphone et change toutes les 15 minutes.</translation>
+        <translation>Seuls les appareils de votre réseau domestique peuvent l&apos;ouvrir. Le code QR associe un téléphone et change toutes les 15 minutes.</translation>
     </message>
 </context>
 <context>
@@ -3757,7 +3760,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location filename="../qml/PictureChooser.qml" line="+20"/>
         <source>Relay crew</source>
-        <translation>L'équipe Relay</translation>
+        <translation>L&apos;équipe Relay</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -3845,7 +3848,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
         <location line="+6"/>
         <location line="+6"/>
         <source>Too many tries. Wait %1 s.</source>
-        <translation>Trop d'essais. Attendez %1 s.</translation>
+        <translation>Trop d&apos;essais. Attendez %1 s.</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -3856,7 +3859,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
         <location line="+3"/>
         <location line="+4"/>
         <source>Couldn&apos;t save the PIN</source>
-        <translation>Impossible d'enregistrer le code</translation>
+        <translation>Impossible d&apos;enregistrer le code</translation>
     </message>
 </context>
 <context>
@@ -3869,17 +3872,17 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+215"/>
         <source>Choose the other player in Settings (S) first</source>
-        <translation>Choisissez d'abord l'autre lecteur dans Réglages (S)</translation>
+        <translation>Choisissez d&apos;abord l&apos;autre lecteur dans Réglages (S)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>The external player isn&apos;t at %1 any more</source>
-        <translation>Le lecteur externe n'est plus à %1</translation>
+        <translation>Le lecteur externe n&apos;est plus à %1</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Nothing is playing</source>
-        <translation>Rien n'est en lecture</translation>
+        <translation>Rien n&apos;est en lecture</translation>
     </message>
     <message>
         <location line="+15"/>
@@ -3998,7 +4001,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+8"/>
         <source>Picture shape</source>
-        <translation>Format de l'image</translation>
+        <translation>Format de l&apos;image</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -4058,7 +4061,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+3"/>
         <source>What did they say?</source>
-        <translation>Qu'est-ce qu'ils ont dit ?</translation>
+        <translation>Qu&apos;est-ce qu&apos;ils ont dit ?</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -4114,7 +4117,7 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
     <message>
         <location line="+1"/>
         <source>Stops in %1 min</source>
-        <translation>S'arrête dans %1 min</translation>
+        <translation>S&apos;arrête dans %1 min</translation>
     </message>
     <message>
         <location line="+83"/>
@@ -4131,14 +4134,14 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
         <source>↑ ↓ choose  ·  ← → change  ·  Back close
 Picture shape, lip-sync and deinterlacing are remembered.</source>
         <translation>↑ ↓ choisir  ·  ← → modifier  ·  Retour fermer
-Le format de l'image, la synchro labiale et le désentrelacement sont mémorisés.</translation>
+Le format de l&apos;image, la synchro labiale et le désentrelacement sont mémorisés.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>↑ ↓ choose  ·  ← → change  ·  Esc close
 Picture shape, lip-sync and deinterlacing are remembered.</source>
         <translation>↑ ↓ choisir  ·  ← → modifier  ·  Échap fermer
-Le format de l'image, la synchro labiale et le désentrelacement sont mémorisés.</translation>
+Le format de l&apos;image, la synchro labiale et le désentrelacement sont mémorisés.</translation>
     </message>
 </context>
 <context>
@@ -4177,7 +4180,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location filename="../src/vod/Previews.cpp" line="+299"/>
         <source>There&apos;s no preview right now: your provider has no connection to spare</source>
-        <translation>Il n'y a pas d'aperçu pour le moment : votre fournisseur n'a plus de connexion disponible</translation>
+        <translation>Il n&apos;y a pas d&apos;aperçu pour le moment : votre fournisseur n&apos;a plus de connexion disponible</translation>
     </message>
 </context>
 <context>
@@ -4186,6 +4189,11 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
         <location filename="../qml/ProfileButton.qml" line="+18"/>
         <source>Who&apos;s watching: %1</source>
         <translation>Qui regarde : %1</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Private session</source>
+        <translation>Session privée</translation>
     </message>
 </context>
 <context>
@@ -4218,7 +4226,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+8"/>
         <source>For this playlist. A kids profile has only the ticked channel groups. Movies and series: under an age limit, the ticks are for titles with no age rating; with All, everything shows. ← → Channels, Movies, Series · OK ticks · Back is done.</source>
-        <translation>Pour cette liste de lecture. Un profil enfant n'a que les groupes de chaînes cochés. Films et séries : sous une limite d'âge, les cases concernent les titres sans classification d'âge ; avec Tous, tout s'affiche. ← → Chaînes, Films, Séries · OK coche · Retour termine.</translation>
+        <translation>Pour cette liste de lecture. Un profil enfant n&apos;a que les groupes de chaînes cochés. Films et séries : sous une limite d&apos;âge, les cases concernent les titres sans classification d&apos;âge ; avec Tous, tout s&apos;affiche. ← → Chaînes, Films, Séries · OK coche · Retour termine.</translation>
     </message>
     <message>
         <location line="+32"/>
@@ -4265,13 +4273,14 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     </message>
     <message>
         <location line="+11"/>
+        <location line="+130"/>
         <source>Enter the parental PIN to show more.</source>
         <translation>Saisissez le code parental pour en afficher plus.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="-126"/>
         <source>Change picture</source>
-        <translation>Changer l'image</translation>
+        <translation>Changer l&apos;image</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -4286,17 +4295,19 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+0"/>
         <location line="+2"/>
+        <location line="+5"/>
         <source>On</source>
         <translation>Activé</translation>
     </message>
     <message>
-        <location line="-2"/>
+        <location line="-7"/>
         <location line="+2"/>
+        <location line="+5"/>
         <source>Off</source>
         <translation>Désactivés</translation>
     </message>
     <message>
-        <location line="-1"/>
+        <location line="-6"/>
         <source>Kids experience</source>
         <translation>Expérience enfant</translation>
     </message>
@@ -4308,12 +4319,17 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Age limit</source>
-        <translation>Limite d'âge</translation>
+        <translation>Limite d&apos;âge</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
+        <source>Hide %1</source>
+        <translation>Masquer : %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>What it shows</source>
-        <translation>Ce qu'il affiche</translation>
+        <translation>Ce qu&apos;il affiche</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -4358,7 +4374,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+7"/>
         <source>Set a parental PIN first (Settings &gt; Parental controls): it&apos;s what leaving a kids profile asks for.</source>
-        <translation>Définissez d'abord un code parental (Réglages &gt; Contrôle parental) : c'est ce que demande la sortie d'un profil enfant.</translation>
+        <translation>Définissez d&apos;abord un code parental (Réglages &gt; Contrôle parental) : c&apos;est ce que demande la sortie d&apos;un profil enfant.</translation>
     </message>
     <message>
         <location line="+31"/>
@@ -4368,15 +4384,15 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+11"/>
         <source>Enter the parental PIN to turn Kids experience off.</source>
-        <translation>Saisissez le code parental pour désactiver l'expérience enfant.</translation>
+        <translation>Saisissez le code parental pour désactiver l&apos;expérience enfant.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Enter the parental PIN to choose what it shows.</source>
-        <translation>Saisissez le code parental pour choisir ce qu'elle affiche.</translation>
+        <translation>Saisissez le code parental pour choisir ce qu&apos;elle affiche.</translation>
     </message>
     <message>
-        <location line="+62"/>
+        <location line="+73"/>
         <source>Make your profile</source>
         <translation>Créez votre profil</translation>
     </message>
@@ -4452,7 +4468,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="-20"/>
         <source>As the video says</source>
-        <translation>Comme la vidéo l'indique</translation>
+        <translation>Comme la vidéo l&apos;indique</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -4527,7 +4543,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Play the next episode</source>
-        <translation>Lire l'épisode suivant</translation>
+        <translation>Lire l&apos;épisode suivant</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -4537,7 +4553,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+2"/>
         <source>Language Relay is shown in</source>
-        <translation>Langue d'affichage de Relay</translation>
+        <translation>Langue d&apos;affichage de Relay</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -4567,7 +4583,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Accent colour</source>
-        <translation>Couleur d'accent</translation>
+        <translation>Couleur d&apos;accent</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -4608,7 +4624,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
 <context>
     <name>Profiles</name>
     <message>
-        <location filename="../src/app/Profiles.cpp" line="+213"/>
+        <location filename="../src/app/Profiles.cpp" line="+214"/>
         <source>Me</source>
         <translation>Moi</translation>
     </message>
@@ -4616,20 +4632,20 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
 <context>
     <name>ProviderTest</name>
     <message>
-        <location filename="../src/app/Subscriptions.cpp" line="+116"/>
         <location filename="../src/sources/ProviderTest.cpp" line="+54"/>
+        <location filename="../src/app/Subscriptions.cpp" line="+116"/>
         <source>The account has expired.</source>
         <translation>Le compte a expiré.</translation>
     </message>
     <message>
-        <location filename="../src/sources/ProviderTest.cpp" line="-15"/>
+        <location line="-15"/>
         <source>That address answered, but not like an Xtream Codes server. Check the server address.</source>
-        <translation>Cette adresse a répondu, mais pas comme un serveur Xtream Codes. Vérifiez l'adresse du serveur.</translation>
+        <translation>Cette adresse a répondu, mais pas comme un serveur Xtream Codes. Vérifiez l&apos;adresse du serveur.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Wrong username or password.</source>
-        <translation>Nom d'utilisateur ou mot de passe incorrect.</translation>
+        <translation>Nom d&apos;utilisateur ou mot de passe incorrect.</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -4649,42 +4665,42 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+2"/>
         <source>The account isn&apos;t active (the server says &quot;%1&quot;).</source>
-        <translation>Le compte n'est pas actif (le serveur indique « %1 »).</translation>
+        <translation>Le compte n&apos;est pas actif (le serveur indique « %1 »).</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>The server turned the login away. Check the username and password, or whether the account is still active.</source>
-        <translation>Le serveur a refusé l'identifiant. Vérifiez le nom d'utilisateur et le mot de passe, ou si le compte est toujours actif.</translation>
+        <translation>Le serveur a refusé l&apos;identifiant. Vérifiez le nom d&apos;utilisateur et le mot de passe, ou si le compte est toujours actif.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Nothing was found at that address. Check it, and the port.</source>
-        <translation>Rien n'a été trouvé à cette adresse. Vérifiez-la, ainsi que le port.</translation>
+        <translation>Rien n&apos;a été trouvé à cette adresse. Vérifiez-la, ainsi que le port.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The server is busy or limiting connections, maybe because another device is using the account. Try again in a minute.</source>
-        <translation>Le serveur est occupé ou limite les connexions, peut-être parce qu'un autre appareil utilise le compte. Réessayez dans une minute.</translation>
+        <translation>Le serveur est occupé ou limite les connexions, peut-être parce qu&apos;un autre appareil utilise le compte. Réessayez dans une minute.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Relay can&apos;t find that server. Check the address.</source>
-        <translation>Relay ne trouve pas ce serveur. Vérifiez l'adresse.</translation>
+        <translation>Relay ne trouve pas ce serveur. Vérifiez l&apos;adresse.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The server refused the connection. Check the address and the port.</source>
-        <translation>Le serveur a refusé la connexion. Vérifiez l'adresse et le port.</translation>
+        <translation>Le serveur a refusé la connexion. Vérifiez l&apos;adresse et le port.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The server isn&apos;t answering. Check the address, or try again later.</source>
-        <translation>Le serveur ne répond pas. Vérifiez l'adresse, ou réessayez plus tard.</translation>
+        <translation>Le serveur ne répond pas. Vérifiez l&apos;adresse, ou réessayez plus tard.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The server&apos;s secure connection failed. Try the address with http:// instead of https://.</source>
-        <translation>La connexion sécurisée du serveur a échoué. Essayez l'adresse avec http:// au lieu de https://.</translation>
+        <translation>La connexion sécurisée du serveur a échoué. Essayez l&apos;adresse avec http:// au lieu de https://.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -4699,7 +4715,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Relay couldn&apos;t reach the server. Check the address and the network.</source>
-        <translation>Relay n'a pas pu joindre le serveur. Vérifiez l'adresse et le réseau.</translation>
+        <translation>Relay n&apos;a pas pu joindre le serveur. Vérifiez l&apos;adresse et le réseau.</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -4741,7 +4757,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+2"/>
         <source>until %1</source>
-        <translation>jusqu'au %1</translation>
+        <translation>jusqu&apos;au %1</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -4767,7 +4783,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+32"/>
         <source>Fill in the server, username and password.</source>
-        <translation>Renseignez le serveur, le nom d'utilisateur et le mot de passe.</translation>
+        <translation>Renseignez le serveur, le nom d&apos;utilisateur et le mot de passe.</translation>
     </message>
     <message>
         <location line="+40"/>
@@ -4777,12 +4793,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+6"/>
         <source>That isn&apos;t a web address.</source>
-        <translation>Ce n'est pas une adresse web.</translation>
+        <translation>Ce n&apos;est pas une adresse web.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>That link didn&apos;t give a playlist. Check that it&apos;s the M3U link from the provider.</source>
-        <translation>Ce lien n'a pas donné de liste de lecture. Vérifiez que c'est bien le lien M3U du fournisseur.</translation>
+        <translation>Ce lien n&apos;a pas donné de liste de lecture. Vérifiez que c&apos;est bien le lien M3U du fournisseur.</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -4815,12 +4831,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location filename="../src/media/OwnMedia.cpp" line="-999"/>
         <source>The server didn&apos;t accept the sign-in.</source>
-        <translation>Le serveur n'a pas accepté la connexion.</translation>
+        <translation>Le serveur n&apos;a pas accepté la connexion.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The server didn&apos;t answer. Check the address, and that it&apos;s on.</source>
-        <translation>Le serveur n'a pas répondu. Vérifiez l'adresse, et qu'il est allumé.</translation>
+        <translation>Le serveur n&apos;a pas répondu. Vérifiez l&apos;adresse, et qu&apos;il est allumé.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -4872,7 +4888,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Picture-in-picture</source>
-        <translation>Image dans l'image</translation>
+        <translation>Image dans l&apos;image</translation>
     </message>
 </context>
 <context>
@@ -4880,17 +4896,17 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location filename="../src/record/Recorder.cpp" line="+52"/>
         <source>Couldn&apos;t create the recording file: %1</source>
-        <translation>Impossible de créer le fichier d'enregistrement : %1</translation>
+        <translation>Impossible de créer le fichier d&apos;enregistrement : %1</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Nothing was received from the channel.</source>
-        <translation>Rien n'a été reçu de la chaîne.</translation>
+        <translation>Rien n&apos;a été reçu de la chaîne.</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Couldn&apos;t write the recording: %1</source>
-        <translation>Impossible d'écrire l'enregistrement : %1</translation>
+        <translation>Impossible d&apos;écrire l&apos;enregistrement : %1</translation>
     </message>
     <message>
         <location line="+48"/>
@@ -4900,12 +4916,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+2"/>
         <source>the stream ended</source>
-        <translation>le flux s'est terminé</translation>
+        <translation>le flux s&apos;est terminé</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>the server didn&apos;t send a playlist</source>
-        <translation>le serveur n'a pas envoyé de liste de lecture</translation>
+        <translation>le serveur n&apos;a pas envoyé de liste de lecture</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -4948,7 +4964,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+49"/>
         <source>Today</source>
-        <translation>Aujourd'hui</translation>
+        <translation>Aujourd&apos;hui</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -4978,7 +4994,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Missed (Relay wasn&apos;t running)</source>
-        <translation>Manqué (Relay n'était pas lancé)</translation>
+        <translation>Manqué (Relay n&apos;était pas lancé)</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -5008,7 +5024,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+13"/>
         <source>No longer recording every episode of %1</source>
-        <translation>%1 n'est plus enregistrée à chaque épisode</translation>
+        <translation>%1 n&apos;est plus enregistrée à chaque épisode</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -5068,7 +5084,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+30"/>
         <source>No recordings yet. In the guide, hold OK on a show, then choose Record.</source>
-        <translation>Pas encore d'enregistrements. Dans le guide, maintenez OK sur une émission, puis choisissez Enregistrer.</translation>
+        <translation>Pas encore d&apos;enregistrements. Dans le guide, maintenez OK sur une émission, puis choisissez Enregistrer.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -5088,7 +5104,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>No recordings yet. In the guide, press R on a show to record it, or Ctrl+R while watching.</source>
-        <translation>Pas encore d'enregistrements. Dans le guide, appuyez sur R sur une émission pour l'enregistrer, ou Ctrl+R pendant le visionnage.</translation>
+        <translation>Pas encore d&apos;enregistrements. Dans le guide, appuyez sur R sur une émission pour l&apos;enregistrer, ou Ctrl+R pendant le visionnage.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -5123,7 +5139,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+7"/>
         <source>Stop recording every episode</source>
-        <translation>Arrêter d'enregistrer chaque épisode</translation>
+        <translation>Arrêter d&apos;enregistrer chaque épisode</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -5133,7 +5149,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Stop recording</source>
-        <translation>Arrêter l'enregistrement</translation>
+        <translation>Arrêter l&apos;enregistrement</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -5202,7 +5218,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location filename="../qml/Replay.qml" line="+31"/>
         <source>Nothing saved to rewind yet</source>
-        <translation>Rien d'enregistré pour revenir en arrière</translation>
+        <translation>Rien d&apos;enregistré pour revenir en arrière</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -5237,7 +5253,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
         <location filename="../src/app/Report.cpp" line="+113"/>
         <location line="+2"/>
         <source>The report couldn&apos;t be saved there (%1).</source>
-        <translation>Le rapport n'a pas pu être enregistré à cet endroit (%1).</translation>
+        <translation>Le rapport n&apos;a pas pu être enregistré à cet endroit (%1).</translation>
     </message>
 </context>
 <context>
@@ -5250,7 +5266,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+8"/>
         <source>The report has Relay&apos;s version, this system, a few settings and the log. Logins, servers and names are masked, but it says which channels and titles played, and issues on GitHub are public: look through it before you attach it. Relay sends nothing by itself.</source>
-        <translation>Le rapport contient la version de Relay, ce système, quelques réglages et le journal. Les identifiants, serveurs et noms sont masqués, mais il indique quelles chaînes et quels titres ont été lus, et les tickets sur GitHub sont publics : relisez-le avant de le joindre. Relay n'envoie rien tout seul.</translation>
+        <translation>Le rapport contient la version de Relay, ce système, quelques réglages et le journal. Les identifiants, serveurs et noms sont masqués, mais il indique quelles chaînes et quels titres ont été lus, et les tickets sur GitHub sont publics : relisez-le avant de le joindre. Relay n&apos;envoie rien tout seul.</translation>
     </message>
     <message>
         <location line="+15"/>
@@ -5275,12 +5291,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+13"/>
         <source>Scan the code with your phone&apos;s camera. Relay&apos;s page there has the report to download and the GitHub issue to open. Already have the page open on your phone? It&apos;s there now.</source>
-        <translation>Scannez le code avec l'appareil photo de votre téléphone. La page de Relay y propose le rapport à télécharger et le ticket GitHub à ouvrir. La page est déjà ouverte sur votre téléphone ? Elle y est maintenant.</translation>
+        <translation>Scannez le code avec l&apos;appareil photo de votre téléphone. La page de Relay y propose le rapport à télécharger et le ticket GitHub à ouvrir. La page est déjà ouverte sur votre téléphone ? Elle y est maintenant.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This TV isn&apos;t on a home network right now.</source>
-        <translation>Ce téléviseur n'est pas sur un réseau domestique pour le moment.</translation>
+        <translation>Ce téléviseur n&apos;est pas sur un réseau domestique pour le moment.</translation>
     </message>
     <message>
         <location line="+14"/>
@@ -5314,14 +5330,14 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="-168"/>
         <source>The channel isn&apos;t in the playlist any more.</source>
-        <translation>La chaîne n'est plus dans la liste de lecture.</translation>
+        <translation>La chaîne n&apos;est plus dans la liste de lecture.</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+30"/>
         <location line="+28"/>
         <source>Recording failed: %1</source>
-        <translation>L'enregistrement a échoué : %1</translation>
+        <translation>L&apos;enregistrement a échoué : %1</translation>
     </message>
     <message>
         <location line="-37"/>
@@ -5341,7 +5357,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Couldn&apos;t record %1: its playlist isn&apos;t the open one</source>
-        <translation>Impossible d'enregistrer %1 : sa liste de lecture n'est pas celle qui est ouverte</translation>
+        <translation>Impossible d&apos;enregistrer %1 : sa liste de lecture n&apos;est pas celle qui est ouverte</translation>
     </message>
 </context>
 <context>
@@ -5408,7 +5424,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+51"/>
         <source>Asking the AI…</source>
-        <translation>Question à l'IA…</translation>
+        <translation>Question à l&apos;IA…</translation>
     </message>
     <message>
         <location line="+36"/>
@@ -5428,12 +5444,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+30"/>
         <source>On now · until %1</source>
-        <translation>En ce moment · jusqu'à %1</translation>
+        <translation>En ce moment · jusqu&apos;à %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Today</source>
-        <translation>Aujourd'hui</translation>
+        <translation>Aujourd&apos;hui</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -5473,12 +5489,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+24"/>
         <source>✦  Ask the AI: “%1”</source>
-        <translation>✦  Demander à l'IA : « %1 »</translation>
+        <translation>✦  Demander à l&apos;IA : « %1 »</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Only these words and the time go to the AI; Relay looks in your playlists itself.</source>
-        <translation>Seuls ces mots et l'heure vont à l'IA ; Relay cherche lui-même dans vos listes de lecture.</translation>
+        <translation>Seuls ces mots et l&apos;heure vont à l&apos;IA ; Relay cherche lui-même dans vos listes de lecture.</translation>
     </message>
 </context>
 <context>
@@ -5497,12 +5513,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+11"/>
         <source>Choose a second subtitle language in Settings first</source>
-        <translation>Choisissez d'abord une langue pour les seconds sous-titres dans Réglages</translation>
+        <translation>Choisissez d&apos;abord une langue pour les seconds sous-titres dans Réglages</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>No other subtitles to show with them</source>
-        <translation>Pas d'autres sous-titres à afficher avec eux</translation>
+        <translation>Pas d&apos;autres sous-titres à afficher avec eux</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -5530,7 +5546,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location filename="../src/vod/SeriesCalendar.cpp" line="+191"/>
         <source>Today</source>
-        <translation>Aujourd'hui</translation>
+        <translation>Aujourd&apos;hui</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -5558,7 +5574,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+34"/>
         <source>Couldn&apos;t refresh the channel list: %1</source>
-        <translation>Impossible d'actualiser la liste des chaînes : %1</translation>
+        <translation>Impossible d&apos;actualiser la liste des chaînes : %1</translation>
     </message>
 </context>
 <context>
@@ -5705,12 +5721,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
         <location line="+0"/>
         <location line="+1768"/>
         <location line="+0"/>
-        <location line="+379"/>
+        <location line="+383"/>
         <source>All files (*)</source>
         <translation>Tous les fichiers (*)</translation>
     </message>
     <message>
-        <location line="-2076"/>
+        <location line="-2080"/>
         <source>Add your playlist to start watching</source>
         <translation>Ajoutez votre liste de lecture pour commencer à regarder</translation>
     </message>
@@ -5727,7 +5743,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+23"/>
         <source>There&apos;s no backup of Relay yet. With one, another computer or TV is set up in one step, and nothing is lost if this one is reset.</source>
-        <translation>Il n'y a pas encore de sauvegarde de Relay. Avec une sauvegarde, un autre ordinateur ou téléviseur est prêt en une étape, et rien n'est perdu si celui-ci est réinitialisé.</translation>
+        <translation>Il n&apos;y a pas encore de sauvegarde de Relay. Avec une sauvegarde, un autre ordinateur ou téléviseur est prêt en une étape, et rien n&apos;est perdu si celui-ci est réinitialisé.</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -5748,12 +5764,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="-122"/>
         <source>Pair your phone, then type the address on it: it goes into the box with the orange border.</source>
-        <translation>Associez votre téléphone, puis saisissez l'adresse dessus : elle va dans la case à bordure orange.</translation>
+        <translation>Associez votre téléphone, puis saisissez l&apos;adresse dessus : elle va dans la case à bordure orange.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Long address? Type it on your phone instead: no app to install, it opens in the phone&apos;s browser on the same Wi-Fi.</source>
-        <translation>Adresse longue ? Saisissez-la plutôt sur votre téléphone : aucune application à installer, elle s'ouvre dans le navigateur du téléphone sur le même Wi-Fi.</translation>
+        <translation>Adresse longue ? Saisissez-la plutôt sur votre téléphone : aucune application à installer, elle s&apos;ouvre dans le navigateur du téléphone sur le même Wi-Fi.</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -5786,12 +5802,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
         <location line="+688"/>
         <location line="+294"/>
         <location line="+179"/>
-        <location line="+644"/>
+        <location line="+648"/>
         <source>Remove</source>
         <translation>Retirer</translation>
     </message>
     <message>
-        <location line="-1793"/>
+        <location line="-1797"/>
         <source>+  Add another playlist</source>
         <translation>+  Ajouter une autre liste de lecture</translation>
     </message>
@@ -5891,7 +5907,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+25"/>
         <source>Username</source>
-        <translation>Nom d'utilisateur</translation>
+        <translation>Nom d&apos;utilisateur</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -5952,7 +5968,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+7"/>
         <source>Using backup address %1: the playlist&apos;s own didn&apos;t answer.</source>
-        <translation>Utilisation de l'adresse de secours %1 : celle de la liste de lecture n'a pas répondu.</translation>
+        <translation>Utilisation de l&apos;adresse de secours %1 : celle de la liste de lecture n&apos;a pas répondu.</translation>
     </message>
     <message>
         <location line="+21"/>
@@ -5974,12 +5990,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
         <location line="+767"/>
         <location line="+46"/>
         <location line="+297"/>
-        <location line="+519"/>
+        <location line="+523"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location line="-1624"/>
+        <location line="-1628"/>
         <source>Back to TV</source>
         <translation>Retour à la TV</translation>
     </message>
@@ -6158,7 +6174,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+13"/>
         <source>Pause live TV: disk space for the live buffer. More space lets you pause and rewind further (about 25 minutes of HD per GB).</source>
-        <translation>Pause du direct : espace disque pour la mémoire tampon du direct. Plus d'espace permet de mettre en pause et de reculer plus loin (environ 25 minutes de HD par Go).</translation>
+        <translation>Pause du direct : espace disque pour la mémoire tampon du direct. Plus d&apos;espace permet de mettre en pause et de reculer plus loin (environ 25 minutes de HD par Go).</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -6171,18 +6187,18 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="-635"/>
         <source>Sound and subtitle language, how subtitles look, dialogue boost and what plays by itself are %1&apos;s own: each profile has its own.</source>
-        <translation>La langue du son et des sous-titres, l'aspect des sous-titres, le renforcement des dialogues et ce qui se lance tout seul sont propres à %1 : chaque profil a les siens.</translation>
+        <translation>La langue du son et des sous-titres, l&apos;aspect des sous-titres, le renforcement des dialogues et ce qui se lance tout seul sont propres à %1 : chaque profil a les siens.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Sound language: movies, series and channels start in it when they have it. You can still switch while watching.</source>
-        <translation>Langue du son : les films, séries et chaînes démarrent dans cette langue quand ils l'ont. Vous pouvez toujours changer pendant la lecture.</translation>
+        <translation>Langue du son : les films, séries et chaînes démarrent dans cette langue quand ils l&apos;ont. Vous pouvez toujours changer pendant la lecture.</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+7"/>
         <source>As the video says</source>
-        <translation>Comme la vidéo l'indique</translation>
+        <translation>Comme la vidéo l&apos;indique</translation>
     </message>
     <message>
         <location line="-1"/>
@@ -6243,7 +6259,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+6"/>
         <source>When an episode ends</source>
-        <translation>À la fin d'un épisode</translation>
+        <translation>À la fin d&apos;un épisode</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -6278,7 +6294,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+6"/>
         <source>Accent colour: the focus, the highlight and the main buttons</source>
-        <translation>Couleur d'accent : la sélection, la surbrillance et les boutons principaux</translation>
+        <translation>Couleur d&apos;accent : la sélection, la surbrillance et les boutons principaux</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -6313,7 +6329,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+8"/>
         <source>Deinterlacing (smooths the combed look of some 1080i sports and news channels)</source>
-        <translation>Désentrelacement (adoucit l'effet de peigne de certaines chaînes de sport et d'infos en 1080i)</translation>
+        <translation>Désentrelacement (adoucit l&apos;effet de peigne de certaines chaînes de sport et d&apos;infos en 1080i)</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -6328,7 +6344,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+7"/>
         <source>Video decoding (switch to Software if the picture shows glitches or stays black)</source>
-        <translation>Décodage vidéo (passez à Logiciel si l'image présente des défauts ou reste noire)</translation>
+        <translation>Décodage vidéo (passez à Logiciel si l&apos;image présente des défauts ou reste noire)</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -6398,17 +6414,17 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+3"/>
         <source>TMDB stopped accepting the saved key. Enter it again or remove it.</source>
-        <translation>TMDB n'accepte plus la clé enregistrée. Saisissez-la à nouveau ou supprimez-la.</translation>
+        <translation>TMDB n&apos;accepte plus la clé enregistrée. Saisissez-la à nouveau ou supprimez-la.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Posters and details from TMDB: on. Movies and series that come without a poster, plot, cast or episode names get them from TMDB.</source>
-        <translation>Affiches et détails de TMDB : activés. Les films et séries qui arrivent sans affiche, résumé, distribution ou noms d'épisodes les obtiennent de TMDB.</translation>
+        <translation>Affiches et détails de TMDB : activés. Les films et séries qui arrivent sans affiche, résumé, distribution ou noms d&apos;épisodes les obtiennent de TMDB.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Posters and details from TMDB: off. With your own free TMDB key (themoviedb.org → Settings → API), movies and series that come without a poster, plot, cast or episode names get them from TMDB. Their titles are sent to TMDB to look them up.</source>
-        <translation>Affiches et détails de TMDB : désactivés. Avec votre propre clé TMDB gratuite (themoviedb.org → Réglages → API), les films et séries qui arrivent sans affiche, résumé, distribution ou noms d'épisodes les obtiennent de TMDB. Leurs titres sont envoyés à TMDB pour les rechercher.</translation>
+        <translation>Affiches et détails de TMDB : désactivés. Avec votre propre clé TMDB gratuite (themoviedb.org → Réglages → API), les films et séries qui arrivent sans affiche, résumé, distribution ou noms d&apos;épisodes les obtiennent de TMDB. Leurs titres sont envoyés à TMDB pour les rechercher.</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -6420,26 +6436,26 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="-473"/>
         <source>TMDB API key or read access token</source>
-        <translation>Clé API ou jeton d'accès en lecture TMDB</translation>
+        <translation>Clé API ou jeton d&apos;accès en lecture TMDB</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+99"/>
         <location line="+374"/>
         <location line="+165"/>
-        <location line="+479"/>
+        <location line="+483"/>
         <source>Saved</source>
         <translation>Enregistré</translation>
     </message>
     <message>
-        <location line="-1111"/>
+        <location line="-1115"/>
         <location line="+473"/>
-        <location line="+577"/>
+        <location line="+581"/>
         <source>Checking…</source>
         <translation>Vérification…</translation>
     </message>
     <message>
-        <location line="-1050"/>
+        <location line="-1054"/>
         <location line="+100"/>
         <location line="+373"/>
         <source>Save key</source>
@@ -6448,22 +6464,22 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="-465"/>
         <source>Removed. Posters already shown stay until Relay restarts.</source>
-        <translation>Supprimée. Les affiches déjà affichées restent jusqu'au redémarrage de Relay.</translation>
+        <translation>Supprimée. Les affiches déjà affichées restent jusqu&apos;au redémarrage de Relay.</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>This product uses the TMDB API but is not endorsed or certified by TMDB.</source>
-        <translation>Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.</translation>
+        <translation>Ce produit utilise l&apos;API TMDB mais n&apos;est ni approuvé ni certifié par TMDB.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Trailers: Movies and Series play a title&apos;s trailer (from your provider or TMDB) quietly behind it after a moment. More info → Trailer plays it with sound.</source>
-        <translation>Bandes-annonces : Films et Séries lisent la bande-annonce d'un titre (de votre fournisseur ou de TMDB) discrètement en arrière-plan après un instant. Plus d'infos → Bande-annonce la lit avec le son.</translation>
+        <translation>Bandes-annonces : Films et Séries lisent la bande-annonce d&apos;un titre (de votre fournisseur ou de TMDB) discrètement en arrière-plan après un instant. Plus d&apos;infos → Bande-annonce la lit avec le son.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>yt-dlp isn&apos;t installed, so YouTube trailers open in the browser instead.</source>
-        <translation>yt-dlp n'est pas installé, les bandes-annonces YouTube s'ouvrent donc dans le navigateur.</translation>
+        <translation>yt-dlp n&apos;est pas installé, les bandes-annonces YouTube s&apos;ouvrent donc dans le navigateur.</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -6478,7 +6494,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+6"/>
         <source>Previews: a title with no trailer Relay can play shows half a minute of itself instead, marked Preview. It uses a connection to your provider, so live TV stops while Movies and Series is open and comes back when you leave, and there&apos;s none while your account has no connection to spare. It isn&apos;t counted as watched.</source>
-        <translation>Aperçus : un titre sans bande-annonce que Relay peut lire affiche une demi-minute de lui-même à la place, marquée Aperçu. Cela utilise une connexion à votre fournisseur, donc la télévision en direct s'arrête pendant que Films et Séries est ouvert et revient quand vous quittez, et il n'y en a pas quand votre compte n'a plus de connexion disponible. Il n'est pas compté comme vu.</translation>
+        <translation>Aperçus : un titre sans bande-annonce que Relay peut lire affiche une demi-minute de lui-même à la place, marquée Aperçu. Cela utilise une connexion à votre fournisseur, donc la télévision en direct s&apos;arrête pendant que Films et Séries est ouvert et revient quand vous quittez, et il n&apos;y en a pas quand votre compte n&apos;a plus de connexion disponible. Il n&apos;est pas compté comme vu.</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -6493,7 +6509,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+6"/>
         <source>Watched at: how far into a movie or episode it counts as watched (and leaves Continue watching).</source>
-        <translation>Vu à : à quel moment d'un film ou d'un épisode il compte comme vu (et quitte Reprendre la lecture).</translation>
+        <translation>Vu à : à quel moment d&apos;un film ou d&apos;un épisode il compte comme vu (et quitte Reprendre la lecture).</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -6503,7 +6519,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+6"/>
         <source>Skip intro, recap and credits: a button to press while they play, or skipped by themselves. The times come from the file&apos;s chapters, then TheIntroDB and IntroDB (with a TMDB key).</source>
-        <translation>Passer le générique de début, le résumé et le générique de fin : un bouton à presser pendant qu'ils passent, ou passés automatiquement. Les durées viennent des chapitres du fichier, puis de TheIntroDB et IntroDB (avec une clé TMDB).</translation>
+        <translation>Passer le générique de début, le résumé et le générique de fin : un bouton à presser pendant qu&apos;ils passent, ou passés automatiquement. Les durées viennent des chapitres du fichier, puis de TheIntroDB et IntroDB (avec une clé TMDB).</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -6523,17 +6539,17 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+7"/>
         <source>Subtitle search: on. While a movie or episode plays, Find subtitles (in the player&apos;s options) loads them in your subtitle language from OpenSubtitles.</source>
-        <translation>Recherche de sous-titres : activée. Pendant la lecture d'un film ou d'un épisode, Trouver des sous-titres (dans les options du lecteur) les charge dans votre langue de sous-titres depuis OpenSubtitles.</translation>
+        <translation>Recherche de sous-titres : activée. Pendant la lecture d&apos;un film ou d&apos;un épisode, Trouver des sous-titres (dans les options du lecteur) les charge dans votre langue de sous-titres depuis OpenSubtitles.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Subtitle search: on. While a movie or episode plays, Find subtitles (in the player&apos;s options, or S) loads them in your subtitle language from OpenSubtitles.</source>
-        <translation>Recherche de sous-titres : activée. Pendant la lecture d'un film ou d'un épisode, Trouver des sous-titres (dans les options du lecteur, ou S) les charge dans votre langue de sous-titres depuis OpenSubtitles.</translation>
+        <translation>Recherche de sous-titres : activée. Pendant la lecture d&apos;un film ou d&apos;un épisode, Trouver des sous-titres (dans les options du lecteur, ou S) les charge dans votre langue de sous-titres depuis OpenSubtitles.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Subtitle search: off. With your own free OpenSubtitles API key (opensubtitles.com → your profile → API consumers), Find subtitles loads them in your subtitle language. The title, season and episode are sent to OpenSubtitles to look them up.</source>
-        <translation>Recherche de sous-titres : désactivée. Avec votre propre clé API OpenSubtitles gratuite (opensubtitles.com → votre profil → API consumers), Trouver des sous-titres les charge dans votre langue de sous-titres. Le titre, la saison et l'épisode sont envoyés à OpenSubtitles pour les rechercher.</translation>
+        <translation>Recherche de sous-titres : désactivée. Avec votre propre clé API OpenSubtitles gratuite (opensubtitles.com → votre profil → API consumers), Trouver des sous-titres les charge dans votre langue de sous-titres. Le titre, la saison et l&apos;épisode sont envoyés à OpenSubtitles pour les rechercher.</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -6548,7 +6564,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+9"/>
         <source>Continue watching follows you between the Relays at home: stop a movie on the TV and finish it on the computer, in the profile with the same name. Only titles and where you got to go between them, on your home network. With Trakt connected, where you paused in any app that tells Trakt shows here too.</source>
-        <translation>Reprendre la lecture vous suit entre les Relay de la maison : arrêtez un film sur le téléviseur et terminez-le sur l'ordinateur, dans le profil du même nom. Seuls les titres et l'endroit où vous en êtes passent de l'un à l'autre, sur votre réseau domestique. Avec Trakt connecté, l'endroit où vous avez mis en pause dans toute application qui informe Trakt s'affiche aussi ici.</translation>
+        <translation>Reprendre la lecture vous suit entre les Relay de la maison : arrêtez un film sur le téléviseur et terminez-le sur l&apos;ordinateur, dans le profil du même nom. Seuls les titres et l&apos;endroit où vous en êtes passent de l&apos;un à l&apos;autre, sur votre réseau domestique. Avec Trakt connecté, l&apos;endroit où vous avez mis en pause dans toute application qui informe Trakt s&apos;affiche aussi ici.</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -6563,7 +6579,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+10"/>
         <source>Clean channel names: take country tags (US |, [DE]), quality tags (HD, FHD, 4K), symbols and emoji off the names you see. Only what&apos;s shown changes: the guide, favorites, locks and copies keep working from the playlist&apos;s own names, and a name you typed yourself stays. Two channels that differ only by a tag keep it.</source>
-        <translation>Nettoyer les noms de chaînes : retire des noms que vous voyez les étiquettes de pays (US |, [DE]), de qualité (HD, FHD, 4K), les symboles et les emojis. Seul l'affichage change : le guide, les favoris, les verrous et les copies continuent de fonctionner à partir des noms propres à la liste de lecture, et un nom que vous avez saisi reste tel quel. Deux chaînes qui ne diffèrent que par une étiquette la gardent.</translation>
+        <translation>Nettoyer les noms de chaînes : retire des noms que vous voyez les étiquettes de pays (US |, [DE]), de qualité (HD, FHD, 4K), les symboles et les emojis. Seul l&apos;affichage change : le guide, les favoris, les verrous et les copies continuent de fonctionner à partir des noms propres à la liste de lecture, et un nom que vous avez saisi reste tel quel. Deux chaînes qui ne diffèrent que par une étiquette la gardent.</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -6593,7 +6609,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+12"/>
         <source>Logos from open logo projects: channels whose playlist gives no logo, or one that doesn&apos;t load, get one from the iptv-org and tv-logos projects. Relay downloads their public lists (from GitHub) about once a week and matches your channels on this device; no channel names are sent anywhere. The pictures load from public hosts such as GitHub. A logo your playlist provides is never replaced, and a channel that could be several countries&apos; is left alone.</source>
-        <translation>Logos de projets de logos ouverts : les chaînes dont la liste de lecture ne fournit pas de logo, ou un logo qui ne se charge pas, en reçoivent un des projets iptv-org et tv-logos. Relay télécharge leurs listes publiques (depuis GitHub) environ une fois par semaine et les compare à vos chaînes sur cet appareil ; aucun nom de chaîne n'est envoyé nulle part. Les images se chargent depuis des hébergeurs publics comme GitHub. Un logo fourni par votre liste de lecture n'est jamais remplacé, et une chaîne qui pourrait être de plusieurs pays est laissée telle quelle.</translation>
+        <translation>Logos de projets de logos ouverts : les chaînes dont la liste de lecture ne fournit pas de logo, ou un logo qui ne se charge pas, en reçoivent un des projets iptv-org et tv-logos. Relay télécharge leurs listes publiques (depuis GitHub) environ une fois par semaine et les compare à vos chaînes sur cet appareil ; aucun nom de chaîne n&apos;est envoyé nulle part. Les images se chargent depuis des hébergeurs publics comme GitHub. Un logo fourni par votre liste de lecture n&apos;est jamais remplacé, et une chaîne qui pourrait être de plusieurs pays est laissée telle quelle.</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -6608,7 +6624,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+10"/>
         <source>When a channel, movie or episode stops working, Relay carries on from another copy: another quality, or another playlist that has it. Right-click a channel&apos;s picture (Back on a TV remote) and choose Other versions to switch or link copies yourself.</source>
-        <translation>Quand une chaîne, un film ou un épisode cesse de fonctionner, Relay continue depuis une autre copie : une autre qualité, ou une autre liste de lecture qui l'a. Faites un clic droit sur l'image d'une chaîne (Retour sur une télécommande de TV) et choisissez Autres versions pour changer ou lier vous-même des copies.</translation>
+        <translation>Quand une chaîne, un film ou un épisode cesse de fonctionner, Relay continue depuis une autre copie : une autre qualité, ou une autre liste de lecture qui l&apos;a. Faites un clic droit sur l&apos;image d&apos;une chaîne (Retour sur une télécommande de TV) et choisissez Autres versions pour changer ou lier vous-même des copies.</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -6623,12 +6639,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+10"/>
         <source>Series play the next episode by themselves, into the next season. After three in a row with nobody pressing anything, Relay asks whether you&apos;re still watching.</source>
-        <translation>Les séries lisent l'épisode suivant toutes seules, jusque dans la saison suivante. Après trois de suite sans que personne n'appuie sur rien, Relay demande si vous regardez toujours.</translation>
+        <translation>Les séries lisent l&apos;épisode suivant toutes seules, jusque dans la saison suivante. Après trois de suite sans que personne n&apos;appuie sur rien, Relay demande si vous regardez toujours.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Free films: public-domain films from the Internet Archive, listed in Movies &amp; series next to your provider&apos;s, and playable with no provider at all. Relay builds the list itself and checks that each film plays.</source>
-        <translation>Films gratuits : des films du domaine public d'Internet Archive, listés dans Films et séries à côté de ceux de votre fournisseur, et lisibles sans aucun fournisseur. Relay construit la liste lui-même et vérifie que chaque film se lit.</translation>
+        <translation>Films gratuits : des films du domaine public d&apos;Internet Archive, listés dans Films et séries à côté de ceux de votre fournisseur, et lisibles sans aucun fournisseur. Relay construit la liste lui-même et vérifie que chaque film se lit.</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -6653,7 +6669,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+6"/>
         <source>It also asks after four hours of anything with nobody pressing a key. If nobody answers in time, or the sleep timer runs out:</source>
-        <translation>Cela demande aussi après quatre heures de quoi que ce soit sans que personne n'appuie sur une touche. Si personne ne répond à temps, ou si la minuterie de mise en veille arrive à son terme :</translation>
+        <translation>Cela demande aussi après quatre heures de quoi que ce soit sans que personne n&apos;appuie sur une touche. Si personne ne répond à temps, ou si la minuterie de mise en veille arrive à son terme :</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -6673,7 +6689,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+0"/>
         <source>Then: stop, and the computer sleeps by its own settings</source>
-        <translation>Alors : arrêter, et l'ordinateur se met en veille selon ses propres réglages</translation>
+        <translation>Alors : arrêter, et l&apos;ordinateur se met en veille selon ses propres réglages</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -6683,12 +6699,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>To turn off the TV, Relay needs the TV&apos;s permission once: the TV asks on screen. Without it, Relay closes instead.</source>
-        <translation>Pour éteindre le téléviseur, Relay a besoin de l'autorisation du téléviseur une fois : le téléviseur la demande à l'écran. Sans elle, Relay se ferme à la place.</translation>
+        <translation>Pour éteindre le téléviseur, Relay a besoin de l&apos;autorisation du téléviseur une fois : le téléviseur la demande à l&apos;écran. Sans elle, Relay se ferme à la place.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Forget the TV&apos;s permission</source>
-        <translation>Oublier l'autorisation du téléviseur</translation>
+        <translation>Oublier l&apos;autorisation du téléviseur</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -6708,7 +6724,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+10"/>
         <source>All playlists together: the movies and series of every playlist show as one list, each title once. It plays from the best source (4K before FHD before HD); a title&apos;s page and the player can switch to another, and if one won&apos;t play Relay offers the others.</source>
-        <translation>Toutes les listes de lecture ensemble : les films et séries de chaque liste de lecture s'affichent comme une seule liste, chaque titre une fois. La lecture se fait depuis la meilleure source (4K avant FHD avant HD) ; la page d'un titre et le lecteur peuvent passer à une autre, et si l'une ne se lit pas Relay propose les autres.</translation>
+        <translation>Toutes les listes de lecture ensemble : les films et séries de chaque liste de lecture s&apos;affichent comme une seule liste, chaque titre une fois. La lecture se fait depuis la meilleure source (4K avant FHD avant HD) ; la page d&apos;un titre et le lecteur peuvent passer à une autre, et si l&apos;une ne se lit pas Relay propose les autres.</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -6723,7 +6739,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+25"/>
         <source>Your Plex, Jellyfin or Emby movies and shows beside the provider&apos;s, in the same screens. They play straight from your server, and watched marks and where you stopped stay in step with it.</source>
-        <translation>Vos films et séries Plex, Jellyfin ou Emby à côté de ceux du fournisseur, dans les mêmes écrans. Ils se lisent directement depuis votre serveur, et les marques « vu » et l'endroit où vous vous êtes arrêté restent synchronisés avec lui.</translation>
+        <translation>Vos films et séries Plex, Jellyfin ou Emby à côté de ceux du fournisseur, dans les mêmes écrans. Ils se lisent directement depuis votre serveur, et les marques « vu » et l&apos;endroit où vous vous êtes arrêté restent synchronisés avec lui.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -6819,7 +6835,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+8"/>
         <source>Optional: everything else works without it. Connect Claude, ChatGPT or Gemini with an API key from the company&apos;s developer site (a chat subscription doesn&apos;t include one, and the company charges for what&apos;s used), or a model on a computer at home with Ollama. It&apos;s used for For you, and later for subtitle translation and search in your own words.</source>
-        <translation>Facultatif : tout le reste fonctionne sans elle. Connectez Claude, ChatGPT ou Gemini avec une clé API du site développeurs de l'entreprise (un abonnement de chat n'en inclut pas, et l'entreprise facture ce qui est utilisé), ou un modèle sur un ordinateur à la maison avec Ollama. Elle sert pour Pour vous, et plus tard pour la traduction des sous-titres et la recherche avec vos propres mots.</translation>
+        <translation>Facultatif : tout le reste fonctionne sans elle. Connectez Claude, ChatGPT ou Gemini avec une clé API du site développeurs de l&apos;entreprise (un abonnement de chat n&apos;en inclut pas, et l&apos;entreprise facture ce qui est utilisé), ou un modèle sur un ordinateur à la maison avec Ollama. Elle sert pour Pour vous, et plus tard pour la traduction des sous-titres et la recherche avec vos propres mots.</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -6869,16 +6885,16 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+13"/>
         <source>The computer running Ollama</source>
-        <translation>L'ordinateur qui exécute Ollama</translation>
+        <translation>L&apos;ordinateur qui exécute Ollama</translation>
     </message>
     <message>
         <location line="+6"/>
-        <location line="+605"/>
+        <location line="+609"/>
         <source>Save</source>
         <translation>Enregistrer</translation>
     </message>
     <message>
-        <location line="-598"/>
+        <location line="-602"/>
         <source>Model</source>
         <translation>Modèle</translation>
     </message>
@@ -6905,7 +6921,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+15"/>
         <source>What is sent: titles, your ratings and how far you got, or the subtitle lines being translated. Never your logins, server addresses or stream links: Relay takes them out of everything before it goes.</source>
-        <translation>Ce qui est envoyé : les titres, vos notes et où vous en êtes, ou les lignes de sous-titres à traduire. Jamais vos identifiants, adresses de serveur ou liens de flux : Relay les retire de tout avant l'envoi.</translation>
+        <translation>Ce qui est envoyé : les titres, vos notes et où vous en êtes, ou les lignes de sous-titres à traduire. Jamais vos identifiants, adresses de serveur ou liens de flux : Relay les retire de tout avant l&apos;envoi.</translation>
     </message>
     <message>
         <location line="+30"/>
@@ -6925,7 +6941,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Movies and episodes you watch are added to your Trakt history, and what you&apos;ve watched on Trakt shows as watched here.</source>
-        <translation>Les films et épisodes que vous regardez sont ajoutés à votre historique Trakt, et ce que vous avez regardé sur Trakt s'affiche comme vu ici.</translation>
+        <translation>Les films et épisodes que vous regardez sont ajoutés à votre historique Trakt, et ce que vous avez regardé sur Trakt s&apos;affiche comme vu ici.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -6940,7 +6956,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Trakt: off. Keep your Trakt history up to date and see what you&apos;ve watched on Trakt. To use your own Trakt app: on developer.trakt.tv choose Create an App (Trakt asks you to connect a GitHub account first), then enter its Client ID below. New Trakt apps have no Client Secret: leave that empty unless your app has one.</source>
-        <translation>Trakt : désactivé. Gardez votre historique Trakt à jour et voyez ce que vous avez regardé sur Trakt. Pour utiliser votre propre application Trakt : sur developer.trakt.tv choisissez Create an App (Trakt vous demande d'abord de connecter un compte GitHub), puis saisissez son Client ID ci-dessous. Les nouvelles applications Trakt n'ont pas de Client Secret : laissez-le vide sauf si la vôtre en a un.</translation>
+        <translation>Trakt : désactivé. Gardez votre historique Trakt à jour et voyez ce que vous avez regardé sur Trakt. Pour utiliser votre propre application Trakt : sur developer.trakt.tv choisissez Create an App (Trakt vous demande d&apos;abord de connecter un compte GitHub), puis saisissez son Client ID ci-dessous. Les nouvelles applications Trakt n&apos;ont pas de Client Secret : laissez-le vide sauf si la vôtre en a un.</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -6965,7 +6981,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+14"/>
         <source>Use Relay&apos;s app</source>
-        <translation>Utiliser l'application de Relay</translation>
+        <translation>Utiliser l&apos;application de Relay</translation>
     </message>
     <message>
         <location line="+29"/>
@@ -7045,22 +7061,22 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+8"/>
         <source>Use a phone on the same Wi-Fi as a remote: no app to install, it opens in the phone&apos;s browser.</source>
-        <translation>Utilisez un téléphone sur le même Wi-Fi comme télécommande : aucune application à installer, elle s'ouvre dans le navigateur du téléphone.</translation>
+        <translation>Utilisez un téléphone sur le même Wi-Fi comme télécommande : aucune application à installer, elle s&apos;ouvre dans le navigateur du téléphone.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Only phones on your home network that know this code can use it.</source>
-        <translation>Seuls les téléphones de votre réseau domestique qui connaissent ce code peuvent l'utiliser.</translation>
+        <translation>Seuls les téléphones de votre réseau domestique qui connaissent ce code peuvent l&apos;utiliser.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Only phones on your home network that know this code can use it. If Windows asks whether Relay may use the network, allow private networks.</source>
-        <translation>Seuls les téléphones de votre réseau domestique qui connaissent ce code peuvent l'utiliser. Si Windows demande si Relay peut utiliser le réseau, autorisez les réseaux privés.</translation>
+        <translation>Seuls les téléphones de votre réseau domestique qui connaissent ce code peuvent l&apos;utiliser. Si Windows demande si Relay peut utiliser le réseau, autorisez les réseaux privés.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Interface size (text, lists and buttons)</source>
-        <translation>Taille de l'interface (texte, listes et boutons)</translation>
+        <translation>Taille de l&apos;interface (texte, listes et boutons)</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -7090,7 +7106,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+7"/>
         <source>On: hints name the Red, Green, Yellow and Blue buttons as shortcuts. Holding OK opens a row&apos;s options either way. Relay switches this on by itself the first time a colour button is pressed.</source>
-        <translation>Activé : les indications nomment les boutons Rouge, Vert, Jaune et Bleu comme raccourcis. Maintenir OK ouvre les options d'une rangée dans tous les cas. Relay l'active tout seul la première fois qu'un bouton de couleur est pressé.</translation>
+        <translation>Activé : les indications nomment les boutons Rouge, Vert, Jaune et Bleu comme raccourcis. Maintenir OK ouvre les options d&apos;une rangée dans tous les cas. Relay l&apos;active tout seul la première fois qu&apos;un bouton de couleur est pressé.</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -7130,7 +7146,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>External player: none. Choose another player&apos;s program (VLC, mpv, MPC…) to open a channel or movie in it with %1.</source>
-        <translation>Lecteur externe : aucun. Choisissez le programme d'un autre lecteur (VLC, mpv, MPC…) pour y ouvrir une chaîne ou un film avec %1.</translation>
+        <translation>Lecteur externe : aucun. Choisissez le programme d&apos;un autre lecteur (VLC, mpv, MPC…) pour y ouvrir une chaîne ou un film avec %1.</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -7145,7 +7161,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+5"/>
         <source>Choose the other player&apos;s program</source>
-        <translation>Choisissez le programme de l'autre lecteur</translation>
+        <translation>Choisissez le programme de l&apos;autre lecteur</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -7154,8 +7170,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     </message>
     <message>
         <location line="+21"/>
+        <source>Watching now: %1. Each profile has its own favourites, Continue watching, lists, recently watched channels and Trakt account. A kids profile shows only the groups and categories you choose, and leaving it asks for the parental PIN. A private session keeps nothing you watch: no history, Continue watching, recent channels, For you or Trakt, until you end it, choose another profile or close Relay.</source>
+        <translation>Profil actuel : %1. Chaque profil a ses propres favoris, sa liste Reprendre la lecture, ses listes, ses chaînes regardées récemment et son compte Trakt. Un profil enfant n'affiche que les groupes et catégories que vous choisissez, et le quitter demande le code parental. Une session privée ne conserve rien de ce que vous regardez : ni historique, ni Reprendre la lecture, ni chaînes récentes, ni Pour vous, ni Trakt, jusqu'à ce que vous la terminiez, changiez de profil ou fermiez Relay.</translation>
+    </message>
+    <message>
         <source>Watching now: %1. Each profile has its own favourites, Continue watching, lists, recently watched channels and Trakt account. A kids profile shows only the groups and categories you choose, and leaving it asks for the parental PIN.</source>
-        <translation>En cours : %1. Chaque profil a ses propres favoris, sa reprise de lecture, ses listes, ses chaînes regardées récemment et son compte Trakt. Un profil enfant n'affiche que les groupes et catégories que vous choisissez, et le quitter demande le code parental.</translation>
+        <translation type="vanished">En cours : %1. Chaque profil a ses propres favoris, sa reprise de lecture, ses listes, ses chaînes regardées récemment et son compte Trakt. Un profil enfant n&apos;affiche que les groupes et catégories que vous choisissez, et le quitter demande le code parental.</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -7166,6 +7186,16 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
         <location line="+4"/>
         <source>Manage profiles…</source>
         <translation>Gérer les profils…</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>End private session</source>
+        <translation>Terminer la session privée</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Start private session</source>
+        <translation>Démarrer une session privée</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -7180,12 +7210,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+2"/>
         <source>Set a parental PIN first (Parental controls): it&apos;s what leaving a kids profile asks for.</source>
-        <translation>Définissez d'abord un code parental (Contrôle parental) : c'est ce que demande la sortie d'un profil enfant.</translation>
+        <translation>Définissez d&apos;abord un code parental (Contrôle parental) : c&apos;est ce que demande la sortie d&apos;un profil enfant.</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>On another Relay at home: %1. Add them here, and Continue watching follows each one between the two. PINs, and what a kids profile shows, are set on each Relay.</source>
-        <translation>Sur un autre Relay à la maison : %1. Ajoutez-les ici, et Reprendre la lecture suit chacun entre les deux. Les codes, et ce qu'affiche un profil enfant, se définissent sur chaque Relay.</translation>
+        <translation>Sur un autre Relay à la maison : %1. Ajoutez-les ici, et Reprendre la lecture suit chacun entre les deux. Les codes, et ce qu&apos;affiche un profil enfant, se définissent sur chaque Relay.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -7210,7 +7240,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+14"/>
         <source>Parental PIN: off. With a PIN you can lock channels and groups (in their options in the channel list) and movie categories (in a category&apos;s options).</source>
-        <translation>Code parental : désactivé. Avec un code, vous pouvez verrouiller des chaînes et des groupes (dans leurs options dans la liste des chaînes) et des catégories de films (dans les options d'une catégorie).</translation>
+        <translation>Code parental : désactivé. Avec un code, vous pouvez verrouiller des chaînes et des groupes (dans leurs options dans la liste des chaînes) et des catégories de films (dans les options d&apos;une catégorie).</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -7225,7 +7255,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>unlocked until Relay closes</source>
-        <translation>déverrouillé jusqu'à la fermeture de Relay</translation>
+        <translation>déverrouillé jusqu&apos;à la fermeture de Relay</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -7290,7 +7320,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Relay checks for a new version when it starts and every six hours, and asks before installing it.</source>
-        <translation>Relay cherche une nouvelle version au démarrage et toutes les six heures, et demande avant de l'installer.</translation>
+        <translation>Relay cherche une nouvelle version au démarrage et toutes les six heures, et demande avant de l&apos;installer.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -7300,12 +7330,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+7"/>
         <source>Beta: new versions a few days early, before everyone else. They are less tested. Choosing Stable again keeps what you have and waits for the next stable version.</source>
-        <translation>Bêta : de nouvelles versions quelques jours à l'avance, avant tout le monde. Elles sont moins testées. Choisir à nouveau Stable garde ce que vous avez et attend la prochaine version stable.</translation>
+        <translation>Bêta : de nouvelles versions quelques jours à l&apos;avance, avant tout le monde. Elles sont moins testées. Choisir à nouveau Stable garde ce que vous avez et attend la prochaine version stable.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stable: the versions everyone gets. Choose Beta to get new versions a few days early.</source>
-        <translation>Stable : les versions que tout le monde reçoit. Choisissez Bêta pour recevoir les nouvelles versions quelques jours à l'avance.</translation>
+        <translation>Stable : les versions que tout le monde reçoit. Choisissez Bêta pour recevoir les nouvelles versions quelques jours à l&apos;avance.</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -7445,7 +7475,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+9"/>
         <source>Relay is a player only. Use playlists from a provider you subscribe to or your own tuner.</source>
-        <translation>Relay est seulement un lecteur. Utilisez des listes de lecture d'un fournisseur auquel vous êtes abonné ou de votre propre tuner.</translation>
+        <translation>Relay est seulement un lecteur. Utilisez des listes de lecture d&apos;un fournisseur auquel vous êtes abonné ou de votre propre tuner.</translation>
     </message>
     <message>
         <location line="+43"/>
@@ -7513,7 +7543,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+12"/>
         <source>Channels that don&apos;t say which country they&apos;re from are always kept.</source>
-        <translation>Les chaînes qui n'indiquent pas leur pays sont toujours conservées.</translation>
+        <translation>Les chaînes qui n&apos;indiquent pas leur pays sont toujours conservées.</translation>
     </message>
     <message>
         <location line="+14"/>
@@ -7533,7 +7563,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>No channel in your playlist names that place. Local stations often carry the city or the call letters.</source>
-        <translation>Aucune chaîne de votre liste de lecture ne nomme ce lieu. Les chaînes locales portent souvent la ville ou l'indicatif.</translation>
+        <translation>Aucune chaîne de votre liste de lecture ne nomme ce lieu. Les chaînes locales portent souvent la ville ou l&apos;indicatif.</translation>
     </message>
     <message>
         <location line="+12"/>
@@ -7558,12 +7588,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+6"/>
         <source>Keep East</source>
-        <translation>Garder l'Est</translation>
+        <translation>Garder l&apos;Est</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Keep West</source>
-        <translation>Garder l'Ouest</translation>
+        <translation>Garder l&apos;Ouest</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -7573,7 +7603,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+15"/>
         <source>%1 channels are another copy of one you have in a better quality (the same name in HD, FHD or 4K). Relay keeps the best copy of each.</source>
-        <translation>%1 chaînes sont une autre copie d'une chaîne que vous avez en meilleure qualité (le même nom en HD, FHD ou 4K). Relay garde la meilleure copie de chacune.</translation>
+        <translation>%1 chaînes sont une autre copie d&apos;une chaîne que vous avez en meilleure qualité (le même nom en HD, FHD ou 4K). Relay garde la meilleure copie de chacune.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -7598,17 +7628,17 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+18"/>
         <source>Scan the code with your phone&apos;s camera and answer on Relay&apos;s page. What you pick shows here too.</source>
-        <translation>Scannez le code avec l'appareil photo de votre téléphone et répondez sur la page de Relay. Ce que vous choisissez s'affiche aussi ici.</translation>
+        <translation>Scannez le code avec l&apos;appareil photo de votre téléphone et répondez sur la page de Relay. Ce que vous choisissez s&apos;affiche aussi ici.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This TV isn&apos;t on a home network right now.</source>
-        <translation>Ce téléviseur n'est pas sur un réseau domestique pour le moment.</translation>
+        <translation>Ce téléviseur n&apos;est pas sur un réseau domestique pour le moment.</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>This computer isn&apos;t on a home network right now.</source>
-        <translation>Cet ordinateur n'est pas sur un réseau domestique pour le moment.</translation>
+        <translation>Cet ordinateur n&apos;est pas sur un réseau domestique pour le moment.</translation>
     </message>
     <message>
         <location line="+14"/>
@@ -7705,7 +7735,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Multi-view · picture-in-picture</source>
-        <translation>Multi-écran · image dans l'image</translation>
+        <translation>Multi-écran · image dans l&apos;image</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -7722,7 +7752,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
         <location line="+1"/>
         <location line="+15"/>
         <source>Right after a removal: undo it</source>
-        <translation>Juste après une suppression : l'annuler</translation>
+        <translation>Juste après une suppression : l&apos;annuler</translation>
     </message>
     <message>
         <location line="-14"/>
@@ -7750,7 +7780,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Right after cancelling a recording or reminder: undo it</source>
-        <translation>Juste après l'annulation d'un enregistrement ou d'un rappel : l'annuler</translation>
+        <translation>Juste après l&apos;annulation d&apos;un enregistrement ou d&apos;un rappel : l&apos;annuler</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -7777,18 +7807,18 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>A recording&apos;s or episode&apos;s options: remove, watched, queue</source>
-        <translation>Les options d'un enregistrement ou d'un épisode : supprimer, vu, file</translation>
+        <translation>Les options d&apos;un enregistrement ou d&apos;un épisode : supprimer, vu, file</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Back one step</source>
-        <translation>Retour d'une étape</translation>
+        <translation>Retour d&apos;une étape</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+83"/>
         <source>Playing a movie or episode</source>
-        <translation>Lecture d'un film ou d'un épisode</translation>
+        <translation>Lecture d&apos;un film ou d&apos;un épisode</translation>
     </message>
     <message>
         <location line="-82"/>
@@ -7838,7 +7868,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Add an episode to the queue · picture-in-picture</source>
-        <translation>Ajouter un épisode à la file · image dans l'image</translation>
+        <translation>Ajouter un épisode à la file · image dans l&apos;image</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -7869,12 +7899,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Watch the show from the start</source>
-        <translation>Regarder l'émission depuis le début</translation>
+        <translation>Regarder l&apos;émission depuis le début</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Record the show on now</source>
-        <translation>Enregistrer l'émission en cours</translation>
+        <translation>Enregistrer l&apos;émission en cours</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -7889,7 +7919,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Picture shape</source>
-        <translation>Format de l'image</translation>
+        <translation>Format de l&apos;image</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -7934,17 +7964,17 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Multi-view (up to four channels)</source>
-        <translation>Multi-écran (jusqu'à quatre chaînes)</translation>
+        <translation>Multi-écran (jusqu&apos;à quatre chaînes)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Picture-in-picture</source>
-        <translation>Image dans l'image</translation>
+        <translation>Image dans l&apos;image</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Swap · move picture-in-picture</source>
-        <translation>Échanger · déplacer l'image dans l'image</translation>
+        <translation>Échanger · déplacer l&apos;image dans l&apos;image</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8075,7 +8105,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+4"/>
         <source>Back / forward 1 minute</source>
-        <translation>Reculer / avancer d'1 minute</translation>
+        <translation>Reculer / avancer d&apos;1 minute</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8095,7 +8125,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Picture shape · picture and sound, speed</source>
-        <translation>Format de l'image · image et son, vitesse</translation>
+        <translation>Format de l&apos;image · image et son, vitesse</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8145,12 +8175,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+11"/>
         <source>On the Magic Remote the pointer works too: point and click, scroll for volume. Back always goes back one step.</source>
-        <translation>Avec la Magic Remote, le pointeur fonctionne aussi : pointez et cliquez, molette pour le volume. Retour revient toujours d'une étape.</translation>
+        <translation>Avec la Magic Remote, le pointeur fonctionne aussi : pointez et cliquez, molette pour le volume. Retour revient toujours d&apos;une étape.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>With the mouse: move it over the picture for the menu bar · click the picture for the channel list · double-click for full screen · right-click for what&apos;s on · scroll for volume</source>
-        <translation>À la souris : passez-la sur l'image pour la barre de menus · cliquez sur l'image pour la liste des chaînes · double-clic pour le plein écran · clic droit pour ce qui passe en ce moment · molette pour le volume</translation>
+        <translation>À la souris : passez-la sur l&apos;image pour la barre de menus · cliquez sur l&apos;image pour la liste des chaînes · double-clic pour le plein écran · clic droit pour ce qui passe en ce moment · molette pour le volume</translation>
     </message>
     <message>
         <location line="+19"/>
@@ -8173,7 +8203,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>didn&apos;t play</source>
-        <translation>n'a pas fonctionné</translation>
+        <translation>n&apos;a pas fonctionné</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8201,7 +8231,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location filename="../qml/StationScreen.qml" line="+85"/>
         <source>Until %1</source>
-        <translation>Jusqu'à %1</translation>
+        <translation>Jusqu&apos;à %1</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -8225,12 +8255,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
         <location line="+1"/>
         <location line="+1"/>
         <source>It stops</source>
-        <translation>Il s'arrête</translation>
+        <translation>Il s&apos;arrête</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>The TV turns off</source>
-        <translation>Le téléviseur s'éteint</translation>
+        <translation>Le téléviseur s&apos;éteint</translation>
     </message>
     <message>
         <location line="+57"/>
@@ -8265,12 +8295,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+8"/>
         <source>I&apos;m done</source>
-        <translation>J'ai terminé</translation>
+        <translation>J&apos;ai terminé</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>What happens next, and the TV&apos;s permission…</source>
-        <translation>Ce qui se passe ensuite, et l'autorisation du téléviseur…</translation>
+        <translation>Ce qui se passe ensuite, et l&apos;autorisation du téléviseur…</translation>
     </message>
 </context>
 <context>
@@ -8283,7 +8313,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Your “%1” subscription ends today</source>
-        <translation>Votre abonnement « %1 » se termine aujourd'hui</translation>
+        <translation>Votre abonnement « %1 » se termine aujourd&apos;hui</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8298,7 +8328,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+9"/>
         <source>Its channels and movies won&apos;t play until it&apos;s renewed with your provider.</source>
-        <translation>Ses chaînes et films ne se liront pas tant qu'il n'est pas renouvelé auprès de votre fournisseur.</translation>
+        <translation>Ses chaînes et films ne se liront pas tant qu&apos;il n&apos;est pas renouvelé auprès de votre fournisseur.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8313,12 +8343,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+5"/>
         <source>Back: not again today</source>
-        <translation>Retour : pas de nouveau aujourd'hui</translation>
+        <translation>Retour : pas de nouveau aujourd&apos;hui</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Not again today</source>
-        <translation>Pas de nouveau aujourd'hui</translation>
+        <translation>Pas de nouveau aujourd&apos;hui</translation>
     </message>
 </context>
 <context>
@@ -8331,27 +8361,60 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+3"/>
         <source>The account ended on %1</source>
-        <translation>Le compte s'est terminé le %1</translation>
+        <translation>Le compte s&apos;est terminé le %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Until %1 (ends today)</source>
-        <translation>Jusqu'au %1 (se termine aujourd'hui)</translation>
+        <translation>Jusqu&apos;au %1 (se termine aujourd&apos;hui)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Until %1 (ends tomorrow)</source>
-        <translation>Jusqu'au %1 (se termine demain)</translation>
+        <translation>Jusqu&apos;au %1 (se termine demain)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Until %1 (in %2 days)</source>
-        <translation>Jusqu'au %1 (dans %2 jours)</translation>
+        <translation>Jusqu&apos;au %1 (dans %2 jours)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Until %1</source>
-        <translation>Jusqu'à %1</translation>
+        <translation>Jusqu&apos;à %1</translation>
+    </message>
+</context>
+<context>
+    <name>ThemeBlocks</name>
+    <message>
+        <location filename="../src/vod/ThemeBlocks.cpp" line="+21"/>
+        <source>Horror</source>
+        <translation>Horreur</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Violence</source>
+        <translation>Violence</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Gore</source>
+        <translation>Gore</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>War</source>
+        <translation>Guerre</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Drug use</source>
+        <translation>Usage de drogues</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Nudity</source>
+        <translation>Nudité</translation>
     </message>
 </context>
 <context>
@@ -8364,7 +8427,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Nothing saved to rewind yet</source>
-        <translation>Rien d'enregistré pour revenir en arrière</translation>
+        <translation>Rien d&apos;enregistré pour revenir en arrière</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8422,12 +8485,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location filename="../qml/TitleClip.qml" line="+151"/>
         <source>The preview didn&apos;t play</source>
-        <translation>L'aperçu ne s'est pas lancé</translation>
+        <translation>L&apos;aperçu ne s&apos;est pas lancé</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>The trailer didn&apos;t play</source>
-        <translation>La bande-annonce ne s'est pas lancée</translation>
+        <translation>La bande-annonce ne s&apos;est pas lancée</translation>
     </message>
 </context>
 <context>
@@ -8440,7 +8503,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>TMDB didn&apos;t accept this key.</source>
-        <translation>TMDB n'a pas accepté cette clé.</translation>
+        <translation>TMDB n&apos;a pas accepté cette clé.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8520,18 +8583,18 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+22"/>
         <source>The trailer isn&apos;t available</source>
-        <translation>La bande-annonce n'est pas disponible</translation>
+        <translation>La bande-annonce n&apos;est pas disponible</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Couldn&apos;t run yt-dlp</source>
-        <translation>Impossible d'exécuter yt-dlp</translation>
+        <translation>Impossible d&apos;exécuter yt-dlp</translation>
     </message>
 </context>
 <context>
     <name>TraktService</name>
     <message>
-        <location filename="../src/app/Trakt.cpp" line="+206"/>
+        <location filename="../src/app/Trakt.cpp" line="+207"/>
         <location line="+8"/>
         <source>Enter your Trakt app&apos;s Client ID.</source>
         <translation>Saisissez le Client ID de votre application Trakt.</translation>
@@ -8539,7 +8602,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+12"/>
         <source>Asking Trakt for a code…</source>
-        <translation>Demande d'un code à Trakt…</translation>
+        <translation>Demande d&apos;un code à Trakt…</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -8550,7 +8613,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
         <location line="+1"/>
         <location line="+54"/>
         <source>Trakt didn&apos;t accept this Client ID.</source>
-        <translation>Trakt n'a pas accepté ce Client ID.</translation>
+        <translation>Trakt n&apos;a pas accepté ce Client ID.</translation>
     </message>
     <message>
         <location line="-53"/>
@@ -8581,7 +8644,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+2"/>
         <source>Trakt didn&apos;t accept the Client Secret. New Trakt apps have none: leave it empty.</source>
-        <translation>Trakt n'a pas accepté le Client Secret. Les nouvelles applications Trakt n'en ont pas : laissez-le vide.</translation>
+        <translation>Trakt n&apos;a pas accepté le Client Secret. Les nouvelles applications Trakt n&apos;en ont pas : laissez-le vide.</translation>
     </message>
     <message>
         <location line="+46"/>
@@ -8597,64 +8660,52 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
 <context>
     <name>TvPlayer</name>
     <message>
-        <location filename="../platform/webos/app/TvPlayer.cpp" line="+123"/>
         <source>Relay couldn&apos;t reach the TV&apos;s player.</source>
-        <translation>Relay n'a pas pu joindre le lecteur du téléviseur.</translation>
+        <translation type="vanished">Relay n&apos;a pas pu joindre le lecteur du téléviseur.</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>The TV gave Relay no video window.</source>
-        <translation>Le téléviseur n'a pas donné de fenêtre vidéo à Relay.</translation>
+        <translation type="vanished">Le téléviseur n&apos;a pas donné de fenêtre vidéo à Relay.</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>This channel is protected, and the playlist doesn&apos;t give its keys.</source>
-        <translation>Cette chaîne est protégée, et la liste de lecture ne fournit pas ses clés.</translation>
+        <translation type="vanished">Cette chaîne est protégée, et la liste de lecture ne fournit pas ses clés.</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>This channel is protected with %1, which Relay can&apos;t play yet.</source>
-        <translation>Cette chaîne est protégée par %1, que Relay ne peut pas encore lire.</translation>
+        <translation type="vanished">Cette chaîne est protégée par %1, que Relay ne peut pas encore lire.</translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>This channel is protected, and this Relay can&apos;t decrypt it.</source>
-        <translation>Cette chaîne est protégée, et ce Relay ne peut pas la déchiffrer.</translation>
+        <translation type="vanished">Cette chaîne est protégée, et ce Relay ne peut pas la déchiffrer.</translation>
     </message>
     <message>
-        <location line="+34"/>
         <source>The channel stopped sending.</source>
-        <translation>La chaîne a cessé d'émettre.</translation>
+        <translation type="vanished">La chaîne a cessé d&apos;émettre.</translation>
     </message>
     <message>
-        <location line="+13"/>
         <source>Relay&apos;s stream relay didn&apos;t start.</source>
-        <translation>Le relais de flux de Relay n'a pas démarré.</translation>
+        <translation type="vanished">Le relais de flux de Relay n&apos;a pas démarré.</translation>
     </message>
     <message>
-        <location line="+26"/>
         <source>The TV&apos;s player didn&apos;t answer (%1).</source>
-        <translation>Le lecteur du téléviseur n'a pas répondu (%1).</translation>
+        <translation type="vanished">Le lecteur du téléviseur n&apos;a pas répondu (%1).</translation>
     </message>
     <message>
-        <location line="+27"/>
         <source>The TV&apos;s player refused this stream.</source>
-        <translation>Le lecteur du téléviseur a refusé ce flux.</translation>
+        <translation type="vanished">Le lecteur du téléviseur a refusé ce flux.</translation>
     </message>
     <message>
-        <location line="+0"/>
         <source>The TV&apos;s player refused this stream (%1).</source>
-        <translation>Le lecteur du téléviseur a refusé ce flux (%1).</translation>
+        <translation type="vanished">Le lecteur du téléviseur a refusé ce flux (%1).</translation>
     </message>
     <message>
-        <location line="+62"/>
         <source>The TV&apos;s player stopped (error %1).</source>
-        <translation>Le lecteur du téléviseur s'est arrêté (erreur %1).</translation>
+        <translation type="vanished">Le lecteur du téléviseur s&apos;est arrêté (erreur %1).</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>The TV&apos;s player stopped: %1 (%2).</source>
-        <translation>Le lecteur du téléviseur s'est arrêté : %1 (%2).</translation>
+        <translation type="vanished">Le lecteur du téléviseur s&apos;est arrêté : %1 (%2).</translation>
     </message>
 </context>
 <context>
@@ -8662,17 +8713,17 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location filename="../src/app/TvPower.cpp" line="+24"/>
         <source>The TV didn&apos;t answer. Try again, and choose Accept on the TV.</source>
-        <translation>Le téléviseur n'a pas répondu. Réessayez, et choisissez Accepter sur le téléviseur.</translation>
+        <translation>Le téléviseur n&apos;a pas répondu. Réessayez, et choisissez Accepter sur le téléviseur.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The TV didn&apos;t answer.</source>
-        <translation>Le téléviseur n'a pas répondu.</translation>
+        <translation>Le téléviseur n&apos;a pas répondu.</translation>
     </message>
     <message>
         <location line="+33"/>
         <source>Asking the TV… choose Accept on the screen.</source>
-        <translation>Demande au téléviseur… choisissez Accepter à l'écran.</translation>
+        <translation>Demande au téléviseur… choisissez Accepter à l&apos;écran.</translation>
     </message>
     <message>
         <location line="+15"/>
@@ -8702,50 +8753,41 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+0"/>
         <source>The TV wouldn&apos;t turn off: %1</source>
-        <translation>Le téléviseur ne s'est pas éteint : %1</translation>
+        <translation>Le téléviseur ne s&apos;est pas éteint : %1</translation>
     </message>
 </context>
 <context>
     <name>TvSoftDecoder</name>
     <message>
-        <location filename="../platform/webos/app/TvSoftDecoder.cpp" line="+124"/>
         <source>The channel didn&apos;t open.</source>
-        <translation>La chaîne ne s'est pas ouverte.</translation>
+        <translation type="vanished">La chaîne ne s&apos;est pas ouverte.</translation>
     </message>
     <message>
-        <location line="+21"/>
-        <location line="+13"/>
-        <location line="+25"/>
         <source>Relay can&apos;t show this channel in a small picture on the TV.</source>
-        <translation>Relay ne peut pas afficher cette chaîne en petite image sur le téléviseur.</translation>
+        <translation type="vanished">Relay ne peut pas afficher cette chaîne en petite image sur le téléviseur.</translation>
     </message>
     <message>
-        <location line="-18"/>
         <source>No scene to show was found.</source>
-        <translation>Aucune scène à afficher n'a été trouvée.</translation>
+        <translation type="vanished">Aucune scène à afficher n&apos;a été trouvée.</translation>
     </message>
     <message>
-        <location line="+66"/>
         <source>The channel stopped sending.</source>
-        <translation>La chaîne a cessé d'émettre.</translation>
+        <translation type="vanished">La chaîne a cessé d&apos;émettre.</translation>
     </message>
 </context>
 <context>
     <name>TvVideo</name>
     <message>
-        <location filename="../platform/webos/app/TvVideo.cpp" line="+80"/>
         <source>The preview didn&apos;t get to its scene.</source>
-        <translation>L'aperçu n'a pas atteint sa scène.</translation>
+        <translation type="vanished">L&apos;aperçu n&apos;a pas atteint sa scène.</translation>
     </message>
     <message>
-        <location line="+178"/>
         <source>No scene to show was found.</source>
-        <translation>Aucune scène à afficher n'a été trouvée.</translation>
+        <translation type="vanished">Aucune scène à afficher n&apos;a été trouvée.</translation>
     </message>
     <message>
-        <location line="+264"/>
         <source>The channel stopped sending.</source>
-        <translation>La chaîne a cessé d'émettre.</translation>
+        <translation type="vanished">La chaîne a cessé d&apos;émettre.</translation>
     </message>
 </context>
 <context>
@@ -8816,7 +8858,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+21"/>
         <source>Couldn&apos;t see Relay&apos;s releases. While the repository is private, Relay needs a GitHub token (below).</source>
-        <translation>Impossible de voir les versions de Relay. Tant que le dépôt est privé, Relay a besoin d'un jeton GitHub (ci-dessous).</translation>
+        <translation>Impossible de voir les versions de Relay. Tant que le dépôt est privé, Relay a besoin d&apos;un jeton GitHub (ci-dessous).</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8826,7 +8868,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>GitHub didn&apos;t accept the token.</source>
-        <translation>GitHub n'a pas accepté le jeton.</translation>
+        <translation>GitHub n&apos;a pas accepté le jeton.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8866,7 +8908,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+20"/>
         <source>Couldn&apos;t save the update: %1</source>
-        <translation>Impossible d'enregistrer la mise à jour : %1</translation>
+        <translation>Impossible d&apos;enregistrer la mise à jour : %1</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -8896,7 +8938,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+16"/>
         <source>Couldn&apos;t start the installer. It&apos;s in %1</source>
-        <translation>Impossible de lancer l'installateur. Il est dans %1</translation>
+        <translation>Impossible de lancer l&apos;installateur. Il est dans %1</translation>
     </message>
 </context>
 <context>
@@ -8904,12 +8946,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location filename="../qml/VersionOffer.qml" line="+52"/>
         <source>This version has no %1 sound. %2 has.</source>
-        <translation>Cette version n'a pas de son %1. %2 en a un.</translation>
+        <translation>Cette version n&apos;a pas de son %1. %2 en a un.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Switch, from here</source>
-        <translation>Changer, à partir d'ici</translation>
+        <translation>Changer, à partir d&apos;ici</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -8937,12 +8979,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Set a parental PIN in Settings first</source>
-        <translation>Définissez d'abord un code parental dans Réglages</translation>
+        <translation>Définissez d&apos;abord un code parental dans Réglages</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Set a parental PIN in Settings (S) first</source>
-        <translation>Définissez d'abord un code parental dans Réglages (S)</translation>
+        <translation>Définissez d&apos;abord un code parental dans Réglages (S)</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -9007,7 +9049,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+32"/>
         <source>This playlist has no movies or series.</source>
-        <translation>Cette liste de lecture n'a ni films ni séries.</translation>
+        <translation>Cette liste de lecture n&apos;a ni films ni séries.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -9037,7 +9079,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Checking age ratings…</source>
-        <translation>Vérification des classifications d'âge…</translation>
+        <translation>Vérification des classifications d&apos;âge…</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -9085,7 +9127,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Age rating</source>
-        <translation>Classification d'âge</translation>
+        <translation>Classification d&apos;âge</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -9146,13 +9188,13 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
         <location line="-11"/>
         <location line="+11"/>
         <source>I like this</source>
-        <translation>J'aime</translation>
+        <translation>J&apos;aime</translation>
     </message>
     <message>
         <location line="-10"/>
         <location line="+10"/>
         <source>Love this!</source>
-        <translation>J'adore !</translation>
+        <translation>J&apos;adore !</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -9256,7 +9298,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+0"/>
         <source>the next episode</source>
-        <translation>l'épisode suivant</translation>
+        <translation>l&apos;épisode suivant</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -9304,7 +9346,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Credits &amp; more info</source>
-        <translation>Générique et plus d'infos</translation>
+        <translation>Générique et plus d&apos;infos</translation>
     </message>
     <message>
         <location line="+14"/>
@@ -9395,7 +9437,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
         <location line="+81"/>
         <location line="+17"/>
         <source>Close the preview</source>
-        <translation>Fermer l'aperçu</translation>
+        <translation>Fermer l&apos;aperçu</translation>
     </message>
     <message>
         <location line="-17"/>
@@ -9462,7 +9504,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+7"/>
         <source>until %1</source>
-        <translation>jusqu'au %1</translation>
+        <translation>jusqu&apos;au %1</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -9497,7 +9539,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+0"/>
         <source>Checking age ratings…</source>
-        <translation>Vérification des classifications d'âge…</translation>
+        <translation>Vérification des classifications d&apos;âge…</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -9522,7 +9564,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+7"/>
         <source>More info</source>
-        <translation>Plus d'infos</translation>
+        <translation>Plus d&apos;infos</translation>
     </message>
     <message>
         <location line="+211"/>
@@ -9542,7 +9584,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>Start next episode</source>
-        <translation>Lancer l'épisode suivant</translation>
+        <translation>Lancer l&apos;épisode suivant</translation>
     </message>
 </context>
 <context>
@@ -9643,7 +9685,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+1"/>
         <source>What did they say?</source>
-        <translation>Qu'est-ce qu'ils ont dit ?</translation>
+        <translation>Qu&apos;est-ce qu&apos;ils ont dit ?</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -9716,7 +9758,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
 <context>
     <name>VodService</name>
     <message>
-        <location filename="../src/vod/VodService.cpp" line="+102"/>
+        <location filename="../src/vod/VodService.cpp" line="+103"/>
         <source>%1 min in</source>
         <translation>%1 min écoulées</translation>
     </message>
@@ -9773,7 +9815,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+13"/>
         <source>the server didn&apos;t send a list</source>
-        <translation>le serveur n'a pas envoyé de liste</translation>
+        <translation>le serveur n&apos;a pas envoyé de liste</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -9794,7 +9836,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+122"/>
         <source>The portal isn&apos;t signed in yet. Reload the playlist.</source>
-        <translation>Le portail n'est pas encore connecté. Rechargez la liste de lecture.</translation>
+        <translation>Le portail n&apos;est pas encore connecté. Rechargez la liste de lecture.</translation>
     </message>
     <message>
         <location line="+58"/>
@@ -9804,7 +9846,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+24"/>
         <source>This portal has no movies or series.</source>
-        <translation>Ce portail n'a ni films ni séries.</translation>
+        <translation>Ce portail n&apos;a ni films ni séries.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -9822,7 +9864,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
         <location line="-1464"/>
         <location line="+10"/>
         <source>The portal has no episodes listed for this series.</source>
-        <translation>Le portail n'a aucun épisode listé pour cette série.</translation>
+        <translation>Le portail n&apos;a aucun épisode listé pour cette série.</translation>
     </message>
     <message>
         <location line="+38"/>
@@ -9877,12 +9919,12 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+237"/>
         <source>OpenSubtitles didn&apos;t accept the key. Check it in Settings → Movies &amp; series.</source>
-        <translation>OpenSubtitles n'a pas accepté la clé. Vérifiez-la dans Réglages → Films et séries.</translation>
+        <translation>OpenSubtitles n&apos;a pas accepté la clé. Vérifiez-la dans Réglages → Films et séries.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>OpenSubtitles&apos; limit for today is reached. Try again tomorrow.</source>
-        <translation>La limite d'OpenSubtitles pour aujourd'hui est atteinte. Réessayez demain.</translation>
+        <translation>La limite d&apos;OpenSubtitles pour aujourd&apos;hui est atteinte. Réessayez demain.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -9902,7 +9944,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+87"/>
         <source>That subtitle file didn&apos;t load.</source>
-        <translation>Ce fichier de sous-titres ne s'est pas chargé.</translation>
+        <translation>Ce fichier de sous-titres ne s&apos;est pas chargé.</translation>
     </message>
     <message>
         <location line="+347"/>
@@ -9927,7 +9969,7 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+115"/>
         <source>The server has no episodes listed for this series.</source>
-        <translation>Le serveur n'a aucun épisode listé pour cette série.</translation>
+        <translation>Le serveur n&apos;a aucun épisode listé pour cette série.</translation>
     </message>
     <message>
         <location line="+241"/>
@@ -9937,17 +9979,17 @@ Le format de l'image, la synchro labiale et le désentrelacement sont mémorisé
     <message>
         <location line="+814"/>
         <source>There&apos;s nothing to play</source>
-        <translation>Il n'y a rien à lire</translation>
+        <translation>Il n&apos;y a rien à lire</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>%1 couldn&apos;t give this movie&apos;s address</source>
-        <translation>%1 n'a pas pu donner l'adresse de ce film</translation>
+        <translation>%1 n&apos;a pas pu donner l&apos;adresse de ce film</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 doesn&apos;t have this episode</source>
-        <translation>%1 n'a pas cet épisode</translation>
+        <translation>%1 n&apos;a pas cet épisode</translation>
     </message>
     <message>
         <location line="+64"/>
