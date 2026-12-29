@@ -1,0 +1,400 @@
+0|Cargando…
+1|Comprobando la clave…
+2|Conectado a %1.
+3|Clave eliminada.
+4|Ollama responde, pero aún no tiene modelos (ollama pull, en ese equipo).
+5|Conectado a Ollama.
+6|Preguntando…
+7|Respondió: %1
+8|No se aceptó la clave.
+9|Demasiadas solicitudes, o la cuenta se quedó sin crédito.
+10|Respondió con un error (%1).
+11|No se pudo conectar (%1).
+12|La traducción de la IA no coincidía con los subtítulos.
+13|La IA no dijo qué buscar.
+14|La IA no está conectada.
+15|Se negó a responder.
+16|No se pudo leer su respuesta.
+17|Mi lista de canales
+18|No se pudo abrir ese archivo.
+19|Ese archivo es demasiado grande para ser una copia de seguridad de Relay.
+20|Esta copia de seguridad está bloqueada. Escribe su contraseña.
+21|Esa contraseña no abre esta copia de seguridad.
+22|Ese no es un archivo de copia de seguridad de Relay.
+23|No se eligió ningún archivo.
+24|Relay no pudo bloquear la copia de seguridad.
+25|No se pudo escribir en esa ubicación.
+26|No se pudo preparar la restauración.
+27|Elige una contraseña de al menos %1 caracteres; lo mejor son unas cuantas palabras.
+28|Copia de seguridad guardada en tu teléfono
+29|Pasa la copia de seguridad a tu teléfono
+30|Todavía sin copia de seguridad
+31|Hacer una copia de seguridad
+32|Tus canales están dentro. ¿Hacer una copia de seguridad?
+33|Un archivo con tus listas de canales (y sus accesos), favoritos y ajustes. Restáurala en otro ordenador o televisor y todo queda listo de una vez. Está bloqueada con una contraseña: sin ella no se puede abrir y Relay no puede recuperarla.
+34|Contraseña
+35|Al menos %1 caracteres
+36|Otra vez la misma
+37|Igual que la primera
+38|Guardar en este ordenador…
+39|Las dos contraseñas no coinciden.
+40|Descargarla en mi teléfono
+41|Ahora no
+42|Escanea el código con la cámara del teléfono, elige una contraseña en la página de Relay y toca Descargar la copia de seguridad. ¿Ya tienes abierta la página de Relay en el teléfono? Ya está ahí.
+43|Este televisor no está ahora en una red doméstica.
+44|Este ordenador no está ahora en una red doméstica.
+45|Cerrar
+46|Guardar una copia de seguridad de Relay
+47|Copias de seguridad de Relay (*.relaybackup)
+48|Copia de seguridad guardada
+49|Avisos, %1 nuevos
+50|Próximamente
+51|Añade una clave de TMDB en Ajustes para ver cuándo llegan episodios nuevos.
+52|Buscando las series que ves…
+53|No hay episodios nuevos anunciados para las series que ves o tienes en Mi lista.
+54|T%1 E%2
+55|Atrás para cerrar
+56|Esc para cerrar
+57|Iniciando en %1…
+58|Reproduciendo en %1
+59|Los canales en directo tardan unos segundos en empezar en un Chromecast.
+60|El televisor puede tardar unos segundos en empezar.
+61|Retroceder 10 segundos
+62|Reproducir
+63|Pausa
+64|Avanzar 30 segundos
+65|Reproducir el siguiente de la cola
+66|Siguiente episodio
+67|Enviar a otro sitio
+68|Dejar de enviar
+69|A continuación: %1
+70|(+%1 más)
+71|← → retroceder y avanzar   ·   ↑ ↓ un minuto   ·   Espacio pausa   ·   Menú: explorar mientras se reproduce
+72|↑ ↓ y la lista de canales cambian el canal en el televisor
+73|Escribe una dirección como 192.168.1.20
+74|Chromecast en %1
+75|En pausa en %1
+76|%n a continuación||%n a continuación
+77|Pausa / reproducir
+78|Enviando la pantalla
+79|Enviar a…
+80|Enviando a %1
+81|Añadir un dispositivo por dirección…
+82|Chromecast
+83|Smart TV / DLNA
+84|Buscando Chromecasts y televisores inteligentes en tu red…
+85|No se encontró nada. El televisor o Chromecast debe estar encendido y en la misma red que este ordenador. Si Windows preguntó si Relay puede usar la red, permite las redes privadas.
+86|F5 busca de nuevo · A añade un dispositivo por dirección · Supr lo quita de la lista
+87|Dirección IP del Chromecast, o dirección de descripción de un televisor
+88|Añadir
+89|Cancelar
+90|Ese dispositivo ya no está disponible · busca de nuevo
+91|Nada que enviar
+92|No se pudo empezar a compartir la emisión desde este ordenador
+93|Edita canales desde un teléfono u ordenador
+94|Escanea el código con la cámara del teléfono, o abre la dirección en un navegador de un ordenador de la misma red. Elige muchos canales y oculta, renombra, añádelos a una lista u ordénalos; luego envía los cambios a Relay.
+95|Relay no está ahora en una red doméstica, así que no se puede acceder al editor.
+96|Hecho
+97|Favoritos
+98|Vistos recientemente
+99|Todos los canales
+100|Añadido a Favoritos
+101|Quitado de Favoritos
+102|Canal oculto · muéstralo de nuevo en los ajustes de la lista de canales
+103|Canal oculto · muéstralo de nuevo en los ajustes de la lista de canales (S)
+104|Recuperado
+105|Quitado de %1
+106|Nueva lista de favoritos
+107|Deportes, Niños, Noticias…
+108|Añade canales desde las opciones de un canal.
+109|Añade canales con Mayús+F, o haz clic derecho en un canal.
+110|Solo se pueden eliminar tus propias listas
+111|Solo se pueden eliminar tus propias listas · H oculta un grupo de la lista
+112|Elige Eliminar lista otra vez para eliminar «%1» (sus canales siguen en la lista de canales)
+113|Pulsa Supr otra vez para eliminar la lista «%1» (sus canales siguen en la lista de canales)
+114|Lista «%1» eliminada
+115|Tus propias listas se eliminan, no se ocultan
+116|Pulsa Supr para eliminar una de tus listas
+117|Grupo «%1» oculto · muéstralo de nuevo en los ajustes de la lista de canales
+118|Grupo «%1» oculto · muéstralo de nuevo en los ajustes de la lista de canales (S)
+119|Renombrar canal
+120|Favoritos y Todos los canales no se pueden renombrar
+121|Renombrar lista
+122|Renombrar grupo
+123|Vistos recientemente está en el orden en que lo viste
+124|Todos los canales mantiene el orden de la lista · mueve canales dentro de un grupo o de Favoritos
+125|Favoritos y Todos los canales siempre quedan arriba
+126|Primero pon un PIN parental en Ajustes
+127|Primero pon un PIN parental en Ajustes (S)
+128|Escribe el PIN para cambiar los bloqueos
+129|Canal bloqueado · necesita el PIN para reproducirse
+130|Canal desbloqueado
+131|Bloquear canales o grupos de la lista
+132|Grupo bloqueado · sus canales necesitan el PIN para reproducirse
+133|Grupo desbloqueado
+134|Quitar de Favoritos
+135|Añadir a Favoritos
+136|Listas de favoritos…
+137|Quitar de esta lista
+138|Ocultar canal
+139|Desbloquear canal
+140|Bloquear canal (PIN)
+141|Renombrar…
+142|Programación de la guía…
+143|Subir
+144|Bajar
+145|Ver
+146|Ver en multivista
+147|Nueva lista de favoritos…
+148|Eliminar lista
+149|Ocultar grupo
+150|Desbloquear grupo
+151|Bloquear grupo (PIN)
+152|Dejar de comprobar canales
+153|Comprobar canales
+154|Ocultar canales caídos (%1)
+155|%1 canales ocultos · muéstralos de nuevo en los ajustes de la lista de canales
+156|%1 canales ocultos · muéstralos de nuevo en los ajustes de la lista de canales (S)
+157|Ordenar canales de la A a la Z
+158|Restablecer el orden de los canales
+159|Grupos
+160|No funcionaba al comprobarlo
+161|Lento al comprobarlo
+162|Aún no hay favoritos.\nAñade uno desde las opciones de un canal.
+163|Aún no hay favoritos.\nElige un canal y pulsa F, o haz clic derecho en él.
+164|Los canales que ves aparecen aquí, los más recientes primero.
+165|No hay canales en este grupo
+166|%1 · OK para deshacer
+167|Mantén OK o Rojo: opciones del grupo
+168|Mantén OK: opciones del grupo
+169|Mantén OK o Rojo: opciones del canal
+170|Mantén OK: opciones del canal
+171|N lista nueva  ·  E renombrar  ·  Ctrl+↑↓ mover  ·  H ocultar  ·  C comprobar  ·  / buscar  ·  clic derecho para más
+172|F favorito  ·  Mayús+F listas  ·  E renombrar  ·  Ctrl+↑↓ mover  ·  H ocultar  ·  K bloquear  ·  / buscar
+173|Lista «%1» creada · añade canales desde sus opciones
+174|Lista «%1» creada · añade canales con Mayús+F
+175|Lista renombrada a «%1»
+176|Renombrado a «%1»
+177|Nombre original restaurado
+178|Grupo renombrado a «%1»
+179|Nombre original del grupo restaurado
+180|Ese dispositivo no responde como un Chromecast. Los dispositivos Fire TV y Roku no admiten el envío a Chromecast (un Fire TV puede, con una aplicación receptora como AirScreen).
+181|Nada respondió en %1. Comprueba la dirección y que esté encendido y en esta red.
+182|No se pudo hablar con el Chromecast: %1
+183|El Chromecast no pudo iniciar su reproductor
+184|El Chromecast no pudo reproducir esta emisión
+185|El Chromecast se detuvo con un error
+186|El canal se detuvo en el televisor
+187|Canales
+188|Guía
+189|Películas y series
+190|Grabaciones
+191|Multivista
+192|Buscar
+193|Subtítulos
+194|Imagen y sonido
+195|Enviando · detener o mover
+196|Enviar a un televisor o Chromecast
+197|Cerrar imagen en imagen
+198|Imagen en imagen
+199|Activar sonido
+200|Silenciar (desplaza para el volumen)
+201|Salir de pantalla completa
+202|Pantalla completa
+203|Ajustes
+204|Atajos de teclado
+205|%1 está vinculado a %2
+206|%1 no se usará para %2
+207|este canal
+208|reproduciendo
+209|vinculado por ti
+210|puede ser otro canal
+211|ocupado: grabando
+212|Vincular un canal a %1
+213|Otras versiones de %1
+214|Nombre del canal
+215|Vincular otro canal…
+216|No hay ningún canal con ese nombre
+217|OK: vincularlo   ·   Atrás
+218|OK: reproducirlo   ·   ←: no es el mismo canal   ·   Atrás: cerrar
+219|Intro: vincularlo   ·   Esc: atrás
+220|Intro: reproducirlo   ·   ←: no es el mismo canal   ·   Esc: cerrar
+221|El televisor no aceptó la emisión
+222|El televisor no empezó a reproducir
+223|El televisor se detuvo con un error
+224|El televisor no pudo reproducir esto
+225|Esta lista de canales no incluye una dirección de guía. Escribe una en el campo «Dirección de la guía (EPG)» de los ajustes de la lista (S).
+226| %1 de %2
+227|Archivo de guía no encontrado: %1
+228|No se pudo crear un archivo temporal para la guía.
+229|Descargando guía%1…
+230|Descargando guía%1… %2 MB
+231|Falló la descarga de la guía (HTTP %1).
+232|Falló la descarga de la guía: %1
+233|Actualizando la guía…
+234|Actualizando la guía… %1%
+235|No se pudo escribir la base de datos de la guía: %1
+236|No se pudo leer el archivo de la guía.
+237|Actualización de la guía cancelada.
+238|La guía se cargó, pero ninguno de sus canales coincide con esta lista.
+239|El archivo de la guía no tiene programas.
+240|No se pudo guardar la guía: %1
+241|Sin evento
+242|Ocultar
+243|Mostrar
+244|Lo mejor para ti
+245|Fuera de lo habitual
+246|Porque te encantó %1
+247|Porque te gustó %1
+248|Porque terminaste %1
+249|Porque viste %1
+250|%1 y %2
+251|%1, como %2
+252|Trakt te lo recomienda
+253|De la misma categoría que %1
+254| y 
+255|Algo distinto: %1
+256|Películas gratis
+257|Hoy
+258|Mañana
+259|Ayer
+260|No hay reposición de este programa · mostrando el canal en directo
+261|Grabación detenida · está en Grabaciones
+262|Grabación cancelada
+263|Este programa terminó · pulsa OK para verlo en reposición
+264|Este programa terminó · pulsa Intro para verlo en reposición
+265|Este programa terminó
+266|Grabando %1 ahora
+267|Se grabará %1
+268|Ya no se graban todos los episodios de %1
+269|Grabar una serie necesita la programación de la guía de este canal
+270|Se grabarán todos los episodios de %1 en este canal
+271|Recordatorio eliminado
+272|Los recordatorios necesitan la programación de la guía de este canal
+273|Los recordatorios son para programas que aún no han empezado
+274|Te avisaré cuando empiece %1
+275|No hay reposición de este programa
+276|Ver desde el principio
+277|Cancelar grabación
+278|Grabar
+279|Dejar de grabar todos los episodios
+280|Grabar todos los episodios
+281|Quitar recordatorio
+282|Recuérdamelo
+283|Grupos de canales
+284|Ver en reposición
+285|Desde el principio
+286|Dejar de grabar la serie
+287|Grabar la serie
+288|Mantén OK o Rojo: grabar, recordar, favorito, ocultar…
+289|Mantén OK: grabar, recordar, favorito, ocultar…
+290|Ahora
+291|Cerrar la guía
+292|🔒 Canal bloqueado
+293|Sin información de la guía
+294|Sin programación en la guía
+295|● Se graban todos los episodios
+296|● Grabando · Mantén OK: opciones
+297|● Grabando (R para cancelar)
+298|◷ Recordatorio puesto · Mantén OK: opciones
+299|◷ Recordatorio puesto (M para quitarlo)
+300|↺ Reposición · OK para ver
+301|↺ Reposición · Intro para ver
+302|↺ Mantén OK: ver desde el principio
+303|↺ B: ver desde el principio
+304|🔒 Bloqueado · OK y escribe el PIN para ver
+305|🔒 Bloqueado · Intro y escribe el PIN para ver
+306|Automático
+307|Buscar por el id de guía de la lista o por el nombre del canal
+308|Sin programación
+309|Mostrar este canal sin guía
+310|Programación de la guía: automática
+311|Programación de la guía desactivada para %1
+312|%1 ahora usa la programación de %2
+313|No movido
+314|%1 más tarde
+315|%1 antes
+316|Programación de la guía de %1
+317|Buscar un canal de la guía
+318|Escribe un nombre, p. ej. bbc one
+319|Ningún canal de la guía coincide
+320|La lista de canales de la guía se llena la próxima vez que se actualice la guía (Ajustes → Actualizar la guía).
+321|Programación mostrada:
+322|30 min antes
+323|Grupo · 1 canal
+324|Grupo · %L1 canales
+325|Canal
+326|Grupos y canales ocultos
+327|Los elementos ocultos no aparecen en la lista de canales, la guía ni al subir o bajar de canal. Elige uno y pulsa OK para mostrarlo de nuevo.
+328|Los elementos ocultos no aparecen en la lista de canales, la guía ni al subir o bajar de canal. Elige uno y pulsa Intro para mostrarlo de nuevo.
+329|No hay nada oculto. Elige Ocultar en las opciones de un canal o grupo de la lista de canales.
+330|No hay nada oculto. Pulsa H en un canal o grupo de la lista de canales para ocultarlo.
+331|¿Seguro?
+332|Manteniendo…
+333|Mantén OK
+334|Mantén
+335|Faltan %1 h %2 min
+336|Faltan %1 min
+337|↺  B: ver desde %1
+338|↺  B: desde el principio
+339|Siguiente
+340|I  más información
+341|Guía de TV
+342|Películas, series y grabaciones
+343|Intercambiar imagen en imagen
+344|Cambiar de lista de canales
+345|Qué hay ahora
+346|Último canal visto
+347|Ver el programa desde el principio
+348|Silenciar
+349|Subtítulos
+350|Pista de audio
+351|Forma de la imagen
+352|Abrir en el reproductor externo
+353|Reconectar el canal
+354|Tecla %1
+355|%1 ya hace otra cosa mientras ves. Elige otra tecla.
+356|%1 ya se usa para «%2». Cambia primero esa, o elige otra tecla.
+357|%1: %2
+358|%1 ahora se usa para «%2». Cambia primero esa.
+359|%1: de vuelta a %2
+360|Teclas mientras ves
+361|Pulsa la nueva tecla para «%1» · Esc para mantener la actual
+362|Intro (o un clic) y luego la nueva tecla · Supr devuelve la tecla habitual. Las flechas, Intro, Esc, los números y las teclas de volumen no cambian.
+363|era %1
+364|pulsa una tecla…
+365|Restablecer todas las teclas
+366|Todas las teclas vuelven a las habituales
+367|¡Hola, %1!
+368|Películas
+369|Series
+370|OK para abrir
+371|Añadido a %1
+372|%1 añadido a la nueva lista %2
+373|Listas de favoritos
+374|Nueva lista…
+375|Nombre de la nueva lista
+376|Crear lista
+377|Las listas aparecen como grupos bajo Todos los canales. Renombra, mueve o elimina una lista desde la columna de grupos.
+378|Los ajustes están bloqueados
+379|La multivista necesita un ordenador: el televisor muestra una imagen a la vez
+380|Ese canal está bloqueado
+381|Imagen en imagen cerrada
+382|La imagen en imagen necesita un ordenador: el televisor muestra una imagen a la vez
+383|%1 en la esquina · W la cierra
+384|%1 en la esquina · elige un canal para ver · Intercambiar imágenes está en el menú rápido
+385|%1 en la esquina · elige un canal para ver · X intercambia
+386|W pone un canal en la esquina
+387|El intercambio funciona al ver televisión en directo
+388|Grabando %1 hasta que termine
+389|Grabando durante una hora
+390|No hay programación de la guía para este canal
+391|Este canal no tiene reposición
+392|Reproduciendo %1
+393|Ese fue el último episodio
+394|No hay ningún canal llamado «%1»
+395|Volumen %1%
+396|%1 no lo reprodujo. Prueba otra fuente:
+397|Esa fuente
+398|El decodificador de vídeo de la tarjeta gráfica falló · Relay pasó a la decodificación por software hasta que se reinicie
+399|Volver al directo

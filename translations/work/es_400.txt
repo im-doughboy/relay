@@ -1,0 +1,400 @@
+400|Imagen en imagen cerrada para la comprobación de canales
+401|%1 vuelve a responder en su propia dirección
+402|La dirección de %1 no responde · usando la dirección de respaldo %2
+403|Comprobando %1 canales · la televisión en directo está en pausa hasta que termine
+404|Comprobación detenida: tu proveedor no tiene ninguna conexión libre
+405|Comprobación detenida en %1 de %2: %3 funcionan, %4 lentos, %5 no funcionan
+406|Comprobado: %1 funcionan, %2 lentos, %3 no funcionan
+407|%1 se detuvo · reproduciéndolo desde %2
+408|%1 se detuvo · reproduciendo %2
+409|Buscando otra copia de este canal…
+410|Ninguna copia se reproduce · probando el canal otra vez…
+411|%1 se detuvo · continuando desde %2
+412|otra fuente
+413|No se reproduce nada
+414|Ese fue el final
+415|continuando aquí
+416|Envío detenido · continuando aquí
+417|Espacio lo reproduce aquí
+418|de vuelta a ver aquí
+419|Envío detenido · %1
+420|No hay canal %1
+421|Abierto en %1 · en pausa aquí
+422|Abierto en %1 · pulsa %2 para volver a verlo aquí
+423|Viendo %1
+424|Se perdió la conexión · reconectando…
+425|OK para reintentar  ·  Atrás para la televisión en directo
+426|OK para reintentar  ·  Atrás para volver
+427|OK para reintentar  ·  ↑ ↓ para cambiar de canal
+428|R para reintentar  ·  Esc para la televisión en directo
+429|R para reintentar  ·  Esc para volver
+430|R para reintentar  ·  ↑ ↓ para cambiar de canal
+431|Silenciado
+432|Aún no hay nada guardado para rebobinar
+433|En directo
+434|Añade otra lista de canales en Ajustes (S) para cambiar entre ellas
+435|Reproducir desde
+436|Saltar introducción
+437|Saltar resumen
+438|Saltar créditos
+439|Buscando…
+440| (traduciendo…)
+441|Segundos subtítulos: %1
+442|Subtítulos: %1
+443|Desactivados
+444|Subtítulos desactivados
+445|Ninguno en tu idioma: traduciendo los ingleses con la IA
+446|No se encontró ninguno
+447|No se encontraron subtítulos en ese idioma
+448|Traducción detenida: %1
+449|Primero reproduce una película o episodio y luego envía sus subtítulos
+450|Desde el teléfono
+451|«%1» está bloqueado
+452|Teléfono vinculado · ahora es un mando
+453|Este canal
+454|Relay
+455|Películas y series
+456|Activar
+457|Ninguno en este canal
+458|Imagen y sonido
+459|Activado
+460|Intercambiar imágenes
+461|Esquina e imagen grande
+462|El sonido está activado
+463|Detener grabación
+464|Otras versiones
+465|Dejar de comprobar
+466|Ocultar canales caídos
+467|Temporizador de apagado
+468|Fijar
+469|%1 min
+470|Perfiles
+471|Avisos
+472|%1 nuevos
+473|Ayuda del mando
+474|Salir de Relay
+475|El reproductor del televisor aún no tiene subtítulos
+476|No hay subtítulos en este canal
+477|Información del canal
+478|Lista de canales
+479|Otras versiones…
+480|Comprobar los canales de este grupo
+481|Imagen, sonido y temporizador de apagado (faltan %1 min)
+482|Imagen, sonido y temporizador de apagado
+483|Multivista (azul)
+484| (amarillo)
+485|Enviando…
+486|Enviar a un televisor…
+487|Ese canal ya no está en la lista de canales
+488|REC %1
+489|REC
+490|Subtítulos de lo que se reproduce
+491|Subtítulos (*.srt *.vtt)
+492|No hay subtítulos en ese archivo
+493|Temporizador de apagado: 30 minutos más
+494|Detenido por el temporizador de apagado.
+495|Detenido: nadie estaba viendo.
+496|Temporizador de apagado: se detiene en %1 s
+497|Seguir viendo
+498|Ver a pantalla completa
+499|OK  Guía de TV   ·   ←  lista de canales   ·   ∧ ∨  canales   ·   →  qué hay ahora   ·   Atrás  inicio
+500|OK  Guía de TV   ·   ←  lista de canales   ·   ∧ ∨  canales   ·   →  qué hay ahora   ·   Atrás  menú rápido
+501|Nada lo reprodujo por sí solo. Prueba otra fuente:
+502|Otro Relay en casa tiene perfiles: añádelos en Ajustes → Perfiles.
+503|No se encontró ninguna escena que mostrar.
+504|Subtítulos para sordos
+505|Pista %1
+506|CC
+507| · externo
+508|Este canal está protegido y la lista de canales no da sus claves.
+509|Este canal está protegido con %1, que Relay no puede reproducir en un ordenador.
+510|Se perdió la conexión con este vídeo.
+511|Este vídeo no se puede reproducir ahora.
+512|Se perdió la conexión con este canal.
+513|Este canal no se reproduce ahora.
+514|El proveedor lo rechazó: ya están viendo el máximo de dispositivos permitidos con tu cuenta. Detenlo en el otro dispositivo (el televisor, por ejemplo) e inténtalo de nuevo.
+515|El proveedor rechazó el acceso. Comprueba que no haya caducado.
+516|El proveedor no lo tiene ahora.
+517|El proveedor respondió con el error %1.
+518|La multivista en el televisor muestra dos canales
+519|La multivista muestra hasta cuatro canales
+520|Ese canal ya se está mostrando
+521|Atrás sale de la multivista
+522|Esc sale de la multivista
+523|Auto
+524|Apilado
+525|Lado a lado
+526|Cuadrícula
+527|Foco
+528|Disposición: %1
+529|En pausa
+530|Reproduciendo
+531|🔒 Bloqueado · elígelo y pulsa OK para el PIN
+532|🔒 Bloqueado · elígelo y pulsa Intro para el PIN
+533|Cargando %1…
+534|No se pudo cargar %1: %2
+535|Ese canal ya no está en la lista de canales
+536|(Muchos proveedores permiten solo una o dos emisiones a la vez.)
+537|+  Añadir canal
+538|Canal anterior
+539|Canal siguiente
+540|Cambiar de canal
+541|Quitar
+542|OK: cambiar de canal   ·   Mantén OK: opciones   ·   Atrás: ver a pantalla completa
+543|Retroceder 30 segundos
+544|Avanzar 30 segundos
+545|Añadir un canal
+546|Quitar esta imagen
+547|Los favoritos se guardan para la lista de canales en uso
+548|%1 añadido a Favoritos
+549|%1 quitado de Favoritos
+550|Escribe el nombre o el número de un canal
+551|Cargando los canales de %1…
+552|No se encontró nada
+553|No hay nada en este grupo
+554|◀ ▶ grupos y canales   ·   OK elegir   ·   Mantén OK: Favoritos   ·   Arriba: buscar y listas de canales   ·   Atrás
+555|Tab: otra lista de canales
+556|Ahora
+557|Borrar
+558|Relay %1 está listo
+559|Elegiste Más tarde
+560|Actualizar
+561|Iniciar sesión
+562|Abrir Ajustes
+563|1 episodio nuevo
+564|%1 episodios nuevos
+565|Abrir
+566|Borrar todo
+567|Trakt cerró la sesión de Relay
+568|TMDB no aceptó la clave
+569|OpenSubtitles no aceptó la clave
+570|No se aceptó la clave de la IA
+571|GitHub no aceptó el token de actualización
+572|%1 no aceptó el inicio de sesión
+573|Un servidor multimedia no aceptó el inicio de sesión
+574|%1 rechazó el acceso
+575|Una lista de canales rechazó el acceso
+576|Un inicio de sesión necesita atención
+577|Inicia sesión de nuevo para mantener sincronizado lo que has visto
+578|Los pósteres y los detalles necesitan una clave que funcione
+579|La búsqueda de subtítulos necesita una clave que funcione
+580|Las sugerencias y la traducción necesitan una clave que funcione
+581|Relay no puede buscar versiones nuevas hasta que se sustituya o se quite
+582|Vuelve a iniciar sesión en Tus propios archivos
+583|El nombre o la contraseña son incorrectos, o el proveedor bloqueó la cuenta
+584|Nada nuevo
+585|OK para elegir  ·  Atrás para cerrar
+586|Intro para elegir  ·  Esc para cerrar
+587|%1 quitado.
+588|Pidiendo un código a Plex…
+589|En tu teléfono u ordenador, ve a plex.tv/link y escribe el código.
+590|El código caducó. Inténtalo de nuevo.
+591|Sesión iniciada en Plex. Buscando tus servidores…
+592|Sesión iniciada, pero ninguno de tus servidores Plex respondió.
+593|Se añadió %1.
+594|Sesión iniciada, pero no hay ningún servidor Plex en esta cuenta.
+595|Escribe la dirección del recurso compartido, como smb://nas/video.
+596|Buscando el recurso compartido…
+597|Buscando la carpeta…
+598|Buscando el servidor…
+599|Se encontró %1. Inicia sesión con tu nombre y contraseña.
+600|Se encontró %1. Quick Connect está desactivado en él: inicia sesión con tu nombre y contraseña.
+601|Quick Connect no se inició: inicia sesión con tu nombre y contraseña.
+602|Jellyfin: tu perfil y luego Quick Connect
+603|En Jellyfin, en tu teléfono u ordenador, abre tu perfil, elige Quick Connect y escribe el código. O inicia sesión con tu nombre y contraseña.
+604|Quick Connect se detuvo. Inténtalo de nuevo.
+605|Iniciando sesión…
+606|Ese nombre y contraseña no funcionaron.
+607|La respuesta del servidor no incluía un inicio de sesión.
+608|Encontrado. La carpeta pide un nombre y una contraseña.
+609|Esa dirección no es una carpeta WebDAV.
+610|Encontrado. El recurso compartido pide un nombre y una contraseña.
+611|El recurso compartido no se abrió. Comprueba la dirección y que el ordenador o NAS esté encendido.
+612|El recurso compartido no aceptó el inicio de sesión.
+613|El recurso compartido no se abrió. Comprueba que el ordenador o NAS esté encendido.
+614|Relay no pudo mirar en la red doméstica.
+615|Buscando servidores DLNA…
+616|Ningún servidor DLNA respondió. Comprueba que compartir esté activado en el servidor y que esté en la misma red.
+617|Escanea el código con la cámara del teléfono, o abre %1 en su navegador.
+618|Código de vinculación
+619|la dirección
+620|Configúralo desde tu teléfono
+621|Desde tu teléfono: no se cargó. %1
+622|Añadiendo el proveedor desde tu teléfono… %1
+623|Escanea el código con la cámara del teléfono. La página de Relay se abre en el teléfono, ya vinculada: elige el archivo de copia de seguridad en Restaurar una copia de seguridad.
+624|Escanea el código con la cámara del teléfono. La página de Relay se abre en el teléfono, ya vinculada: lo que escribas allí va al cuadro con el borde naranja.
+625|En un ordenador, abre <b>%1</b> y escribe el código <b>%2</b>.
+626|Solo los dispositivos de tu red doméstica pueden abrirla. El código QR vincula un teléfono y cambia cada 15 minutos.
+627|Equipo Relay
+628|Animales
+629|Espacio
+630|Fantasía
+631|Monstruos amistosos
+632|Héroes cotidianos
+633|Deportes
+634|Villanos
+635|Elige una imagen
+636|Escribe el PIN de %1
+637|Escribe tu PIN
+638|Escribe tu PIN para quitarlo
+639|Escribe tu PIN actual
+640|Elige un PIN nuevo de 4 dígitos
+641|Escribe el PIN nuevo otra vez
+642|PIN incorrecto
+643|Demasiados intentos. Espera %1 s.
+644|Los PIN no coincidían. Inténtalo de nuevo.
+645|No se pudo guardar el PIN
+646|Primero elige el otro reproductor en Ajustes (S)
+647|El reproductor externo ya no está en %1
+648|No se pudo iniciar %1
+649|Original
+650|16:9
+651|4:3
+652|Llenar la ventana (recortar)
+653|Estirar
+654|Siempre
+655|Imagen: %1
+656|Solo hay una pista de audio
+657|No hay pistas de audio
+658|Audio: %1
+659|Sin subtítulos
+660|Bajo
+661|Alto
+662|Ninguno
+663|Sonido %1 ms más tarde
+664|Sonido %1 ms antes
+665|Sincronización labial
+666|Subtítulos
+667|Ninguno en este vídeo
+668|Desentrelazado
+669|Realce de diálogos
+670|Modo noche
+671|Buscar subtítulos
+672|Buscar en OpenSubtitles
+673|¿Qué dijeron?
+674|Retroceder 15 segundos, con subtítulos
+675|Segundos subtítulos
+676|Archivo de subtítulos
+677|Abrir un archivo .srt…
+678|Velocidad
+679|Normal
+680|Ajustes de sonido y subtítulos
+681|Abrir Ajustes…
+682|Ajustes de saltar introducción y créditos
+683|Se detiene en %1 min
+684|Atrás
+685|↑ ↓ elegir  ·  ← → cambiar  ·  Atrás cerrar\nLa forma de la imagen, la sincronización labial y el desentrelazado se recuerdan.
+686|↑ ↓ elegir  ·  ← → cambiar  ·  Esc cerrar\nLa forma de la imagen, la sincronización labial y el desentrelazado se recuerdan.
+687|Listas de canales
+688|Viendo ahora
+689|OK cambiar  ·  1–9 elección rápida  ·  Atrás cerrar
+690|Intro cambiar  ·  1–9 elección rápida  ·  S gestionar en Ajustes  ·  Esc cerrar
+691|Vista previa
+692|No hay vista previa ahora: tu proveedor no tiene ninguna conexión libre
+693|Quién ve: %1
+694|Qué puede ver %1
+695|Para esta lista de canales. Un perfil infantil solo tiene los grupos de canales marcados. Películas y series: con un límite de edad, las marcas son para títulos sin clasificación por edad; con Todo, se muestra todo. ← → Canales, Películas, Series · OK marca · Atrás es hecho.
+696|No hay grupos de canales: espera a que cargue la lista de canales.
+697|No hay categorías en %1 de esta lista de canales.
+698|OK otra vez para quitar
+699|Solo las categorías marcadas
+700|Todo
+701|%1+
+702|Escribe el PIN parental para mostrar más.
+703|Cambiar imagen
+704|Nombre
+705|Perfil infantil
+706|Experiencia infantil
+707|Sonido, subtítulos y reproducción automática
+708|Límite de edad
+709|Lo que muestra
+710|Quitar PIN
+711|Poner PIN
+712|Eliminar perfil
+713|Continuar
+714|Añadir perfil
+715|Ese nombre está vacío o ya se usa.
+716|Ponle un nombre a tu perfil.
+717|Primero pon un PIN parental (Ajustes > Control parental): es lo que pide salir de un perfil infantil.
+718|Nombre del perfil
+719|Escribe el PIN parental para desactivar la experiencia infantil.
+720|Escribe el PIN parental para elegir lo que muestra.
+721|Crea tu perfil
+722|Añadir un perfil
+723|Cambiar de perfil
+724|Añadir y cambiar perfiles
+725|Salir de un perfil infantil
+726|Gestionar perfiles
+727|¿Quién está viendo?
+728|Niños
+729|Como dice el vídeo
+730|Idioma del sonido
+731|Idioma de los subtítulos
+732|Tamaño de los subtítulos
+733|Pequeño
+734|Grande
+735|Muy grande
+736|Detrás de los subtítulos
+737|Solo un contorno
+738|Un recuadro oscuro
+739|Fuerte
+740|Reproducir el siguiente episodio
+741|Tráileres y avances automáticos
+742|Idioma en el que se muestra Relay
+743|Como el sistema
+744|Aspecto
+745|Negro puro
+746|Alto contraste
+747|Color de acento
+748|Ámbar
+749|Azul
+750|Verde
+751|Rosa
+752|Morado
+753|Rojo
+754|Ajustes de %1
+755|Yo
+756|La cuenta ha caducado.
+757|Esa dirección respondió, pero no como un servidor Xtream Codes. Comprueba la dirección del servidor.
+758|Usuario o contraseña incorrectos.
+759|La cuenta caducó el %1.
+760|El proveedor ha bloqueado esta cuenta.
+761|El proveedor ha desactivado esta cuenta.
+762|La cuenta no está activa (el servidor dice «%1»).
+763|El servidor rechazó el acceso. Comprueba el usuario y la contraseña, o si la cuenta sigue activa.
+764|No se encontró nada en esa dirección. Compruébala, y el puerto.
+765|El servidor está ocupado o limitando conexiones, quizá porque otro dispositivo usa la cuenta. Inténtalo de nuevo en un minuto.
+766|Relay no encuentra ese servidor. Comprueba la dirección.
+767|El servidor rechazó la conexión. Comprueba la dirección y el puerto.
+768|El servidor no responde. Comprueba la dirección, o inténtalo más tarde.
+769|Falló la conexión segura del servidor. Prueba la dirección con http:// en lugar de https://.
+770|El servidor cerró la conexión sin responder. Inténtalo de nuevo en un minuto.
+771|El servidor respondió con un error (HTTP %1).
+772|Relay no pudo llegar al servidor. Comprueba la dirección y la red.
+773|1 canal
+774|%1 canales
+775|1 película
+776|%1 películas
+777|%1 series
+778|guía encontrada
+779|sin guía
+780|hasta %1
+781|1 pantalla a la vez
+782|%1 pantallas a la vez
+783|Sesión iniciada: %1
+784|Elige Xtream Codes, enlace M3U o Portal (MAC).
+785|Rellena el servidor, el usuario y la contraseña.
+786|Rellena el enlace de la lista de canales.
+787|Eso no es una dirección web.
+788|Ese enlace no dio una lista de canales. Comprueba que sea el enlace M3U del proveedor.
+789|Se encontró una lista de canales: %1.
+790|1 canal o vídeo
+791|%1 canales y vídeos
+792|Árabe
+793|Latinoamérica
+794|El servidor no aceptó el inicio de sesión.
+795|El servidor no respondió. Comprueba la dirección y que esté encendido.
+796|El servidor respondió con un error (%1).
+797|Elegir
+798|OK
+799|Volver a la fila

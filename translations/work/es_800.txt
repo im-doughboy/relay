@@ -1,0 +1,400 @@
+800|Mover
+801|No se pudo crear el archivo de grabación: %1
+802|No se recibió nada del canal.
+803|No se pudo escribir la grabación: %1
+804|el servidor respondió con HTTP %1
+805|la emisión terminó
+806|el servidor no envió una lista de reproducción
+807|la lista de reproducción no tiene emisiones
+808|Este canal está cifrado y no se puede grabar.
+809|El formato de este canal aún no se puede grabar.
+810|Grabadas
+811|Programadas
+812|Recordatorios
+813|● Grabando · reconectando… · %1
+814|● Grabando · %1
+815|Fallida
+816|Perdida (Relay no estaba abierto)
+817|Recordatorio un minuto antes
+818|Se grabará
+819|Grabación detenida
+820|Pulsa Supr otra vez para eliminar esta grabación
+821|Grabación eliminada
+822|Guardada en %1
+823|1 episodio programado
+824|%1 episodios programados
+825|siguiente: %1
+826|No hay episodios en la guía ahora
+827|Se grabará (serie)
+828|Aún no hay grabaciones. En la guía, mantén OK en un programa y elige Grabar.
+829|No hay nada programado. En la guía, mantén OK en un programa futuro y elige Grabar.
+830|No hay series. En la guía, mantén OK en un programa y elige Grabar todos los episodios.
+831|No hay recordatorios. En la guía, mantén OK en un programa futuro y elige Recuérdamelo.
+832|Aún no hay grabaciones. En la guía, pulsa R en un programa para grabarlo, o Ctrl+R mientras ves.
+833|No hay nada programado. Pulsa R en un programa futuro de la guía.
+834|No hay series. En la guía, pulsa Mayús+R en un programa para grabar todos los episodios de ese canal.
+835|No hay recordatorios. Pulsa M en un programa futuro de la guía.
+836|OK reproducir   ·   Mantén OK: opciones (quitar)   ·   Atrás a la TV
+837|Intro reproducir   ·   Supr quitar (dos veces para una grabación)   ·   Tab Películas   ·   Esc volver a la TV
+838|Eliminar
+839|◷  Empieza ahora
+840|◷  Empieza en un minuto
+841|Ver  (OK)
+842|Ver  (Intro)
+843|Descartar
+844|Original: %1 · déjalo vacío para restaurarlo
+845|Guardar
+846|Retroceder 15 segundos
+847|Retroceder 15 segundos · buscando subtítulos…
+848|Retroceder 15 segundos · no hay subtítulos en este canal
+849|Retroceder 15 segundos · no hay subtítulos para este vídeo
+850|No hay subtítulos para este vídeo en ningún sitio
+851|No se pudo guardar el informe ahí (%1).
+852|Informar de un problema
+853|El informe incluye la versión de Relay, este sistema, algunos ajustes y el registro. Los accesos, servidores y nombres están ocultos, pero dice qué canales y títulos se reprodujeron, y los problemas en GitHub son públicos: revísalo antes de adjuntarlo. Relay no envía nada por sí solo.
+854|Guardarlo otra vez…
+855|1. Guardar el informe…
+856|Revisarlo
+857|2. Abrir una incidencia en GitHub y adjuntarlo
+858|Escanea el código con la cámara del teléfono. La página de Relay allí tiene el informe para descargar y la incidencia de GitHub para abrir. ¿Ya tienes la página abierta en el teléfono? Ya está ahí.
+859|Guardado.
+860|Guardar el informe
+861|Archivos de texto (*.txt)
+862|Detenida antes de tiempo porque se cerró Relay.
+863|El canal ya no está en la lista de canales.
+864|Falló la grabación: %1
+865|Grabando %1
+866|Grabación terminada: %1
+867|Estaba abierta otra lista de canales.
+868|No se pudo grabar %1: su lista de canales no es la abierta
+869|Búsquedas recientes
+870|Tendencias
+871|Eventos por hora
+872|Programas
+873|Reposición
+874|Con tus propias palabras
+875|Preguntando a la IA…
+876|Nada en tus listas de canales coincide con eso.
+877|Ahora · hasta %1
+878|Buscar canales, programas, películas y series
+879|Buscar canales y programas
+880|OK: ver · Mantén OK: añadir o quitar de Favoritos · Atrás: cerrar
+881|No se encontró nada para «%1»
+882|Película
+883|Ahora: 
+884|✦  Preguntar a la IA: «%1»
+885|Solo estas palabras y la hora van a la IA; Relay busca en tus listas de canales por sí mismo.
+886|Buscar: %1
+887|Primero elige un idioma de segundos subtítulos en Ajustes
+888|No hay otros subtítulos para mostrar con ellos
+889|Buscando subtítulos en %1…
+890|Segundos subtítulos desactivados
+891|%1 canales en directo
+892| · películas y series del servidor
+893| · %1 películas y %2 episodios
+894|No se pudo actualizar la lista de canales: %1
+895|Buscar en Ajustes
+896|Escribe una palabra del nombre del ajuste
+897|Nada en Ajustes tiene esas palabras.
+898|Cerrar la búsqueda
+899|Viendo
+900|Tus propios archivos
+901|TV y mando
+902|Privacidad e IA
+903|Copias de seguridad
+904|Restaurar una copia de seguridad desde tu teléfono
+905|Añadir una lista de canales desde tu teléfono
+906|Cambiar «%1» desde tu teléfono
+907|Añadiéndola…
+908|Añadido: 1 canal
+909|Añadido: %1 canales
+910|Aún no se ha cargado ninguna guía.
+911|%L1 programas · actualizada %2
+912|Elige un archivo de lista de canales
+913|Listas de canales (*.m3u *.m3u8)
+914|Todos los archivos (*)
+915|Añade tu lista de canales para empezar a ver
+916|Añadir otra lista de canales
+917|Ajustes · %1
+918|Aún no hay copia de seguridad de Relay. Con una, otro ordenador o televisor se configura de una vez y no se pierde nada si este se restablece.
+919|Ocultar el código del teléfono
+920|Vincula tu teléfono y escribe la dirección en él: va al cuadro con el borde naranja.
+921|¿Dirección larga? Escríbela en tu teléfono: no hay que instalar ninguna aplicación, se abre en el navegador del teléfono, en la misma Wi-Fi.
+922|Mando en el teléfono: activado
+923|Escribir con mi teléfono
+924|Lista de canales
+925|viendo
+926|Cambiar
+927|+  Añadir otra lista de canales
+928|Añade una desde tu teléfono
+929|Cambia esta desde tu teléfono
+930|Nombre de esta lista de canales
+931|Nombre (opcional)
+932|p. ej. Proveedor principal
+933|Lista M3U
+934|Xtream Codes
+935|Portal (MAC)
+936|URL o archivo de la lista de canales
+937|Empieza con http:// o https://, o es un archivo
+938|Tiene un nombre de servidor
+939|Elegir archivo…
+940|Dirección del portal
+941|Empieza con http:// o https://
+942|Dirección MAC (la registrada con tu proveedor)
+943|Seis pares de letras y números, como 00:1A:79:00:00:00
+944|Para portales Stalker / Ministra: televisión en directo, guía, reposición, películas y series.
+945|Dirección del servidor · o pega el enlace get.php completo del proveedor
+946|Usuario
+947|Contraseña
+948|Sin cambios
+949|Usar HLS (.m3u8) en lugar de MPEG-TS
+950|Dirección de la guía (EPG) — opcional; separa varias con comas
+951|Déjalo vacío para usar la guía de la propia lista de canales
+952|Usar también la guía de la propia lista de canales: sí
+953|Usar también la guía de la propia lista de canales: no
+954|Agente de usuario — opcional
+955|Déjalo vacío salvo que tu proveedor pida uno concreto
+956|Direcciones de servidor de respaldo — opcional, separadas por comas
+957|Las otras direcciones de tu proveedor, que se usan cuando esta no responde
+958|Usando la dirección de respaldo %1: la de la propia lista de canales no respondió.
+959|Guardar y recargar
+960|Cargar lista de canales
+961|Añadir lista de canales
+962|Volver a la TV
+963|Lista de canales: 
+964|Ocultos (%1)
+965|Ordenar mis canales…
+966|Editar canales desde un teléfono…
+967|Actualizar la lista de canales (canales nuevos y cambiados) mientras Relay está abierto
+968|Solo cuando Relay se inicia
+969|Cada 6 horas
+970|Cada 12 horas
+971|Cada día
+972|Guía: 
+973|Actualizando…
+974|Actualizar la guía
+975|Actualizar la guía cada
+976|6 horas
+977|12 horas
+978|Día
+979|2 días
+980|Conservar la programación de la guía durante (desde la próxima actualización; menos días se actualizan más rápido)
+981|3 días
+982|8 días
+983|14 días
+984|Rellenar los canales sin guía con guías públicas gratuitas: sí
+985|Rellenar los canales sin guía con guías públicas gratuitas: no
+986|¿Las horas de la guía están mal en toda esta lista de canales? Mueve toda la programación (un solo canal: sus opciones en la lista de canales).
+987|¿Las horas de la guía están mal en toda esta lista de canales? Mueve toda la programación (un solo canal: U en la lista de canales).
+988|Relay vio que las horas de la guía estaban desplazadas y las movió %1, comparando con una guía pública.
+989|Deshacer
+990|− 30 min
+991|+ 30 min
+992|Reposición: %1 canales guardan programas pasados · pulsa OK en un programa con ↺ en la guía
+993|Reposición: %1 canales guardan programas pasados · pulsa Intro en un programa con ↺ en la guía
+994|Reposición: no hay canales con programas pasados
+995|Reproducción y grabación
+996|Pausar la televisión en directo: espacio en disco para el búfer. Más espacio permite pausar y rebobinar más atrás (unos 25 minutos de HD por GB).
+997|El idioma del sonido y de los subtítulos, el aspecto de los subtítulos, el realce de diálogos y lo que se reproduce solo son propios de %1: cada perfil tiene los suyos.
+998|Idioma del sonido: las películas, series y canales empiezan en él cuando lo tienen. Aun así puedes cambiar mientras ves.
+999|Subtítulos en películas y series
+1000|Segundos subtítulos, para dos personas que ven juntas: el idioma que busca la Búsqueda de subtítulos mientras ves (Imagen y sonido → Segundos subtítulos)
+1001|Cuando termina un episodio
+1002|Reproducir el siguiente
+1003|Detener
+1004|Aspecto: el propio de Relay, negro puro para pantallas OLED, o alto contraste
+1005|Color de acento: el foco, el resaltado y los botones principales
+1006|Desentrelazado (suaviza el aspecto de peine de algunos canales deportivos y de noticias en 1080i)
+1007|Decodificación de vídeo (cambia a Software si la imagen muestra fallos o se queda negra)
+1008|Tarjeta gráfica
+1009|Software
+1010|Las grabaciones se guardan en: %1
+1011|Cambiar…
+1012|Elige dónde guardar las grabaciones
+1013|Películas y series: 
+1014|cargando…
+1015|%1 películas · %2 series · Atrás y luego Películas y series para explorar
+1016|%1 películas · %2 series · pulsa V para explorar
+1017|aún no cargado
+1018|Actualizar películas
+1019|Guardado. Los pósteres se completan mientras exploras.
+1020|TMDB dejó de aceptar la clave guardada. Escríbela de nuevo o quítala.
+1021|Pósteres y detalles de TMDB: activado. Las películas y series que vienen sin póster, sinopsis, reparto o nombres de episodios los reciben de TMDB.
+1022|Pósteres y detalles de TMDB: desactivado. Con tu propia clave gratuita de TMDB (themoviedb.org → Ajustes → API), las películas y series que vienen sin póster, sinopsis, reparto o nombres de episodios los reciben de TMDB. Sus títulos se envían a TMDB para buscarlos.
+1023|Reemplazar la clave
+1024|Clave de API o token de acceso de lectura de TMDB
+1025|Guardada
+1026|Comprobando…
+1027|Guardar clave
+1028|Quitada. Los pósteres ya mostrados se quedan hasta que Relay se reinicie.
+1029|Este producto usa la API de TMDB pero no está respaldado ni certificado por TMDB.
+1030|Tráileres: Películas y series reproducen en silencio el tráiler de un título (de tu proveedor o de TMDB) tras él al cabo de un momento. Más información → Tráiler lo reproduce con sonido.
+1031|yt-dlp no está instalado, así que los tráileres de YouTube se abren en el navegador.
+1032|Los tráileres se reproducen solos: sí
+1033|Los tráileres se reproducen solos: no
+1034|Avances: un título sin tráiler que Relay pueda reproducir muestra medio minuto de sí mismo, marcado como Avance. Usa una conexión con tu proveedor, así que la televisión en directo se detiene mientras Películas y series está abierto y vuelve cuando sales, y no hay avances si tu cuenta no tiene ninguna conexión libre. No cuenta como visto.
+1035|Avances: sí
+1036|Avances: no
+1037|Visto al: hasta dónde de una película o episodio cuenta como visto (y sale de Seguir viendo).
+1038|Visto al %1%
+1039|Saltar introducción, resumen y créditos: un botón que pulsar mientras se reproducen, o se saltan solos. Los tiempos salen de los capítulos del archivo, luego de TheIntroDB e IntroDB (con una clave de TMDB).
+1040|Saltar introducción: un botón
+1041|Saltar introducción: automático
+1042|Saltar introducción: desactivado
+1043|Búsqueda de subtítulos: activada. Mientras se reproduce una película o episodio, Buscar subtítulos (en las opciones del reproductor) los carga de OpenSubtitles en tu idioma de subtítulos.
+1044|Búsqueda de subtítulos: activada. Mientras se reproduce una película o episodio, Buscar subtítulos (en las opciones del reproductor, o S) los carga de OpenSubtitles en tu idioma de subtítulos.
+1045|Búsqueda de subtítulos: desactivada. Con tu propia clave de API gratuita de OpenSubtitles (opensubtitles.com → tu perfil → API consumers), Buscar subtítulos los carga en tu idioma de subtítulos. El título, la temporada y el episodio se envían a OpenSubtitles para buscarlos.
+1046|Clave de API de OpenSubtitles
+1047|Quitar clave
+1048|Seguir viendo te acompaña entre los Relay de casa: detén una película en el televisor y termínala en el ordenador, en el perfil con el mismo nombre. Solo van de uno a otro los títulos y hasta dónde llegaste, dentro de tu red doméstica. Con Trakt conectado, aquí también aparece dónde lo dejaste en cualquier aplicación que informe a Trakt.
+1049|Compartir con los Relay de casa: sí
+1050|Compartir con los Relay de casa: no
+1051|Limpiar nombres de canales: quita de los nombres que ves las etiquetas de país (US |, [DE]), de calidad (HD, FHD, 4K), los símbolos y los emojis. Solo cambia lo que se muestra: la guía, los favoritos, los bloqueos y las copias siguen funcionando con los nombres de la propia lista de canales, y un nombre que escribiste tú se queda. Dos canales que solo se distinguen por una etiqueta la conservan.
+1052|Limpiar nombres de canales: sí
+1053|Limpiar nombres de canales: no
+1054|Texto que quitar de los nombres de canales — separa con comas
+1055|Por ejemplo: VIP, PPV, ★ — luego OK en el teclado para guardar
+1056|Por ejemplo: VIP, PPV, ★ — pulsa Intro para guardar
+1057|Logotipos de proyectos de logotipos abiertos: los canales cuya lista de canales no da logotipo, o da uno que no carga, reciben uno de los proyectos iptv-org y tv-logos. Relay descarga sus listas públicas (de GitHub) más o menos una vez por semana y empareja tus canales en este dispositivo; no se envían nombres de canales a ninguna parte. Las imágenes se cargan de servidores públicos como GitHub. Un logotipo que da tu lista de canales nunca se reemplaza, y un canal que podría ser de varios países se deja como está.
+1058|Logotipos de proyectos de logotipos abiertos: sí
+1059|Logotipos de proyectos de logotipos abiertos: no
+1060|Cuando un canal, película o episodio deja de funcionar, Relay continúa desde otra copia: otra calidad, u otra lista de canales que lo tenga. Haz clic derecho en la imagen de un canal (Atrás en un mando de TV) y elige Otras versiones para cambiar o vincular copias tú mismo.
+1061|Cambiar a una copia que funcione: sí
+1062|Cambiar a una copia que funcione: no
+1063|Las series reproducen solas el siguiente episodio, hasta la siguiente temporada. Después de tres seguidos sin que nadie pulse nada, Relay pregunta si sigues viendo.
+1064|Películas gratis: películas de dominio público del Internet Archive, listadas en Películas y series junto a las de tu proveedor, y que se pueden ver sin ningún proveedor. Relay crea la lista por sí mismo y comprueba que cada película se reproduce.
+1065|Películas gratis: sí
+1066|Películas gratis: no
+1067|Preguntar «¿Sigues viendo?»: sí
+1068|Preguntar «¿Sigues viendo?»: no
+1069|También pregunta tras cuatro horas de cualquier cosa sin que nadie pulse una tecla. Si nadie responde a tiempo, o se acaba el temporizador de apagado:
+1070|Entonces: cerrar Relay
+1071|Entonces: detener y dejarlo
+1072|Entonces: apagar el televisor
+1073|Entonces: detener, y el ordenador se suspende según sus propios ajustes
+1074|Relay puede apagar el televisor.
+1075|Para apagar el televisor, Relay necesita el permiso del televisor una vez: el televisor lo pide en pantalla. Sin él, Relay se cierra.
+1076|Olvidar el permiso del televisor
+1077|Esperando al televisor…
+1078|Dejar que Relay apague el televisor
+1079|Espera %1 min una respuesta
+1080|Todas las listas de canales juntas: las películas y series de todas las listas de canales se muestran como una sola lista, cada título una vez. Se reproduce desde la mejor fuente (4K antes que FHD antes que HD); la página de un título y el reproductor pueden cambiar a otra, y si una no se reproduce Relay ofrece las demás.
+1081|Películas y series de todas las listas de canales: sí
+1082|Películas y series de todas las listas de canales: no
+1083|Tus películas y series de Plex, Jellyfin o Emby junto a las del proveedor, en las mismas pantallas. Se reproducen directamente desde tu servidor, y las marcas de visto y dónde te quedaste se mantienen sincronizadas con él.
+1084|Los recursos compartidos SMB, las carpetas WebDAV y los servidores DLNA también funcionan: Relay distingue películas y episodios por los nombres de archivo y de carpeta («Serie/Temporada 1/Serie S01E02.mkv», «Película (2020).mkv»), y sus marcas de visto se quedan en Relay.
+1085|%1 películas · %2 episodios
+1086|Iniciar sesión en Plex
+1087|Añadir Jellyfin
+1088|Añadir Emby
+1089|Añadir un recurso compartido SMB
+1090|Añadir una carpeta WebDAV
+1091|Buscar servidores DLNA
+1092|Actualizar ahora
+1093|La dirección de tu servidor Emby
+1094|La dirección de la carpeta WebDAV
+1095|La dirección del recurso compartido
+1096|La dirección de tu servidor Jellyfin
+1097|Buscarlo
+1098|Escribir una dirección o una contraseña con el mando es lento: activa el mando en el teléfono (Controles) y escríbela en tu teléfono.
+1099|IA
+1100|Opcional: todo lo demás funciona sin ella. Conecta Claude, ChatGPT o Gemini con una clave de API del sitio de desarrolladores de la empresa (una suscripción de chat no la incluye, y la empresa cobra por lo que se usa), o un modelo en un ordenador de casa con Ollama. Se usa para Para ti, y más adelante para traducir subtítulos y buscar con tus propias palabras.
+1101|Qué IA
+1102|Ollama en casa
+1103|%1: clave guardada.
+1104|Consigue una clave en platform.claude.com (API keys).
+1105|Consigue una clave en platform.openai.com (API keys).
+1106|Consigue una clave en aistudio.google.com (Get API key).
+1107|Clave de API
+1108|Pega la clave en tu teléfono: va al cuadro con el borde naranja.
+1109|Una clave es larga: activa el mando en el teléfono (Controles) y pégala en tu teléfono.
+1110|El ordenador que ejecuta Ollama
+1111|Modelo
+1112|Probar
+1113|Ocultar lo enviado
+1114|Mostrar lo último enviado
+1115|Lo que se envía: títulos, tus valoraciones y hasta dónde llegaste, o las líneas de subtítulos que se traducen. Nunca tus accesos, direcciones de servidor ni enlaces de emisión: Relay los quita de todo antes de enviarlo.
+1116|Trakt
+1117|Trakt: sesión iniciada como %1.
+1118|Trakt: sesión iniciada.
+1119|Las películas y episodios que ves se añaden a tu historial de Trakt, y lo que has visto en Trakt aparece aquí como visto.
+1120|Última sincronización: %1.
+1121|Trakt: desactivado. Mantén al día tu historial de Trakt y ve lo que has visto en Trakt. Elige Conectar Trakt y escribe el código que Relay muestra en trakt.tv/activate en tu teléfono u ordenador.
+1122|Trakt: desactivado. Mantén al día tu historial de Trakt y ve lo que has visto en Trakt. Para usar tu propia aplicación de Trakt: en developer.trakt.tv elige Create an App (Trakt te pide antes conectar una cuenta de GitHub) y escribe abajo su Client ID. Las aplicaciones nuevas de Trakt no tienen Client Secret: déjalo vacío salvo que tu aplicación tenga uno.
+1123|Conectar Trakt
+1124|Usar mi propia aplicación de Trakt…
+1125|Client ID
+1126|Client Secret (aplicaciones antiguas)
+1127|Usar la aplicación de Relay
+1128|Escanea el código con tu teléfono, o ve a %1 en tu teléfono u ordenador, y escribe:
+1129|En tu teléfono u ordenador, ve a %1 y escribe este código:
+1130|Abrir trakt.tv/activate
+1131|Enviar lo que veo: sí
+1132|Enviar lo que veo: no
+1133|Sincronizar ahora
+1134|Cerrar sesión
+1135|Controles
+1136|Mandos y controladores: los mandos de PC estilo TV y las teclas multimedia funcionan tal cual (OK, Atrás, Inicio, Menú, Guía…).
+1137|Esta copia de Relay se creó sin compatibilidad con mandos de juegos.
+1138|Mando conectado: %1.
+1139|Los mandos de juegos (Xbox, PlayStation, Switch) funcionan al conectarlos, por cable o Bluetooth.
+1140|Mando: A OK · B atrás · X menú · Y guía · LB/RB atrás/adelante 30 s · LT/RT página · palanca derecha volumen · Start reproducir/pausa · View qué hay ahora · botón Xbox/PS inicio
+1141|Mando en el teléfono: desactivado
+1142|Olvidar teléfonos vinculados (%1)
+1143|Usa un teléfono en la misma Wi-Fi como mando: no hay que instalar ninguna aplicación, se abre en el navegador del teléfono.
+1144|Solo pueden usarlo los teléfonos de tu red doméstica que conozcan este código.
+1145|Solo pueden usarlo los teléfonos de tu red doméstica que conozcan este código. Si Windows pregunta si Relay puede usar la red, permite las redes privadas.
+1146|Tamaño de la interfaz (texto, listas y botones)
+1147|Reducir movimiento: sí
+1148|Reducir movimiento: no
+1149|Reducir movimiento desactiva todas las animaciones: pulsaciones, deslizamientos y fundidos. Úsalo si Relay va lento en este televisor.
+1150|Mi mando tiene botones de colores: sí
+1151|Mi mando tiene botones de colores: no
+1152|Sí: las indicaciones nombran los botones Rojo, Verde, Amarillo y Azul como atajos. Mantener OK abre las opciones de una fila en cualquier caso. Relay lo activa solo la primera vez que se pulsa un botón de color.
+1153|El nuevo tamaño se usa la próxima vez que se inicie Relay.
+1154|Reiniciar Relay ahora
+1155|Teclas mientras ves: las habituales (H las muestra).
+1156|Teclas mientras ves: 1 cambiada.
+1157|Teclas mientras ves: %1 cambiadas.
+1158|Cambiar teclas…
+1159|Reproductor externo: %1 · pulsa %2 mientras ves para abrir el canal o la película en él.
+1160|Reproductor externo: ninguno. Elige el programa de otro reproductor (VLC, mpv, MPC…) para abrir en él un canal o una película con %1.
+1161|Elegir reproductor…
+1162|No usar ninguno
+1163|Elige el programa del otro reproductor
+1164|Programas (*.exe)
+1165|Viendo ahora: %1. Cada perfil tiene sus propios favoritos, Seguir viendo, listas, canales vistos recientemente y cuenta de Trakt. Un perfil infantil muestra solo los grupos y categorías que elijas, y salir de él pide el PIN parental.
+1166|Cambiar de perfil…
+1167|Gestionar perfiles…
+1168|Añadir perfil…
+1169|Añadir perfil infantil…
+1170|Primero pon un PIN parental (Control parental): es lo que pide salir de un perfil infantil.
+1171|En otro Relay de casa: %1. Añádelos aquí, y Seguir viendo acompaña a cada uno entre los dos. Los PIN y lo que muestra un perfil infantil se ajustan en cada Relay.
+1172|infantil
+1173|Añadirlos
+1174|Esos nombres ya se usan aquí.
+1175|Control parental
+1176|PIN parental: desactivado. Con un PIN puedes bloquear canales y grupos (en sus opciones en la lista de canales) y categorías de películas (en las opciones de una categoría).
+1177|PIN parental: desactivado. Con un PIN puedes bloquear canales y grupos (K en la lista de canales) y categorías de películas (K en una categoría).
+1178|PIN parental: activado · %1 bloqueados · %2
+1179|desbloqueado hasta que se cierre Relay
+1180|bloqueado
+1181|Poner PIN…
+1182|Lo necesitarás para ver canales bloqueados
+1183|Cambiar PIN…
+1184|Quitar PIN…
+1185|Los bloqueos se conservan, pero nada pide un PIN
+1186|Bloquear ahora
+1187|Los ajustes piden el PIN: sí
+1188|Los ajustes piden el PIN: no
+1189|Actualizaciones, copia de seguridad y ayuda
+1190|Actualizaciones: esta es la versión %1 de Relay.
+1191|Hay disponible Relay %1.
+1192|Relay busca una versión nueva al iniciarse y cada seis horas, y pregunta antes de instalarla.
+1193|La búsqueda de versiones nuevas está desactivada.
+1194|Beta: versiones nuevas unos días antes que todos los demás. Están menos probadas. Elegir Estable otra vez conserva lo que tienes y espera a la siguiente versión estable.
+1195|Estable: las versiones que recibe todo el mundo. Elige Beta para recibir las versiones nuevas unos días antes.
+1196|Actualizar a %1
+1197|Obtener %1
+1198|Comprobar ahora
+1199|Comprobar automáticamente: sí

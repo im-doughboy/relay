@@ -13,6 +13,7 @@
 #include <QImage>
 #include <QQmlComponent>
 #include <QRegularExpression>
+#include <QXmlStreamReader>
 #include <QQmlEngine>
 #include <QQmlProperty>
 #include <QQmlExpression>
@@ -3296,6 +3297,50 @@ private slots:
         const QString main = read(QStringLiteral("qml/Main.qml"));
         QVERIFY(main.contains(QStringLiteral("LayoutMirroring.enabled: Translations.rtl")));
         QVERIFY(read(QStringLiteral("src/main.cpp")).contains(QStringLiteral("engine.retranslate()")));
+    }
+
+    // Every finished translation keeps the source's %1, %2, %n places, so a sentence never loses
+    // (or invents) a number or a name.
+    void translations_keep_their_places()
+    {
+        int finished = 0;
+        for (const char *code : {"es", "pt", "fr", "de", "tr", "ar"}) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/translations/relay_%1.ts").arg(QLatin1String(code)));
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            QXmlStreamReader xml(&f);
+            QString source, translation;
+            bool unfinished = false, numerus = false;
+            const QRegularExpression places(QStringLiteral("%(?:L?[1-9]|Ln|n)"));
+            auto placesOf = [&](const QString &s) {
+                QStringList out;
+                auto it = places.globalMatch(s);
+                while (it.hasNext()) out << it.next().captured().remove(QLatin1Char('L'));
+                out.removeDuplicates();
+                out.sort();
+                return out;
+            };
+            while (!xml.atEnd()) {
+                xml.readNext();
+                if (xml.isStartElement() && xml.name() == QLatin1String("message")) {
+                    source.clear(); translation.clear(); unfinished = false;
+                    numerus = xml.attributes().value(QLatin1String("numerus")) == QLatin1String("yes");
+                } else if (xml.isStartElement() && xml.name() == QLatin1String("source")) {
+                    source = xml.readElementText();
+                } else if (xml.isStartElement() && numerus && xml.name() == QLatin1String("translation")) {
+                    unfinished = xml.attributes().value(QLatin1String("type")) == QLatin1String("unfinished");
+                } else if (xml.isStartElement() && ((xml.name() == QLatin1String("translation") && !numerus) || xml.name() == QLatin1String("numerusform"))) {
+                    if (!numerus) unfinished = xml.attributes().value(QLatin1String("type")) == QLatin1String("unfinished");
+                    translation = xml.readElementText();
+                    if (unfinished) continue;
+                    ++finished;
+                    QVERIFY2(!translation.isEmpty(), qPrintable(QLatin1String(code) + QStringLiteral(": empty ") + source));
+                    QVERIFY2(placesOf(source) == placesOf(translation) || numerus,
+                             qPrintable(QLatin1String(code) + QStringLiteral(": ") + source + QStringLiteral(" -> ") + translation));
+                }
+            }
+            QVERIFY2(!xml.hasError(), code);
+        }
+        QVERIFY(finished > 0);
     }
 
     void settings_draws_over_the_player_controls()
