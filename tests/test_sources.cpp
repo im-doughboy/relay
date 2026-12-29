@@ -8620,6 +8620,59 @@ private slots:
         qunsetenv("RELAY_TRAKT_URL");
     }
 
+    // Search finds a programme that has already aired, from a channel with an archive,
+    // and only while the archive still has it; a channel with none finds nothing.
+    void catchup_search_results()
+    {
+        QTemporaryDir dir;
+        const qint64 now = QDateTime::currentSecsSinceEpoch();
+        const qint64 hour = now - now % 3600;
+        auto prog = [](const char *channel, qint64 start, const char *title) {
+            auto stamp = [](qint64 t) { return QDateTime::fromSecsSinceEpoch(t).toUTC().toString(QStringLiteral("yyyyMMddHHmmss")); };
+            return QStringLiteral("<programme channel=\"%1\" start=\"%2 +0000\" stop=\"%3 +0000\"><title>%4</title></programme>\n")
+                .arg(QLatin1String(channel), stamp(start), stamp(start + 3600), QLatin1String(title));
+        };
+        const QString guide = dir.filePath(QStringLiteral("guide.xml"));
+        {
+            QFile f(guide);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(("<?xml version=\"1.0\"?><tv><channel id=\"one\"><display-name>One</display-name></channel>"
+                     "<channel id=\"two\"><display-name>Two</display-name></channel>"
+                     + prog("one", hour - 7200, "Harbor Lights Yesterday's Edition")      // two hours ago: in the archive
+                     + prog("one", hour - 3 * 86400, "Harbor Lights Last Week")          // beyond the archive's two days
+                     + prog("one", hour + 3600, "Harbor Lights Tonight")                 // not aired yet
+                     + prog("two", hour - 7200, "Harbor Lights On Two")                  // a channel with no archive
+                     + "</tv>").toUtf8());
+        }
+        ChannelModel model;
+        model.setPlaylist(M3uParser::parse(
+            "#EXTM3U\n#EXTINF:-1 tvg-id=\"one\" catchup=\"shift\" catchup-days=\"2\" group-title=\"A\",One\nhttp://127.0.0.1:1/one.ts\n"
+            "#EXTINF:-1 tvg-id=\"two\" group-title=\"A\",Two\nhttp://127.0.0.1:1/two.ts\n"));
+        EpgService epg(dir.filePath(QStringLiteral("guide.sqlite")));
+        QSignalSpy updated(&epg, &EpgService::guideUpdated);
+        epg.refresh(model.originalChannels(), {guide}, true);
+        QTRY_COMPARE_WITH_TIMEOUT(updated.count(), 1, 10000);
+        model.setEpg(&epg);
+        model.setEpgIds(epg.resolve(model.originalChannels()));
+
+        QSignalSpy found(&model, &ChannelModel::programmesFound);
+        model.searchPastProgrammesLater(QStringLiteral("past:1"), QStringLiteral("harbor"), 10);
+        QTRY_COMPARE(found.count(), 1);
+        QCOMPARE(found.at(0).at(0).toString(), QStringLiteral("past:1"));
+        const QVariantList list = found.at(0).at(1).toList();
+        QCOMPARE(list.size(), 1);                                        // not last week's, tonight's or channel Two's
+        const QVariantMap hit = list.first().toMap();
+        QCOMPARE(hit.value("title").toString(), QStringLiteral("Harbor Lights Yesterday's Edition"));
+        QCOMPARE(hit.value("channelName").toString(), QStringLiteral("One"));
+        QCOMPARE(hit.value("globalIndex").toInt(), 0);
+        QVERIFY(hit.value("stop").toDouble() / 1000 <= now);
+        // Too short a search says nothing.
+        found.clear();
+        model.searchPastProgrammesLater(QStringLiteral("past:2"), QStringLiteral("h"), 10);
+        QTRY_COMPARE(found.count(), 1);
+        QVERIFY(found.at(0).at(1).toList().isEmpty());
+    }
+
     void series_recording()
     {
         QTemporaryDir dir;
