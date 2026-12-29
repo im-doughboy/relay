@@ -45,6 +45,22 @@ foreach(f ${RELAY_QML} ${RELAY}/qml/RoundedEffect.qml)
 endforeach()
 qt_add_qml_module(relay URI Relay VERSION 1.0 QML_FILES ${RELAY_QML} RESOURCES ${RELAY}/qml/RoundedEffect.qml)
 
+# Relay's own words in other languages (translations/*.ts). The TV's Qt is built without Qt's
+# tools, so they are compiled with a host lrelease (Qt's own or the Linux package qt6-l10n-tools).
+find_program(RELAY_LRELEASE NAMES lrelease lrelease-qt6
+    HINTS /usr/lib/qt6/bin /opt/qt68/6.8.3/gcc_64/bin ${QT_HOST_PATH}/bin)
+if(NOT RELAY_LRELEASE)
+    message(FATAL_ERROR "lrelease not found: install qt6-l10n-tools (the translations are compiled with it).")
+endif()
+set(RELAY_QM_FILES "")
+foreach(lang es pt fr de tr ar)
+    set(qm ${CMAKE_CURRENT_BINARY_DIR}/relay_${lang}.qm)
+    add_custom_command(OUTPUT ${qm} COMMAND ${RELAY_LRELEASE} ${RELAY}/translations/relay_${lang}.ts -qm ${qm}
+        DEPENDS ${RELAY}/translations/relay_${lang}.ts VERBATIM)
+    list(APPEND RELAY_QM_FILES ${qm})
+endforeach()
+qt_add_resources(relay "relay_i18n" PREFIX "/i18n" BASE ${CMAKE_CURRENT_BINARY_DIR} FILES ${RELAY_QM_FILES})
+
 set_source_files_properties(${RELAY}/src/web/remote.html PROPERTIES QT_RESOURCE_ALIAS remote.html)
 qt_add_resources(relay "relay_web" PREFIX "/web" FILES ${RELAY}/src/web/remote.html)
 qt_add_resources(relay "relay_fonts" PREFIX "/fonts" BASE ${RELAY}/packaging/fonts/Inter FILES

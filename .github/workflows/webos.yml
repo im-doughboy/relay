@@ -66,7 +66,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq build-essential cmake ninja-build perl patch curl \
-            xz-utils zstd python3 python3-pil nasm pkg-config git
+            xz-utils zstd python3 python3-pil nasm pkg-config git qt6-l10n-tools
 
       # The same package the Windows build installs (qt6-base, UCRT64).
       - name: Qt version from MSYS2
