@@ -6,7 +6,7 @@
     <message>
         <location filename="../qml/ActionButton.qml" line="+35"/>
         <source>Loading…</source>
-        <translation type="unfinished"></translation>
+        <translation>Chargement…</translation>
     </message>
 </context>
 <context>
@@ -14,82 +14,82 @@
     <message>
         <location filename="../src/app/Ai.cpp" line="+140"/>
         <source>Checking the key…</source>
-        <translation type="unfinished"></translation>
+        <translation>Vérification de la clé…</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Connected to %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Connecté à %1.</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Key removed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Clé supprimée.</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>Ollama answers, but has no models yet (ollama pull, on that computer).</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama répond, mais n'a pas encore de modèles (ollama pull, sur cet ordinateur).</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Connected to Ollama.</source>
-        <translation type="unfinished"></translation>
+        <translation>Connecté à Ollama.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Asking…</source>
-        <translation type="unfinished"></translation>
+        <translation>Question en cours…</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>It answered: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Réponse : %1</translation>
     </message>
     <message>
         <location line="+40"/>
         <source>The key wasn&apos;t accepted.</source>
-        <translation type="unfinished"></translation>
+        <translation>La clé n'a pas été acceptée.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Too many requests, or the account has no credit left.</source>
-        <translation type="unfinished"></translation>
+        <translation>Trop de requêtes, ou le compte n'a plus de crédit.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>It answered with an error (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>Il a répondu par une erreur (%1).</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Couldn&apos;t reach it (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de le joindre (%1).</translation>
     </message>
     <message>
         <location line="+110"/>
         <source>The AI&apos;s translation didn&apos;t line up with the subtitles.</source>
-        <translation type="unfinished"></translation>
+        <translation>La traduction de l'IA ne correspondait pas aux sous-titres.</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>The AI didn&apos;t say what to look for.</source>
-        <translation type="unfinished"></translation>
+        <translation>L'IA n'a pas dit quoi chercher.</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>AI isn&apos;t connected.</source>
-        <translation type="unfinished"></translation>
+        <translation>L'IA n'est pas connectée.</translation>
     </message>
     <message>
         <location line="+56"/>
         <source>It declined to answer.</source>
-        <translation type="unfinished"></translation>
+        <translation>Il a refusé de répondre.</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Its answer couldn&apos;t be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sa réponse n'a pas pu être lue.</translation>
     </message>
 </context>
 <context>
@@ -97,7 +97,7 @@
     <message>
         <location filename="../src/app/AppSettings.cpp" line="+101"/>
         <source>My playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>Ma liste de lecture</translation>
     </message>
 </context>
 <context>
@@ -105,54 +105,54 @@
     <message>
         <location filename="../src/app/Backup.cpp" line="+36"/>
         <source>Couldn&apos;t open that file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible d'ouvrir ce fichier.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>That file is too big to be a Relay backup.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce fichier est trop gros pour être une sauvegarde Relay.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>This backup is locked. Enter its passphrase.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette sauvegarde est verrouillée. Saisissez sa phrase secrète.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>That passphrase doesn&apos;t open this backup.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette phrase secrète n'ouvre pas cette sauvegarde.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>That isn&apos;t a Relay backup file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce n'est pas un fichier de sauvegarde Relay.</translation>
     </message>
     <message>
         <location line="+103"/>
         <source>No file chosen.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun fichier choisi.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Relay couldn&apos;t lock the backup.</source>
-        <translation type="unfinished"></translation>
+        <translation>Relay n'a pas pu verrouiller la sauvegarde.</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+2"/>
         <source>Couldn&apos;t write to that location.</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible d'écrire à cet emplacement.</translation>
     </message>
     <message>
         <location line="+81"/>
         <location line="+3"/>
         <source>Couldn&apos;t prepare the restore.</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de préparer la restauration.</translation>
     </message>
     <message>
         <location filename="../src/app/BackupLock.cpp" line="+48"/>
         <source>Choose a passphrase of at least %1 characters; a few words are best.</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisissez une phrase secrète d'au moins %1 caractères ; quelques mots, c'est l'idéal.</translation>
     </message>
 </context>
 <context>
@@ -160,107 +160,107 @@
     <message>
         <location filename="../qml/BackupOffer.qml" line="+52"/>
         <source>Backup saved on your phone</source>
-        <translation type="unfinished"></translation>
+        <translation>Sauvegarde enregistrée sur votre téléphone</translation>
     </message>
     <message>
         <location line="+34"/>
         <source>Get the backup on your phone</source>
-        <translation type="unfinished"></translation>
+        <translation>Mettre la sauvegarde sur votre téléphone</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Still no backup</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas encore de sauvegarde</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Make a backup</source>
-        <translation type="unfinished"></translation>
+        <translation>Faire une sauvegarde</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Your channels are in. Make a backup?</source>
-        <translation type="unfinished"></translation>
+        <translation>Vos chaînes sont en place. Faire une sauvegarde ?</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>One file with your playlists (and their logins), favorites and settings. Restore it on another computer or TV and it&apos;s set up in one step. It&apos;s locked with a passphrase: without it the backup can&apos;t be opened, and Relay can&apos;t recover it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Un fichier avec vos listes de lecture (et leurs identifiants), vos favoris et vos réglages. Restaurez-le sur un autre ordinateur ou téléviseur et tout est prêt en une étape. Il est verrouillé par une phrase secrète : sans elle, la sauvegarde ne peut pas être ouverte, et Relay ne peut pas la récupérer.</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Passphrase</source>
-        <translation type="unfinished"></translation>
+        <translation>Phrase secrète</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>At least %1 characters</source>
-        <translation type="unfinished"></translation>
+        <translation>Au moins %1 caractères</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>The same again</source>
-        <translation type="unfinished"></translation>
+        <translation>La même à nouveau</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The same as the first</source>
-        <translation type="unfinished"></translation>
+        <translation>La même que la première</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Save on this computer…</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrer sur cet ordinateur…</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>The two passphrases aren&apos;t the same.</source>
-        <translation type="unfinished"></translation>
+        <translation>Les deux phrases secrètes ne sont pas identiques.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Download it to my phone</source>
-        <translation type="unfinished"></translation>
+        <translation>La télécharger sur mon téléphone</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Not now</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas maintenant</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Scan the code with your phone&apos;s camera choose a passphrase on Relay&apos;s page and tap Download the backup. Already have Relay&apos;s page open on your phone? It&apos;s there now.</source>
-        <translation type="unfinished"></translation>
+        <translation>Scannez le code avec l'appareil photo de votre téléphone, choisissez une phrase secrète sur la page de Relay et touchez Télécharger la sauvegarde. La page de Relay est déjà ouverte sur votre téléphone ? Elle y est maintenant.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This TV isn&apos;t on a home network right now.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce téléviseur n'est pas sur un réseau domestique pour le moment.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This computer isn&apos;t on a home network right now.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cet ordinateur n'est pas sur un réseau domestique pour le moment.</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Fermer</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Save a backup of Relay</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrer une sauvegarde de Relay</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Relay backups (*.relaybackup)</source>
-        <translation type="unfinished"></translation>
+        <translation>Sauvegardes Relay (*.relaybackup)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Backup saved</source>
-        <translation type="unfinished"></translation>
+        <translation>Sauvegarde enregistrée</translation>
     </message>
 </context>
 <context>
@@ -268,7 +268,7 @@
     <message>
         <location filename="../qml/Bell.qml" line="+44"/>
         <source>Notices, %1 new</source>
-        <translation type="unfinished"></translation>
+        <translation>Notifications, %1 nouvelles</translation>
     </message>
 </context>
 <context>
@@ -276,37 +276,37 @@
     <message>
         <location filename="../qml/CalendarScreen.qml" line="+74"/>
         <source>Coming up</source>
-        <translation type="unfinished"></translation>
+        <translation>Bientôt</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Add a TMDB key in Settings to see when new episodes come.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajoutez une clé TMDB dans Réglages pour voir quand arrivent les nouveaux épisodes.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Looking up the series you watch…</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche des séries que vous regardez…</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No new episodes are announced for the series you watch or have on My List.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun nouvel épisode n'est annoncé pour les séries que vous regardez ou avez dans Ma liste.</translation>
     </message>
     <message>
         <location line="+75"/>
         <source>S%1 E%2</source>
-        <translation type="unfinished"></translation>
+        <translation>S%1 E%2</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Back to close</source>
-        <translation type="unfinished"></translation>
+        <translation>Retour pour fermer</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Esc to close</source>
-        <translation type="unfinished"></translation>
+        <translation>Échap pour fermer</translation>
     </message>
 </context>
 <context>
@@ -314,82 +314,82 @@
     <message>
         <location filename="../qml/CastBar.qml" line="+39"/>
         <source>Starting on %1…</source>
-        <translation type="unfinished"></translation>
+        <translation>Démarrage sur %1…</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Playing on %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecture sur %1</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Live channels take a few seconds to start on a Chromecast.</source>
-        <translation type="unfinished"></translation>
+        <translation>Les chaînes en direct mettent quelques secondes à démarrer sur un Chromecast.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The TV may take a few seconds to start.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le téléviseur peut mettre quelques secondes à démarrer.</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>Back 10 seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>Reculer de 10 secondes</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Play</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecture</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Pause</source>
-        <translation type="unfinished"></translation>
+        <translation>Pause</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Ahead 30 seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>Avancer de 30 secondes</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Play the next in the queue</source>
-        <translation type="unfinished"></translation>
+        <translation>Lire le suivant de la file</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Next episode</source>
-        <translation type="unfinished"></translation>
+        <translation>Épisode suivant</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Cast somewhere else</source>
-        <translation type="unfinished"></translation>
+        <translation>Diffuser ailleurs</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Stop casting</source>
-        <translation type="unfinished"></translation>
+        <translation>Arrêter la diffusion</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Up next: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>À suivre : %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>(+%1 more)</source>
-        <translation type="unfinished"></translation>
+        <translation>(+%1 de plus)</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>← → skip back and ahead   ·   ↑ ↓ a minute   ·   Space pause   ·   Menu: browse while it plays</source>
-        <translation type="unfinished"></translation>
+        <translation>← → reculer et avancer   ·   ↑ ↓ une minute   ·   Espace pause   ·   Menu : parcourir pendant la lecture</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>↑ ↓ and the channel list change the channel on the TV</source>
-        <translation type="unfinished"></translation>
+        <translation>↑ ↓ et la liste des chaînes changent la chaîne sur le téléviseur</translation>
     </message>
 </context>
 <context>
@@ -397,12 +397,12 @@
     <message>
         <location filename="../src/cast/CastDevices.cpp" line="+306"/>
         <source>Enter an address like 192.168.1.20</source>
-        <translation type="unfinished"></translation>
+        <translation>Saisissez une adresse comme 192.168.1.20</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Chromecast at %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Chromecast sur %1</translation>
     </message>
 </context>
 <context>
@@ -410,55 +410,52 @@
     <message>
         <location filename="../qml/CastMini.qml" line="+53"/>
         <source>Paused on %1</source>
-        <translation type="unfinished"></translation>
+        <translation>En pause sur %1</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Playing on %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecture sur %1</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n up next</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-        </translation>
+        <translation><numerusform>%n à suivre</numerusform><numerusform>%n à suivre</numerusform></translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Back 10 seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>Reculer de 10 secondes</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Pause / play</source>
-        <translation type="unfinished"></translation>
+        <translation>Pause / lecture</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Ahead 30 seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>Avancer de 30 secondes</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Play the next in the queue</source>
-        <translation type="unfinished"></translation>
+        <translation>Lire le suivant de la file</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Next episode</source>
-        <translation type="unfinished"></translation>
+        <translation>Épisode suivant</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Casting screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Écran de diffusion</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stop casting</source>
-        <translation type="unfinished"></translation>
+        <translation>Arrêter la diffusion</translation>
     </message>
 </context>
 <context>
@@ -466,62 +463,62 @@
     <message>
         <location filename="../qml/CastPicker.qml" line="+81"/>
         <source>Cast to…</source>
-        <translation type="unfinished"></translation>
+        <translation>Diffuser vers…</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Casting to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Diffusion vers %1</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Stop casting</source>
-        <translation type="unfinished"></translation>
+        <translation>Arrêter la diffusion</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>Add a device by address…</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter un appareil par son adresse…</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Chromecast</source>
-        <translation type="unfinished"></translation>
+        <translation>Chromecast</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Smart TV / DLNA</source>
-        <translation type="unfinished"></translation>
+        <translation>Smart TV / DLNA</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Looking for Chromecasts and smart TVs on your network…</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche de Chromecast et de téléviseurs connectés sur votre réseau…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Nothing found. The TV or Chromecast must be on and on the same network as this computer. If Windows asked whether Relay may use the network, allow private networks.</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien trouvé. Le téléviseur ou le Chromecast doit être allumé et sur le même réseau que cet ordinateur. Si Windows demande si Relay peut utiliser le réseau, autorisez les réseaux privés.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>F5 looks again · A adds a device by address · Delete takes one off the list</source>
-        <translation type="unfinished"></translation>
+        <translation>F5 relance la recherche · A ajoute un appareil par son adresse · Suppr en retire un de la liste</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Chromecast IP address, or a TV&apos;s description address</source>
-        <translation type="unfinished"></translation>
+        <translation>Adresse IP du Chromecast, ou adresse de description d'un téléviseur</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Add</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Annuler</translation>
     </message>
 </context>
 <context>
@@ -529,17 +526,17 @@
     <message>
         <location filename="../src/cast/CastService.cpp" line="+78"/>
         <source>That device isn&apos;t around any more · scan again</source>
-        <translation type="unfinished"></translation>
+        <translation>Cet appareil n'est plus là · relancez la recherche</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Nothing to cast</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien à diffuser</translation>
     </message>
     <message>
         <location line="+169"/>
         <source>Couldn&apos;t start sharing the stream on this computer</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de démarrer le partage du flux sur cet ordinateur</translation>
     </message>
 </context>
 <context>
@@ -547,22 +544,22 @@
     <message>
         <location filename="../qml/ChannelEditorOffer.qml" line="+54"/>
         <source>Edit channels on a phone or computer</source>
-        <translation type="unfinished"></translation>
+        <translation>Modifier les chaînes depuis un téléphone ou un ordinateur</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Scan the code with your phone&apos;s camera, or open the address in a browser on a computer on the same network. Pick many channels and hide, rename, add them to a list or sort them, then send the changes to Relay.</source>
-        <translation type="unfinished"></translation>
+        <translation>Scannez le code avec l'appareil photo de votre téléphone, ou ouvrez l'adresse dans un navigateur sur un ordinateur du même réseau. Choisissez plusieurs chaînes et masquez-les, renommez-les, ajoutez-les à une liste ou triez-les, puis envoyez les modifications à Relay.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Relay isn&apos;t on a home network right now, so the editor can&apos;t be reached.</source>
-        <translation type="unfinished"></translation>
+        <translation>Relay n'est pas sur un réseau domestique pour le moment, l'éditeur est donc inaccessible.</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>Done</source>
-        <translation type="unfinished"></translation>
+        <translation>Terminé</translation>
     </message>
 </context>
 <context>
@@ -571,19 +568,19 @@
         <location filename="../src/models/ChannelModel.cpp" line="+23"/>
         <location line="+324"/>
         <source>Favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Favoris</translation>
     </message>
     <message>
         <location line="-324"/>
         <location line="+324"/>
         <source>Recently watched</source>
-        <translation type="unfinished"></translation>
+        <translation>Regardées récemment</translation>
     </message>
     <message>
         <location line="-324"/>
         <location line="+324"/>
         <source>All channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Toutes les chaînes</translation>
     </message>
 </context>
 <context>
@@ -591,407 +588,409 @@
     <message>
         <location filename="../qml/ChannelPanel.qml" line="+91"/>
         <source>Added to Favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajoutée aux Favoris</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Removed from Favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Retirée des Favoris</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Channel hidden · unhide it in Playlist settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Chaîne masquée · réaffichez-la dans les réglages de la liste de lecture</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Channel hidden · unhide it in Playlist settings (S)</source>
-        <translation type="unfinished"></translation>
+        <translation>Chaîne masquée · réaffichez-la dans les réglages de la liste de lecture (S)</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Brought back</source>
-        <translation type="unfinished"></translation>
+        <translation>Rétablie</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Removed from %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Retirée de %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>New favorites list</source>
-        <translation type="unfinished"></translation>
+        <translation>Nouvelle liste de favoris</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Sports, Kids, News…</source>
-        <translation type="unfinished"></translation>
+        <translation>Sport, Enfants, Infos…</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Add channels to it from a channel&apos;s options.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajoutez-y des chaînes depuis les options d'une chaîne.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Add channels to it with Shift+F, or right-click a channel.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajoutez-y des chaînes avec Maj+F, ou clic droit sur une chaîne.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Only your own lists can be deleted</source>
-        <translation type="unfinished"></translation>
+        <translation>Seules vos propres listes peuvent être supprimées</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Only your own lists can be deleted · H hides a playlist group</source>
-        <translation type="unfinished"></translation>
+        <translation>Seules vos propres listes peuvent être supprimées · H masque un groupe de la liste de lecture</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Choose Delete list again to delete &quot;%1&quot; (its channels stay in the playlist)</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisissez Supprimer la liste à nouveau pour supprimer « %1 » (ses chaînes restent dans la liste de lecture)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Press Delete again to delete the list &quot;%1&quot; (its channels stay in the playlist)</source>
-        <translation type="unfinished"></translation>
+        <translation>Appuyez à nouveau sur Suppr pour supprimer la liste « %1 » (ses chaînes restent dans la liste de lecture)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>List &quot;%1&quot; deleted</source>
-        <translation type="unfinished"></translation>
+        <translation>Liste « %1 » supprimée</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Your own lists are deleted, not hidden</source>
-        <translation type="unfinished"></translation>
+        <translation>Vos propres listes sont supprimées, pas masquées</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Press Delete to delete one of your lists</source>
-        <translation type="unfinished"></translation>
+        <translation>Appuyez sur Suppr pour supprimer une de vos listes</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Group &quot;%1&quot; hidden · unhide it in Playlist settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Groupe « %1 » masqué · réaffichez-le dans les réglages de la liste de lecture</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Group &quot;%1&quot; hidden · unhide it in Playlist settings (S)</source>
-        <translation type="unfinished"></translation>
+        <translation>Groupe « %1 » masqué · réaffichez-le dans les réglages de la liste de lecture (S)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Rename channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Renommer la chaîne</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Favorites and All channels can&apos;t be renamed</source>
-        <translation type="unfinished"></translation>
+        <translation>Favoris et Toutes les chaînes ne peuvent pas être renommés</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Rename list</source>
-        <translation type="unfinished"></translation>
+        <translation>Renommer la liste</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Rename group</source>
-        <translation type="unfinished"></translation>
+        <translation>Renommer le groupe</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Recently watched is in the order you watched</source>
-        <translation type="unfinished"></translation>
+        <translation>Regardées récemment est dans l'ordre où vous avez regardé</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>All channels keeps the playlist&apos;s order · move channels inside a group or Favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Toutes les chaînes garde l'ordre de la liste de lecture · déplacez les chaînes dans un groupe ou dans Favoris</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Favorites and All channels always stay at the top</source>
-        <translation type="unfinished"></translation>
+        <translation>Favoris et Toutes les chaînes restent toujours en haut</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Set a parental PIN in Settings first</source>
-        <translation type="unfinished"></translation>
+        <translation>Définissez d'abord un code parental dans Réglages</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Set a parental PIN in Settings (S) first</source>
-        <translation type="unfinished"></translation>
+        <translation>Définissez d'abord un code parental dans Réglages (S)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Enter the PIN to change locks</source>
-        <translation type="unfinished"></translation>
+        <translation>Saisissez le code pour modifier les verrous</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Channel locked · it needs the PIN to play</source>
-        <translation type="unfinished"></translation>
+        <translation>Chaîne verrouillée · le code est nécessaire pour la lire</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Channel unlocked</source>
-        <translation type="unfinished"></translation>
+        <translation>Chaîne déverrouillée</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Lock channels or playlist groups</source>
-        <translation type="unfinished"></translation>
+        <translation>Verrouiller des chaînes ou des groupes de la liste de lecture</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Group locked · its channels need the PIN to play</source>
-        <translation type="unfinished"></translation>
+        <translation>Groupe verrouillé · ses chaînes nécessitent le code pour être lues</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Group unlocked</source>
-        <translation type="unfinished"></translation>
+        <translation>Groupe déverrouillé</translation>
     </message>
     <message>
         <location line="+60"/>
         <source>Remove from Favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Retirer des Favoris</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Add to Favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter aux Favoris</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Favorites lists…</source>
-        <translation type="unfinished"></translation>
+        <translation>Listes de favoris…</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Remove from this list</source>
-        <translation type="unfinished"></translation>
+        <translation>Retirer de cette liste</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Hide channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Masquer la chaîne</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Unlock channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Déverrouiller la chaîne</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Lock channel (PIN)</source>
-        <translation type="unfinished"></translation>
+        <translation>Verrouiller la chaîne (code)</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+48"/>
         <source>Rename…</source>
-        <translation type="unfinished"></translation>
+        <translation>Renommer…</translation>
     </message>
     <message>
         <location line="-44"/>
         <source>Guide listings…</source>
-        <translation type="unfinished"></translation>
+        <translation>Programmes du guide…</translation>
     </message>
     <message>
         <location line="+5"/>
         <location line="+49"/>
         <source>Move up</source>
-        <translation type="unfinished"></translation>
+        <translation>Monter</translation>
     </message>
     <message>
         <location line="-44"/>
         <location line="+49"/>
         <source>Move down</source>
-        <translation type="unfinished"></translation>
+        <translation>Descendre</translation>
     </message>
     <message>
         <location line="-45"/>
         <source>Watch</source>
-        <translation type="unfinished"></translation>
+        <translation>Regarder</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Watch in multi-view</source>
-        <translation type="unfinished"></translation>
+        <translation>Regarder en multi-écran</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>New favorites list…</source>
-        <translation type="unfinished"></translation>
+        <translation>Nouvelle liste de favoris…</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Delete list</source>
-        <translation type="unfinished"></translation>
+        <translation>Supprimer la liste</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Hide group</source>
-        <translation type="unfinished"></translation>
+        <translation>Masquer le groupe</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Unlock group</source>
-        <translation type="unfinished"></translation>
+        <translation>Déverrouiller le groupe</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Lock group (PIN)</source>
-        <translation type="unfinished"></translation>
+        <translation>Verrouiller le groupe (code)</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Stop checking channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Arrêter la vérification des chaînes</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Check channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Vérifier les chaînes</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Hide dead channels (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Masquer les chaînes mortes (%1)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 channels hidden · unhide them in Playlist settings</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 chaînes masquées · réaffichez-les dans les réglages de la liste de lecture</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 channels hidden · unhide them in Playlist settings (S)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 chaînes masquées · réaffichez-les dans les réglages de la liste de lecture (S)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Sort channels A–Z</source>
-        <translation type="unfinished"></translation>
+        <translation>Trier les chaînes de A à Z</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Reset channel order</source>
-        <translation type="unfinished"></translation>
+        <translation>Rétablir l'ordre des chaînes</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Groups</source>
-        <translation type="unfinished"></translation>
+        <translation>Groupes</translation>
     </message>
     <message>
         <location line="+228"/>
         <source>Not working when checked</source>
-        <translation type="unfinished"></translation>
+        <translation>Ne fonctionnait pas lors de la vérification</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Slow when checked</source>
-        <translation type="unfinished"></translation>
+        <translation>Lente lors de la vérification</translation>
     </message>
     <message>
         <location line="+70"/>
         <source>No favorites yet.
 Add one from a channel&apos;s options.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas encore de favoris.
+Ajoutez-en un depuis les options d'une chaîne.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No favorites yet.
 Select a channel and press F, or right-click it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas encore de favoris.
+Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Channels you watch show up here, most recent first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Les chaînes que vous regardez apparaissent ici, les plus récentes en premier.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No channels in this group</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune chaîne dans ce groupe</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>%1 · OK to undo</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 · OK pour annuler</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Hold OK or Red: group options</source>
-        <translation type="unfinished"></translation>
+        <translation>Maintenez OK ou Rouge : options du groupe</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Hold OK: group options</source>
-        <translation type="unfinished"></translation>
+        <translation>Maintenez OK : options du groupe</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Hold OK or Red: channel options</source>
-        <translation type="unfinished"></translation>
+        <translation>Maintenez OK ou Rouge : options de la chaîne</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Hold OK: channel options</source>
-        <translation type="unfinished"></translation>
+        <translation>Maintenez OK : options de la chaîne</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>N new list  ·  E rename  ·  Ctrl+↑↓ move  ·  H hide  ·  C check  ·  / search  ·  right-click for more</source>
-        <translation type="unfinished"></translation>
+        <translation>N nouvelle liste  ·  E renommer  ·  Ctrl+↑↓ déplacer  ·  H masquer  ·  C vérifier  ·  / chercher  ·  clic droit pour plus</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>F favorite  ·  Shift+F lists  ·  E rename  ·  Ctrl+↑↓ move  ·  H hide  ·  K lock  ·  / search</source>
-        <translation type="unfinished"></translation>
+        <translation>F favori  ·  Maj+F listes  ·  E renommer  ·  Ctrl+↑↓ déplacer  ·  H masquer  ·  K verrouiller  ·  / chercher</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>List &quot;%1&quot; made · add channels from their options</source>
-        <translation type="unfinished"></translation>
+        <translation>Liste « %1 » créée · ajoutez-y des chaînes depuis leurs options</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>List &quot;%1&quot; made · add channels with Shift+F</source>
-        <translation type="unfinished"></translation>
+        <translation>Liste « %1 » créée · ajoutez-y des chaînes avec Maj+F</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>List renamed to &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Liste renommée en « %1 »</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Renamed to &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Renommée en « %1 »</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Original name restored</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom d'origine rétabli</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Group renamed to &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Groupe renommé en « %1 »</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Original group name restored</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom d'origine du groupe rétabli</translation>
     </message>
 </context>
 <context>
@@ -999,38 +998,38 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../src/cast/CastDevices.cpp" line="+333"/>
         <source>That device doesn&apos;t answer like a Chromecast. Fire TV and Roku devices don&apos;t support Chromecast casting (a Fire TV can, with a receiver app such as AirScreen).</source>
-        <translation type="unfinished"></translation>
+        <translation>Cet appareil ne répond pas comme un Chromecast. Les appareils Fire TV et Roku ne prennent pas en charge la diffusion Chromecast (un Fire TV le peut, avec une application réceptrice comme AirScreen).</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Nothing answered at %1. Check the address, and that it&apos;s on and on this network.</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien n'a répondu à %1. Vérifiez l'adresse, et que l'appareil est allumé et sur ce réseau.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Couldn&apos;t talk to the Chromecast: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de parler au Chromecast : %1</translation>
     </message>
     <message>
         <location line="+87"/>
         <source>The Chromecast couldn&apos;t start its player</source>
-        <translation type="unfinished"></translation>
+        <translation>Le Chromecast n'a pas pu démarrer son lecteur</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+34"/>
         <source>The Chromecast couldn&apos;t play this stream</source>
-        <translation type="unfinished"></translation>
+        <translation>Le Chromecast n'a pas pu lire ce flux</translation>
     </message>
     <message>
         <location line="-8"/>
         <source>The Chromecast stopped with an error</source>
-        <translation type="unfinished"></translation>
+        <translation>Le Chromecast s'est arrêté sur une erreur</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The channel stopped on the TV</source>
-        <translation type="unfinished"></translation>
+        <translation>La chaîne s'est arrêtée sur le téléviseur</translation>
     </message>
 </context>
 <context>
@@ -1038,7 +1037,7 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../qml/CloseButton.qml" line="+7"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Fermer</translation>
     </message>
 </context>
 <context>
@@ -1047,98 +1046,98 @@ Select a channel and press F, or right-click it.</source>
         <location filename="../qml/ControlBar.qml" line="+42"/>
         <location line="+95"/>
         <source>Channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Chaînes</translation>
     </message>
     <message>
         <location line="-94"/>
         <location line="+95"/>
         <source>Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Guide</translation>
     </message>
     <message>
         <location line="-94"/>
         <location line="+95"/>
         <source>Movies &amp; Series</source>
-        <translation type="unfinished"></translation>
+        <translation>Films et séries</translation>
     </message>
     <message>
         <location line="-94"/>
         <location line="+95"/>
         <source>Recordings</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrements</translation>
     </message>
     <message>
         <location line="-94"/>
         <location line="+2"/>
         <location line="+93"/>
         <source>Multi-view</source>
-        <translation type="unfinished"></translation>
+        <translation>Multi-écran</translation>
     </message>
     <message>
         <location line="-94"/>
         <location line="+95"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Captions</source>
-        <translation type="unfinished"></translation>
+        <translation>Sous-titres</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Picture and sound</source>
-        <translation type="unfinished"></translation>
+        <translation>Image et son</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Casting · stop or move it</source>
-        <translation type="unfinished"></translation>
+        <translation>Diffusion · arrêter ou déplacer</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Cast to a TV or Chromecast</source>
-        <translation type="unfinished"></translation>
+        <translation>Diffuser vers un téléviseur ou un Chromecast</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close picture-in-picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Fermer l'image dans l'image</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Picture-in-picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Image dans l'image</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Sound on</source>
-        <translation type="unfinished"></translation>
+        <translation>Son activé</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Mute (scroll for volume)</source>
-        <translation type="unfinished"></translation>
+        <translation>Couper le son (molette pour le volume)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Leave full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Quitter le plein écran</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Plein écran</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Réglages</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Keyboard shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>Raccourcis clavier</translation>
     </message>
 </context>
 <context>
@@ -1146,82 +1145,82 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../qml/CopyPicker.qml" line="+64"/>
         <source>%1 is linked to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 est lié à %2</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>%1 won&apos;t be used for %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 ne sera pas utilisé pour %2</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>this channel</source>
-        <translation type="unfinished"></translation>
+        <translation>cette chaîne</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>playing</source>
-        <translation type="unfinished"></translation>
+        <translation>en lecture</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>linked by you</source>
-        <translation type="unfinished"></translation>
+        <translation>lié par vous</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>may be a different channel</source>
-        <translation type="unfinished"></translation>
+        <translation>peut être une autre chaîne</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>busy: recording</source>
-        <translation type="unfinished"></translation>
+        <translation>occupée : enregistrement</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>Link a channel to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Lier une chaîne à %1</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Other versions of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Autres versions de %1</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Channel name</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom de la chaîne</translation>
     </message>
     <message>
         <location line="+55"/>
         <source>Link another channel…</source>
-        <translation type="unfinished"></translation>
+        <translation>Lier une autre chaîne…</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>No channel with that name</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune chaîne portant ce nom</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>OK: link it   ·   Back</source>
-        <translation type="unfinished"></translation>
+        <translation>OK : la lier   ·   Retour</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>OK: play it   ·   ←: not the same channel   ·   Back: close</source>
-        <translation type="unfinished"></translation>
+        <translation>OK : la lire   ·   ← : ce n'est pas la même chaîne   ·   Retour : fermer</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Enter: link it   ·   Esc: back</source>
-        <translation type="unfinished"></translation>
+        <translation>Entrée : la lier   ·   Échap : retour</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Enter: play it   ·   ←: not the same channel   ·   Esc: close</source>
-        <translation type="unfinished"></translation>
+        <translation>Entrée : la lire   ·   ← : ce n'est pas la même chaîne   ·   Échap : fermer</translation>
     </message>
 </context>
 <context>
@@ -1229,23 +1228,23 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../src/cast/CastDevices.cpp" line="-335"/>
         <source>The TV didn&apos;t accept the stream</source>
-        <translation type="unfinished"></translation>
+        <translation>Le téléviseur n'a pas accepté le flux</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>The TV didn&apos;t start playing</source>
-        <translation type="unfinished"></translation>
+        <translation>Le téléviseur n'a pas démarré la lecture</translation>
     </message>
     <message>
         <location line="+68"/>
         <source>The TV stopped with an error</source>
-        <translation type="unfinished"></translation>
+        <translation>Le téléviseur s'est arrêté sur une erreur</translation>
     </message>
     <message>
         <location line="+0"/>
         <location line="+21"/>
         <source>The TV couldn&apos;t play this</source>
-        <translation type="unfinished"></translation>
+        <translation>Le téléviseur n'a pas pu lire ceci</translation>
     </message>
 </context>
 <context>
@@ -1253,82 +1252,82 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../src/epg/EpgService.cpp" line="+172"/>
         <source>This playlist doesn&apos;t include a guide address. Enter one in the &quot;Guide (EPG) address&quot; field in Playlist settings (S).</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette liste de lecture n'inclut pas d'adresse de guide. Saisissez-en une dans le champ « Adresse du guide (EPG) » des réglages de la liste de lecture (S).</translation>
     </message>
     <message>
         <location line="+98"/>
         <source> %1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation> %1 sur %2</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Guide file not found: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Fichier du guide introuvable : %1</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Couldn&apos;t create a temporary file for the guide.</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de créer un fichier temporaire pour le guide.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Downloading guide%1…</source>
-        <translation type="unfinished"></translation>
+        <translation>Téléchargement du guide%1…</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Downloading guide%1… %2 MB</source>
-        <translation type="unfinished"></translation>
+        <translation>Téléchargement du guide%1… %2 Mo</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Guide download failed (HTTP %1).</source>
-        <translation type="unfinished"></translation>
+        <translation>Échec du téléchargement du guide (HTTP %1).</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Guide download failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Échec du téléchargement du guide : %1</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Updating guide…</source>
-        <translation type="unfinished"></translation>
+        <translation>Mise à jour du guide…</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Updating guide… %1%</source>
-        <translation type="unfinished"></translation>
+        <translation>Mise à jour du guide… %1%</translation>
     </message>
     <message>
         <location line="+48"/>
         <source>Couldn&apos;t write the guide database: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible d'écrire la base de données du guide : %1</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Couldn&apos;t read the guide file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de lire le fichier du guide.</translation>
     </message>
     <message>
         <location line="+82"/>
         <source>Guide update cancelled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mise à jour du guide annulée.</translation>
     </message>
     <message>
         <location line="+43"/>
         <source>The guide loaded, but none of its channels match this playlist.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le guide a été chargé, mais aucune de ses chaînes ne correspond à cette liste de lecture.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The guide file has no programmes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le fichier du guide ne contient aucune émission.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Couldn&apos;t save the guide: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible d'enregistrer le guide : %1</translation>
     </message>
 </context>
 <context>
@@ -1336,7 +1335,7 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../src/sources/EventNames.cpp" line="+180"/>
         <source>No event</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun événement</translation>
     </message>
 </context>
 <context>
@@ -1344,12 +1343,12 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../qml/FieldInput.qml" line="+115"/>
         <source>Hide</source>
-        <translation type="unfinished"></translation>
+        <translation>Masquer</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Show</source>
-        <translation type="unfinished"></translation>
+        <translation>Afficher</translation>
     </message>
 </context>
 <context>
@@ -1358,73 +1357,73 @@ Select a channel and press F, or right-click it.</source>
         <location filename="../src/vod/ForYou.cpp" line="+221"/>
         <location line="+298"/>
         <source>Top picks for you</source>
-        <translation type="unfinished"></translation>
+        <translation>Nos choix pour vous</translation>
     </message>
     <message>
         <location line="-298"/>
         <location line="+328"/>
         <location line="+138"/>
         <source>Off your usual path</source>
-        <translation type="unfinished"></translation>
+        <translation>Hors des sentiers battus</translation>
     </message>
     <message>
         <location line="-465"/>
         <location line="+219"/>
         <location line="+91"/>
         <source>Because you loved %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Parce que vous avez adoré %1</translation>
     </message>
     <message>
         <location line="-310"/>
         <location line="+220"/>
         <location line="+91"/>
         <source>Because you liked %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Parce que vous avez aimé %1</translation>
     </message>
     <message>
         <location line="-311"/>
         <location line="+221"/>
         <location line="+91"/>
         <source>Because you finished %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Parce que vous avez terminé %1</translation>
     </message>
     <message>
         <location line="-311"/>
         <location line="+221"/>
         <location line="+91"/>
         <source>Because you watched %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Parce que vous avez regardé %1</translation>
     </message>
     <message>
         <location line="-95"/>
         <source>%1 and %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 et %2</translation>
     </message>
     <message>
         <location line="+8"/>
         <location line="+95"/>
         <source>%1, like %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1, comme %2</translation>
     </message>
     <message>
         <location line="-93"/>
         <source>Trakt recommends it for you</source>
-        <translation type="unfinished"></translation>
+        <translation>Trakt vous le recommande</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>In the same category as %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Dans la même catégorie que %1</translation>
     </message>
     <message>
         <location line="+93"/>
         <source> and </source>
-        <translation type="unfinished"></translation>
+        <translation> et</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Something different: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Quelque chose de différent : %1</translation>
     </message>
 </context>
 <context>
@@ -1433,7 +1432,7 @@ Select a channel and press F, or right-click it.</source>
         <location filename="../src/vod/FreeFilms.cpp" line="+144"/>
         <location line="+6"/>
         <source>Free films</source>
-        <translation type="unfinished"></translation>
+        <translation>Films gratuits</translation>
     </message>
 </context>
 <context>
@@ -1441,307 +1440,307 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../qml/Guide.qml" line="+83"/>
         <source>Today</source>
-        <translation type="unfinished"></translation>
+        <translation>Aujourd'hui</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Tomorrow</source>
-        <translation type="unfinished"></translation>
+        <translation>Demain</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Yesterday</source>
-        <translation type="unfinished"></translation>
+        <translation>Hier</translation>
     </message>
     <message>
         <location line="+43"/>
         <source>No catch-up for this show · showing the channel live</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas de replay pour cette émission · la chaîne s'affiche en direct</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Brought back</source>
-        <translation type="unfinished"></translation>
+        <translation>Rétablie</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Recording stopped · it&apos;s in Recordings</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrement arrêté · il est dans Enregistrements</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Recording cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrement annulé</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>This show is over · press OK to watch it from catch-up</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette émission est terminée · appuyez sur OK pour la regarder en replay</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This show is over · press Enter to watch it from catch-up</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette émission est terminée · appuyez sur Entrée pour la regarder en replay</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This show is over</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette émission est terminée</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Recording %1 now</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrement de %1 en cours</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Will record %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 sera enregistrée</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>No longer recording every episode of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 n'est plus enregistrée à chaque épisode</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Recording a series needs guide listings for this channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrer une série nécessite les programmes du guide pour cette chaîne</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Will record every episode of %1 on this channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Tous les épisodes de %1 seront enregistrés sur cette chaîne</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Reminder removed</source>
-        <translation type="unfinished"></translation>
+        <translation>Rappel supprimé</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Reminders need guide listings for this channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Les rappels nécessitent les programmes du guide pour cette chaîne</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reminders are for shows that haven&apos;t started</source>
-        <translation type="unfinished"></translation>
+        <translation>Les rappels concernent les émissions qui n'ont pas commencé</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>I&apos;ll remind you when %1 starts</source>
-        <translation type="unfinished"></translation>
+        <translation>Je vous préviendrai quand %1 commencera</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>No catch-up for this show</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas de replay pour cette émission</translation>
     </message>
     <message>
         <location line="+44"/>
         <source>Added to Favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajoutée aux Favoris</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Removed from Favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Retirée des Favoris</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Channel hidden · unhide it in Playlist settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Chaîne masquée · réaffichez-la dans les réglages de la liste de lecture</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Channel hidden · unhide it in Playlist settings (S)</source>
-        <translation type="unfinished"></translation>
+        <translation>Chaîne masquée · réaffichez-la dans les réglages de la liste de lecture (S)</translation>
     </message>
     <message>
         <location line="+24"/>
         <location line="+162"/>
         <source>Watch</source>
-        <translation type="unfinished"></translation>
+        <translation>Regarder</translation>
     </message>
     <message>
         <location line="-155"/>
         <source>Watch from the start</source>
-        <translation type="unfinished"></translation>
+        <translation>Regarder depuis le début</translation>
     </message>
     <message>
         <location line="+7"/>
         <location line="+166"/>
         <source>Cancel recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Annuler l'enregistrement</translation>
     </message>
     <message>
         <location line="-166"/>
         <location line="+166"/>
         <source>Record</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrer</translation>
     </message>
     <message>
         <location line="-159"/>
         <source>Stop recording every episode</source>
-        <translation type="unfinished"></translation>
+        <translation>Arrêter d'enregistrer chaque épisode</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Record every episode</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrer chaque épisode</translation>
     </message>
     <message>
         <location line="+7"/>
         <location line="+173"/>
         <source>Remove reminder</source>
-        <translation type="unfinished"></translation>
+        <translation>Supprimer le rappel</translation>
     </message>
     <message>
         <location line="-173"/>
         <location line="+173"/>
         <source>Remind me</source>
-        <translation type="unfinished"></translation>
+        <translation>Me le rappeler</translation>
     </message>
     <message>
         <location line="-168"/>
         <source>Remove from Favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Retirer des Favoris</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Add to Favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter aux Favoris</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Hide channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Masquer la chaîne</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Channel groups</source>
-        <translation type="unfinished"></translation>
+        <translation>Groupes de chaînes</translation>
     </message>
     <message>
         <location line="+118"/>
         <source>Watch catch-up</source>
-        <translation type="unfinished"></translation>
+        <translation>Regarder en replay</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>From the start</source>
-        <translation type="unfinished"></translation>
+        <translation>Depuis le début</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Stop recording series</source>
-        <translation type="unfinished"></translation>
+        <translation>Arrêter d'enregistrer la série</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Record series</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrer la série</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Hold OK or Red: record, remind, favorite, hide…</source>
-        <translation type="unfinished"></translation>
+        <translation>Maintenez OK ou Rouge : enregistrer, rappeler, favori, masquer…</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Hold OK: record, remind, favorite, hide…</source>
-        <translation type="unfinished"></translation>
+        <translation>Maintenez OK : enregistrer, rappeler, favori, masquer…</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Now</source>
-        <translation type="unfinished"></translation>
+        <translation>Maintenant</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>Close the guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Fermer le guide</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>🔒 Locked channel</source>
-        <translation type="unfinished"></translation>
+        <translation>🔒 Chaîne verrouillée</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>No guide information</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune information de guide</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>%1 · OK to undo</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 · OK pour annuler</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No guide listings</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun programme du guide</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>● Every episode is recorded</source>
-        <translation type="unfinished"></translation>
+        <translation>● Chaque épisode est enregistré</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>● Recording · Hold OK: options</source>
-        <translation type="unfinished"></translation>
+        <translation>● Enregistrement · Maintenez OK : options</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>● Recording (R to cancel)</source>
-        <translation type="unfinished"></translation>
+        <translation>● Enregistrement (R pour annuler)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>◷ Reminder set · Hold OK: options</source>
-        <translation type="unfinished"></translation>
+        <translation>◷ Rappel défini · Maintenez OK : options</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>◷ Reminder set (M to remove)</source>
-        <translation type="unfinished"></translation>
+        <translation>◷ Rappel défini (M pour supprimer)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>↺ Catch-up · OK to watch</source>
-        <translation type="unfinished"></translation>
+        <translation>↺ Replay · OK pour regarder</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>↺ Catch-up · Enter to watch</source>
-        <translation type="unfinished"></translation>
+        <translation>↺ Replay · Entrée pour regarder</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>↺ Hold OK: watch from the start</source>
-        <translation type="unfinished"></translation>
+        <translation>↺ Maintenez OK : regarder depuis le début</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>↺ B: watch from the start</source>
-        <translation type="unfinished"></translation>
+        <translation>↺ B : regarder depuis le début</translation>
     </message>
     <message>
         <location line="+315"/>
         <source>🔒 Locked · OK and type the PIN to watch</source>
-        <translation type="unfinished"></translation>
+        <translation>🔒 Verrouillée · OK puis saisissez le code pour regarder</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>🔒 Locked · Enter and type the PIN to watch</source>
-        <translation type="unfinished"></translation>
+        <translation>🔒 Verrouillée · Entrée puis saisissez le code pour regarder</translation>
     </message>
 </context>
 <context>
@@ -1749,87 +1748,87 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../qml/GuidePicker.qml" line="+36"/>
         <source>Automatic</source>
-        <translation type="unfinished"></translation>
+        <translation>Automatique</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Match by the playlist&apos;s guide id or the channel&apos;s name</source>
-        <translation type="unfinished"></translation>
+        <translation>Faire correspondre par l'identifiant de guide de la liste de lecture ou le nom de la chaîne</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No listings</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun programme</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Show this channel without a guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Afficher cette chaîne sans guide</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Guide listings: automatic</source>
-        <translation type="unfinished"></translation>
+        <translation>Programmes du guide : automatique</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Guide listings turned off for %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Programmes du guide désactivés pour %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 now uses the listings of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 utilise maintenant les programmes de %2</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Not moved</source>
-        <translation type="unfinished"></translation>
+        <translation>Non décalé</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 later</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 plus tard</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>%1 earlier</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 plus tôt</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Guide listings for %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Programmes du guide pour %1</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Find a guide channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Trouver une chaîne du guide</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Type a name, e.g. bbc one</source>
-        <translation type="unfinished"></translation>
+        <translation>Saisissez un nom, par ex. bbc one</translation>
     </message>
     <message>
         <location line="+77"/>
         <source>No guide channel matches that</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune chaîne du guide ne correspond</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The list of guide channels fills in the next time the guide updates (Settings → Update guide).</source>
-        <translation type="unfinished"></translation>
+        <translation>La liste des chaînes du guide se remplit à la prochaine mise à jour du guide (Réglages → Mettre à jour le guide).</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Listings shown:</source>
-        <translation type="unfinished"></translation>
+        <translation>Programmes affichés :</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>30 min earlier</source>
-        <translation type="unfinished"></translation>
+        <translation>30 min plus tôt</translation>
     </message>
 </context>
 <context>
@@ -1837,52 +1836,52 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../qml/HiddenManager.qml" line="+14"/>
         <source>Group · 1 channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Groupe · 1 chaîne</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Group · %L1 channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Groupe · %L1 chaînes</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Chaîne</translation>
     </message>
     <message>
         <location line="+36"/>
         <source>Hidden groups and channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Groupes et chaînes masqués</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Hidden items don&apos;t appear in the channel list, the guide or channel up/down. Select one and press OK to show it again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Les éléments masqués n'apparaissent pas dans la liste des chaînes, le guide ni le changement de chaîne +/-. Sélectionnez-en un et appuyez sur OK pour le réafficher.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Hidden items don&apos;t appear in the channel list, the guide or channel up/down. Select one and press Enter to show it again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Les éléments masqués n'apparaissent pas dans la liste des chaînes, le guide ni le changement de chaîne +/-. Sélectionnez-en un et appuyez sur Entrée pour le réafficher.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Nothing is hidden. Choose Hide in a channel&apos;s or group&apos;s options in the channel list.</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien n'est masqué. Choisissez Masquer dans les options d'une chaîne ou d'un groupe dans la liste des chaînes.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Nothing is hidden. Press H on a channel or group in the channel list to hide it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien n'est masqué. Appuyez sur H sur une chaîne ou un groupe dans la liste des chaînes pour le masquer.</translation>
     </message>
     <message>
         <location line="+50"/>
         <source>Show</source>
-        <translation type="unfinished"></translation>
+        <translation>Afficher</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Done</source>
-        <translation type="unfinished"></translation>
+        <translation>Terminé</translation>
     </message>
 </context>
 <context>
@@ -1890,22 +1889,22 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../qml/HoldButton.qml" line="+19"/>
         <source>Sure?</source>
-        <translation type="unfinished"></translation>
+        <translation>Sûr ?</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Holding…</source>
-        <translation type="unfinished"></translation>
+        <translation>Maintien…</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Hold OK</source>
-        <translation type="unfinished"></translation>
+        <translation>Maintenez OK</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Hold</source>
-        <translation type="unfinished"></translation>
+        <translation>Maintenez</translation>
     </message>
 </context>
 <context>
@@ -1913,37 +1912,37 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../qml/InfoBar.qml" line="+41"/>
         <source>%1 h %2 min left</source>
-        <translation type="unfinished"></translation>
+        <translation>Il reste %1 h %2 min</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 min left</source>
-        <translation type="unfinished"></translation>
+        <translation>Il reste %1 min</translation>
     </message>
     <message>
         <location line="+104"/>
         <source>No guide listings</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun programme du guide</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>↺  B: watch from %1</source>
-        <translation type="unfinished"></translation>
+        <translation>↺  B : regarder depuis %1</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>↺  B: from the start</source>
-        <translation type="unfinished"></translation>
+        <translation>↺  B : depuis le début</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Next</source>
-        <translation type="unfinished"></translation>
+        <translation>Suivant</translation>
     </message>
     <message>
         <location line="+105"/>
         <source>I  more info</source>
-        <translation type="unfinished"></translation>
+        <translation>I  plus d'infos</translation>
     </message>
 </context>
 <context>
@@ -1951,117 +1950,117 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../qml/Keymap.qml" line="+9"/>
         <source>TV guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Guide TV</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Movies, series and recordings</source>
-        <translation type="unfinished"></translation>
+        <translation>Films, séries et enregistrements</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Multi-view</source>
-        <translation type="unfinished"></translation>
+        <translation>Multi-écran</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Picture-in-picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Image dans l'image</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Swap picture-in-picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Échanger l'image dans l'image</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Switch playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>Changer de liste de lecture</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Réglages</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Keyboard shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>Raccourcis clavier</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>What&apos;s on</source>
-        <translation type="unfinished"></translation>
+        <translation>En ce moment</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Last channel watched</source>
-        <translation type="unfinished"></translation>
+        <translation>Dernière chaîne regardée</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Pause / play</source>
-        <translation type="unfinished"></translation>
+        <translation>Pause / lecture</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Watch the show from the start</source>
-        <translation type="unfinished"></translation>
+        <translation>Regarder l'émission depuis le début</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Plein écran</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Mute</source>
-        <translation type="unfinished"></translation>
+        <translation>Couper le son</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Captions / subtitles</source>
-        <translation type="unfinished"></translation>
+        <translation>Sous-titres</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Audio track</source>
-        <translation type="unfinished"></translation>
+        <translation>Piste audio</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Picture shape</source>
-        <translation type="unfinished"></translation>
+        <translation>Format de l'image</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Picture and sound</source>
-        <translation type="unfinished"></translation>
+        <translation>Image et son</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open in the external player</source>
-        <translation type="unfinished"></translation>
+        <translation>Ouvrir dans le lecteur externe</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Cast to a TV or Chromecast</source>
-        <translation type="unfinished"></translation>
+        <translation>Diffuser vers un téléviseur ou un Chromecast</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reconnect the channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Reconnecter la chaîne</translation>
     </message>
     <message>
         <location line="+52"/>
         <source>Key %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Touche %1</translation>
     </message>
 </context>
 <context>
@@ -2069,67 +2068,67 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../qml/KeysDialog.qml" line="+34"/>
         <source>%1 already does something else while watching. Pick another key.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 fait déjà autre chose pendant la lecture. Choisissez une autre touche.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 is already used for “%2”. Change that one first, or pick another key.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 est déjà utilisée pour « %2 ». Modifiez d'abord celle-là, ou choisissez une autre touche.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 : %2</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1 is now used for “%2”. Change that one first.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 est maintenant utilisée pour « %2 ». Modifiez d'abord celle-là.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1: back to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 : retour à %2</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Keys while watching</source>
-        <translation type="unfinished"></translation>
+        <translation>Touches pendant la lecture</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Press the new key for “%1” · Esc to keep the current one</source>
-        <translation type="unfinished"></translation>
+        <translation>Appuyez sur la nouvelle touche pour « %1 » · Échap pour garder l'actuelle</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Enter (or a click) then the new key · Delete puts the usual key back. Arrows, Enter, Esc, numbers and volume keys stay as they are.</source>
-        <translation type="unfinished"></translation>
+        <translation>Entrée (ou un clic) puis la nouvelle touche · Suppr remet la touche habituelle. Les flèches, Entrée, Échap, les chiffres et les touches de volume restent tels quels.</translation>
     </message>
     <message>
         <location line="+73"/>
         <source>was %1</source>
-        <translation type="unfinished"></translation>
+        <translation>était %1</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>press a key…</source>
-        <translation type="unfinished"></translation>
+        <translation>appuyez sur une touche…</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Put all keys back</source>
-        <translation type="unfinished"></translation>
+        <translation>Remettre toutes les touches</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>All keys are back to the usual ones</source>
-        <translation type="unfinished"></translation>
+        <translation>Toutes les touches sont revenues aux touches habituelles</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Done</source>
-        <translation type="unfinished"></translation>
+        <translation>Terminé</translation>
     </message>
 </context>
 <context>
@@ -2137,7 +2136,7 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../qml/KidsHello.qml" line="+58"/>
         <source>Hi, %1!</source>
-        <translation type="unfinished"></translation>
+        <translation>Bonjour, %1 !</translation>
     </message>
 </context>
 <context>
@@ -2145,27 +2144,27 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../qml/KidsHome.qml" line="+22"/>
         <source>Movies</source>
-        <translation type="unfinished"></translation>
+        <translation>Films</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Series</source>
-        <translation type="unfinished"></translation>
+        <translation>Séries</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Chaînes</translation>
     </message>
     <message>
         <location line="+64"/>
         <source>Hi, %1!</source>
-        <translation type="unfinished"></translation>
+        <translation>Bonjour, %1 !</translation>
     </message>
     <message>
         <location line="+57"/>
         <source>OK to open</source>
-        <translation type="unfinished"></translation>
+        <translation>OK pour ouvrir</translation>
     </message>
 </context>
 <context>
@@ -2173,52 +2172,52 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../qml/ListPicker.qml" line="+37"/>
         <source>Removed from %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Retirée de %1</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Added to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouté à %1</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>%1 added to the new list %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 ajoutée à la nouvelle liste %2</translation>
     </message>
     <message>
         <location line="+47"/>
         <source>Favorites lists</source>
-        <translation type="unfinished"></translation>
+        <translation>Listes de favoris</translation>
     </message>
     <message>
         <location line="+71"/>
         <source>New list…</source>
-        <translation type="unfinished"></translation>
+        <translation>Nouvelle liste…</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Name of the new list</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom de la nouvelle liste</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Sports, Kids, News…</source>
-        <translation type="unfinished"></translation>
+        <translation>Sport, Enfants, Infos…</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Create list</source>
-        <translation type="unfinished"></translation>
+        <translation>Créer la liste</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Annuler</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Lists appear as groups under All channels. Rename, move or delete a list from the groups column.</source>
-        <translation type="unfinished"></translation>
+        <translation>Les listes apparaissent comme des groupes sous Toutes les chaînes. Renommez, déplacez ou supprimez une liste depuis la colonne des groupes.</translation>
     </message>
 </context>
 <context>
@@ -2226,278 +2225,278 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../qml/Main.qml" line="+141"/>
         <source>Settings are locked</source>
-        <translation type="unfinished"></translation>
+        <translation>Les réglages sont verrouillés</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Multi-view needs a computer: the TV shows one picture at a time</source>
-        <translation type="unfinished"></translation>
+        <translation>Le multi-écran nécessite un ordinateur : le téléviseur affiche une image à la fois</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>That channel is locked</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette chaîne est verrouillée</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Picture-in-picture closed</source>
-        <translation type="unfinished"></translation>
+        <translation>Image dans l'image fermée</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Picture-in-picture needs a computer: the TV shows one picture at a time</source>
-        <translation type="unfinished"></translation>
+        <translation>L'image dans l'image nécessite un ordinateur : le téléviseur affiche une image à la fois</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 in the corner · W closes it</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 dans le coin · W la ferme</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 in the corner · pick a channel to watch · Swap pictures is in the quick menu</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 dans le coin · choisissez une chaîne à regarder · Échanger les images est dans le menu rapide</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 in the corner · pick a channel to watch · X swaps</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 dans le coin · choisissez une chaîne à regarder · X échange</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>W puts a channel in the corner</source>
-        <translation type="unfinished"></translation>
+        <translation>W met une chaîne dans le coin</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Swapping works while watching live TV</source>
-        <translation type="unfinished"></translation>
+        <translation>L'échange fonctionne pendant la télévision en direct</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Recording stopped · it&apos;s in Recordings</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrement arrêté · il est dans Enregistrements</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Recording %1 until it ends</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrement de %1 jusqu'à la fin</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Recording for an hour</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrement pendant une heure</translation>
     </message>
     <message>
         <location line="+72"/>
         <source>No guide listings for this channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas de programmes du guide pour cette chaîne</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>This channel has no catch-up</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette chaîne n'a pas de replay</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>Up next: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>À suivre : %1</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Playing %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecture de %1</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>That was the last episode</source>
-        <translation type="unfinished"></translation>
+        <translation>C'était le dernier épisode</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>No channel called &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune chaîne nommée « %1 »</translation>
     </message>
     <message>
         <location line="+36"/>
         <source>Volume %1%</source>
-        <translation type="unfinished"></translation>
+        <translation>Volume %1%</translation>
     </message>
     <message>
         <location line="+34"/>
         <source>%1 didn&apos;t play it. Try another source:</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 ne l'a pas lu. Essayez une autre source :</translation>
     </message>
     <message>
         <location line="+0"/>
         <location line="+147"/>
         <source>That source</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette source</translation>
     </message>
     <message>
         <location line="-144"/>
         <source>The graphics card&apos;s video decoder failed · Relay switched to software decoding until it restarts</source>
-        <translation type="unfinished"></translation>
+        <translation>Le décodeur vidéo de la carte graphique a échoué · Relay est passé au décodage logiciel jusqu'au redémarrage</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Back to live</source>
-        <translation type="unfinished"></translation>
+        <translation>Retour au direct</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>Picture-in-picture closed for the channel check</source>
-        <translation type="unfinished"></translation>
+        <translation>Image dans l'image fermée pour la vérification des chaînes</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>%1 answers on its own address again</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 répond de nouveau sur sa propre adresse</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1&apos;s address isn&apos;t answering · using backup address %2</source>
-        <translation type="unfinished"></translation>
+        <translation>L'adresse de %1 ne répond pas · utilisation de l'adresse de secours %2</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Checking %1 channels · live TV is paused until it&apos;s done</source>
-        <translation type="unfinished"></translation>
+        <translation>Vérification de %1 chaînes · la télévision en direct est en pause jusqu'à la fin</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Checking stopped: your provider has no connection to spare</source>
-        <translation type="unfinished"></translation>
+        <translation>Vérification arrêtée : votre fournisseur n'a plus de connexion disponible</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Checking stopped at %1 of %2: %3 working, %4 slow, %5 not working</source>
-        <translation type="unfinished"></translation>
+        <translation>Vérification arrêtée à %1 sur %2 : %3 fonctionnent, %4 lentes, %5 ne fonctionnent pas</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Checked: %1 working, %2 slow, %3 not working</source>
-        <translation type="unfinished"></translation>
+        <translation>Vérifié : %1 fonctionnent, %2 lentes, %3 ne fonctionnent pas</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>%1 stopped · playing it from %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 s'est arrêtée · lecture depuis %2</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 stopped · playing %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 s'est arrêtée · lecture de %2</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Looking for another copy of this channel…</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche d'une autre copie de cette chaîne…</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No copy is playing · trying the channel again…</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune copie ne fonctionne · nouvel essai de la chaîne…</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>%1 stopped · carrying on from %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 s'est arrêtée · reprise depuis %2</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>another source</source>
-        <translation type="unfinished"></translation>
+        <translation>une autre source</translation>
     </message>
     <message>
         <location line="+51"/>
         <source>Nothing is playing</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien n'est en lecture</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>That was the end</source>
-        <translation type="unfinished"></translation>
+        <translation>C'était la fin</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>carrying on here</source>
-        <translation type="unfinished"></translation>
+        <translation>reprise ici</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Casting stopped · carrying on here</source>
-        <translation type="unfinished"></translation>
+        <translation>Diffusion arrêtée · reprise ici</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Space plays it here</source>
-        <translation type="unfinished"></translation>
+        <translation>Espace pour lire ici</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>back to watching here</source>
-        <translation type="unfinished"></translation>
+        <translation>retour à la lecture ici</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Casting stopped · %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Diffusion arrêtée · %1</translation>
     </message>
     <message>
         <location line="+59"/>
         <source>No channel %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune chaîne %1</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Opened in %1 · paused here</source>
-        <translation type="unfinished"></translation>
+        <translation>Ouvert dans %1 · en pause ici</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Opened in %1 · press %2 to watch here again</source>
-        <translation type="unfinished"></translation>
+        <translation>Ouvert dans %1 · appuyez sur %2 pour regarder à nouveau ici</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Watching %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Vous regardez %1</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>Connection dropped · reconnecting…</source>
-        <translation type="unfinished"></translation>
+        <translation>Connexion perdue · reconnexion…</translation>
     </message>
     <message>
         <location line="+49"/>
         <source>OK to retry  ·  Back for live TV</source>
-        <translation type="unfinished"></translation>
+        <translation>OK pour réessayer  ·  Retour pour la télévision en direct</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>OK to retry  ·  Back to go back</source>
-        <translation type="unfinished"></translation>
+        <translation>OK pour réessayer  ·  Retour pour revenir</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>OK to retry  ·  ↑ ↓ to change channel</source>
-        <translation type="unfinished"></translation>
+        <translation>OK pour réessayer  ·  ↑ ↓ pour changer de chaîne</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>R to retry  ·  Esc for live TV</source>
-        <translation type="unfinished"></translation>
+        <translation>R pour réessayer  ·  Échap pour la télévision en direct</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>R to retry  ·  Esc to go back</source>
-        <translation type="unfinished"></translation>
+        <translation>R pour réessayer  ·  Échap pour revenir</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>R to retry  ·  ↑ ↓ to change channel</source>
-        <translation type="unfinished"></translation>
+        <translation>R pour réessayer  ·  ↑ ↓ pour changer de chaîne</translation>
     </message>
     <message>
         <location line="+115"/>
@@ -2505,76 +2504,76 @@ Select a channel and press F, or right-click it.</source>
         <location line="+454"/>
         <location line="+244"/>
         <source>Muted</source>
-        <translation type="unfinished"></translation>
+        <translation>Son coupé</translation>
     </message>
     <message>
         <location line="-845"/>
         <location line="+147"/>
         <location line="+454"/>
         <source>Sound on</source>
-        <translation type="unfinished"></translation>
+        <translation>Son activé</translation>
     </message>
     <message>
         <location line="-528"/>
         <source>Nothing saved to rewind yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien d'enregistré pour revenir en arrière</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Live</source>
-        <translation type="unfinished"></translation>
+        <translation>Direct</translation>
     </message>
     <message>
         <location line="+109"/>
         <source>Add another playlist in Settings (S) to switch between them</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajoutez une autre liste de lecture dans Réglages (S) pour passer de l'une à l'autre</translation>
     </message>
     <message>
         <location line="+66"/>
         <source>Play from</source>
-        <translation type="unfinished"></translation>
+        <translation>Lire à partir de</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Skip intro</source>
-        <translation type="unfinished"></translation>
+        <translation>Passer le générique de début</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Skip recap</source>
-        <translation type="unfinished"></translation>
+        <translation>Passer le résumé</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Next episode</source>
-        <translation type="unfinished"></translation>
+        <translation>Épisode suivant</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Skip credits</source>
-        <translation type="unfinished"></translation>
+        <translation>Passer le générique de fin</translation>
     </message>
     <message>
         <location line="+82"/>
         <source>Searching…</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche…</translation>
     </message>
     <message>
         <location line="+30"/>
         <location line="+108"/>
         <location line="+22"/>
         <source> (translating…)</source>
-        <translation type="unfinished"></translation>
+        <translation> (traduction…)</translation>
     </message>
     <message>
         <location line="-121"/>
         <source>Second subtitles: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Seconds sous-titres : %1</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Subtitles: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Sous-titres : %1</translation>
     </message>
     <message>
         <location line="+12"/>
@@ -2584,433 +2583,433 @@ Select a channel and press F, or right-click it.</source>
         <location line="+21"/>
         <location line="+1"/>
         <source>Off</source>
-        <translation type="unfinished"></translation>
+        <translation>Désactivés</translation>
     </message>
     <message>
         <location line="-445"/>
         <source>Subtitles off</source>
-        <translation type="unfinished"></translation>
+        <translation>Sous-titres désactivés</translation>
     </message>
     <message>
         <location line="+69"/>
         <source>None in your language: translating English ones with the AI</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun dans votre langue : traduction des sous-titres anglais avec l'IA</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>None found</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun trouvé</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>No subtitles found in that language</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun sous-titre trouvé dans cette langue</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>Translating stopped: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Traduction arrêtée : %1</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Play a movie or episode first, then send its subtitles</source>
-        <translation type="unfinished"></translation>
+        <translation>Lancez d'abord un film ou un épisode, puis envoyez ses sous-titres</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>From the phone</source>
-        <translation type="unfinished"></translation>
+        <translation>Depuis le téléphone</translation>
     </message>
     <message>
         <location line="+153"/>
         <source>&quot;%1&quot; is locked</source>
-        <translation type="unfinished"></translation>
+        <translation>« %1 » est verrouillée</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Phone paired · it&apos;s a remote now</source>
-        <translation type="unfinished"></translation>
+        <translation>Téléphone associé · c'est maintenant une télécommande</translation>
     </message>
     <message>
         <location line="+100"/>
         <source>Added to Favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajoutée aux Favoris</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Removed from Favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Retirée des Favoris</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>%1 channels hidden · unhide them in Playlist settings</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 chaînes masquées · réaffichez-les dans les réglages de la liste de lecture</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Watch</source>
-        <translation type="unfinished"></translation>
+        <translation>Regarder</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>This channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette chaîne</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Relay</source>
-        <translation type="unfinished"></translation>
+        <translation>Relay</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+117"/>
         <source>Movies &amp; series</source>
-        <translation type="unfinished"></translation>
+        <translation>Films et séries</translation>
     </message>
     <message>
         <location line="-116"/>
         <source>Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Guide</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Chaînes</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+115"/>
         <source>Recordings</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrements</translation>
     </message>
     <message>
         <location line="-113"/>
         <location line="+140"/>
         <source>Multi-view</source>
-        <translation type="unfinished"></translation>
+        <translation>Multi-écran</translation>
     </message>
     <message>
         <location line="-139"/>
         <location line="+130"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche</translation>
     </message>
     <message>
         <location line="-126"/>
         <source>Captions</source>
-        <translation type="unfinished"></translation>
+        <translation>Sous-titres</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Turn on</source>
-        <translation type="unfinished"></translation>
+        <translation>Activer</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>None on this channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun sur cette chaîne</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Picture &amp; sound</source>
-        <translation type="unfinished"></translation>
+        <translation>Image et son</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+131"/>
         <source>Picture-in-picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Image dans l'image</translation>
     </message>
     <message>
         <location line="-130"/>
         <source>On</source>
-        <translation type="unfinished"></translation>
+        <translation>Activé</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+129"/>
         <source>Swap pictures</source>
-        <translation type="unfinished"></translation>
+        <translation>Échanger les images</translation>
     </message>
     <message>
         <location line="-129"/>
         <source>Corner and big picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Coin et grande image</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Mute</source>
-        <translation type="unfinished"></translation>
+        <translation>Couper le son</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Sound is on</source>
-        <translation type="unfinished"></translation>
+        <translation>Le son est activé</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+127"/>
         <source>Remove from Favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Retirer des Favoris</translation>
     </message>
     <message>
         <location line="-127"/>
         <location line="+127"/>
         <source>Add to Favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter aux Favoris</translation>
     </message>
     <message>
         <location line="-124"/>
         <source>Stop recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Arrêter l'enregistrement</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Record</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrer</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Other versions</source>
-        <translation type="unfinished"></translation>
+        <translation>Autres versions</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Stop checking</source>
-        <translation type="unfinished"></translation>
+        <translation>Arrêter la vérification</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Check channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Vérifier les chaînes</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Hide dead channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Masquer les chaînes mortes</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Sleep timer</source>
-        <translation type="unfinished"></translation>
+        <translation>Minuterie de mise en veille</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Set</source>
-        <translation type="unfinished"></translation>
+        <translation>Définir</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+66"/>
         <source>%1 min left</source>
-        <translation type="unfinished"></translation>
+        <translation>Il reste %1 min</translation>
     </message>
     <message>
         <location line="-65"/>
         <source>%1 min</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 min</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Profiles</source>
-        <translation type="unfinished"></translation>
+        <translation>Profils</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Notices</source>
-        <translation type="unfinished"></translation>
+        <translation>Notifications</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 new</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 nouvelles</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+76"/>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Réglages</translation>
     </message>
     <message>
         <location line="-75"/>
         <source>Remote help</source>
-        <translation type="unfinished"></translation>
+        <translation>Aide à distance</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+110"/>
         <source>Leave Relay</source>
-        <translation type="unfinished"></translation>
+        <translation>Quitter Relay</translation>
     </message>
     <message>
         <location line="-101"/>
         <source>Captions aren&apos;t on the TV&apos;s player yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Les sous-titres ne sont pas encore pris en charge par le lecteur du téléviseur</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>No captions on this channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas de sous-titres sur cette chaîne</translation>
     </message>
     <message>
         <location line="+44"/>
         <source>No guide listings</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun programme du guide</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1 h %2 min left</source>
-        <translation type="unfinished"></translation>
+        <translation>Il reste %1 h %2 min</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Channel info</source>
-        <translation type="unfinished"></translation>
+        <translation>Infos de la chaîne</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Channel list</source>
-        <translation type="unfinished"></translation>
+        <translation>Liste des chaînes</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>TV guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Guide TV</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Other versions…</source>
-        <translation type="unfinished"></translation>
+        <translation>Autres versions…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Stop checking channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Arrêter la vérification des chaînes</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Check this group&apos;s channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Vérifier les chaînes de ce groupe</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Hide dead channels (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Masquer les chaînes mortes (%1)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Picture, sound and sleep timer (%1 min left)</source>
-        <translation type="unfinished"></translation>
+        <translation>Image, son et minuterie de mise en veille (%1 min restantes)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Picture, sound and sleep timer</source>
-        <translation type="unfinished"></translation>
+        <translation>Image, son et minuterie de mise en veille</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Multi-view (blue)</source>
-        <translation type="unfinished"></translation>
+        <translation>Multi-écran (bleu)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close picture-in-picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Fermer l'image dans l'image</translation>
     </message>
     <message>
         <location line="+0"/>
         <source> (yellow)</source>
-        <translation type="unfinished"></translation>
+        <translation> (jaune)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Casting…</source>
-        <translation type="unfinished"></translation>
+        <translation>Diffusion…</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Cast to a TV…</source>
-        <translation type="unfinished"></translation>
+        <translation>Diffuser vers un téléviseur…</translation>
     </message>
     <message>
         <location line="+83"/>
         <source>That channel isn&apos;t in the playlist any more</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette chaîne n'est plus dans la liste de lecture</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>REC %1</source>
-        <translation type="unfinished"></translation>
+        <translation>REC %1</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>REC</source>
-        <translation type="unfinished"></translation>
+        <translation>REC</translation>
     </message>
     <message>
         <location line="+39"/>
         <source>Subtitles for what&apos;s playing</source>
-        <translation type="unfinished"></translation>
+        <translation>Sous-titres de ce qui est en lecture</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Subtitles (*.srt *.vtt)</source>
-        <translation type="unfinished"></translation>
+        <translation>Sous-titres (*.srt *.vtt)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>No subtitles in that file</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun sous-titre dans ce fichier</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Sleep timer: 30 more minutes</source>
-        <translation type="unfinished"></translation>
+        <translation>Minuterie de mise en veille : 30 minutes de plus</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Stopped by the sleep timer.</source>
-        <translation type="unfinished"></translation>
+        <translation>Arrêté par la minuterie de mise en veille.</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Stopped: nobody was watching.</source>
-        <translation type="unfinished"></translation>
+        <translation>Arrêté : personne ne regardait.</translation>
     </message>
     <message>
         <location line="+68"/>
         <source>Sleep timer: stopping in %1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>Minuterie de mise en veille : arrêt dans %1 s</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Keep watching</source>
-        <translation type="unfinished"></translation>
+        <translation>Continuer à regarder</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>Watch full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Regarder en plein écran</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>OK  TV guide   ·   ←  channel list   ·   ∧ ∨  channels   ·   →  what&apos;s on   ·   Back  home</source>
-        <translation type="unfinished"></translation>
+        <translation>OK  Guide TV   ·   ←  liste des chaînes   ·   ∧ ∨  chaînes   ·   →  en ce moment   ·   Retour  accueil</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>OK  TV guide   ·   ←  channel list   ·   ∧ ∨  channels   ·   →  what&apos;s on   ·   Back  quick menu</source>
-        <translation type="unfinished"></translation>
+        <translation>OK  Guide TV   ·   ←  liste des chaînes   ·   ∧ ∨  chaînes   ·   →  en ce moment   ·   Retour  menu rapide</translation>
     </message>
     <message>
         <location line="+33"/>
         <source>Nothing played it by itself. Try another source:</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien ne s'est lancé tout seul. Essayez une autre source :</translation>
     </message>
     <message>
         <location line="+228"/>
         <source>Another Relay at home has profiles: add them in Settings → Profiles.</source>
-        <translation type="unfinished"></translation>
+        <translation>Un autre Relay à la maison a des profils : ajoutez-les dans Réglages → Profils.</translation>
     </message>
 </context>
 <context>
@@ -3018,79 +3017,79 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../src/player/MpvItem.cpp" line="+365"/>
         <source>No scene to show was found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune scène à afficher n'a été trouvée.</translation>
     </message>
     <message>
         <location line="+77"/>
         <location line="+142"/>
         <location line="+5"/>
         <source>Closed captions</source>
-        <translation type="unfinished"></translation>
+        <translation>Sous-titres pour sourds et malentendants</translation>
     </message>
     <message>
         <location line="-5"/>
         <source>Track %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Piste %1</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>CC</source>
-        <translation type="unfinished"></translation>
+        <translation>ST</translation>
     </message>
     <message>
         <location line="+6"/>
         <source> · external</source>
-        <translation type="unfinished"></translation>
+        <translation> · externe</translation>
     </message>
     <message>
         <location line="+477"/>
         <source>This channel is protected, and the playlist doesn&apos;t give its keys.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette chaîne est protégée, et la liste de lecture ne fournit pas ses clés.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This channel is protected with %1, which Relay can&apos;t play on a computer.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette chaîne est protégée par %1, que Relay ne peut pas lire sur un ordinateur.</translation>
     </message>
     <message>
         <location line="+52"/>
         <source>Lost the connection to this video.</source>
-        <translation type="unfinished"></translation>
+        <translation>La connexion à cette vidéo a été perdue.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This video can&apos;t be played right now.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette vidéo ne peut pas être lue pour le moment.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Lost the connection to this channel.</source>
-        <translation type="unfinished"></translation>
+        <translation>La connexion à cette chaîne a été perdue.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This channel isn&apos;t playing right now.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette chaîne n'est pas en lecture pour le moment.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>The provider turned it away: the most devices allowed on your login are already watching. Stop it on the other device (the TV, say) and try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le fournisseur l'a refusé : le nombre maximal d'appareils autorisés sur votre identifiant regarde déjà. Arrêtez sur l'autre appareil (le téléviseur, par exemple) et réessayez.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The provider refused the login. Check that it hasn&apos;t expired.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le fournisseur a refusé l'identifiant. Vérifiez qu'il n'a pas expiré.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The provider doesn&apos;t have it right now.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le fournisseur ne l'a pas pour le moment.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The provider answered with error %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le fournisseur a répondu par l'erreur %1.</translation>
     </message>
 </context>
 <context>
@@ -3098,251 +3097,251 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../qml/MultiView.qml" line="+150"/>
         <source>Multi-view on the TV shows two channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Le multi-écran sur le téléviseur affiche deux chaînes</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Multi-view shows up to four channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Le multi-écran affiche jusqu'à quatre chaînes</translation>
     </message>
     <message>
         <location line="+7"/>
         <location line="+635"/>
         <source>&quot;%1&quot; is locked</source>
-        <translation type="unfinished"></translation>
+        <translation>« %1 » est verrouillée</translation>
     </message>
     <message>
         <location line="-627"/>
         <source>That channel is already showing</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette chaîne est déjà affichée</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Back leaves multi-view</source>
-        <translation type="unfinished"></translation>
+        <translation>Retour quitte le multi-écran</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Esc leaves multi-view</source>
-        <translation type="unfinished"></translation>
+        <translation>Échap quitte le multi-écran</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Auto</source>
-        <translation type="unfinished"></translation>
+        <translation>Auto</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Stacked</source>
-        <translation type="unfinished"></translation>
+        <translation>Empilé</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Side by side</source>
-        <translation type="unfinished"></translation>
+        <translation>Côte à côte</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Grid</source>
-        <translation type="unfinished"></translation>
+        <translation>Grille</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Focus</source>
-        <translation type="unfinished"></translation>
+        <translation>Focus</translation>
     </message>
     <message>
         <location line="+5"/>
         <location line="+374"/>
         <location line="+103"/>
         <source>Layout: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Disposition : %1</translation>
     </message>
     <message>
         <location line="-324"/>
         <location line="+329"/>
         <source>Muted</source>
-        <translation type="unfinished"></translation>
+        <translation>Son coupé</translation>
     </message>
     <message>
         <location line="-329"/>
         <location line="+328"/>
         <location line="+1"/>
         <source>Sound on</source>
-        <translation type="unfinished"></translation>
+        <translation>Son activé</translation>
     </message>
     <message>
         <location line="-283"/>
         <source>Paused</source>
-        <translation type="unfinished"></translation>
+        <translation>En pause</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Playing</source>
-        <translation type="unfinished"></translation>
+        <translation>En lecture</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>🔒 Locked · select it and press OK for the PIN</source>
-        <translation type="unfinished"></translation>
+        <translation>🔒 Verrouillée · sélectionnez-la et appuyez sur OK pour le code</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>🔒 Locked · select it and press Enter for the PIN</source>
-        <translation type="unfinished"></translation>
+        <translation>🔒 Verrouillée · sélectionnez-la et appuyez sur Entrée pour le code</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Loading %1…</source>
-        <translation type="unfinished"></translation>
+        <translation>Chargement de %1…</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+446"/>
         <source>Couldn&apos;t load %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de charger %1 : %2</translation>
     </message>
     <message>
         <location line="-445"/>
         <source>This channel isn&apos;t in the playlist any more</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette chaîne n'est plus dans la liste de lecture</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>(Many providers allow only one or two streams at a time.)</source>
-        <translation type="unfinished"></translation>
+        <translation>(Beaucoup de fournisseurs n'autorisent qu'un ou deux flux à la fois.)</translation>
     </message>
     <message>
         <location line="+52"/>
         <source>+  Add channel</source>
-        <translation type="unfinished"></translation>
+        <translation>+  Ajouter une chaîne</translation>
     </message>
     <message>
         <location line="+40"/>
         <location line="+90"/>
         <source>Previous channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Chaîne précédente</translation>
     </message>
     <message>
         <location line="-85"/>
         <location line="+78"/>
         <source>Next channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Chaîne suivante</translation>
     </message>
     <message>
         <location line="-73"/>
         <location line="+87"/>
         <source>Pause / play</source>
-        <translation type="unfinished"></translation>
+        <translation>Pause / lecture</translation>
     </message>
     <message>
         <location line="-82"/>
         <location line="+61"/>
         <location line="+187"/>
         <source>Change channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Changer de chaîne</translation>
     </message>
     <message>
         <location line="-244"/>
         <source>Add</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Remove</source>
-        <translation type="unfinished"></translation>
+        <translation>Retirer</translation>
     </message>
     <message>
         <location line="+10"/>
         <location line="+106"/>
         <source>Watch full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Regarder en plein écran</translation>
     </message>
     <message>
         <location line="-84"/>
         <source>OK: change channel   ·   Hold OK: options   ·   Back: watch full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>OK : changer de chaîne   ·   Maintenez OK : options   ·   Retour : regarder en plein écran</translation>
     </message>
     <message>
         <location line="+48"/>
         <source>Back 30 seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>Reculer de 30 secondes</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Forward 30 seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>Avancer de 30 secondes</translation>
     </message>
     <message>
         <location line="+7"/>
         <location line="+145"/>
         <source>Add a channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter une chaîne</translation>
     </message>
     <message>
         <location line="-138"/>
         <source>Remove this picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Retirer cette image</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Mute</source>
-        <translation type="unfinished"></translation>
+        <translation>Couper le son</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Favorites are kept for the playlist in use</source>
-        <translation type="unfinished"></translation>
+        <translation>Les favoris sont conservés pour la liste de lecture en cours</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 added to Favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 ajoutée aux Favoris</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>%1 removed from Favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 retirée des Favoris</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>All channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Toutes les chaînes</translation>
     </message>
     <message>
         <location line="+142"/>
         <source>Type a channel name or number</source>
-        <translation type="unfinished"></translation>
+        <translation>Saisissez un nom ou un numéro de chaîne</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Loading %1&apos;s channels…</source>
-        <translation type="unfinished"></translation>
+        <translation>Chargement des chaînes de %1…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Nothing found</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien trouvé</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Nothing in this group</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien dans ce groupe</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>◀ ▶ groups and channels   ·   OK choose   ·   Hold OK: Favorites   ·   Up: search and playlists   ·   Back</source>
-        <translation type="unfinished"></translation>
+        <translation>◀ ▶ groupes et chaînes   ·   OK choisir   ·   Maintenez OK : Favoris   ·   Haut : recherche et listes de lecture   ·   Retour</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Tab: other playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>Tab : autre liste de lecture</translation>
     </message>
     <message>
         <location line="+190"/>
         <source>On now</source>
-        <translation type="unfinished"></translation>
+        <translation>En ce moment</translation>
     </message>
 </context>
 <context>
@@ -3350,167 +3349,167 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../qml/NoticesPanel.qml" line="+28"/>
         <source>Remove reminder</source>
-        <translation type="unfinished"></translation>
+        <translation>Supprimer le rappel</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Watch</source>
-        <translation type="unfinished"></translation>
+        <translation>Regarder</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation>Effacer</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Relay %1 is ready</source>
-        <translation type="unfinished"></translation>
+        <translation>Relay %1 est prêt</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>You chose Later</source>
-        <translation type="unfinished"></translation>
+        <translation>Vous avez choisi Plus tard</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Update</source>
-        <translation type="unfinished"></translation>
+        <translation>Mettre à jour</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Sign in</source>
-        <translation type="unfinished"></translation>
+        <translation>Se connecter</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Open Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Ouvrir les réglages</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>1 new episode</source>
-        <translation type="unfinished"></translation>
+        <translation>1 nouvel épisode</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>%1 new episodes</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 nouveaux épisodes</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Open</source>
-        <translation type="unfinished"></translation>
+        <translation>Ouvrir</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Clear all</source>
-        <translation type="unfinished"></translation>
+        <translation>Tout effacer</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Trakt signed Relay out</source>
-        <translation type="unfinished"></translation>
+        <translation>Trakt a déconnecté Relay</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>TMDB didn&apos;t accept the key</source>
-        <translation type="unfinished"></translation>
+        <translation>TMDB n'a pas accepté la clé</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>OpenSubtitles didn&apos;t accept the key</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenSubtitles n'a pas accepté la clé</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The AI key wasn&apos;t accepted</source>
-        <translation type="unfinished"></translation>
+        <translation>La clé de l'IA n'a pas été acceptée</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>GitHub didn&apos;t accept the update token</source>
-        <translation type="unfinished"></translation>
+        <translation>GitHub n'a pas accepté le jeton de mise à jour</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 didn&apos;t accept the sign-in</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 n'a pas accepté la connexion</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>A media server didn&apos;t accept the sign-in</source>
-        <translation type="unfinished"></translation>
+        <translation>Un serveur multimédia n'a pas accepté la connexion</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 turned the login away</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 a refusé l'identifiant</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>A playlist turned the login away</source>
-        <translation type="unfinished"></translation>
+        <translation>Une liste de lecture a refusé l'identifiant</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>A sign-in needs attention</source>
-        <translation type="unfinished"></translation>
+        <translation>Une connexion demande votre attention</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Sign in again to keep what you watched in step</source>
-        <translation type="unfinished"></translation>
+        <translation>Reconnectez-vous pour garder ce que vous avez regardé synchronisé</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Posters and details need a key that works</source>
-        <translation type="unfinished"></translation>
+        <translation>Les affiches et les détails nécessitent une clé valide</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Subtitle search needs a key that works</source>
-        <translation type="unfinished"></translation>
+        <translation>La recherche de sous-titres nécessite une clé valide</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Suggestions and translation need a key that works</source>
-        <translation type="unfinished"></translation>
+        <translation>Les suggestions et la traduction nécessitent une clé valide</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Relay can&apos;t look for new versions until it is replaced or removed</source>
-        <translation type="unfinished"></translation>
+        <translation>Relay ne peut pas chercher de nouvelles versions tant qu'il n'est pas remplacé ou supprimé</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Sign in to it again in Your own media</source>
-        <translation type="unfinished"></translation>
+        <translation>Reconnectez-vous dans Vos propres médias</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The name or password is wrong, or the provider blocked the account</source>
-        <translation type="unfinished"></translation>
+        <translation>Le nom ou le mot de passe est incorrect, ou le fournisseur a bloqué le compte</translation>
     </message>
     <message>
         <location line="+72"/>
         <source>Notices</source>
-        <translation type="unfinished"></translation>
+        <translation>Notifications</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Nothing new</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien de nouveau</translation>
     </message>
     <message>
         <location line="+80"/>
         <source>OK to choose  ·  Back to close</source>
-        <translation type="unfinished"></translation>
+        <translation>OK pour choisir  ·  Retour pour fermer</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Enter to choose  ·  Esc to close</source>
-        <translation type="unfinished"></translation>
+        <translation>Entrée pour choisir  ·  Échap pour fermer</translation>
     </message>
 </context>
 <context>
@@ -3518,34 +3517,34 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../src/media/OwnMedia.cpp" line="+197"/>
         <source>%1 removed.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 supprimé.</translation>
     </message>
     <message>
         <location line="+96"/>
         <source>Asking Plex for a code…</source>
-        <translation type="unfinished"></translation>
+        <translation>Demande d'un code à Plex…</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>On your phone or computer, go to plex.tv/link and enter the code.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sur votre téléphone ou ordinateur, allez sur plex.tv/link et saisissez le code.</translation>
     </message>
     <message>
         <location line="+13"/>
         <location line="+7"/>
         <location line="+138"/>
         <source>The code ran out. Try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le code a expiré. Réessayez.</translation>
     </message>
     <message>
         <location line="-125"/>
         <source>Signed in to Plex. Finding your servers…</source>
-        <translation type="unfinished"></translation>
+        <translation>Connecté à Plex. Recherche de vos serveurs…</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>Signed in, but none of your Plex servers answered.</source>
-        <translation type="unfinished"></translation>
+        <translation>Connecté, mais aucun de vos serveurs Plex n'a répondu.</translation>
     </message>
     <message>
         <location line="+11"/>
@@ -3554,124 +3553,124 @@ Select a channel and press F, or right-click it.</source>
         <location line="+129"/>
         <location line="+104"/>
         <source>Added %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 ajouté.</translation>
     </message>
     <message>
         <location line="-723"/>
         <source>Signed in, but there&apos;s no Plex server on this account.</source>
-        <translation type="unfinished"></translation>
+        <translation>Connecté, mais il n'y a aucun serveur Plex sur ce compte.</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Type the share&apos;s address, such as smb://nas/video.</source>
-        <translation type="unfinished"></translation>
+        <translation>Saisissez l'adresse du partage, comme smb://nas/video.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Looking for the share…</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche du partage…</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Looking for the folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche du dossier…</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Looking for the server…</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche du serveur…</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Found %1. Sign in with your name and password.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 trouvé. Connectez-vous avec votre nom et votre mot de passe.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Found %1. Quick Connect is off on it: sign in with your name and password.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 trouvé. Quick Connect y est désactivé : connectez-vous avec votre nom et votre mot de passe.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Quick Connect didn&apos;t start: sign in with your name and password.</source>
-        <translation type="unfinished"></translation>
+        <translation>Quick Connect n'a pas démarré : connectez-vous avec votre nom et votre mot de passe.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Jellyfin: your profile, then Quick Connect</source>
-        <translation type="unfinished"></translation>
+        <translation>Jellyfin : votre profil, puis Quick Connect</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>In Jellyfin on your phone or computer, open your profile, choose Quick Connect and enter the code. Or sign in with your name and password.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dans Jellyfin sur votre téléphone ou ordinateur, ouvrez votre profil, choisissez Quick Connect et saisissez le code. Ou connectez-vous avec votre nom et votre mot de passe.</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>Quick Connect stopped. Try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Quick Connect s'est arrêté. Réessayez.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Signing in…</source>
-        <translation type="unfinished"></translation>
+        <translation>Connexion…</translation>
     </message>
     <message>
         <location line="+8"/>
         <location line="+365"/>
         <location line="+129"/>
         <source>That name and password didn&apos;t work.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce nom et ce mot de passe n'ont pas fonctionné.</translation>
     </message>
     <message>
         <location line="-481"/>
         <source>The server&apos;s answer had no sign-in in it.</source>
-        <translation type="unfinished"></translation>
+        <translation>La réponse du serveur ne contenait pas de connexion.</translation>
     </message>
     <message>
         <location line="+351"/>
         <source>Found it. The folder asks for a name and password.</source>
-        <translation type="unfinished"></translation>
+        <translation>Trouvé. Le dossier demande un nom et un mot de passe.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>That address isn&apos;t a WebDAV folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette adresse n'est pas un dossier WebDAV.</translation>
     </message>
     <message>
         <location line="+124"/>
         <source>Found it. The share asks for a name and password.</source>
-        <translation type="unfinished"></translation>
+        <translation>Trouvé. Le partage demande un nom et un mot de passe.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>The share didn&apos;t open. Check the address, and that the computer or NAS is on.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le partage ne s'est pas ouvert. Vérifiez l'adresse, et que l'ordinateur ou le NAS est allumé.</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>The share didn&apos;t accept the sign-in.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le partage n'a pas accepté la connexion.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The share didn&apos;t open. Check that the computer or NAS is on.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le partage ne s'est pas ouvert. Vérifiez que l'ordinateur ou le NAS est allumé.</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Relay couldn&apos;t look on the home network.</source>
-        <translation type="unfinished"></translation>
+        <translation>Relay n'a pas pu chercher sur le réseau domestique.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Looking for DLNA servers…</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche de serveurs DLNA…</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>No DLNA server answered. Check that sharing is on in the server, and that it&apos;s on the same network.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun serveur DLNA n'a répondu. Vérifiez que le partage est activé sur le serveur, et qu'il est sur le même réseau.</translation>
     </message>
 </context>
 <context>
@@ -3679,22 +3678,22 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../qml/PhonePairing.qml" line="+26"/>
         <source>Scan the code with the phone&apos;s camera, or open %1 in its browser.</source>
-        <translation type="unfinished"></translation>
+        <translation>Scannez le code avec l'appareil photo du téléphone, ou ouvrez %1 dans son navigateur.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This TV isn&apos;t on a home network right now.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce téléviseur n'est pas sur un réseau domestique pour le moment.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This computer isn&apos;t on a home network right now.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cet ordinateur n'est pas sur un réseau domestique pour le moment.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Pairing code</source>
-        <translation type="unfinished"></translation>
+        <translation>Code d'association</translation>
     </message>
 </context>
 <context>
@@ -3702,7 +3701,7 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../src/app/PhoneRemote.cpp" line="+166"/>
         <source>the address</source>
-        <translation type="unfinished"></translation>
+        <translation>l'adresse</translation>
     </message>
 </context>
 <context>
@@ -3710,47 +3709,47 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../qml/PhoneSetup.qml" line="+10"/>
         <source>Set it up from your phone</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurez-le depuis votre téléphone</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>From your phone: it didn&apos;t load. %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Depuis votre téléphone : le chargement a échoué. %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Adding the provider from your phone… %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajout du fournisseur depuis votre téléphone… %1</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Scan the code with your phone&apos;s camera. Relay&apos;s page opens on the phone, already paired: choose the backup file under Restore a backup.</source>
-        <translation type="unfinished"></translation>
+        <translation>Scannez le code avec l'appareil photo de votre téléphone. La page de Relay s'ouvre sur le téléphone, déjà associée : choisissez le fichier de sauvegarde sous Restaurer une sauvegarde.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Scan the code with your phone&apos;s camera. Relay&apos;s page opens on the phone, already paired: what you type there goes into the box with the orange border.</source>
-        <translation type="unfinished"></translation>
+        <translation>Scannez le code avec l'appareil photo de votre téléphone. La page de Relay s'ouvre sur le téléphone, déjà associée : ce que vous saisissez là va dans la case à bordure orange.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This TV isn&apos;t on a home network right now.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce téléviseur n'est pas sur un réseau domestique pour le moment.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This computer isn&apos;t on a home network right now.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cet ordinateur n'est pas sur un réseau domestique pour le moment.</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>On a computer, open &lt;b&gt;%1&lt;/b&gt; and enter the code &lt;b&gt;%2&lt;/b&gt;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sur un ordinateur, ouvrez &lt;b&gt;%1&lt;/b&gt; et saisissez le code &lt;b&gt;%2&lt;/b&gt;.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Only devices on your home network can open it. The QR code pairs one phone and changes every 15 minutes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Seuls les appareils de votre réseau domestique peuvent l'ouvrir. Le code QR associe un téléphone et change toutes les 15 minutes.</translation>
     </message>
 </context>
 <context>
@@ -3758,47 +3757,47 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../qml/PictureChooser.qml" line="+20"/>
         <source>Relay crew</source>
-        <translation type="unfinished"></translation>
+        <translation>L'équipe Relay</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Animals</source>
-        <translation type="unfinished"></translation>
+        <translation>Animaux</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Space</source>
-        <translation type="unfinished"></translation>
+        <translation>Espace</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Fantasy</source>
-        <translation type="unfinished"></translation>
+        <translation>Fantastique</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Friendly monsters</source>
-        <translation type="unfinished"></translation>
+        <translation>Monstres sympas</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Everyday heroes</source>
-        <translation type="unfinished"></translation>
+        <translation>Héros du quotidien</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Sports</source>
-        <translation type="unfinished"></translation>
+        <translation>Sport</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Villains</source>
-        <translation type="unfinished"></translation>
+        <translation>Méchants</translation>
     </message>
     <message>
         <location line="+71"/>
         <source>Choose a picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisissez une image</translation>
     </message>
 </context>
 <context>
@@ -3806,32 +3805,32 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../qml/PinDialog.qml" line="+48"/>
         <source>Enter %1&apos;s PIN</source>
-        <translation type="unfinished"></translation>
+        <translation>Saisissez le code de %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Enter your PIN</source>
-        <translation type="unfinished"></translation>
+        <translation>Saisissez votre code</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Enter your PIN to remove it</source>
-        <translation type="unfinished"></translation>
+        <translation>Saisissez votre code pour le supprimer</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Enter your current PIN</source>
-        <translation type="unfinished"></translation>
+        <translation>Saisissez votre code actuel</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Choose a new 4-digit PIN</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisissez un nouveau code à 4 chiffres</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Enter the new PIN again</source>
-        <translation type="unfinished"></translation>
+        <translation>Saisissez à nouveau le nouveau code</translation>
     </message>
     <message>
         <location line="+11"/>
@@ -3839,25 +3838,25 @@ Select a channel and press F, or right-click it.</source>
         <location line="+6"/>
         <location line="+5"/>
         <source>Wrong PIN</source>
-        <translation type="unfinished"></translation>
+        <translation>Code incorrect</translation>
     </message>
     <message>
         <location line="-12"/>
         <location line="+6"/>
         <location line="+6"/>
         <source>Too many tries. Wait %1 s.</source>
-        <translation type="unfinished"></translation>
+        <translation>Trop d'essais. Attendez %1 s.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>The PINs didn&apos;t match. Try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Les codes ne correspondaient pas. Réessayez.</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+4"/>
         <source>Couldn&apos;t save the PIN</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible d'enregistrer le code</translation>
     </message>
 </context>
 <context>
@@ -3865,27 +3864,27 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../src/player/PlayerController.cpp" line="+305"/>
         <source>No guide listings</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun programme du guide</translation>
     </message>
     <message>
         <location line="+215"/>
         <source>Choose the other player in Settings (S) first</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisissez d'abord l'autre lecteur dans Réglages (S)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>The external player isn&apos;t at %1 any more</source>
-        <translation type="unfinished"></translation>
+        <translation>Le lecteur externe n'est plus à %1</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Nothing is playing</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien n'est en lecture</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Couldn&apos;t start %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de lancer %1</translation>
     </message>
 </context>
 <context>
@@ -3893,37 +3892,37 @@ Select a channel and press F, or right-click it.</source>
     <message>
         <location filename="../qml/PlayerOptions.qml" line="+32"/>
         <source>Original</source>
-        <translation type="unfinished"></translation>
+        <translation>Original</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>16:9</source>
-        <translation type="unfinished"></translation>
+        <translation>16:9</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>4:3</source>
-        <translation type="unfinished"></translation>
+        <translation>4:3</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Fill the window (crop)</source>
-        <translation type="unfinished"></translation>
+        <translation>Remplir la fenêtre (recadrer)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stretch</source>
-        <translation type="unfinished"></translation>
+        <translation>Étirer</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Automatic</source>
-        <translation type="unfinished"></translation>
+        <translation>Automatique</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Always</source>
-        <translation type="unfinished"></translation>
+        <translation>Toujours</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -3933,211 +3932,213 @@ Select a channel and press F, or right-click it.</source>
         <location line="+10"/>
         <location line="+9"/>
         <source>Off</source>
-        <translation type="unfinished"></translation>
+        <translation>Désactivés</translation>
     </message>
     <message>
         <location line="-66"/>
         <source>Picture: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Image : %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Only one audio track</source>
-        <translation type="unfinished"></translation>
+        <translation>Une seule piste audio</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>No audio tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune piste audio</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Audio: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Audio : %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>No subtitles</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas de sous-titres</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Subtitles off</source>
-        <translation type="unfinished"></translation>
+        <translation>Sous-titres désactivés</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Subtitles: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Sous-titres : %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Low</source>
-        <translation type="unfinished"></translation>
+        <translation>Faible</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>High</source>
-        <translation type="unfinished"></translation>
+        <translation>Élevé</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+10"/>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun</translation>
     </message>
     <message>
         <location line="-10"/>
         <source>Sound %1 ms later</source>
-        <translation type="unfinished"></translation>
+        <translation>Son %1 ms plus tard</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Sound %1 ms earlier</source>
-        <translation type="unfinished"></translation>
+        <translation>Son %1 ms plus tôt</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Picture shape</source>
-        <translation type="unfinished"></translation>
+        <translation>Format de l'image</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Audio track</source>
-        <translation type="unfinished"></translation>
+        <translation>Piste audio</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Lip-sync</source>
-        <translation type="unfinished"></translation>
+        <translation>Synchro labiale</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Subtitles / captions</source>
-        <translation type="unfinished"></translation>
+        <translation>Sous-titres</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>None in this video</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun dans cette vidéo</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>None on this channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun sur cette chaîne</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Deinterlacing</source>
-        <translation type="unfinished"></translation>
+        <translation>Désentrelacement</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Dialogue boost</source>
-        <translation type="unfinished"></translation>
+        <translation>Renforcement des dialogues</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Night mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Mode nuit</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>On</source>
-        <translation type="unfinished"></translation>
+        <translation>Activé</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Find subtitles</source>
-        <translation type="unfinished"></translation>
+        <translation>Trouver des sous-titres</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Search OpenSubtitles</source>
-        <translation type="unfinished"></translation>
+        <translation>Chercher sur OpenSubtitles</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>What did they say?</source>
-        <translation type="unfinished"></translation>
+        <translation>Qu'est-ce qu'ils ont dit ?</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Back 15 seconds, with subtitles</source>
-        <translation type="unfinished"></translation>
+        <translation>Reculer de 15 secondes, avec sous-titres</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Second subtitles</source>
-        <translation type="unfinished"></translation>
+        <translation>Seconds sous-titres</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Subtitle file</source>
-        <translation type="unfinished"></translation>
+        <translation>Fichier de sous-titres</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Open an .srt file…</source>
-        <translation type="unfinished"></translation>
+        <translation>Ouvrir un fichier .srt…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Vitesse</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Normal</source>
-        <translation type="unfinished"></translation>
+        <translation>Normale</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Sound and subtitle settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Réglages du son et des sous-titres</translation>
     </message>
     <message>
         <location line="+0"/>
         <location line="+1"/>
         <source>Open Settings…</source>
-        <translation type="unfinished"></translation>
+        <translation>Ouvrir les réglages…</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Skip intro and credits settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Réglages pour passer les génériques</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Sleep timer</source>
-        <translation type="unfinished"></translation>
+        <translation>Minuterie de mise en veille</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stops in %1 min</source>
-        <translation type="unfinished"></translation>
+        <translation>S'arrête dans %1 min</translation>
     </message>
     <message>
         <location line="+83"/>
         <source>Picture and sound</source>
-        <translation type="unfinished"></translation>
+        <translation>Image et son</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Retour</translation>
     </message>
     <message>
         <location line="+92"/>
         <source>↑ ↓ choose  ·  ← → change  ·  Back close
 Picture shape, lip-sync and deinterlacing are remembered.</source>
-        <translation type="unfinished"></translation>
+        <translation>↑ ↓ choisir  ·  ← → modifier  ·  Retour fermer
+Le format de l'image, la synchro labiale et le désentrelacement sont mémorisés.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>↑ ↓ choose  ·  ← → change  ·  Esc close
 Picture shape, lip-sync and deinterlacing are remembered.</source>
-        <translation type="unfinished"></translation>
+        <translation>↑ ↓ choisir  ·  ← → modifier  ·  Échap fermer
+Le format de l'image, la synchro labiale et le désentrelacement sont mémorisés.</translation>
     </message>
 </context>
 <context>
@@ -4145,22 +4146,22 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/PlaylistPicker.qml" line="+51"/>
         <source>Playlists</source>
-        <translation type="unfinished"></translation>
+        <translation>Listes de lecture</translation>
     </message>
     <message>
         <location line="+59"/>
         <source>Watching now</source>
-        <translation type="unfinished"></translation>
+        <translation>En cours de lecture</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>OK switch  ·  1–9 quick pick  ·  Back close</source>
-        <translation type="unfinished"></translation>
+        <translation>OK changer  ·  1–9 choix rapide  ·  Retour fermer</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Enter switch  ·  1–9 quick pick  ·  S manage in Settings  ·  Esc close</source>
-        <translation type="unfinished"></translation>
+        <translation>Entrée changer  ·  1–9 choix rapide  ·  S gérer dans Réglages  ·  Échap fermer</translation>
     </message>
 </context>
 <context>
@@ -4168,7 +4169,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/PreviewTag.qml" line="+15"/>
         <source>Preview</source>
-        <translation type="unfinished"></translation>
+        <translation>Aperçu</translation>
     </message>
 </context>
 <context>
@@ -4176,7 +4177,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../src/vod/Previews.cpp" line="+299"/>
         <source>There&apos;s no preview right now: your provider has no connection to spare</source>
-        <translation type="unfinished"></translation>
+        <translation>Il n'y a pas d'aperçu pour le moment : votre fournisseur n'a plus de connexion disponible</translation>
     </message>
 </context>
 <context>
@@ -4184,7 +4185,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/ProfileButton.qml" line="+18"/>
         <source>Who&apos;s watching: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Qui regarde : %1</translation>
     </message>
 </context>
 <context>
@@ -4192,42 +4193,42 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/ProfileContent.qml" line="+13"/>
         <source>Channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Chaînes</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Movies</source>
-        <translation type="unfinished"></translation>
+        <translation>Films</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Series</source>
-        <translation type="unfinished"></translation>
+        <translation>Séries</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Loading…</source>
-        <translation type="unfinished"></translation>
+        <translation>Chargement…</translation>
     </message>
     <message>
         <location line="+68"/>
         <source>What %1 can watch</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce que %1 peut regarder</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>For this playlist. A kids profile has only the ticked channel groups. Movies and series: under an age limit, the ticks are for titles with no age rating; with All, everything shows. ← → Channels, Movies, Series · OK ticks · Back is done.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pour cette liste de lecture. Un profil enfant n'a que les groupes de chaînes cochés. Films et séries : sous une limite d'âge, les cases concernent les titres sans classification d'âge ; avec Tous, tout s'affiche. ← → Chaînes, Films, Séries · OK coche · Retour termine.</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>No channel groups: wait for the playlist to load.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun groupe de chaînes : attendez que la liste de lecture se charge.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No categories in this playlist&apos;s %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune catégorie dans les %1 de cette liste de lecture.</translation>
     </message>
 </context>
 <context>
@@ -4235,159 +4236,159 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/ProfileEditor.qml" line="+25"/>
         <source>OK again to remove</source>
-        <translation type="unfinished"></translation>
+        <translation>OK à nouveau pour supprimer</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Hold OK</source>
-        <translation type="unfinished"></translation>
+        <translation>Maintenez OK</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Hold</source>
-        <translation type="unfinished"></translation>
+        <translation>Maintenez</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Ticked categories only</source>
-        <translation type="unfinished"></translation>
+        <translation>Catégories cochées uniquement</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>All</source>
-        <translation type="unfinished"></translation>
+        <translation>Tous</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>%1+</source>
-        <translation type="unfinished"></translation>
+        <translation>%1+</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Enter the parental PIN to show more.</source>
-        <translation type="unfinished"></translation>
+        <translation>Saisissez le code parental pour en afficher plus.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Change picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Changer l'image</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Kids profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Profil enfant</translation>
     </message>
     <message>
         <location line="+0"/>
         <location line="+2"/>
         <source>On</source>
-        <translation type="unfinished"></translation>
+        <translation>Activé</translation>
     </message>
     <message>
         <location line="-2"/>
         <location line="+2"/>
         <source>Off</source>
-        <translation type="unfinished"></translation>
+        <translation>Désactivés</translation>
     </message>
     <message>
         <location line="-1"/>
         <source>Kids experience</source>
-        <translation type="unfinished"></translation>
+        <translation>Expérience enfant</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Sound, subtitles and autoplay</source>
-        <translation type="unfinished"></translation>
+        <translation>Son, sous-titres et lecture automatique</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Age limit</source>
-        <translation type="unfinished"></translation>
+        <translation>Limite d'âge</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>What it shows</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce qu'il affiche</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Remove PIN</source>
-        <translation type="unfinished"></translation>
+        <translation>Supprimer le code</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Set PIN</source>
-        <translation type="unfinished"></translation>
+        <translation>Définir un code</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Remove profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Supprimer le profil</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Continue</source>
-        <translation type="unfinished"></translation>
+        <translation>Continuer</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Add profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter un profil</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Done</source>
-        <translation type="unfinished"></translation>
+        <translation>Terminé</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>That name is empty or taken.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce nom est vide ou déjà pris.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Give your profile a name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Donnez un nom à votre profil.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Set a parental PIN first (Settings &gt; Parental controls): it&apos;s what leaving a kids profile asks for.</source>
-        <translation type="unfinished"></translation>
+        <translation>Définissez d'abord un code parental (Réglages &gt; Contrôle parental) : c'est ce que demande la sortie d'un profil enfant.</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>Profile&apos;s name</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom du profil</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Enter the parental PIN to turn Kids experience off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Saisissez le code parental pour désactiver l'expérience enfant.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Enter the parental PIN to choose what it shows.</source>
-        <translation type="unfinished"></translation>
+        <translation>Saisissez le code parental pour choisir ce qu'elle affiche.</translation>
     </message>
     <message>
         <location line="+62"/>
         <source>Make your profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Créez votre profil</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Add a profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter un profil</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Change profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Changer de profil</translation>
     </message>
 </context>
 <context>
@@ -4395,38 +4396,38 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/ProfilePicker.qml" line="+18"/>
         <source>Add a profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter un profil</translation>
     </message>
     <message>
         <location line="+36"/>
         <source>Adding and changing profiles</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter et changer de profil</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Leaving a kids profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Quitter un profil enfant</translation>
     </message>
     <message>
         <location line="+69"/>
         <location line="+151"/>
         <source>Manage profiles</source>
-        <translation type="unfinished"></translation>
+        <translation>Gérer les profils</translation>
     </message>
     <message>
         <location line="-151"/>
         <source>Who&apos;s watching?</source>
-        <translation type="unfinished"></translation>
+        <translation>Qui regarde ?</translation>
     </message>
     <message>
         <location line="+131"/>
         <source>Kids</source>
-        <translation type="unfinished"></translation>
+        <translation>Enfants</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Done</source>
-        <translation type="unfinished"></translation>
+        <translation>Terminé</translation>
     </message>
 </context>
 <context>
@@ -4437,7 +4438,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location line="+2"/>
         <location line="+2"/>
         <source>On</source>
-        <translation type="unfinished"></translation>
+        <translation>Activé</translation>
     </message>
     <message>
         <location line="-24"/>
@@ -4446,162 +4447,162 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location line="+2"/>
         <location line="+2"/>
         <source>Off</source>
-        <translation type="unfinished"></translation>
+        <translation>Désactivés</translation>
     </message>
     <message>
         <location line="-20"/>
         <source>As the video says</source>
-        <translation type="unfinished"></translation>
+        <translation>Comme la vidéo l'indique</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Sound language</source>
-        <translation type="unfinished"></translation>
+        <translation>Langue du son</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Subtitle language</source>
-        <translation type="unfinished"></translation>
+        <translation>Langue des sous-titres</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Second subtitles</source>
-        <translation type="unfinished"></translation>
+        <translation>Seconds sous-titres</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Subtitle size</source>
-        <translation type="unfinished"></translation>
+        <translation>Taille des sous-titres</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Small</source>
-        <translation type="unfinished"></translation>
+        <translation>Petite</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Normal</source>
-        <translation type="unfinished"></translation>
+        <translation>Normale</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Large</source>
-        <translation type="unfinished"></translation>
+        <translation>Grande</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Very large</source>
-        <translation type="unfinished"></translation>
+        <translation>Très grande</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Behind the subtitles</source>
-        <translation type="unfinished"></translation>
+        <translation>Derrière les sous-titres</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Just an outline</source>
-        <translation type="unfinished"></translation>
+        <translation>Juste un contour</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>A dark box</source>
-        <translation type="unfinished"></translation>
+        <translation>Une boîte sombre</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Dialogue boost</source>
-        <translation type="unfinished"></translation>
+        <translation>Renforcement des dialogues</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Strong</source>
-        <translation type="unfinished"></translation>
+        <translation>Fort</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Play the next episode</source>
-        <translation type="unfinished"></translation>
+        <translation>Lire l'épisode suivant</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Trailers and previews by themselves</source>
-        <translation type="unfinished"></translation>
+        <translation>Bandes-annonces et aperçus automatiques</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Language Relay is shown in</source>
-        <translation type="unfinished"></translation>
+        <translation>Langue d'affichage de Relay</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>As the system</source>
-        <translation type="unfinished"></translation>
+        <translation>Celle du système</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Look</source>
-        <translation type="unfinished"></translation>
+        <translation>Apparence</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Relay</source>
-        <translation type="unfinished"></translation>
+        <translation>Relay</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>True black</source>
-        <translation type="unfinished"></translation>
+        <translation>Vrai noir</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>High contrast</source>
-        <translation type="unfinished"></translation>
+        <translation>Contraste élevé</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Accent colour</source>
-        <translation type="unfinished"></translation>
+        <translation>Couleur d'accent</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Amber</source>
-        <translation type="unfinished"></translation>
+        <translation>Ambre</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Blue</source>
-        <translation type="unfinished"></translation>
+        <translation>Bleu</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Green</source>
-        <translation type="unfinished"></translation>
+        <translation>Vert</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Pink</source>
-        <translation type="unfinished"></translation>
+        <translation>Rose</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Purple</source>
-        <translation type="unfinished"></translation>
+        <translation>Violet</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Red</source>
-        <translation type="unfinished"></translation>
+        <translation>Rouge</translation>
     </message>
     <message>
         <location line="+60"/>
         <source>%1&apos;s settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Réglages de %1</translation>
     </message>
 </context>
 <context>
@@ -4609,7 +4610,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../src/app/Profiles.cpp" line="+213"/>
         <source>Me</source>
-        <translation type="unfinished"></translation>
+        <translation>Moi</translation>
     </message>
 </context>
 <context>
@@ -4618,185 +4619,185 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location filename="../src/app/Subscriptions.cpp" line="+116"/>
         <location filename="../src/sources/ProviderTest.cpp" line="+54"/>
         <source>The account has expired.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le compte a expiré.</translation>
     </message>
     <message>
         <location filename="../src/sources/ProviderTest.cpp" line="-15"/>
         <source>That address answered, but not like an Xtream Codes server. Check the server address.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette adresse a répondu, mais pas comme un serveur Xtream Codes. Vérifiez l'adresse du serveur.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Wrong username or password.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom d'utilisateur ou mot de passe incorrect.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>The account expired on %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le compte a expiré le %1.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The provider has blocked this account.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le fournisseur a bloqué ce compte.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The provider has turned this account off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le fournisseur a désactivé ce compte.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The account isn&apos;t active (the server says &quot;%1&quot;).</source>
-        <translation type="unfinished"></translation>
+        <translation>Le compte n'est pas actif (le serveur indique « %1 »).</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>The server turned the login away. Check the username and password, or whether the account is still active.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le serveur a refusé l'identifiant. Vérifiez le nom d'utilisateur et le mot de passe, ou si le compte est toujours actif.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Nothing was found at that address. Check it, and the port.</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien n'a été trouvé à cette adresse. Vérifiez-la, ainsi que le port.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The server is busy or limiting connections, maybe because another device is using the account. Try again in a minute.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le serveur est occupé ou limite les connexions, peut-être parce qu'un autre appareil utilise le compte. Réessayez dans une minute.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Relay can&apos;t find that server. Check the address.</source>
-        <translation type="unfinished"></translation>
+        <translation>Relay ne trouve pas ce serveur. Vérifiez l'adresse.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The server refused the connection. Check the address and the port.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le serveur a refusé la connexion. Vérifiez l'adresse et le port.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The server isn&apos;t answering. Check the address, or try again later.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le serveur ne répond pas. Vérifiez l'adresse, ou réessayez plus tard.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The server&apos;s secure connection failed. Try the address with http:// instead of https://.</source>
-        <translation type="unfinished"></translation>
+        <translation>La connexion sécurisée du serveur a échoué. Essayez l'adresse avec http:// au lieu de https://.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The server closed the connection without answering. Try again in a minute.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le serveur a fermé la connexion sans répondre. Réessayez dans une minute.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>The server answered with an error (HTTP %1).</source>
-        <translation type="unfinished"></translation>
+        <translation>Le serveur a répondu par une erreur (HTTP %1).</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Relay couldn&apos;t reach the server. Check the address and the network.</source>
-        <translation type="unfinished"></translation>
+        <translation>Relay n'a pas pu joindre le serveur. Vérifiez l'adresse et le réseau.</translation>
     </message>
     <message>
         <location line="+7"/>
         <location line="+28"/>
         <source>1 channel</source>
-        <translation type="unfinished"></translation>
+        <translation>1 chaîne</translation>
     </message>
     <message>
         <location line="-28"/>
         <location line="+28"/>
         <source>%1 channels</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 chaînes</translation>
     </message>
     <message>
         <location line="-27"/>
         <source>1 movie</source>
-        <translation type="unfinished"></translation>
+        <translation>1 film</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>%1 movies</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 films</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 series</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 séries</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>guide found</source>
-        <translation type="unfinished"></translation>
+        <translation>guide trouvé</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>no guide</source>
-        <translation type="unfinished"></translation>
+        <translation>pas de guide</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>until %1</source>
-        <translation type="unfinished"></translation>
+        <translation>jusqu'au %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>1 screen at a time</source>
-        <translation type="unfinished"></translation>
+        <translation>1 écran à la fois</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>%1 screens at a time</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 écrans à la fois</translation>
     </message>
     <message>
         <location line="+22"/>
         <location line="+65"/>
         <source>Signed in: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Connecté : %1</translation>
     </message>
     <message>
         <location line="-62"/>
         <source>Choose Xtream Codes, M3U link or Portal (MAC).</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisissez Xtream Codes, lien M3U ou Portail (MAC).</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>Fill in the server, username and password.</source>
-        <translation type="unfinished"></translation>
+        <translation>Renseignez le serveur, le nom d'utilisateur et le mot de passe.</translation>
     </message>
     <message>
         <location line="+40"/>
         <source>Fill in the playlist link.</source>
-        <translation type="unfinished"></translation>
+        <translation>Renseignez le lien de la liste de lecture.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>That isn&apos;t a web address.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce n'est pas une adresse web.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>That link didn&apos;t give a playlist. Check that it&apos;s the M3U link from the provider.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce lien n'a pas donné de liste de lecture. Vérifiez que c'est bien le lien M3U du fournisseur.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Found a playlist: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Liste de lecture trouvée : %1.</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>1 channel or video</source>
-        <translation type="unfinished"></translation>
+        <translation>1 chaîne ou vidéo</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>%1 channels and videos</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 chaînes et vidéos</translation>
     </message>
 </context>
 <context>
@@ -4804,27 +4805,27 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../src/app/SetupTour.cpp" line="+125"/>
         <source>Arabic</source>
-        <translation type="unfinished"></translation>
+        <translation>Arabe</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Latin America</source>
-        <translation type="unfinished"></translation>
+        <translation>Amérique latine</translation>
     </message>
     <message>
         <location filename="../src/media/OwnMedia.cpp" line="-999"/>
         <source>The server didn&apos;t accept the sign-in.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le serveur n'a pas accepté la connexion.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The server didn&apos;t answer. Check the address, and that it&apos;s on.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le serveur n'a pas répondu. Vérifiez l'adresse, et qu'il est allumé.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The server answered with an error (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>Le serveur a répondu par une erreur (%1).</translation>
     </message>
 </context>
 <context>
@@ -4834,44 +4835,44 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location line="+0"/>
         <location line="+2"/>
         <source>Choose</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisir</translation>
     </message>
     <message>
         <location line="-2"/>
         <location line="+2"/>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation>OK</translation>
     </message>
     <message>
         <location line="-1"/>
         <location line="+2"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Retour</translation>
     </message>
     <message>
         <location line="-2"/>
         <source>Back to the row</source>
-        <translation type="unfinished"></translation>
+        <translation>Retour à la rangée</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Move</source>
-        <translation type="unfinished"></translation>
+        <translation>Déplacer</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Fermer</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Multi-view</source>
-        <translation type="unfinished"></translation>
+        <translation>Multi-écran</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Picture-in-picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Image dans l'image</translation>
     </message>
 </context>
 <context>
@@ -4879,47 +4880,47 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../src/record/Recorder.cpp" line="+52"/>
         <source>Couldn&apos;t create the recording file: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de créer le fichier d'enregistrement : %1</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Nothing was received from the channel.</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien n'a été reçu de la chaîne.</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Couldn&apos;t write the recording: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible d'écrire l'enregistrement : %1</translation>
     </message>
     <message>
         <location line="+48"/>
         <source>the server responded with HTTP %1</source>
-        <translation type="unfinished"></translation>
+        <translation>le serveur a répondu par HTTP %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>the stream ended</source>
-        <translation type="unfinished"></translation>
+        <translation>le flux s'est terminé</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>the server didn&apos;t send a playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>le serveur n'a pas envoyé de liste de lecture</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>the playlist has no streams</source>
-        <translation type="unfinished"></translation>
+        <translation>la liste de lecture ne contient aucun flux</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>This channel is encrypted and can&apos;t be recorded.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette chaîne est chiffrée et ne peut pas être enregistrée.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This channel&apos;s format can&apos;t be recorded yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le format de cette chaîne ne peut pas encore être enregistré.</translation>
     </message>
 </context>
 <context>
@@ -4927,222 +4928,222 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/Recordings.qml" line="+28"/>
         <source>Recorded</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistré</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Scheduled</source>
-        <translation type="unfinished"></translation>
+        <translation>Programmé</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Series</source>
-        <translation type="unfinished"></translation>
+        <translation>Séries</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Reminders</source>
-        <translation type="unfinished"></translation>
+        <translation>Rappels</translation>
     </message>
     <message>
         <location line="+49"/>
         <source>Today</source>
-        <translation type="unfinished"></translation>
+        <translation>Aujourd'hui</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Tomorrow</source>
-        <translation type="unfinished"></translation>
+        <translation>Demain</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Yesterday</source>
-        <translation type="unfinished"></translation>
+        <translation>Hier</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>● Recording · reconnecting… · %1</source>
-        <translation type="unfinished"></translation>
+        <translation>● Enregistrement · reconnexion… · %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>● Recording · %1</source>
-        <translation type="unfinished"></translation>
+        <translation>● Enregistrement · %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Échec</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Missed (Relay wasn&apos;t running)</source>
-        <translation type="unfinished"></translation>
+        <translation>Manqué (Relay n'était pas lancé)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reminder a minute before</source>
-        <translation type="unfinished"></translation>
+        <translation>Rappel une minute avant</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Will record</source>
-        <translation type="unfinished"></translation>
+        <translation>Sera enregistré</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>&quot;%1&quot; is locked</source>
-        <translation type="unfinished"></translation>
+        <translation>« %1 » est verrouillée</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Brought back</source>
-        <translation type="unfinished"></translation>
+        <translation>Rétablie</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1 · OK to undo</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 · OK pour annuler</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>No longer recording every episode of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 n'est plus enregistrée à chaque épisode</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Recording stopped</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrement arrêté</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Press Delete again to delete this recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Appuyez à nouveau sur Suppr pour supprimer cet enregistrement</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Reminder removed</source>
-        <translation type="unfinished"></translation>
+        <translation>Rappel supprimé</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Recording cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrement annulé</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Recording deleted</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrement supprimé</translation>
     </message>
     <message>
         <location line="+52"/>
         <source>Saved to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistré dans %1</translation>
     </message>
     <message>
         <location line="+152"/>
         <source>1 episode scheduled</source>
-        <translation type="unfinished"></translation>
+        <translation>1 épisode programmé</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>%1 episodes scheduled</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 épisodes programmés</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>next: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>prochain : %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No episodes in the guide right now</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun épisode dans le guide pour le moment</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Will record (series)</source>
-        <translation type="unfinished"></translation>
+        <translation>Sera enregistré (série)</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>No recordings yet. In the guide, hold OK on a show, then choose Record.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas encore d'enregistrements. Dans le guide, maintenez OK sur une émission, puis choisissez Enregistrer.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Nothing scheduled. In the guide, hold OK on a future show, then choose Record.</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien de programmé. Dans le guide, maintenez OK sur une émission à venir, puis choisissez Enregistrer.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No series. In the guide, hold OK on a show, then choose Record every episode.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune série. Dans le guide, maintenez OK sur une émission, puis choisissez Enregistrer chaque épisode.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No reminders. In the guide, hold OK on a future show, then choose Remind me.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun rappel. Dans le guide, maintenez OK sur une émission à venir, puis choisissez Me le rappeler.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No recordings yet. In the guide, press R on a show to record it, or Ctrl+R while watching.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas encore d'enregistrements. Dans le guide, appuyez sur R sur une émission pour l'enregistrer, ou Ctrl+R pendant le visionnage.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Nothing scheduled. Press R on a future show in the guide.</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien de programmé. Appuyez sur R sur une émission à venir dans le guide.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No series. In the guide, press Shift+R on a show to record every episode on that channel.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune série. Dans le guide, appuyez sur Maj+R sur une émission pour enregistrer chaque épisode sur cette chaîne.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No reminders. Press M on a future show in the guide.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun rappel. Appuyez sur M sur une émission à venir dans le guide.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>OK play   ·   Hold OK: options (remove)   ·   Back to TV</source>
-        <translation type="unfinished"></translation>
+        <translation>OK lire   ·   Maintenez OK : options (supprimer)   ·   Retour à la TV</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Enter play   ·   Delete remove (twice for a recording)   ·   Tab Movies   ·   Esc back to TV</source>
-        <translation type="unfinished"></translation>
+        <translation>Entrée lire   ·   Suppr supprimer (deux fois pour un enregistrement)   ·   Tab Films   ·   Échap retour à la TV</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Play</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecture</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Stop recording every episode</source>
-        <translation type="unfinished"></translation>
+        <translation>Arrêter d'enregistrer chaque épisode</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Remove reminder</source>
-        <translation type="unfinished"></translation>
+        <translation>Supprimer le rappel</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stop recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Arrêter l'enregistrement</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Annuler</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>Supprimer</translation>
     </message>
 </context>
 <context>
@@ -5150,27 +5151,27 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/ReminderPopup.qml" line="+43"/>
         <source>◷  Starting now</source>
-        <translation type="unfinished"></translation>
+        <translation>◷  Commence maintenant</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>◷  Starting in a minute</source>
-        <translation type="unfinished"></translation>
+        <translation>◷  Commence dans une minute</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>Watch  (OK)</source>
-        <translation type="unfinished"></translation>
+        <translation>Regarder  (OK)</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Watch  (Enter)</source>
-        <translation type="unfinished"></translation>
+        <translation>Regarder  (Entrée)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Dismiss</source>
-        <translation type="unfinished"></translation>
+        <translation>Ignorer</translation>
     </message>
 </context>
 <context>
@@ -5178,22 +5179,22 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/RenameDialog.qml" line="+81"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Original: %1 · leave empty to restore it</source>
-        <translation type="unfinished"></translation>
+        <translation>Original : %1 · laissez vide pour le rétablir</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrer</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Annuler</translation>
     </message>
 </context>
 <context>
@@ -5201,33 +5202,33 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/Replay.qml" line="+31"/>
         <source>Nothing saved to rewind yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien d'enregistré pour revenir en arrière</translation>
     </message>
     <message>
         <location line="+9"/>
         <location line="+13"/>
         <source>Back 15 seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>Reculer de 15 secondes</translation>
     </message>
     <message>
         <location line="-6"/>
         <source>Back 15 seconds · looking for subtitles…</source>
-        <translation type="unfinished"></translation>
+        <translation>Reculer de 15 secondes · recherche de sous-titres…</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Back 15 seconds · no subtitles on this channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Reculer de 15 secondes · pas de sous-titres sur cette chaîne</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Back 15 seconds · no subtitles for this video</source>
-        <translation type="unfinished"></translation>
+        <translation>Reculer de 15 secondes · pas de sous-titres pour cette vidéo</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>No subtitles for this video, anywhere</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas de sous-titres pour cette vidéo, nulle part</translation>
     </message>
 </context>
 <context>
@@ -5236,7 +5237,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location filename="../src/app/Report.cpp" line="+113"/>
         <location line="+2"/>
         <source>The report couldn&apos;t be saved there (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>Le rapport n'a pas pu être enregistré à cet endroit (%1).</translation>
     </message>
 </context>
 <context>
@@ -5244,62 +5245,62 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/ReportOffer.qml" line="+68"/>
         <source>Report a problem</source>
-        <translation type="unfinished"></translation>
+        <translation>Signaler un problème</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>The report has Relay&apos;s version, this system, a few settings and the log. Logins, servers and names are masked, but it says which channels and titles played, and issues on GitHub are public: look through it before you attach it. Relay sends nothing by itself.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le rapport contient la version de Relay, ce système, quelques réglages et le journal. Les identifiants, serveurs et noms sont masqués, mais il indique quelles chaînes et quels titres ont été lus, et les tickets sur GitHub sont publics : relisez-le avant de le joindre. Relay n'envoie rien tout seul.</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Save it again…</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrer à nouveau…</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>1. Save the report…</source>
-        <translation type="unfinished"></translation>
+        <translation>1. Enregistrer le rapport…</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Look through it</source>
-        <translation type="unfinished"></translation>
+        <translation>Le relire</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>2. Open a GitHub issue and attach it</source>
-        <translation type="unfinished"></translation>
+        <translation>2. Ouvrir un ticket GitHub et y joindre le rapport</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Scan the code with your phone&apos;s camera. Relay&apos;s page there has the report to download and the GitHub issue to open. Already have the page open on your phone? It&apos;s there now.</source>
-        <translation type="unfinished"></translation>
+        <translation>Scannez le code avec l'appareil photo de votre téléphone. La page de Relay y propose le rapport à télécharger et le ticket GitHub à ouvrir. La page est déjà ouverte sur votre téléphone ? Elle y est maintenant.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This TV isn&apos;t on a home network right now.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce téléviseur n'est pas sur un réseau domestique pour le moment.</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Fermer</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistré.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Save the report</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrer le rapport</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Text files (*.txt)</source>
-        <translation type="unfinished"></translation>
+        <translation>Fichiers texte (*.txt)</translation>
     </message>
 </context>
 <context>
@@ -5308,39 +5309,39 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location filename="../src/record/ScheduleService.cpp" line="+131"/>
         <location line="+531"/>
         <source>Stopped early because Relay was closed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Arrêté plus tôt parce que Relay a été fermé.</translation>
     </message>
     <message>
         <location line="-168"/>
         <source>The channel isn&apos;t in the playlist any more.</source>
-        <translation type="unfinished"></translation>
+        <translation>La chaîne n'est plus dans la liste de lecture.</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+30"/>
         <location line="+28"/>
         <source>Recording failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>L'enregistrement a échoué : %1</translation>
     </message>
     <message>
         <location line="-37"/>
         <source>Recording %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrement de %1</translation>
     </message>
     <message>
         <location line="+36"/>
         <source>Recording finished: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrement terminé : %1</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>Another playlist was open.</source>
-        <translation type="unfinished"></translation>
+        <translation>Une autre liste de lecture était ouverte.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Couldn&apos;t record %1: its playlist isn&apos;t the open one</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible d'enregistrer %1 : sa liste de lecture n'est pas celle qui est ouverte</translation>
     </message>
 </context>
 <context>
@@ -5348,7 +5349,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/ScreenSaver.qml" line="+28"/>
         <source>Relay</source>
-        <translation type="unfinished"></translation>
+        <translation>Relay</translation>
     </message>
 </context>
 <context>
@@ -5356,128 +5357,128 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/Search.qml" line="+64"/>
         <source>Recent searches</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherches récentes</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Trending</source>
-        <translation type="unfinished"></translation>
+        <translation>Tendances</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Events by time</source>
-        <translation type="unfinished"></translation>
+        <translation>Événements par heure</translation>
     </message>
     <message>
         <location line="+14"/>
         <location line="+94"/>
         <source>Channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Chaînes</translation>
     </message>
     <message>
         <location line="-90"/>
         <location line="+94"/>
         <source>Shows</source>
-        <translation type="unfinished"></translation>
+        <translation>Émissions</translation>
     </message>
     <message>
         <location line="-90"/>
         <location line="+161"/>
         <source>Catch-up</source>
-        <translation type="unfinished"></translation>
+        <translation>Replay</translation>
     </message>
     <message>
         <location line="-157"/>
         <location line="+90"/>
         <source>Movies</source>
-        <translation type="unfinished"></translation>
+        <translation>Films</translation>
     </message>
     <message>
         <location line="-86"/>
         <location line="+90"/>
         <location line="+276"/>
         <source>Series</source>
-        <translation type="unfinished"></translation>
+        <translation>Séries</translation>
     </message>
     <message>
         <location line="-360"/>
         <source>In your own words</source>
-        <translation type="unfinished"></translation>
+        <translation>Avec vos propres mots</translation>
     </message>
     <message>
         <location line="+51"/>
         <source>Asking the AI…</source>
-        <translation type="unfinished"></translation>
+        <translation>Question à l'IA…</translation>
     </message>
     <message>
         <location line="+36"/>
         <source>Nothing in your playlists matches that.</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien dans vos listes de lecture ne correspond.</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>Added to Favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajoutée aux Favoris</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Removed from Favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Retirée des Favoris</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>On now · until %1</source>
-        <translation type="unfinished"></translation>
+        <translation>En ce moment · jusqu'à %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Today</source>
-        <translation type="unfinished"></translation>
+        <translation>Aujourd'hui</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Tomorrow</source>
-        <translation type="unfinished"></translation>
+        <translation>Demain</translation>
     </message>
     <message>
         <location line="+44"/>
         <source>Search channels, shows, movies and series</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher des chaînes, émissions, films et séries</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Search channels and shows</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher des chaînes et des émissions</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>OK: watch · Hold OK: add or remove Favorites · Back: close</source>
-        <translation type="unfinished"></translation>
+        <translation>OK : regarder · Maintenez OK : ajouter ou retirer des Favoris · Retour : fermer</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Nothing found for &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien trouvé pour « %1 »</translation>
     </message>
     <message>
         <location line="+119"/>
         <source>Movie</source>
-        <translation type="unfinished"></translation>
+        <translation>Film</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Now: </source>
-        <translation type="unfinished"></translation>
+        <translation>Maintenant :</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>✦  Ask the AI: “%1”</source>
-        <translation type="unfinished"></translation>
+        <translation>✦  Demander à l'IA : « %1 »</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Only these words and the time go to the AI; Relay looks in your playlists itself.</source>
-        <translation type="unfinished"></translation>
+        <translation>Seuls ces mots et l'heure vont à l'IA ; Relay cherche lui-même dans vos listes de lecture.</translation>
     </message>
 </context>
 <context>
@@ -5486,42 +5487,42 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location filename="../qml/SecondSubtitles.qml" line="+20"/>
         <location line="+3"/>
         <source>Off</source>
-        <translation type="unfinished"></translation>
+        <translation>Désactivés</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Search: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche : %1</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Choose a second subtitle language in Settings first</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisissez d'abord une langue pour les seconds sous-titres dans Réglages</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>No other subtitles to show with them</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas d'autres sous-titres à afficher avec eux</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Searching…</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche…</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Looking for subtitles in %1…</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche de sous-titres en %1…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Second subtitles off</source>
-        <translation type="unfinished"></translation>
+        <translation>Seconds sous-titres désactivés</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Second subtitles: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Seconds sous-titres : %1</translation>
     </message>
 </context>
 <context>
@@ -5529,12 +5530,12 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../src/vod/SeriesCalendar.cpp" line="+191"/>
         <source>Today</source>
-        <translation type="unfinished"></translation>
+        <translation>Aujourd'hui</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Tomorrow</source>
-        <translation type="unfinished"></translation>
+        <translation>Demain</translation>
     </message>
 </context>
 <context>
@@ -5542,22 +5543,22 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../src/app/Session.cpp" line="+644"/>
         <source>%1 live channels</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 chaînes en direct</translation>
     </message>
     <message>
         <location line="+2"/>
         <source> · movies and series from the server</source>
-        <translation type="unfinished"></translation>
+        <translation> · films et séries du serveur</translation>
     </message>
     <message>
         <location line="+2"/>
         <source> · %1 movies and %2 episodes</source>
-        <translation type="unfinished"></translation>
+        <translation> · %1 films et %2 épisodes</translation>
     </message>
     <message>
         <location line="+34"/>
         <source>Couldn&apos;t refresh the channel list: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible d'actualiser la liste des chaînes : %1</translation>
     </message>
 </context>
 <context>
@@ -5565,22 +5566,22 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/SettingsSearch.qml" line="+56"/>
         <source>Search settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher dans les réglages</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Type a word from the setting&apos;s name</source>
-        <translation type="unfinished"></translation>
+        <translation>Saisissez un mot du nom du réglage</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Nothing in Settings has those words.</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien dans les Réglages ne contient ces mots.</translation>
     </message>
     <message>
         <location line="+52"/>
         <source>Close search</source>
-        <translation type="unfinished"></translation>
+        <translation>Fermer la recherche</translation>
     </message>
 </context>
 <context>
@@ -5588,117 +5589,117 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/SetupScreen.qml" line="+54"/>
         <source>Not moved</source>
-        <translation type="unfinished"></translation>
+        <translation>Non décalé</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 later</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 plus tard</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>%1 earlier</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 plus tôt</translation>
     </message>
     <message>
         <location line="+26"/>
         <location line="+539"/>
         <source>Playlists</source>
-        <translation type="unfinished"></translation>
+        <translation>Listes de lecture</translation>
     </message>
     <message>
         <location line="-538"/>
         <location line="+2149"/>
         <source>Profiles</source>
-        <translation type="unfinished"></translation>
+        <translation>Profils</translation>
     </message>
     <message>
         <location line="-2148"/>
         <source>Watching</source>
-        <translation type="unfinished"></translation>
+        <translation>En cours</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+1196"/>
         <source>Movies &amp; series</source>
-        <translation type="unfinished"></translation>
+        <translation>Films et séries</translation>
     </message>
     <message>
         <location line="-1195"/>
         <location line="+1535"/>
         <source>Your own media</source>
-        <translation type="unfinished"></translation>
+        <translation>Vos propres médias</translation>
     </message>
     <message>
         <location line="-1534"/>
         <source>TV and remote</source>
-        <translation type="unfinished"></translation>
+        <translation>TV et télécommande</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Privacy and AI</source>
-        <translation type="unfinished"></translation>
+        <translation>Confidentialité et IA</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Backups</source>
-        <translation type="unfinished"></translation>
+        <translation>Sauvegardes</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Restore a backup from your phone</source>
-        <translation type="unfinished"></translation>
+        <translation>Restaurer une sauvegarde depuis votre téléphone</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Set it up from your phone</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurez-le depuis votre téléphone</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Add a playlist from your phone</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter une liste de lecture depuis votre téléphone</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Change “%1” from your phone</source>
-        <translation type="unfinished"></translation>
+        <translation>Modifier « %1 » depuis votre téléphone</translation>
     </message>
     <message>
         <location line="+21"/>
         <location line="+4"/>
         <source>Adding it…</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajout en cours…</translation>
     </message>
     <message>
         <location line="-2"/>
         <source>Added: 1 channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouté : 1 chaîne</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Added: %1 channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajoutées : %1 chaînes</translation>
     </message>
     <message>
         <location line="+130"/>
         <source>No guide loaded yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun guide chargé pour le moment.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%L1 programmes · updated %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%L1 émissions · mis à jour %2</translation>
     </message>
     <message>
         <location line="+177"/>
         <source>Choose a playlist file</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisir un fichier de liste de lecture</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Playlists (*.m3u *.m3u8)</source>
-        <translation type="unfinished"></translation>
+        <translation>Listes de lecture (*.m3u *.m3u8)</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -5706,79 +5707,79 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location line="+0"/>
         <location line="+379"/>
         <source>All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tous les fichiers (*)</translation>
     </message>
     <message>
         <location line="-2076"/>
         <source>Add your playlist to start watching</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajoutez votre liste de lecture pour commencer à regarder</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Add another playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter une autre liste de lecture</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Settings · %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Réglages · %1</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>There&apos;s no backup of Relay yet. With one, another computer or TV is set up in one step, and nothing is lost if this one is reset.</source>
-        <translation type="unfinished"></translation>
+        <translation>Il n'y a pas encore de sauvegarde de Relay. Avec une sauvegarde, un autre ordinateur ou téléviseur est prêt en une étape, et rien n'est perdu si celui-ci est réinitialisé.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Make a backup</source>
-        <translation type="unfinished"></translation>
+        <translation>Faire une sauvegarde</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Not now</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas maintenant</translation>
     </message>
     <message>
         <location line="+15"/>
         <location line="+137"/>
         <source>Hide the phone&apos;s code</source>
-        <translation type="unfinished"></translation>
+        <translation>Masquer le code du téléphone</translation>
     </message>
     <message>
         <location line="-122"/>
         <source>Pair your phone, then type the address on it: it goes into the box with the orange border.</source>
-        <translation type="unfinished"></translation>
+        <translation>Associez votre téléphone, puis saisissez l'adresse dessus : elle va dans la case à bordure orange.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Long address? Type it on your phone instead: no app to install, it opens in the phone&apos;s browser on the same Wi-Fi.</source>
-        <translation type="unfinished"></translation>
+        <translation>Adresse longue ? Saisissez-la plutôt sur votre téléphone : aucune application à installer, elle s'ouvre dans le navigateur du téléphone sur le même Wi-Fi.</translation>
     </message>
     <message>
         <location line="+5"/>
         <location line="+1522"/>
         <source>Phone remote: on</source>
-        <translation type="unfinished"></translation>
+        <translation>Télécommande téléphone : activée</translation>
     </message>
     <message>
         <location line="-1522"/>
         <source>Type with my phone</source>
-        <translation type="unfinished"></translation>
+        <translation>Saisir avec mon téléphone</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>Liste de lecture</translation>
     </message>
     <message>
         <location line="+34"/>
         <source>watching</source>
-        <translation type="unfinished"></translation>
+        <translation>en cours</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Switch</source>
-        <translation type="unfinished"></translation>
+        <translation>Changer</translation>
     </message>
     <message>
         <location line="+13"/>
@@ -5787,186 +5788,186 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location line="+179"/>
         <location line="+644"/>
         <source>Remove</source>
-        <translation type="unfinished"></translation>
+        <translation>Retirer</translation>
     </message>
     <message>
         <location line="-1793"/>
         <source>+  Add another playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>+  Ajouter une autre liste de lecture</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Add one from your phone</source>
-        <translation type="unfinished"></translation>
+        <translation>En ajouter une depuis votre téléphone</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Change this one from your phone</source>
-        <translation type="unfinished"></translation>
+        <translation>Modifier celle-ci depuis votre téléphone</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Name of this playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom de cette liste de lecture</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Name (optional)</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom (facultatif)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>e.g. Main provider</source>
-        <translation type="unfinished"></translation>
+        <translation>p. ex. Fournisseur principal</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>M3U playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>Liste de lecture M3U</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Xtream Codes</source>
-        <translation type="unfinished"></translation>
+        <translation>Xtream Codes</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Portal (MAC)</source>
-        <translation type="unfinished"></translation>
+        <translation>Portail (MAC)</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Playlist URL or file</source>
-        <translation type="unfinished"></translation>
+        <translation>URL ou fichier de la liste de lecture</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Starts with http:// or https://, or is a file</source>
-        <translation type="unfinished"></translation>
+        <translation>Commence par http:// ou https://, ou est un fichier</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+26"/>
         <location line="+38"/>
         <source>Has a server name</source>
-        <translation type="unfinished"></translation>
+        <translation>A un nom de serveur</translation>
     </message>
     <message>
         <location line="-56"/>
         <source>Choose file…</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisir un fichier…</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Portal address</source>
-        <translation type="unfinished"></translation>
+        <translation>Adresse du portail</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+38"/>
         <source>Starts with http:// or https://</source>
-        <translation type="unfinished"></translation>
+        <translation>Commence par http:// ou https://</translation>
     </message>
     <message>
         <location line="-30"/>
         <source>MAC address (the one registered with your provider)</source>
-        <translation type="unfinished"></translation>
+        <translation>Adresse MAC (celle enregistrée chez votre fournisseur)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Six pairs of letters and numbers, like 00:1A:79:00:00:00</source>
-        <translation type="unfinished"></translation>
+        <translation>Six paires de lettres et de chiffres, comme 00:1A:79:00:00:00</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>For Stalker / Ministra portals: live TV, the guide, catch-up, movies and series.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pour les portails Stalker / Ministra : TV en direct, guide, replay, films et séries.</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Server address · or paste the provider&apos;s whole get.php link</source>
-        <translation type="unfinished"></translation>
+        <translation>Adresse du serveur · ou collez le lien get.php complet du fournisseur</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Username</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom d'utilisateur</translation>
     </message>
     <message>
         <location line="+7"/>
         <location line="+897"/>
         <source>Password</source>
-        <translation type="unfinished"></translation>
+        <translation>Mot de passe</translation>
     </message>
     <message>
         <location line="-895"/>
         <source>Unchanged</source>
-        <translation type="unfinished"></translation>
+        <translation>Inchangé</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Use HLS (.m3u8) instead of MPEG-TS</source>
-        <translation type="unfinished"></translation>
+        <translation>Utiliser HLS (.m3u8) au lieu de MPEG-TS</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>Guide (EPG) address — optional; separate several with commas</source>
-        <translation type="unfinished"></translation>
+        <translation>Adresse du guide (EPG) — facultatif ; séparez plusieurs adresses par des virgules</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Leave empty to use the playlist&apos;s own guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Laissez vide pour utiliser le guide propre à la liste de lecture</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Also use the playlist&apos;s own guide: on</source>
-        <translation type="unfinished"></translation>
+        <translation>Utiliser aussi le guide propre à la liste de lecture : activé</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Also use the playlist&apos;s own guide: off</source>
-        <translation type="unfinished"></translation>
+        <translation>Utiliser aussi le guide propre à la liste de lecture : désactivé</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>User agent — optional</source>
-        <translation type="unfinished"></translation>
+        <translation>User agent — facultatif</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Leave empty unless your provider asks for a particular one</source>
-        <translation type="unfinished"></translation>
+        <translation>Laissez vide sauf si votre fournisseur en demande un en particulier</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Backup server addresses — optional, separated by commas</source>
-        <translation type="unfinished"></translation>
+        <translation>Adresses de serveur de secours — facultatif, séparées par des virgules</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Your provider&apos;s other addresses, used when this one doesn&apos;t answer</source>
-        <translation type="unfinished"></translation>
+        <translation>Les autres adresses de votre fournisseur, utilisées quand celle-ci ne répond pas</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Using backup address %1: the playlist&apos;s own didn&apos;t answer.</source>
-        <translation type="unfinished"></translation>
+        <translation>Utilisation de l'adresse de secours %1 : celle de la liste de lecture n'a pas répondu.</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Save and reload</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrer et recharger</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Load playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>Charger la liste de lecture</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Add playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter la liste de lecture</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -5975,189 +5976,189 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location line="+297"/>
         <location line="+519"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Annuler</translation>
     </message>
     <message>
         <location line="-1624"/>
         <source>Back to TV</source>
-        <translation type="unfinished"></translation>
+        <translation>Retour à la TV</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Playlist: </source>
-        <translation type="unfinished"></translation>
+        <translation>Liste de lecture :</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Hidden (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Masquées (%1)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Tidy my channels…</source>
-        <translation type="unfinished"></translation>
+        <translation>Ranger mes chaînes…</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Edit channels on a phone…</source>
-        <translation type="unfinished"></translation>
+        <translation>Modifier les chaînes depuis un téléphone…</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Refresh the playlist (new and changed channels) while Relay is open</source>
-        <translation type="unfinished"></translation>
+        <translation>Actualiser la liste de lecture (chaînes nouvelles et modifiées) pendant que Relay est ouvert</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Only when Relay starts</source>
-        <translation type="unfinished"></translation>
+        <translation>Seulement au démarrage de Relay</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Every 6 hours</source>
-        <translation type="unfinished"></translation>
+        <translation>Toutes les 6 heures</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Every 12 hours</source>
-        <translation type="unfinished"></translation>
+        <translation>Toutes les 12 heures</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Every day</source>
-        <translation type="unfinished"></translation>
+        <translation>Tous les jours</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>TV guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Guide TV</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Guide: </source>
-        <translation type="unfinished"></translation>
+        <translation>Guide :</translation>
     </message>
     <message>
         <location line="+8"/>
         <location line="+282"/>
         <location line="+371"/>
         <source>Updating…</source>
-        <translation type="unfinished"></translation>
+        <translation>Mise à jour…</translation>
     </message>
     <message>
         <location line="-653"/>
         <source>Update guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Mettre à jour le guide</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Update the guide every</source>
-        <translation type="unfinished"></translation>
+        <translation>Mettre à jour le guide toutes les</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>6 hours</source>
-        <translation type="unfinished"></translation>
+        <translation>6 heures</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>12 hours</source>
-        <translation type="unfinished"></translation>
+        <translation>12 heures</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Day</source>
-        <translation type="unfinished"></translation>
+        <translation>Jour</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>2 days</source>
-        <translation type="unfinished"></translation>
+        <translation>2 jours</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Keep guide listings for (from the next update; fewer days update faster)</source>
-        <translation type="unfinished"></translation>
+        <translation>Garder les programmes du guide pendant (à partir de la prochaine mise à jour ; moins de jours, mise à jour plus rapide)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>3 days</source>
-        <translation type="unfinished"></translation>
+        <translation>3 jours</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>8 days</source>
-        <translation type="unfinished"></translation>
+        <translation>8 jours</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>14 days</source>
-        <translation type="unfinished"></translation>
+        <translation>14 jours</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Fill channels without a guide from free public guides: on</source>
-        <translation type="unfinished"></translation>
+        <translation>Remplir les chaînes sans guide avec des guides publics gratuits : activé</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Fill channels without a guide from free public guides: off</source>
-        <translation type="unfinished"></translation>
+        <translation>Remplir les chaînes sans guide avec des guides publics gratuits : désactivé</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Guide times wrong for this whole playlist? Move every listing (one channel: its options in the channel list).</source>
-        <translation type="unfinished"></translation>
+        <translation>Les heures du guide sont fausses pour toute cette liste de lecture ? Décalez tous les programmes (une chaîne : ses options dans la liste des chaînes).</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Guide times wrong for this whole playlist? Move every listing (one channel: U in the channel list).</source>
-        <translation type="unfinished"></translation>
+        <translation>Les heures du guide sont fausses pour toute cette liste de lecture ? Décalez tous les programmes (une chaîne : U dans la liste des chaînes).</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Relay found the guide&apos;s times off and moved them by %1, by comparing with a public guide.</source>
-        <translation type="unfinished"></translation>
+        <translation>Relay a constaté que les heures du guide étaient décalées et les a déplacées de %1, en comparant avec un guide public.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>Annuler</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>− 30 min</source>
-        <translation type="unfinished"></translation>
+        <translation>− 30 min</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>+ 30 min</source>
-        <translation type="unfinished"></translation>
+        <translation>+ 30 min</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Catch-up: %1 channels keep past shows · press OK on a ↺ show in the guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Replay : %1 chaînes gardent les émissions passées · appuyez sur OK sur une émission ↺ dans le guide</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Catch-up: %1 channels keep past shows · press Enter on a ↺ show in the guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Replay : %1 chaînes gardent les émissions passées · appuyez sur Entrée sur une émission ↺ dans le guide</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Catch-up: no channels with past shows</source>
-        <translation type="unfinished"></translation>
+        <translation>Replay : aucune chaîne avec des émissions passées</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Playback &amp; recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecture et enregistrement</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Pause live TV: disk space for the live buffer. More space lets you pause and rewind further (about 25 minutes of HD per GB).</source>
-        <translation type="unfinished"></translation>
+        <translation>Pause du direct : espace disque pour la mémoire tampon du direct. Plus d'espace permet de mettre en pause et de reculer plus loin (environ 25 minutes de HD par Go).</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -6165,261 +6166,261 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location line="+57"/>
         <location line="+564"/>
         <source>Off</source>
-        <translation type="unfinished"></translation>
+        <translation>Désactivés</translation>
     </message>
     <message>
         <location line="-635"/>
         <source>Sound and subtitle language, how subtitles look, dialogue boost and what plays by itself are %1&apos;s own: each profile has its own.</source>
-        <translation type="unfinished"></translation>
+        <translation>La langue du son et des sous-titres, l'aspect des sous-titres, le renforcement des dialogues et ce qui se lance tout seul sont propres à %1 : chaque profil a les siens.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Sound language: movies, series and channels start in it when they have it. You can still switch while watching.</source>
-        <translation type="unfinished"></translation>
+        <translation>Langue du son : les films, séries et chaînes démarrent dans cette langue quand ils l'ont. Vous pouvez toujours changer pendant la lecture.</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+7"/>
         <source>As the video says</source>
-        <translation type="unfinished"></translation>
+        <translation>Comme la vidéo l'indique</translation>
     </message>
     <message>
         <location line="-1"/>
         <source>Subtitles in movies and series</source>
-        <translation type="unfinished"></translation>
+        <translation>Sous-titres des films et séries</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Second subtitles, for two people watching together: the language Subtitle search looks for while watching (Picture &amp; sound → Second subtitles)</source>
-        <translation type="unfinished"></translation>
+        <translation>Seconds sous-titres, pour deux personnes qui regardent ensemble : la langue que la recherche de sous-titres cherche pendant la lecture (Image et son → Seconds sous-titres)</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+807"/>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun</translation>
     </message>
     <message>
         <location line="-800"/>
         <source>Subtitle size</source>
-        <translation type="unfinished"></translation>
+        <translation>Taille des sous-titres</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Small</source>
-        <translation type="unfinished"></translation>
+        <translation>Petite</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Normal</source>
-        <translation type="unfinished"></translation>
+        <translation>Normale</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Large</source>
-        <translation type="unfinished"></translation>
+        <translation>Grande</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Very large</source>
-        <translation type="unfinished"></translation>
+        <translation>Très grande</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Behind the subtitles</source>
-        <translation type="unfinished"></translation>
+        <translation>Derrière les sous-titres</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Just an outline</source>
-        <translation type="unfinished"></translation>
+        <translation>Juste un contour</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>A dark box</source>
-        <translation type="unfinished"></translation>
+        <translation>Une boîte sombre</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>When an episode ends</source>
-        <translation type="unfinished"></translation>
+        <translation>À la fin d'un épisode</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Play the next one</source>
-        <translation type="unfinished"></translation>
+        <translation>Lire le suivant</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>Arrêter</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Look: Relay&apos;s own, true black for OLED screens, or high contrast</source>
-        <translation type="unfinished"></translation>
+        <translation>Apparence : celle de Relay, vrai noir pour les écrans OLED, ou contraste élevé</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Relay</source>
-        <translation type="unfinished"></translation>
+        <translation>Relay</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>True black</source>
-        <translation type="unfinished"></translation>
+        <translation>Vrai noir</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>High contrast</source>
-        <translation type="unfinished"></translation>
+        <translation>Contraste élevé</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Accent colour: the focus, the highlight and the main buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Couleur d'accent : la sélection, la surbrillance et les boutons principaux</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Amber</source>
-        <translation type="unfinished"></translation>
+        <translation>Ambre</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Blue</source>
-        <translation type="unfinished"></translation>
+        <translation>Bleu</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Green</source>
-        <translation type="unfinished"></translation>
+        <translation>Vert</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Pink</source>
-        <translation type="unfinished"></translation>
+        <translation>Rose</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Purple</source>
-        <translation type="unfinished"></translation>
+        <translation>Violet</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Red</source>
-        <translation type="unfinished"></translation>
+        <translation>Rouge</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Deinterlacing (smooths the combed look of some 1080i sports and news channels)</source>
-        <translation type="unfinished"></translation>
+        <translation>Désentrelacement (adoucit l'effet de peigne de certaines chaînes de sport et d'infos en 1080i)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Automatic</source>
-        <translation type="unfinished"></translation>
+        <translation>Automatique</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Always</source>
-        <translation type="unfinished"></translation>
+        <translation>Toujours</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Video decoding (switch to Software if the picture shows glitches or stays black)</source>
-        <translation type="unfinished"></translation>
+        <translation>Décodage vidéo (passez à Logiciel si l'image présente des défauts ou reste noire)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Graphics card</source>
-        <translation type="unfinished"></translation>
+        <translation>Carte graphique</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Software</source>
-        <translation type="unfinished"></translation>
+        <translation>Logiciel</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Recordings are saved to: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Les enregistrements sont enregistrés dans : %1</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Change…</source>
-        <translation type="unfinished"></translation>
+        <translation>Modifier…</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Choose where to save recordings</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisir où enregistrer les enregistrements</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Movies and series: </source>
-        <translation type="unfinished"></translation>
+        <translation>Films et séries :</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>loading…</source>
-        <translation type="unfinished"></translation>
+        <translation>chargement…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 movies · %2 series · Back, then Movies &amp; series, to browse</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 films · %2 séries · Retour, puis Films et séries, pour parcourir</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 movies · %2 series · press V to browse</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 films · %2 séries · appuyez sur V pour parcourir</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>not loaded yet</source>
-        <translation type="unfinished"></translation>
+        <translation>pas encore chargé</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Update movies</source>
-        <translation type="unfinished"></translation>
+        <translation>Mettre à jour les films</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Checking the key…</source>
-        <translation type="unfinished"></translation>
+        <translation>Vérification de la clé…</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Saved. Posters fill in as you browse.</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistré. Les affiches se complètent au fil de votre navigation.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>TMDB stopped accepting the saved key. Enter it again or remove it.</source>
-        <translation type="unfinished"></translation>
+        <translation>TMDB n'accepte plus la clé enregistrée. Saisissez-la à nouveau ou supprimez-la.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Posters and details from TMDB: on. Movies and series that come without a poster, plot, cast or episode names get them from TMDB.</source>
-        <translation type="unfinished"></translation>
+        <translation>Affiches et détails de TMDB : activés. Les films et séries qui arrivent sans affiche, résumé, distribution ou noms d'épisodes les obtiennent de TMDB.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Posters and details from TMDB: off. With your own free TMDB key (themoviedb.org → Settings → API), movies and series that come without a poster, plot, cast or episode names get them from TMDB. Their titles are sent to TMDB to look them up.</source>
-        <translation type="unfinished"></translation>
+        <translation>Affiches et détails de TMDB : désactivés. Avec votre propre clé TMDB gratuite (themoviedb.org → Réglages → API), les films et séries qui arrivent sans affiche, résumé, distribution ou noms d'épisodes les obtiennent de TMDB. Leurs titres sont envoyés à TMDB pour les rechercher.</translation>
     </message>
     <message>
         <location line="+9"/>
         <location line="+99"/>
         <location line="+374"/>
         <source>Replace the key</source>
-        <translation type="unfinished"></translation>
+        <translation>Remplacer la clé</translation>
     </message>
     <message>
         <location line="-473"/>
         <source>TMDB API key or read access token</source>
-        <translation type="unfinished"></translation>
+        <translation>Clé API ou jeton d'accès en lecture TMDB</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -6428,1048 +6429,1048 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location line="+165"/>
         <location line="+479"/>
         <source>Saved</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistré</translation>
     </message>
     <message>
         <location line="-1111"/>
         <location line="+473"/>
         <location line="+577"/>
         <source>Checking…</source>
-        <translation type="unfinished"></translation>
+        <translation>Vérification…</translation>
     </message>
     <message>
         <location line="-1050"/>
         <location line="+100"/>
         <location line="+373"/>
         <source>Save key</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrer la clé</translation>
     </message>
     <message>
         <location line="-465"/>
         <source>Removed. Posters already shown stay until Relay restarts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Supprimée. Les affiches déjà affichées restent jusqu'au redémarrage de Relay.</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>This product uses the TMDB API but is not endorsed or certified by TMDB.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Trailers: Movies and Series play a title&apos;s trailer (from your provider or TMDB) quietly behind it after a moment. More info → Trailer plays it with sound.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bandes-annonces : Films et Séries lisent la bande-annonce d'un titre (de votre fournisseur ou de TMDB) discrètement en arrière-plan après un instant. Plus d'infos → Bande-annonce la lit avec le son.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>yt-dlp isn&apos;t installed, so YouTube trailers open in the browser instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>yt-dlp n'est pas installé, les bandes-annonces YouTube s'ouvrent donc dans le navigateur.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Trailers play by themselves: on</source>
-        <translation type="unfinished"></translation>
+        <translation>Les bandes-annonces se lancent toutes seules : activé</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Trailers play by themselves: off</source>
-        <translation type="unfinished"></translation>
+        <translation>Les bandes-annonces se lancent toutes seules : désactivé</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Previews: a title with no trailer Relay can play shows half a minute of itself instead, marked Preview. It uses a connection to your provider, so live TV stops while Movies and Series is open and comes back when you leave, and there&apos;s none while your account has no connection to spare. It isn&apos;t counted as watched.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aperçus : un titre sans bande-annonce que Relay peut lire affiche une demi-minute de lui-même à la place, marquée Aperçu. Cela utilise une connexion à votre fournisseur, donc la télévision en direct s'arrête pendant que Films et Séries est ouvert et revient quand vous quittez, et il n'y en a pas quand votre compte n'a plus de connexion disponible. Il n'est pas compté comme vu.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Previews: on</source>
-        <translation type="unfinished"></translation>
+        <translation>Aperçus : activés</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Previews: off</source>
-        <translation type="unfinished"></translation>
+        <translation>Aperçus : désactivés</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Watched at: how far into a movie or episode it counts as watched (and leaves Continue watching).</source>
-        <translation type="unfinished"></translation>
+        <translation>Vu à : à quel moment d'un film ou d'un épisode il compte comme vu (et quitte Reprendre la lecture).</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Watched at %1%</source>
-        <translation type="unfinished"></translation>
+        <translation>Vu à %1%</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Skip intro, recap and credits: a button to press while they play, or skipped by themselves. The times come from the file&apos;s chapters, then TheIntroDB and IntroDB (with a TMDB key).</source>
-        <translation type="unfinished"></translation>
+        <translation>Passer le générique de début, le résumé et le générique de fin : un bouton à presser pendant qu'ils passent, ou passés automatiquement. Les durées viennent des chapitres du fichier, puis de TheIntroDB et IntroDB (avec une clé TMDB).</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Skip intro: a button</source>
-        <translation type="unfinished"></translation>
+        <translation>Passer le générique : un bouton</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Skip intro: by itself</source>
-        <translation type="unfinished"></translation>
+        <translation>Passer le générique : automatiquement</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Skip intro: off</source>
-        <translation type="unfinished"></translation>
+        <translation>Passer le générique : désactivé</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Subtitle search: on. While a movie or episode plays, Find subtitles (in the player&apos;s options) loads them in your subtitle language from OpenSubtitles.</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche de sous-titres : activée. Pendant la lecture d'un film ou d'un épisode, Trouver des sous-titres (dans les options du lecteur) les charge dans votre langue de sous-titres depuis OpenSubtitles.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Subtitle search: on. While a movie or episode plays, Find subtitles (in the player&apos;s options, or S) loads them in your subtitle language from OpenSubtitles.</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche de sous-titres : activée. Pendant la lecture d'un film ou d'un épisode, Trouver des sous-titres (dans les options du lecteur, ou S) les charge dans votre langue de sous-titres depuis OpenSubtitles.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Subtitle search: off. With your own free OpenSubtitles API key (opensubtitles.com → your profile → API consumers), Find subtitles loads them in your subtitle language. The title, season and episode are sent to OpenSubtitles to look them up.</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche de sous-titres : désactivée. Avec votre propre clé API OpenSubtitles gratuite (opensubtitles.com → votre profil → API consumers), Trouver des sous-titres les charge dans votre langue de sous-titres. Le titre, la saison et l'épisode sont envoyés à OpenSubtitles pour les rechercher.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>OpenSubtitles API key</source>
-        <translation type="unfinished"></translation>
+        <translation>Clé API OpenSubtitles</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Remove key</source>
-        <translation type="unfinished"></translation>
+        <translation>Supprimer la clé</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Continue watching follows you between the Relays at home: stop a movie on the TV and finish it on the computer, in the profile with the same name. Only titles and where you got to go between them, on your home network. With Trakt connected, where you paused in any app that tells Trakt shows here too.</source>
-        <translation type="unfinished"></translation>
+        <translation>Reprendre la lecture vous suit entre les Relay de la maison : arrêtez un film sur le téléviseur et terminez-le sur l'ordinateur, dans le profil du même nom. Seuls les titres et l'endroit où vous en êtes passent de l'un à l'autre, sur votre réseau domestique. Avec Trakt connecté, l'endroit où vous avez mis en pause dans toute application qui informe Trakt s'affiche aussi ici.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Share with Relays at home: on</source>
-        <translation type="unfinished"></translation>
+        <translation>Partager avec les Relay de la maison : activé</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Share with Relays at home: off</source>
-        <translation type="unfinished"></translation>
+        <translation>Partager avec les Relay de la maison : désactivé</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Clean channel names: take country tags (US |, [DE]), quality tags (HD, FHD, 4K), symbols and emoji off the names you see. Only what&apos;s shown changes: the guide, favorites, locks and copies keep working from the playlist&apos;s own names, and a name you typed yourself stays. Two channels that differ only by a tag keep it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nettoyer les noms de chaînes : retire des noms que vous voyez les étiquettes de pays (US |, [DE]), de qualité (HD, FHD, 4K), les symboles et les emojis. Seul l'affichage change : le guide, les favoris, les verrous et les copies continuent de fonctionner à partir des noms propres à la liste de lecture, et un nom que vous avez saisi reste tel quel. Deux chaînes qui ne diffèrent que par une étiquette la gardent.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Clean channel names: on</source>
-        <translation type="unfinished"></translation>
+        <translation>Nettoyer les noms de chaînes : activé</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Clean channel names: off</source>
-        <translation type="unfinished"></translation>
+        <translation>Nettoyer les noms de chaînes : désactivé</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Text to remove from channel names — separate with commas</source>
-        <translation type="unfinished"></translation>
+        <translation>Texte à retirer des noms de chaînes — séparez par des virgules</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>For example: VIP, PPV, ★ — then OK on the keyboard to save</source>
-        <translation type="unfinished"></translation>
+        <translation>Par exemple : VIP, PPV, ★ — puis OK sur le clavier pour enregistrer</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>For example: VIP, PPV, ★ — press Enter to save</source>
-        <translation type="unfinished"></translation>
+        <translation>Par exemple : VIP, PPV, ★ — appuyez sur Entrée pour enregistrer</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Logos from open logo projects: channels whose playlist gives no logo, or one that doesn&apos;t load, get one from the iptv-org and tv-logos projects. Relay downloads their public lists (from GitHub) about once a week and matches your channels on this device; no channel names are sent anywhere. The pictures load from public hosts such as GitHub. A logo your playlist provides is never replaced, and a channel that could be several countries&apos; is left alone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Logos de projets de logos ouverts : les chaînes dont la liste de lecture ne fournit pas de logo, ou un logo qui ne se charge pas, en reçoivent un des projets iptv-org et tv-logos. Relay télécharge leurs listes publiques (depuis GitHub) environ une fois par semaine et les compare à vos chaînes sur cet appareil ; aucun nom de chaîne n'est envoyé nulle part. Les images se chargent depuis des hébergeurs publics comme GitHub. Un logo fourni par votre liste de lecture n'est jamais remplacé, et une chaîne qui pourrait être de plusieurs pays est laissée telle quelle.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Logos from open logo projects: on</source>
-        <translation type="unfinished"></translation>
+        <translation>Logos de projets de logos ouverts : activé</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Logos from open logo projects: off</source>
-        <translation type="unfinished"></translation>
+        <translation>Logos de projets de logos ouverts : désactivé</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>When a channel, movie or episode stops working, Relay carries on from another copy: another quality, or another playlist that has it. Right-click a channel&apos;s picture (Back on a TV remote) and choose Other versions to switch or link copies yourself.</source>
-        <translation type="unfinished"></translation>
+        <translation>Quand une chaîne, un film ou un épisode cesse de fonctionner, Relay continue depuis une autre copie : une autre qualité, ou une autre liste de lecture qui l'a. Faites un clic droit sur l'image d'une chaîne (Retour sur une télécommande de TV) et choisissez Autres versions pour changer ou lier vous-même des copies.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Switch to a working copy: on</source>
-        <translation type="unfinished"></translation>
+        <translation>Passer à une copie qui fonctionne : activé</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Switch to a working copy: off</source>
-        <translation type="unfinished"></translation>
+        <translation>Passer à une copie qui fonctionne : désactivé</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Series play the next episode by themselves, into the next season. After three in a row with nobody pressing anything, Relay asks whether you&apos;re still watching.</source>
-        <translation type="unfinished"></translation>
+        <translation>Les séries lisent l'épisode suivant toutes seules, jusque dans la saison suivante. Après trois de suite sans que personne n'appuie sur rien, Relay demande si vous regardez toujours.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Free films: public-domain films from the Internet Archive, listed in Movies &amp; series next to your provider&apos;s, and playable with no provider at all. Relay builds the list itself and checks that each film plays.</source>
-        <translation type="unfinished"></translation>
+        <translation>Films gratuits : des films du domaine public d'Internet Archive, listés dans Films et séries à côté de ceux de votre fournisseur, et lisibles sans aucun fournisseur. Relay construit la liste lui-même et vérifie que chaque film se lit.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Free films: on</source>
-        <translation type="unfinished"></translation>
+        <translation>Films gratuits : activé</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Free films: off</source>
-        <translation type="unfinished"></translation>
+        <translation>Films gratuits : désactivé</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Ask “Are you still watching?”: on</source>
-        <translation type="unfinished"></translation>
+        <translation>Demander « Vous regardez toujours ? » : activé</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Ask “Are you still watching?”: off</source>
-        <translation type="unfinished"></translation>
+        <translation>Demander « Vous regardez toujours ? » : désactivé</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>It also asks after four hours of anything with nobody pressing a key. If nobody answers in time, or the sleep timer runs out:</source>
-        <translation type="unfinished"></translation>
+        <translation>Cela demande aussi après quatre heures de quoi que ce soit sans que personne n'appuie sur une touche. Si personne ne répond à temps, ou si la minuterie de mise en veille arrive à son terme :</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Then: close Relay</source>
-        <translation type="unfinished"></translation>
+        <translation>Alors : fermer Relay</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Then: stop, and leave it</source>
-        <translation type="unfinished"></translation>
+        <translation>Alors : arrêter, et laisser tel quel</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Then: turn off the TV</source>
-        <translation type="unfinished"></translation>
+        <translation>Alors : éteindre le téléviseur</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Then: stop, and the computer sleeps by its own settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Alors : arrêter, et l'ordinateur se met en veille selon ses propres réglages</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Relay can turn off the TV.</source>
-        <translation type="unfinished"></translation>
+        <translation>Relay peut éteindre le téléviseur.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>To turn off the TV, Relay needs the TV&apos;s permission once: the TV asks on screen. Without it, Relay closes instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pour éteindre le téléviseur, Relay a besoin de l'autorisation du téléviseur une fois : le téléviseur la demande à l'écran. Sans elle, Relay se ferme à la place.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Forget the TV&apos;s permission</source>
-        <translation type="unfinished"></translation>
+        <translation>Oublier l'autorisation du téléviseur</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Waiting for the TV…</source>
-        <translation type="unfinished"></translation>
+        <translation>En attente du téléviseur…</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Let Relay turn off the TV</source>
-        <translation type="unfinished"></translation>
+        <translation>Laisser Relay éteindre le téléviseur</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Waits %1 min for an answer</source>
-        <translation type="unfinished"></translation>
+        <translation>Attend %1 min une réponse</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>All playlists together: the movies and series of every playlist show as one list, each title once. It plays from the best source (4K before FHD before HD); a title&apos;s page and the player can switch to another, and if one won&apos;t play Relay offers the others.</source>
-        <translation type="unfinished"></translation>
+        <translation>Toutes les listes de lecture ensemble : les films et séries de chaque liste de lecture s'affichent comme une seule liste, chaque titre une fois. La lecture se fait depuis la meilleure source (4K avant FHD avant HD) ; la page d'un titre et le lecteur peuvent passer à une autre, et si l'une ne se lit pas Relay propose les autres.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Movies &amp; series from all playlists: on</source>
-        <translation type="unfinished"></translation>
+        <translation>Films et séries de toutes les listes de lecture : activé</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Movies &amp; series from all playlists: off</source>
-        <translation type="unfinished"></translation>
+        <translation>Films et séries de toutes les listes de lecture : désactivé</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Your Plex, Jellyfin or Emby movies and shows beside the provider&apos;s, in the same screens. They play straight from your server, and watched marks and where you stopped stay in step with it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vos films et séries Plex, Jellyfin ou Emby à côté de ceux du fournisseur, dans les mêmes écrans. Ils se lisent directement depuis votre serveur, et les marques « vu » et l'endroit où vous vous êtes arrêté restent synchronisés avec lui.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>SMB shares, WebDAV folders and DLNA servers work too: Relay tells movies and episodes apart by their file and folder names (&quot;Show/Season 1/Show S01E02.mkv&quot;, &quot;Film (2020).mkv&quot;), and their watched marks stay in Relay.</source>
-        <translation type="unfinished"></translation>
+        <translation>Les partages SMB, dossiers WebDAV et serveurs DLNA fonctionnent aussi : Relay distingue films et épisodes par leurs noms de fichiers et de dossiers (« Série/Saison 1/Série S01E02.mkv », « Film (2020).mkv »), et leurs marques « vu » restent dans Relay.</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>%1 movies · %2 episodes</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 films · %2 épisodes</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Sign in to Plex</source>
-        <translation type="unfinished"></translation>
+        <translation>Se connecter à Plex</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Add Jellyfin</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter Jellyfin</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Add Emby</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter Emby</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Add an SMB share</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter un partage SMB</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Add a WebDAV folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter un dossier WebDAV</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find DLNA servers</source>
-        <translation type="unfinished"></translation>
+        <translation>Trouver des serveurs DLNA</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Update now</source>
-        <translation type="unfinished"></translation>
+        <translation>Mettre à jour maintenant</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Your Emby server&apos;s address</source>
-        <translation type="unfinished"></translation>
+        <translation>Adresse de votre serveur Emby</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The WebDAV folder&apos;s address</source>
-        <translation type="unfinished"></translation>
+        <translation>Adresse du dossier WebDAV</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The share&apos;s address</source>
-        <translation type="unfinished"></translation>
+        <translation>Adresse du partage</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Your Jellyfin server&apos;s address</source>
-        <translation type="unfinished"></translation>
+        <translation>Adresse de votre serveur Jellyfin</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Find it</source>
-        <translation type="unfinished"></translation>
+        <translation>Le trouver</translation>
     </message>
     <message>
         <location line="+34"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom</translation>
     </message>
     <message>
         <location line="+11"/>
         <location line="+253"/>
         <source>Sign in</source>
-        <translation type="unfinished"></translation>
+        <translation>Se connecter</translation>
     </message>
     <message>
         <location line="-231"/>
         <source>Typing an address or a password with the remote is slow: turn on the phone remote (Controls) and type it on your phone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Saisir une adresse ou un mot de passe avec la télécommande est lent : activez la télécommande téléphone (Commandes) et saisissez-le sur votre téléphone.</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>AI</source>
-        <translation type="unfinished"></translation>
+        <translation>IA</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Optional: everything else works without it. Connect Claude, ChatGPT or Gemini with an API key from the company&apos;s developer site (a chat subscription doesn&apos;t include one, and the company charges for what&apos;s used), or a model on a computer at home with Ollama. It&apos;s used for For you, and later for subtitle translation and search in your own words.</source>
-        <translation type="unfinished"></translation>
+        <translation>Facultatif : tout le reste fonctionne sans elle. Connectez Claude, ChatGPT ou Gemini avec une clé API du site développeurs de l'entreprise (un abonnement de chat n'en inclut pas, et l'entreprise facture ce qui est utilisé), ou un modèle sur un ordinateur à la maison avec Ollama. Elle sert pour Pour vous, et plus tard pour la traduction des sous-titres et la recherche avec vos propres mots.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Which AI</source>
-        <translation type="unfinished"></translation>
+        <translation>Quelle IA</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Ollama at home</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama à la maison</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>%1: key saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 : clé enregistrée.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Get a key at platform.claude.com (API keys).</source>
-        <translation type="unfinished"></translation>
+        <translation>Obtenez une clé sur platform.claude.com (API keys).</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Get a key at platform.openai.com (API keys).</source>
-        <translation type="unfinished"></translation>
+        <translation>Obtenez une clé sur platform.openai.com (API keys).</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Get a key at aistudio.google.com (Get API key).</source>
-        <translation type="unfinished"></translation>
+        <translation>Obtenez une clé sur aistudio.google.com (Get API key).</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>API key</source>
-        <translation type="unfinished"></translation>
+        <translation>Clé API</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Paste the key on your phone: it goes into the box with the orange border.</source>
-        <translation type="unfinished"></translation>
+        <translation>Collez la clé sur votre téléphone : elle va dans la case à bordure orange.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>A key is long: turn on the phone remote (Controls) and paste it on your phone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Une clé est longue : activez la télécommande téléphone (Commandes) et collez-la sur votre téléphone.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>The computer running Ollama</source>
-        <translation type="unfinished"></translation>
+        <translation>L'ordinateur qui exécute Ollama</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+605"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrer</translation>
     </message>
     <message>
         <location line="-598"/>
         <source>Model</source>
-        <translation type="unfinished"></translation>
+        <translation>Modèle</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Asking…</source>
-        <translation type="unfinished"></translation>
+        <translation>Question en cours…</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Try it</source>
-        <translation type="unfinished"></translation>
+        <translation>Essayer</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Hide what was sent</source>
-        <translation type="unfinished"></translation>
+        <translation>Masquer ce qui a été envoyé</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Show what was sent last</source>
-        <translation type="unfinished"></translation>
+        <translation>Afficher ce qui a été envoyé en dernier</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>What is sent: titles, your ratings and how far you got, or the subtitle lines being translated. Never your logins, server addresses or stream links: Relay takes them out of everything before it goes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce qui est envoyé : les titres, vos notes et où vous en êtes, ou les lignes de sous-titres à traduire. Jamais vos identifiants, adresses de serveur ou liens de flux : Relay les retire de tout avant l'envoi.</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>Trakt</source>
-        <translation type="unfinished"></translation>
+        <translation>Trakt</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Trakt: signed in as %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Trakt : connecté en tant que %1.</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Trakt: signed in.</source>
-        <translation type="unfinished"></translation>
+        <translation>Trakt : connecté.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Movies and episodes you watch are added to your Trakt history, and what you&apos;ve watched on Trakt shows as watched here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Les films et épisodes que vous regardez sont ajoutés à votre historique Trakt, et ce que vous avez regardé sur Trakt s'affiche comme vu ici.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Last synced %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dernière synchronisation %1.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Trakt: off. Keep your Trakt history up to date and see what you&apos;ve watched on Trakt. Choose Connect Trakt, then enter the code Relay shows at trakt.tv/activate on your phone or computer.</source>
-        <translation type="unfinished"></translation>
+        <translation>Trakt : désactivé. Gardez votre historique Trakt à jour et voyez ce que vous avez regardé sur Trakt. Choisissez Connecter Trakt, puis saisissez le code que Relay affiche sur trakt.tv/activate depuis votre téléphone ou ordinateur.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Trakt: off. Keep your Trakt history up to date and see what you&apos;ve watched on Trakt. To use your own Trakt app: on developer.trakt.tv choose Create an App (Trakt asks you to connect a GitHub account first), then enter its Client ID below. New Trakt apps have no Client Secret: leave that empty unless your app has one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Trakt : désactivé. Gardez votre historique Trakt à jour et voyez ce que vous avez regardé sur Trakt. Pour utiliser votre propre application Trakt : sur developer.trakt.tv choisissez Create an App (Trakt vous demande d'abord de connecter un compte GitHub), puis saisissez son Client ID ci-dessous. Les nouvelles applications Trakt n'ont pas de Client Secret : laissez-le vide sauf si la vôtre en a un.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Connect Trakt</source>
-        <translation type="unfinished"></translation>
+        <translation>Connecter Trakt</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Use my own Trakt app…</source>
-        <translation type="unfinished"></translation>
+        <translation>Utiliser ma propre application Trakt…</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Client ID</source>
-        <translation type="unfinished"></translation>
+        <translation>Client ID</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Client Secret (older apps)</source>
-        <translation type="unfinished"></translation>
+        <translation>Client Secret (anciennes applications)</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Use Relay&apos;s app</source>
-        <translation type="unfinished"></translation>
+        <translation>Utiliser l'application de Relay</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Scan the code with your phone, or go to %1 on your phone or computer, and enter:</source>
-        <translation type="unfinished"></translation>
+        <translation>Scannez le code avec votre téléphone, ou allez sur %1 sur votre téléphone ou ordinateur, et saisissez :</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>On your phone or computer, go to %1 and enter this code:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sur votre téléphone ou ordinateur, allez sur %1 et saisissez ce code :</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Open trakt.tv/activate</source>
-        <translation type="unfinished"></translation>
+        <translation>Ouvrir trakt.tv/activate</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Sending what I watch: on</source>
-        <translation type="unfinished"></translation>
+        <translation>Envoyer ce que je regarde : activé</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Sending what I watch: off</source>
-        <translation type="unfinished"></translation>
+        <translation>Envoyer ce que je regarde : désactivé</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Sync now</source>
-        <translation type="unfinished"></translation>
+        <translation>Synchroniser maintenant</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Sign out</source>
-        <translation type="unfinished"></translation>
+        <translation>Se déconnecter</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Controls</source>
-        <translation type="unfinished"></translation>
+        <translation>Commandes</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Remotes and controllers: TV-style PC remotes and media keys work as they are (OK, Back, Home, Menu, Guide…).</source>
-        <translation type="unfinished"></translation>
+        <translation>Télécommandes et manettes : les télécommandes de PC de type TV et les touches multimédia fonctionnent telles quelles (OK, Retour, Accueil, Menu, Guide…).</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This copy of Relay was built without game controller support.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette copie de Relay a été compilée sans prise en charge des manettes de jeu.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Controller connected: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Manette connectée : %1.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Game controllers (Xbox, PlayStation, Switch) work when connected, by cable or Bluetooth.</source>
-        <translation type="unfinished"></translation>
+        <translation>Les manettes de jeu (Xbox, PlayStation, Switch) fonctionnent quand elles sont connectées, par câble ou Bluetooth.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Controller: A OK · B back · X menu · Y guide · LB/RB back/forward 30 s · LT/RT page · right stick volume · Start play/pause · View what&apos;s on · Xbox/PS button home</source>
-        <translation type="unfinished"></translation>
+        <translation>Manette : A OK · B retour · X menu · Y guide · LB/RB reculer/avancer 30 s · LT/RT page · stick droit volume · Start lecture/pause · View en ce moment · bouton Xbox/PS accueil</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Phone remote: off</source>
-        <translation type="unfinished"></translation>
+        <translation>Télécommande téléphone : désactivée</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Forget paired phones (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Oublier les téléphones associés (%1)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Use a phone on the same Wi-Fi as a remote: no app to install, it opens in the phone&apos;s browser.</source>
-        <translation type="unfinished"></translation>
+        <translation>Utilisez un téléphone sur le même Wi-Fi comme télécommande : aucune application à installer, elle s'ouvre dans le navigateur du téléphone.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Only phones on your home network that know this code can use it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Seuls les téléphones de votre réseau domestique qui connaissent ce code peuvent l'utiliser.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Only phones on your home network that know this code can use it. If Windows asks whether Relay may use the network, allow private networks.</source>
-        <translation type="unfinished"></translation>
+        <translation>Seuls les téléphones de votre réseau domestique qui connaissent ce code peuvent l'utiliser. Si Windows demande si Relay peut utiliser le réseau, autorisez les réseaux privés.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Interface size (text, lists and buttons)</source>
-        <translation type="unfinished"></translation>
+        <translation>Taille de l'interface (texte, listes et boutons)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Reduce motion: on</source>
-        <translation type="unfinished"></translation>
+        <translation>Réduire les animations : activé</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Reduce motion: off</source>
-        <translation type="unfinished"></translation>
+        <translation>Réduire les animations : désactivé</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Reduce motion turns off every animation: presses, slides and fades. Use it if Relay feels slow on this TV.</source>
-        <translation type="unfinished"></translation>
+        <translation>Réduire les animations désactive toutes les animations : appuis, glissements et fondus. Utilisez-le si Relay semble lent sur ce téléviseur.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>My remote has colour buttons: on</source>
-        <translation type="unfinished"></translation>
+        <translation>Ma télécommande a des boutons de couleur : activé</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>My remote has colour buttons: off</source>
-        <translation type="unfinished"></translation>
+        <translation>Ma télécommande a des boutons de couleur : désactivé</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>On: hints name the Red, Green, Yellow and Blue buttons as shortcuts. Holding OK opens a row&apos;s options either way. Relay switches this on by itself the first time a colour button is pressed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Activé : les indications nomment les boutons Rouge, Vert, Jaune et Bleu comme raccourcis. Maintenir OK ouvre les options d'une rangée dans tous les cas. Relay l'active tout seul la première fois qu'un bouton de couleur est pressé.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>The new size is used the next time Relay starts.</source>
-        <translation type="unfinished"></translation>
+        <translation>La nouvelle taille sera utilisée au prochain démarrage de Relay.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Restart Relay now</source>
-        <translation type="unfinished"></translation>
+        <translation>Redémarrer Relay maintenant</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Keys while watching: the usual ones (H shows them).</source>
-        <translation type="unfinished"></translation>
+        <translation>Touches pendant la lecture : les touches habituelles (H les affiche).</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Keys while watching: 1 changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Touches pendant la lecture : 1 modifiée.</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Keys while watching: %1 changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Touches pendant la lecture : %1 modifiées.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Change keys…</source>
-        <translation type="unfinished"></translation>
+        <translation>Modifier les touches…</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>External player: %1 · press %2 while watching to open the channel or movie in it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecteur externe : %1 · appuyez sur %2 pendant le visionnage pour y ouvrir la chaîne ou le film.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>External player: none. Choose another player&apos;s program (VLC, mpv, MPC…) to open a channel or movie in it with %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecteur externe : aucun. Choisissez le programme d'un autre lecteur (VLC, mpv, MPC…) pour y ouvrir une chaîne ou un film avec %1.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Choose player…</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisir le lecteur…</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Don&apos;t use one</source>
-        <translation type="unfinished"></translation>
+        <translation>Ne pas en utiliser</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Choose the other player&apos;s program</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisissez le programme de l'autre lecteur</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Programs (*.exe)</source>
-        <translation type="unfinished"></translation>
+        <translation>Programmes (*.exe)</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Watching now: %1. Each profile has its own favourites, Continue watching, lists, recently watched channels and Trakt account. A kids profile shows only the groups and categories you choose, and leaving it asks for the parental PIN.</source>
-        <translation type="unfinished"></translation>
+        <translation>En cours : %1. Chaque profil a ses propres favoris, sa reprise de lecture, ses listes, ses chaînes regardées récemment et son compte Trakt. Un profil enfant n'affiche que les groupes et catégories que vous choisissez, et le quitter demande le code parental.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Switch profile…</source>
-        <translation type="unfinished"></translation>
+        <translation>Changer de profil…</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Manage profiles…</source>
-        <translation type="unfinished"></translation>
+        <translation>Gérer les profils…</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Add profile…</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter un profil…</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Add kids profile…</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter un profil enfant…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Set a parental PIN first (Parental controls): it&apos;s what leaving a kids profile asks for.</source>
-        <translation type="unfinished"></translation>
+        <translation>Définissez d'abord un code parental (Contrôle parental) : c'est ce que demande la sortie d'un profil enfant.</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>On another Relay at home: %1. Add them here, and Continue watching follows each one between the two. PINs, and what a kids profile shows, are set on each Relay.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sur un autre Relay à la maison : %1. Ajoutez-les ici, et Reprendre la lecture suit chacun entre les deux. Les codes, et ce qu'affiche un profil enfant, se définissent sur chaque Relay.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>kids</source>
-        <translation type="unfinished"></translation>
+        <translation>enfant</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Add them</source>
-        <translation type="unfinished"></translation>
+        <translation>Les ajouter</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Those names are taken here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ces noms sont déjà pris ici.</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Parental controls</source>
-        <translation type="unfinished"></translation>
+        <translation>Contrôle parental</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Parental PIN: off. With a PIN you can lock channels and groups (in their options in the channel list) and movie categories (in a category&apos;s options).</source>
-        <translation type="unfinished"></translation>
+        <translation>Code parental : désactivé. Avec un code, vous pouvez verrouiller des chaînes et des groupes (dans leurs options dans la liste des chaînes) et des catégories de films (dans les options d'une catégorie).</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Parental PIN: off. With a PIN you can lock channels and groups (K in the channel list) and movie categories (K on a category).</source>
-        <translation type="unfinished"></translation>
+        <translation>Code parental : désactivé. Avec un code, vous pouvez verrouiller des chaînes et des groupes (K dans la liste des chaînes) et des catégories de films (K sur une catégorie).</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Parental PIN: on · %1 locked · %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Code parental : activé · %1 verrouillés · %2</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>unlocked until Relay closes</source>
-        <translation type="unfinished"></translation>
+        <translation>déverrouillé jusqu'à la fermeture de Relay</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>locked</source>
-        <translation type="unfinished"></translation>
+        <translation>verrouillé</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Set PIN…</source>
-        <translation type="unfinished"></translation>
+        <translation>Définir le code…</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>You&apos;ll need it to watch locked channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Vous en aurez besoin pour regarder les chaînes verrouillées</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Change PIN…</source>
-        <translation type="unfinished"></translation>
+        <translation>Changer le code…</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Remove PIN…</source>
-        <translation type="unfinished"></translation>
+        <translation>Supprimer le code…</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Locks are kept, but nothing asks for a PIN</source>
-        <translation type="unfinished"></translation>
+        <translation>Les verrous sont conservés, mais rien ne demande de code</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Lock now</source>
-        <translation type="unfinished"></translation>
+        <translation>Verrouiller maintenant</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Settings need the PIN: on</source>
-        <translation type="unfinished"></translation>
+        <translation>Les réglages nécessitent le code : activé</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Settings need the PIN: off</source>
-        <translation type="unfinished"></translation>
+        <translation>Les réglages nécessitent le code : désactivé</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Updates, backup &amp; help</source>
-        <translation type="unfinished"></translation>
+        <translation>Mises à jour, sauvegarde et aide</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Updates: this is Relay %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mises à jour : voici Relay %1.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Relay %1 is available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Relay %1 est disponible.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Relay checks for a new version when it starts and every six hours, and asks before installing it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Relay cherche une nouvelle version au démarrage et toutes les six heures, et demande avant de l'installer.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Checking for new versions is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>La recherche de nouvelles versions est désactivée.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Beta: new versions a few days early, before everyone else. They are less tested. Choosing Stable again keeps what you have and waits for the next stable version.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bêta : de nouvelles versions quelques jours à l'avance, avant tout le monde. Elles sont moins testées. Choisir à nouveau Stable garde ce que vous avez et attend la prochaine version stable.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stable: the versions everyone gets. Choose Beta to get new versions a few days early.</source>
-        <translation type="unfinished"></translation>
+        <translation>Stable : les versions que tout le monde reçoit. Choisissez Bêta pour recevoir les nouvelles versions quelques jours à l'avance.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Update to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Mettre à jour vers %1</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Get %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Obtenir %1</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Check now</source>
-        <translation type="unfinished"></translation>
+        <translation>Vérifier maintenant</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Check automatically: on</source>
-        <translation type="unfinished"></translation>
+        <translation>Vérifier automatiquement : activé</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Check automatically: off</source>
-        <translation type="unfinished"></translation>
+        <translation>Vérifier automatiquement : désactivé</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Updates: Beta</source>
-        <translation type="unfinished"></translation>
+        <translation>Mises à jour : Bêta</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Updates: Stable</source>
-        <translation type="unfinished"></translation>
+        <translation>Mises à jour : Stable</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Hide notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Masquer les notes</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>What&apos;s new</source>
-        <translation type="unfinished"></translation>
+        <translation>Nouveautés</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>GitHub token (for a private copy of Relay&apos;s repository)</source>
-        <translation type="unfinished"></translation>
+        <translation>Jeton GitHub (pour une copie privée du dépôt de Relay)</translation>
     </message>
     <message>
         <location line="+28"/>
         <source>Backup: your playlists (with their logins), favorites, hidden and locked channels, names, order, Continue watching, reminders and settings in one file, locked with a passphrase and downloaded to your phone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sauvegarde : vos listes de lecture (avec leurs identifiants), favoris, chaînes masquées et verrouillées, noms, ordre, reprise de lecture, rappels et réglages dans un seul fichier, verrouillé par une phrase secrète et téléchargé sur votre téléphone.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Back up to my phone…</source>
-        <translation type="unfinished"></translation>
+        <translation>Sauvegarder sur mon téléphone…</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Restore from my phone…</source>
-        <translation type="unfinished"></translation>
+        <translation>Restaurer depuis mon téléphone…</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Backup: saves your playlists (with their logins), favorites, hidden and locked channels, names, order, Continue watching, reminders and settings in one file, locked with a passphrase.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sauvegarde : enregistre vos listes de lecture (avec leurs identifiants), favoris, chaînes masquées et verrouillées, noms, ordre, reprise de lecture, rappels et réglages dans un seul fichier, verrouillé par une phrase secrète.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Its passphrase</source>
-        <translation type="unfinished"></translation>
+        <translation>Sa phrase secrète</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Back up…</source>
-        <translation type="unfinished"></translation>
+        <translation>Sauvegarder…</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Restore…</source>
-        <translation type="unfinished"></translation>
+        <translation>Restaurer…</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>From my phone…</source>
-        <translation type="unfinished"></translation>
+        <translation>Depuis mon téléphone…</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Restore and restart Relay</source>
-        <translation type="unfinished"></translation>
+        <translation>Restaurer et redémarrer Relay</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>Something wrong? Get a report on your phone (logins and servers masked) and open a filled-in GitHub issue there.</source>
-        <translation type="unfinished"></translation>
+        <translation>Un problème ? Obtenez un rapport sur votre téléphone (identifiants et serveurs masqués) et ouvrez-y un ticket GitHub déjà rempli.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Something wrong? Save a report (logins and servers masked) and open a filled-in GitHub issue to attach it to.</source>
-        <translation type="unfinished"></translation>
+        <translation>Un problème ? Enregistrez un rapport (identifiants et serveurs masqués) et ouvrez un ticket GitHub déjà rempli pour y joindre le rapport.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Report a problem…</source>
-        <translation type="unfinished"></translation>
+        <translation>Signaler un problème…</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Choose a Relay backup</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisir une sauvegarde Relay</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Relay backups (*.relaybackup *.relay-backup)</source>
-        <translation type="unfinished"></translation>
+        <translation>Sauvegardes Relay (*.relaybackup *.relay-backup)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Restore the locked backup from %1? It replaces the playlists, favorites and settings Relay has now.</source>
-        <translation type="unfinished"></translation>
+        <translation>Restaurer la sauvegarde verrouillée de %1 ? Elle remplace les listes de lecture, favoris et réglages que Relay a maintenant.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Restore the backup from %1 (%2)? It replaces the playlists, favorites and settings Relay has now.</source>
-        <translation type="unfinished"></translation>
+        <translation>Restaurer la sauvegarde de %1 (%2) ? Elle remplace les listes de lecture, favoris et réglages que Relay a maintenant.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>no playlists</source>
-        <translation type="unfinished"></translation>
+        <translation>aucune liste de lecture</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Relay is a player only. Use playlists from a provider you subscribe to or your own tuner.</source>
-        <translation type="unfinished"></translation>
+        <translation>Relay est seulement un lecteur. Utilisez des listes de lecture d'un fournisseur auquel vous êtes abonné ou de votre propre tuner.</translation>
     </message>
     <message>
         <location line="+43"/>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Réglages</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Search settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher dans les réglages</translation>
     </message>
     <message>
         <location line="+65"/>
         <source>↑ ↓ choose · → or OK to go in · Back returns here</source>
-        <translation type="unfinished"></translation>
+        <translation>↑ ↓ choisir · → ou OK pour entrer · Retour revient ici</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Retour</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Close settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Fermer les réglages</translation>
     </message>
 </context>
 <context>
@@ -7477,182 +7478,182 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/SetupTour.qml" line="+68"/>
         <source>Hid %1 channels. They&apos;re listed in Settings if you want any back.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 chaînes masquées. Elles sont listées dans Réglages si vous voulez en récupérer.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Nothing to hide</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien à masquer</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>Tidy your channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Rangez vos chaînes</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Step %1 of %2. Nothing changes until you choose Apply.</source>
-        <translation type="unfinished"></translation>
+        <translation>Étape %1 sur %2. Rien ne change tant que vous ne choisissez pas Appliquer.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Looking through your channels…</source>
-        <translation type="unfinished"></translation>
+        <translation>Examen de vos chaînes…</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Your playlist has channels from these countries. Untick the ones you never watch and Relay hides them (you can bring them back in Settings).</source>
-        <translation type="unfinished"></translation>
+        <translation>Votre liste de lecture contient des chaînes de ces pays. Décochez ceux que vous ne regardez jamais et Relay les masque (vous pourrez les récupérer dans Réglages).</translation>
     </message>
     <message>
         <location line="+48"/>
         <source>%1 channels</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 chaînes</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Channels that don&apos;t say which country they&apos;re from are always kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>Les chaînes qui n'indiquent pas leur pays sont toujours conservées.</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Your city, or your ZIP code, finds your local stations and tells East from West. It stays on this device.</source>
-        <translation type="unfinished"></translation>
+        <translation>Votre ville, ou votre code postal, trouve vos chaînes locales et distingue Est et Ouest. Cela reste sur cet appareil.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>City (like “Harrisburg, PA”) or ZIP code</source>
-        <translation type="unfinished"></translation>
+        <translation>Ville (comme « Harrisburg, PA ») ou code postal</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Found %1 local stations for %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 chaînes locales trouvées pour %2.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No channel in your playlist names that place. Local stations often carry the city or the call letters.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune chaîne de votre liste de lecture ne nomme ce lieu. Les chaînes locales portent souvent la ville ou l'indicatif.</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>%1 channels come in an East and a West feed. For your area the %2 feed is the one on at your local time.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 chaînes existent en flux Est et Ouest. Pour votre région, le flux %2 est celui diffusé à votre heure locale.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>East</source>
-        <translation type="unfinished"></translation>
+        <translation>Est</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>West</source>
-        <translation type="unfinished"></translation>
+        <translation>Ouest</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 channels come in an East and a West feed. Tell us your area and we&apos;ll suggest one.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 chaînes existent en flux Est et Ouest. Dites-nous votre région et nous en suggérerons un.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Keep East</source>
-        <translation type="unfinished"></translation>
+        <translation>Garder l'Est</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Keep West</source>
-        <translation type="unfinished"></translation>
+        <translation>Garder l'Ouest</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Keep both</source>
-        <translation type="unfinished"></translation>
+        <translation>Garder les deux</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>%1 channels are another copy of one you have in a better quality (the same name in HD, FHD or 4K). Relay keeps the best copy of each.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 chaînes sont une autre copie d'une chaîne que vous avez en meilleure qualité (le même nom en HD, FHD ou 4K). Relay garde la meilleure copie de chacune.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>No duplicates found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun doublon trouvé.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Hide the extra copies: yes</source>
-        <translation type="unfinished"></translation>
+        <translation>Masquer les copies en trop : oui</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Hide the extra copies: no</source>
-        <translation type="unfinished"></translation>
+        <translation>Masquer les copies en trop : non</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>In all, Apply hides %1 of your %2 channels.</source>
-        <translation type="unfinished"></translation>
+        <translation>Au total, Appliquer masque %1 de vos %2 chaînes.</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Scan the code with your phone&apos;s camera and answer on Relay&apos;s page. What you pick shows here too.</source>
-        <translation type="unfinished"></translation>
+        <translation>Scannez le code avec l'appareil photo de votre téléphone et répondez sur la page de Relay. Ce que vous choisissez s'affiche aussi ici.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This TV isn&apos;t on a home network right now.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce téléviseur n'est pas sur un réseau domestique pour le moment.</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>This computer isn&apos;t on a home network right now.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cet ordinateur n'est pas sur un réseau domestique pour le moment.</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Answer here instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Répondre ici à la place</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Retour</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>Appliquer</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Next</source>
-        <translation type="unfinished"></translation>
+        <translation>Suivant</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Skip</source>
-        <translation type="unfinished"></translation>
+        <translation>Passer</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Use my phone</source>
-        <translation type="unfinished"></translation>
+        <translation>Utiliser mon téléphone</translation>
     </message>
     <message>
         <location filename="../src/app/SetupTour.cpp" line="+20"/>
         <source>Countries to keep</source>
-        <translation type="unfinished"></translation>
+        <translation>Pays à garder</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Your area</source>
-        <translation type="unfinished"></translation>
+        <translation>Votre région</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Duplicates</source>
-        <translation type="unfinished"></translation>
+        <translation>Doublons</translation>
     </message>
 </context>
 <context>
@@ -7661,18 +7662,18 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location filename="../qml/ShortcutsPanel.qml" line="+54"/>
         <location line="+51"/>
         <source>Watching live TV</source>
-        <translation type="unfinished"></translation>
+        <translation>Regarder la TV en direct</translation>
     </message>
     <message>
         <location line="-50"/>
         <source>Previous / next channel (CH + − too)</source>
-        <translation type="unfinished"></translation>
+        <translation>Chaîne précédente / suivante (CH + − aussi)</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+51"/>
         <source>Go to a channel number</source>
-        <translation type="unfinished"></translation>
+        <translation>Aller à un numéro de chaîne</translation>
     </message>
     <message>
         <location line="-50"/>
@@ -7680,7 +7681,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location line="+57"/>
         <location line="+11"/>
         <source>TV guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Guide TV</translation>
     </message>
     <message>
         <location line="-80"/>
@@ -7688,473 +7689,473 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location line="+44"/>
         <location line="+41"/>
         <source>Channel list</source>
-        <translation type="unfinished"></translation>
+        <translation>Liste des chaînes</translation>
     </message>
     <message>
         <location line="-90"/>
         <location line="+51"/>
         <source>What&apos;s on (again: more details)</source>
-        <translation type="unfinished"></translation>
+        <translation>En ce moment (encore : plus de détails)</translation>
     </message>
     <message>
         <location line="-50"/>
         <source>Quick menu (Movies, guide, settings…)</source>
-        <translation type="unfinished"></translation>
+        <translation>Menu rapide (Films, guide, réglages…)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Multi-view · picture-in-picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Multi-écran · image dans l'image</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+85"/>
         <source>Watch</source>
-        <translation type="unfinished"></translation>
+        <translation>Regarder</translation>
     </message>
     <message>
         <location line="-84"/>
         <source>The options of the highlighted channel or group</source>
-        <translation type="unfinished"></translation>
+        <translation>Les options de la chaîne ou du groupe en surbrillance</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+15"/>
         <source>Right after a removal: undo it</source>
-        <translation type="unfinished"></translation>
+        <translation>Juste après une suppression : l'annuler</translation>
     </message>
     <message>
         <location line="-14"/>
         <location line="+8"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Fermer</translation>
     </message>
     <message>
         <location line="-5"/>
         <location line="+68"/>
         <source>Move around</source>
-        <translation type="unfinished"></translation>
+        <translation>Se déplacer</translation>
     </message>
     <message>
         <location line="-67"/>
         <location line="+70"/>
         <source>Watch (past shows: catch-up)</source>
-        <translation type="unfinished"></translation>
+        <translation>Regarder (émissions passées : replay)</translation>
     </message>
     <message>
         <location line="-69"/>
         <source>Options: record, remind, favorite, hide, channel groups</source>
-        <translation type="unfinished"></translation>
+        <translation>Options : enregistrer, rappeler, favori, masquer, groupes de chaînes</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Right after cancelling a recording or reminder: undo it</source>
-        <translation type="unfinished"></translation>
+        <translation>Juste après l'annulation d'un enregistrement ou d'un rappel : l'annuler</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+66"/>
         <source>Back to now</source>
-        <translation type="unfinished"></translation>
+        <translation>Retour à maintenant</translation>
     </message>
     <message>
         <location line="-63"/>
         <location line="+50"/>
         <source>Movies, series and recordings</source>
-        <translation type="unfinished"></translation>
+        <translation>Films, séries et enregistrements</translation>
     </message>
     <message>
         <location line="-49"/>
         <source>Move around · open</source>
-        <translation type="unfinished"></translation>
+        <translation>Se déplacer · ouvrir</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Movies · series · recordings · for you</source>
-        <translation type="unfinished"></translation>
+        <translation>Films · séries · enregistrements · pour vous</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>A recording&apos;s or episode&apos;s options: remove, watched, queue</source>
-        <translation type="unfinished"></translation>
+        <translation>Les options d'un enregistrement ou d'un épisode : supprimer, vu, file</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Back one step</source>
-        <translation type="unfinished"></translation>
+        <translation>Retour d'une étape</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+83"/>
         <source>Playing a movie or episode</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecture d'un film ou d'un épisode</translation>
     </message>
     <message>
         <location line="-82"/>
         <location line="+26"/>
         <location line="+57"/>
         <source>Back / forward 10 seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>Reculer / avancer de 10 secondes</translation>
     </message>
     <message>
         <location line="-82"/>
         <source>Back / forward 30 seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>Reculer / avancer de 30 secondes</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Show or hide the controls</source>
-        <translation type="unfinished"></translation>
+        <translation>Afficher ou masquer les commandes</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The buttons under the seek bar</source>
-        <translation type="unfinished"></translation>
+        <translation>Les boutons sous la barre de progression</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+21"/>
         <location line="+62"/>
         <source>Pause / play</source>
-        <translation type="unfinished"></translation>
+        <translation>Pause / lecture</translation>
     </message>
     <message>
         <location line="-82"/>
         <location line="+86"/>
         <source>Stop and go back</source>
-        <translation type="unfinished"></translation>
+        <translation>Arrêter et revenir</translation>
     </message>
     <message>
         <location line="-82"/>
         <source>Colour buttons (shortcuts)</source>
-        <translation type="unfinished"></translation>
+        <translation>Boutons de couleur (raccourcis)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Options in the guide and channel lists · remove a recording · mark an episode watched</source>
-        <translation type="unfinished"></translation>
+        <translation>Options dans les listes du guide et des chaînes · supprimer un enregistrement · marquer un épisode comme vu</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Add an episode to the queue · picture-in-picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter un épisode à la file · image dans l'image</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+81"/>
         <source>Multi-view</source>
-        <translation type="unfinished"></translation>
+        <translation>Multi-écran</translation>
     </message>
     <message>
         <location line="-80"/>
         <source>Undo what you just deleted</source>
-        <translation type="unfinished"></translation>
+        <translation>Annuler ce que vous venez de supprimer</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Previous / next channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Chaîne précédente / suivante</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Last channel watched</source>
-        <translation type="unfinished"></translation>
+        <translation>Dernière chaîne regardée</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Back to live</source>
-        <translation type="unfinished"></translation>
+        <translation>Retour au direct</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Watch the show from the start</source>
-        <translation type="unfinished"></translation>
+        <translation>Regarder l'émission depuis le début</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Record the show on now</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrer l'émission en cours</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Captions / subtitles</source>
-        <translation type="unfinished"></translation>
+        <translation>Sous-titres</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Audio track (language)</source>
-        <translation type="unfinished"></translation>
+        <translation>Piste audio (langue)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Picture shape</source>
-        <translation type="unfinished"></translation>
+        <translation>Format de l'image</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Picture &amp; sound, lip-sync, sleep timer</source>
-        <translation type="unfinished"></translation>
+        <translation>Image et son, synchro labiale, minuterie de mise en veille</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open in the external player (Settings)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ouvrir dans le lecteur externe (Réglages)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Cast to a TV or Chromecast</source>
-        <translation type="unfinished"></translation>
+        <translation>Diffuser vers un téléviseur ou un Chromecast</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Mute · volume</source>
-        <translation type="unfinished"></translation>
+        <translation>Couper le son · volume</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Plein écran</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reconnect the channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Reconnecter la chaîne</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Go to</source>
-        <translation type="unfinished"></translation>
+        <translation>Aller à</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Search channels and shows</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher des chaînes et des émissions</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Multi-view (up to four channels)</source>
-        <translation type="unfinished"></translation>
+        <translation>Multi-écran (jusqu'à quatre chaînes)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Picture-in-picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Image dans l'image</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Swap · move picture-in-picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Échanger · déplacer l'image dans l'image</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Switch playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>Changer de liste de lecture</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Settings (also: change these keys)</source>
-        <translation type="unfinished"></translation>
+        <translation>Réglages (aussi : modifier ces touches)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This list</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette liste</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close · go back</source>
-        <translation type="unfinished"></translation>
+        <translation>Fermer · revenir</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>A page up / down</source>
-        <translation type="unfinished"></translation>
+        <translation>Une page vers le haut / bas</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Watch from the start</source>
-        <translation type="unfinished"></translation>
+        <translation>Regarder depuis le début</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Record</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrer</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Record every episode (series)</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrer chaque épisode (série)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Remind me</source>
-        <translation type="unfinished"></translation>
+        <translation>Me le rappeler</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Favorite · hide the channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Favori · masquer la chaîne</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+13"/>
         <source>Favorite</source>
-        <translation type="unfinished"></translation>
+        <translation>Favori</translation>
     </message>
     <message>
         <location line="-12"/>
         <source>Your own lists: add to, remove from</source>
-        <translation type="unfinished"></translation>
+        <translation>Vos propres listes : y ajouter, en retirer</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>New list (in the groups column)</source>
-        <translation type="unfinished"></translation>
+        <translation>Nouvelle liste (dans la colonne des groupes)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Rename</source>
-        <translation type="unfinished"></translation>
+        <translation>Renommer</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Hide</source>
-        <translation type="unfinished"></translation>
+        <translation>Masquer</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Lock with the PIN</source>
-        <translation type="unfinished"></translation>
+        <translation>Verrouiller avec le code</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Guide listings: pick them by hand, move their times</source>
-        <translation type="unfinished"></translation>
+        <translation>Programmes du guide : les choisir à la main, décaler leurs heures</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Move the channel or group</source>
-        <translation type="unfinished"></translation>
+        <translation>Déplacer la chaîne ou le groupe</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Right-click</source>
-        <translation type="unfinished"></translation>
+        <translation>Clic droit</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>All of the above</source>
-        <translation type="unfinished"></translation>
+        <translation>Tout ce qui précède</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Movies and series</source>
-        <translation type="unfinished"></translation>
+        <translation>Films et séries</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Movies · series · recordings</source>
-        <translation type="unfinished"></translation>
+        <translation>Films · séries · enregistrements</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Sort</source>
-        <translation type="unfinished"></translation>
+        <translation>Trier</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Remove from Continue watching</source>
-        <translation type="unfinished"></translation>
+        <translation>Retirer de Reprendre la lecture</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Episode watched / not watched</source>
-        <translation type="unfinished"></translation>
+        <translation>Épisode vu / non vu</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Back / forward 1 minute</source>
-        <translation type="unfinished"></translation>
+        <translation>Reculer / avancer d'1 minute</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Back / forward 10 minutes</source>
-        <translation type="unfinished"></translation>
+        <translation>Reculer / avancer de 10 minutes</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Start over</source>
-        <translation type="unfinished"></translation>
+        <translation>Recommencer</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Audio · subtitles</source>
-        <translation type="unfinished"></translation>
+        <translation>Audio · sous-titres</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Picture shape · picture and sound, speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Format de l'image · image et son, vitesse</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Next episode</source>
-        <translation type="unfinished"></translation>
+        <translation>Épisode suivant</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Select a tile</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner une vignette</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Change its channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Changer sa chaîne</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Add · remove a channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter · retirer une chaîne</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Next / previous channel in the tile</source>
-        <translation type="unfinished"></translation>
+        <translation>Chaîne suivante / précédente dans la vignette</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Disposition</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Watch the selected one full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Regarder la vignette sélectionnée en plein écran</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>Remote help</source>
-        <translation type="unfinished"></translation>
+        <translation>Aide à distance</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Keyboard shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>Raccourcis clavier</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>On the Magic Remote the pointer works too: point and click, scroll for volume. Back always goes back one step.</source>
-        <translation type="unfinished"></translation>
+        <translation>Avec la Magic Remote, le pointeur fonctionne aussi : pointez et cliquez, molette pour le volume. Retour revient toujours d'une étape.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>With the mouse: move it over the picture for the menu bar · click the picture for the channel list · double-click for full screen · right-click for what&apos;s on · scroll for volume</source>
-        <translation type="unfinished"></translation>
+        <translation>À la souris : passez-la sur l'image pour la barre de menus · cliquez sur l'image pour la liste des chaînes · double-clic pour le plein écran · clic droit pour ce qui passe en ce moment · molette pour le volume</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Retour</translation>
     </message>
 </context>
 <context>
@@ -8162,37 +8163,37 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/SourcePicker.qml" line="+41"/>
         <source>best</source>
-        <translation type="unfinished"></translation>
+        <translation>meilleure</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>playing</source>
-        <translation type="unfinished"></translation>
+        <translation>en lecture</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>didn&apos;t play</source>
-        <translation type="unfinished"></translation>
+        <translation>n'a pas fonctionné</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>busy: recording</source>
-        <translation type="unfinished"></translation>
+        <translation>occupée : enregistrement</translation>
     </message>
     <message>
         <location line="+71"/>
         <source>Source %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Source %1</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>↑ ↓ choose   ·   OK: play from there   ·   Back: close</source>
-        <translation type="unfinished"></translation>
+        <translation>↑ ↓ choisir   ·   OK : lire à partir de là   ·   Retour : fermer</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>↑ ↓ choose   ·   Enter: play from there   ·   Esc: close</source>
-        <translation type="unfinished"></translation>
+        <translation>↑ ↓ choisir   ·   Entrée : lire à partir de là   ·   Échap : fermer</translation>
     </message>
 </context>
 <context>
@@ -8200,17 +8201,17 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/StationScreen.qml" line="+85"/>
         <source>Until %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Jusqu'à %1</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Next: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Suivant : %1</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Radio</source>
-        <translation type="unfinished"></translation>
+        <translation>Radio</translation>
     </message>
 </context>
 <context>
@@ -8218,58 +8219,58 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/StillWatching.qml" line="+14"/>
         <source>Relay closes</source>
-        <translation type="unfinished"></translation>
+        <translation>Relay se ferme</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+1"/>
         <source>It stops</source>
-        <translation type="unfinished"></translation>
+        <translation>Il s'arrête</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>The TV turns off</source>
-        <translation type="unfinished"></translation>
+        <translation>Le téléviseur s'éteint</translation>
     </message>
     <message>
         <location line="+57"/>
         <source>Are you still watching %1?</source>
-        <translation type="unfinished"></translation>
+        <translation>Vous regardez toujours %1 ?</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Are you still watching?</source>
-        <translation type="unfinished"></translation>
+        <translation>Vous regardez toujours ?</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Next: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Suivant : %1</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>%1 in %2:%3 if nobody answers.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 dans %2:%3 si personne ne répond.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Ask again later</source>
-        <translation type="unfinished"></translation>
+        <translation>Redemander plus tard</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Play without asking again</source>
-        <translation type="unfinished"></translation>
+        <translation>Lire sans redemander</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>I&apos;m done</source>
-        <translation type="unfinished"></translation>
+        <translation>J'ai terminé</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>What happens next, and the TV&apos;s permission…</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce qui se passe ensuite, et l'autorisation du téléviseur…</translation>
     </message>
 </context>
 <context>
@@ -8277,47 +8278,47 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/SubscriptionBanner.qml" line="+42"/>
         <source>Your “%1” subscription has ended</source>
-        <translation type="unfinished"></translation>
+        <translation>Votre abonnement « %1 » est terminé</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Your “%1” subscription ends today</source>
-        <translation type="unfinished"></translation>
+        <translation>Votre abonnement « %1 » se termine aujourd'hui</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Your “%1” subscription ends tomorrow</source>
-        <translation type="unfinished"></translation>
+        <translation>Votre abonnement « %1 » se termine demain</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Your “%1” subscription ends in %2 days</source>
-        <translation type="unfinished"></translation>
+        <translation>Votre abonnement « %1 » se termine dans %2 jours</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Its channels and movies won&apos;t play until it&apos;s renewed with your provider.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ses chaînes et films ne se liront pas tant qu'il n'est pas renouvelé auprès de votre fournisseur.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>On %1. Renew it with your provider to keep watching.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le %1. Renouvelez-le auprès de votre fournisseur pour continuer à regarder.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Renew it with your provider to keep watching.</source>
-        <translation type="unfinished"></translation>
+        <translation>Renouvelez-le auprès de votre fournisseur pour continuer à regarder.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Back: not again today</source>
-        <translation type="unfinished"></translation>
+        <translation>Retour : pas de nouveau aujourd'hui</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Not again today</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas de nouveau aujourd'hui</translation>
     </message>
 </context>
 <context>
@@ -8325,32 +8326,32 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../src/app/Subscriptions.cpp" line="-40"/>
         <source>The account has ended</source>
-        <translation type="unfinished"></translation>
+        <translation>Le compte est terminé</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The account ended on %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Le compte s'est terminé le %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Until %1 (ends today)</source>
-        <translation type="unfinished"></translation>
+        <translation>Jusqu'au %1 (se termine aujourd'hui)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Until %1 (ends tomorrow)</source>
-        <translation type="unfinished"></translation>
+        <translation>Jusqu'au %1 (se termine demain)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Until %1 (in %2 days)</source>
-        <translation type="unfinished"></translation>
+        <translation>Jusqu'au %1 (dans %2 jours)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Until %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Jusqu'à %1</translation>
     </message>
 </context>
 <context>
@@ -8358,17 +8359,17 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/TimeshiftBar.qml" line="+31"/>
         <source>Turn on “Pause live TV” in Settings to rewind</source>
-        <translation type="unfinished"></translation>
+        <translation>Activez « Pause du direct » dans Réglages pour revenir en arrière</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Nothing saved to rewind yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien d'enregistré pour revenir en arrière</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Already live</source>
-        <translation type="unfinished"></translation>
+        <translation>Déjà en direct</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -8376,44 +8377,44 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location line="+41"/>
         <location line="+45"/>
         <source>Live</source>
-        <translation type="unfinished"></translation>
+        <translation>Direct</translation>
     </message>
     <message>
         <location line="-174"/>
         <location line="+128"/>
         <source>%1 behind live</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 de retard sur le direct</translation>
     </message>
     <message>
         <location line="-128"/>
         <location line="+129"/>
         <source>Paused</source>
-        <translation type="unfinished"></translation>
+        <translation>En pause</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>· %1 saved</source>
-        <translation type="unfinished"></translation>
+        <translation>· %1 enregistrés</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Back 10 seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>Reculer de 10 secondes</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Play</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecture</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Pause</source>
-        <translation type="unfinished"></translation>
+        <translation>Pause</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Forward 10 seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>Avancer de 10 secondes</translation>
     </message>
 </context>
 <context>
@@ -8421,12 +8422,12 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/TitleClip.qml" line="+151"/>
         <source>The preview didn&apos;t play</source>
-        <translation type="unfinished"></translation>
+        <translation>L'aperçu ne s'est pas lancé</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>The trailer didn&apos;t play</source>
-        <translation type="unfinished"></translation>
+        <translation>La bande-annonce ne s'est pas lancée</translation>
     </message>
 </context>
 <context>
@@ -8434,22 +8435,22 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../src/vod/Tmdb.cpp" line="+664"/>
         <source>The key works.</source>
-        <translation type="unfinished"></translation>
+        <translation>La clé fonctionne.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>TMDB didn&apos;t accept this key.</source>
-        <translation type="unfinished"></translation>
+        <translation>TMDB n'a pas accepté cette clé.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Couldn&apos;t reach TMDB. Check the internet connection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de joindre TMDB. Vérifiez la connexion internet.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>TMDB answered with HTTP %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>TMDB a répondu par HTTP %1.</translation>
     </message>
 </context>
 <context>
@@ -8457,17 +8458,17 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/Toast.qml" line="+51"/>
         <source>Undo · Green</source>
-        <translation type="unfinished"></translation>
+        <translation>Annuler · Vert</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>Annuler</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Undo · Ctrl+Z</source>
-        <translation type="unfinished"></translation>
+        <translation>Annuler · Ctrl+Z</translation>
     </message>
 </context>
 <context>
@@ -8475,32 +8476,32 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../src/vod/TopLists.cpp" line="+62"/>
         <source>Top 10 today</source>
-        <translation type="unfinished"></translation>
+        <translation>Top 10 du jour</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Trending this week</source>
-        <translation type="unfinished"></translation>
+        <translation>Tendances de la semaine</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Top 100</source>
-        <translation type="unfinished"></translation>
+        <translation>Top 100</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>On %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Sur %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Classic movies</source>
-        <translation type="unfinished"></translation>
+        <translation>Films classiques</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Classic series</source>
-        <translation type="unfinished"></translation>
+        <translation>Séries classiques</translation>
     </message>
 </context>
 <context>
@@ -8509,22 +8510,22 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location filename="../src/vod/Trailers.cpp" line="+94"/>
         <location line="+6"/>
         <source>No trailer</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas de bande-annonce</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Trailers need yt-dlp</source>
-        <translation type="unfinished"></translation>
+        <translation>Les bandes-annonces nécessitent yt-dlp</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>The trailer isn&apos;t available</source>
-        <translation type="unfinished"></translation>
+        <translation>La bande-annonce n'est pas disponible</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Couldn&apos;t run yt-dlp</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible d'exécuter yt-dlp</translation>
     </message>
 </context>
 <context>
@@ -8533,64 +8534,64 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location filename="../src/app/Trakt.cpp" line="+206"/>
         <location line="+8"/>
         <source>Enter your Trakt app&apos;s Client ID.</source>
-        <translation type="unfinished"></translation>
+        <translation>Saisissez le Client ID de votre application Trakt.</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Asking Trakt for a code…</source>
-        <translation type="unfinished"></translation>
+        <translation>Demande d'un code à Trakt…</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Couldn&apos;t reach Trakt. Check the internet connection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de joindre Trakt. Vérifiez la connexion internet.</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+54"/>
         <source>Trakt didn&apos;t accept this Client ID.</source>
-        <translation type="unfinished"></translation>
+        <translation>Trakt n'a pas accepté ce Client ID.</translation>
     </message>
     <message>
         <location line="-53"/>
         <source>Trakt answered with HTTP %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Trakt a répondu par HTTP %1.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Waiting for you to enter the code on Trakt…</source>
-        <translation type="unfinished"></translation>
+        <translation>En attente de la saisie du code sur Trakt…</translation>
     </message>
     <message>
         <location line="+18"/>
         <location line="+31"/>
         <source>The code ran out. Start again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le code a expiré. Recommencez.</translation>
     </message>
     <message>
         <location line="-8"/>
         <source>Signing in was refused on Trakt.</source>
-        <translation type="unfinished"></translation>
+        <translation>La connexion a été refusée sur Trakt.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Trakt turned the sign-in down. Try again later.</source>
-        <translation type="unfinished"></translation>
+        <translation>Trakt a refusé la connexion. Réessayez plus tard.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Trakt didn&apos;t accept the Client Secret. New Trakt apps have none: leave it empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>Trakt n'a pas accepté le Client Secret. Les nouvelles applications Trakt n'en ont pas : laissez-le vide.</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>Trakt signed Relay out · sign in again in Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Trakt a déconnecté Relay · reconnectez-vous dans Réglages</translation>
     </message>
     <message>
         <location line="+136"/>
         <source>Added to your Trakt history</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouté à votre historique Trakt</translation>
     </message>
 </context>
 <context>
@@ -8598,62 +8599,62 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../platform/webos/app/TvPlayer.cpp" line="+123"/>
         <source>Relay couldn&apos;t reach the TV&apos;s player.</source>
-        <translation type="unfinished"></translation>
+        <translation>Relay n'a pas pu joindre le lecteur du téléviseur.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The TV gave Relay no video window.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le téléviseur n'a pas donné de fenêtre vidéo à Relay.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>This channel is protected, and the playlist doesn&apos;t give its keys.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette chaîne est protégée, et la liste de lecture ne fournit pas ses clés.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>This channel is protected with %1, which Relay can&apos;t play yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette chaîne est protégée par %1, que Relay ne peut pas encore lire.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>This channel is protected, and this Relay can&apos;t decrypt it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette chaîne est protégée, et ce Relay ne peut pas la déchiffrer.</translation>
     </message>
     <message>
         <location line="+34"/>
         <source>The channel stopped sending.</source>
-        <translation type="unfinished"></translation>
+        <translation>La chaîne a cessé d'émettre.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Relay&apos;s stream relay didn&apos;t start.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le relais de flux de Relay n'a pas démarré.</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>The TV&apos;s player didn&apos;t answer (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>Le lecteur du téléviseur n'a pas répondu (%1).</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>The TV&apos;s player refused this stream.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le lecteur du téléviseur a refusé ce flux.</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>The TV&apos;s player refused this stream (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>Le lecteur du téléviseur a refusé ce flux (%1).</translation>
     </message>
     <message>
         <location line="+62"/>
         <source>The TV&apos;s player stopped (error %1).</source>
-        <translation type="unfinished"></translation>
+        <translation>Le lecteur du téléviseur s'est arrêté (erreur %1).</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The TV&apos;s player stopped: %1 (%2).</source>
-        <translation type="unfinished"></translation>
+        <translation>Le lecteur du téléviseur s'est arrêté : %1 (%2).</translation>
     </message>
 </context>
 <context>
@@ -8661,47 +8662,47 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../src/app/TvPower.cpp" line="+24"/>
         <source>The TV didn&apos;t answer. Try again, and choose Accept on the TV.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le téléviseur n'a pas répondu. Réessayez, et choisissez Accepter sur le téléviseur.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The TV didn&apos;t answer.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le téléviseur n'a pas répondu.</translation>
     </message>
     <message>
         <location line="+33"/>
         <source>Asking the TV… choose Accept on the screen.</source>
-        <translation type="unfinished"></translation>
+        <translation>Demande au téléviseur… choisissez Accepter à l'écran.</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>The TV&apos;s remote control service turned Relay away.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le service de télécommande du téléviseur a refusé Relay.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>The TV closed the connection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le téléviseur a fermé la connexion.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Can&apos;t reach the TV&apos;s remote control service.</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de joindre le service de télécommande du téléviseur.</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>Relay can turn off the TV.</source>
-        <translation type="unfinished"></translation>
+        <translation>Relay peut éteindre le téléviseur.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>The TV said no.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le téléviseur a dit non.</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>The TV wouldn&apos;t turn off: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Le téléviseur ne s'est pas éteint : %1</translation>
     </message>
 </context>
 <context>
@@ -8709,24 +8710,24 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../platform/webos/app/TvSoftDecoder.cpp" line="+124"/>
         <source>The channel didn&apos;t open.</source>
-        <translation type="unfinished"></translation>
+        <translation>La chaîne ne s'est pas ouverte.</translation>
     </message>
     <message>
         <location line="+21"/>
         <location line="+13"/>
         <location line="+25"/>
         <source>Relay can&apos;t show this channel in a small picture on the TV.</source>
-        <translation type="unfinished"></translation>
+        <translation>Relay ne peut pas afficher cette chaîne en petite image sur le téléviseur.</translation>
     </message>
     <message>
         <location line="-18"/>
         <source>No scene to show was found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune scène à afficher n'a été trouvée.</translation>
     </message>
     <message>
         <location line="+66"/>
         <source>The channel stopped sending.</source>
-        <translation type="unfinished"></translation>
+        <translation>La chaîne a cessé d'émettre.</translation>
     </message>
 </context>
 <context>
@@ -8734,17 +8735,17 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../platform/webos/app/TvVideo.cpp" line="+80"/>
         <source>The preview didn&apos;t get to its scene.</source>
-        <translation type="unfinished"></translation>
+        <translation>L'aperçu n'a pas atteint sa scène.</translation>
     </message>
     <message>
         <location line="+178"/>
         <source>No scene to show was found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune scène à afficher n'a été trouvée.</translation>
     </message>
     <message>
         <location line="+264"/>
         <source>The channel stopped sending.</source>
-        <translation type="unfinished"></translation>
+        <translation>La chaîne a cessé d'émettre.</translation>
     </message>
 </context>
 <context>
@@ -8752,57 +8753,57 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/UpdateBanner.qml" line="+80"/>
         <source>Installing Relay %1…</source>
-        <translation type="unfinished"></translation>
+        <translation>Installation de Relay %1…</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Relay %1 is available</source>
-        <translation type="unfinished"></translation>
+        <translation>Relay %1 est disponible</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>You&apos;re on %1. Updating keeps your playlists and settings; Relay closes and opens again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vous êtes sur %1. La mise à jour conserve vos listes de lecture et réglages ; Relay se ferme et se rouvre.</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>Try again</source>
-        <translation type="unfinished"></translation>
+        <translation>Réessayer</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Update now</source>
-        <translation type="unfinished"></translation>
+        <translation>Mettre à jour maintenant</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Download</source>
-        <translation type="unfinished"></translation>
+        <translation>Télécharger</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Hide notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Masquer les notes</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>What&apos;s new</source>
-        <translation type="unfinished"></translation>
+        <translation>Nouveautés</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Later</source>
-        <translation type="unfinished"></translation>
+        <translation>Plus tard</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Not now</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas maintenant</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Back: not now</source>
-        <translation type="unfinished"></translation>
+        <translation>Retour : pas maintenant</translation>
     </message>
 </context>
 <context>
@@ -8810,92 +8811,92 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../src/app/Updater.cpp" line="+232"/>
         <source>Checking for updates…</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche de mises à jour…</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Couldn&apos;t see Relay&apos;s releases. While the repository is private, Relay needs a GitHub token (below).</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de voir les versions de Relay. Tant que le dépôt est privé, Relay a besoin d'un jeton GitHub (ci-dessous).</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No releases yet, or the token can&apos;t read the repository.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas encore de versions, ou le jeton ne peut pas lire le dépôt.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>GitHub didn&apos;t accept the token.</source>
-        <translation type="unfinished"></translation>
+        <translation>GitHub n'a pas accepté le jeton.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Couldn&apos;t reach GitHub. Check the internet connection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de joindre GitHub. Vérifiez la connexion internet.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>GitHub answered with HTTP %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>GitHub a répondu par HTTP %1.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>No release found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune version trouvée.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Relay %1 is available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Relay %1 est disponible.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Relay is up to date (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>Relay est à jour (%1).</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Relay is up to date</source>
-        <translation type="unfinished"></translation>
+        <translation>Relay est à jour</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Opening the release page</source>
-        <translation type="unfinished"></translation>
+        <translation>Ouverture de la page de la version</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Couldn&apos;t save the update: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible d'enregistrer la mise à jour : %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Downloading Relay %1…</source>
-        <translation type="unfinished"></translation>
+        <translation>Téléchargement de Relay %1…</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>The download failed (%1). Try again later.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le téléchargement a échoué (%1). Réessayez plus tard.</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>The download was incomplete.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le téléchargement était incomplet.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>The download didn&apos;t match the release (checksum).</source>
-        <translation type="unfinished"></translation>
+        <translation>Le téléchargement ne correspondait pas à la version (somme de contrôle).</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Installing Relay %1 · Relay will open again in a moment</source>
-        <translation type="unfinished"></translation>
+        <translation>Installation de Relay %1 · Relay se rouvrira dans un instant</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Couldn&apos;t start the installer. It&apos;s in %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de lancer l'installateur. Il est dans %1</translation>
     </message>
 </context>
 <context>
@@ -8903,17 +8904,17 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/VersionOffer.qml" line="+52"/>
         <source>This version has no %1 sound. %2 has.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette version n'a pas de son %1. %2 en a un.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Switch, from here</source>
-        <translation type="unfinished"></translation>
+        <translation>Changer, à partir d'ici</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Not now</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas maintenant</translation>
     </message>
 </context>
 <context>
@@ -8921,137 +8922,137 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/VodBrowser.qml" line="+45"/>
         <source>Nothing to suggest yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien à suggérer pour le moment</translation>
     </message>
     <message>
         <location line="+58"/>
         <source>&quot;%1&quot; is locked</source>
-        <translation type="unfinished"></translation>
+        <translation>« %1 » est verrouillée</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Only categories from your provider can be locked</source>
-        <translation type="unfinished"></translation>
+        <translation>Seules les catégories de votre fournisseur peuvent être verrouillées</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Set a parental PIN in Settings first</source>
-        <translation type="unfinished"></translation>
+        <translation>Définissez d'abord un code parental dans Réglages</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Set a parental PIN in Settings (S) first</source>
-        <translation type="unfinished"></translation>
+        <translation>Définissez d'abord un code parental dans Réglages (S)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Category locked</source>
-        <translation type="unfinished"></translation>
+        <translation>Catégorie verrouillée</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Category unlocked</source>
-        <translation type="unfinished"></translation>
+        <translation>Catégorie déverrouillée</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Enter the PIN to change locks</source>
-        <translation type="unfinished"></translation>
+        <translation>Saisissez le code pour modifier les verrous</translation>
     </message>
     <message>
         <location line="+43"/>
         <source>Order: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ordre : %1</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Added to favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouté aux favoris</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Removed from favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Retiré des favoris</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Removed from Continue watching</source>
-        <translation type="unfinished"></translation>
+        <translation>Retiré de Reprendre la lecture</translation>
     </message>
     <message>
         <location line="+120"/>
         <source>Search movies and series</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher des films et séries</translation>
     </message>
     <message>
         <location line="+262"/>
         <source>Open</source>
-        <translation type="unfinished"></translation>
+        <translation>Ouvrir</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Remove from favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Retirer des favoris</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Add to favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter aux favoris</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Remove from Continue watching</source>
-        <translation type="unfinished"></translation>
+        <translation>Retirer de Reprendre la lecture</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>This playlist has no movies or series.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette liste de lecture n'a ni films ni séries.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Nothing found for &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien trouvé pour « %1 »</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Nothing in progress. Movies and episodes you start show up here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien en cours. Les films et épisodes que vous commencez apparaissent ici.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Nothing on My List yet. Open a title and choose Add to My List.</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien dans Ma liste pour le moment. Ouvrez un titre et choisissez Ajouter à Ma liste.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No favorites yet. Open a title and choose Add to favorites.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas encore de favoris. Ouvrez un titre et choisissez Ajouter aux favoris.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No favorites yet. Press F on a poster to add one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas encore de favoris. Appuyez sur F sur une affiche pour en ajouter un.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Checking age ratings…</source>
-        <translation type="unfinished"></translation>
+        <translation>Vérification des classifications d'âge…</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Nothing here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien ici.</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Try again</source>
-        <translation type="unfinished"></translation>
+        <translation>Réessayer</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Updating…</source>
-        <translation type="unfinished"></translation>
+        <translation>Mise à jour…</translation>
     </message>
 </context>
 <context>
@@ -9059,58 +9060,58 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/VodCredits.qml" line="+18"/>
         <source>Created by</source>
-        <translation type="unfinished"></translation>
+        <translation>Créé par</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Director</source>
-        <translation type="unfinished"></translation>
+        <translation>Réalisateur</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Writers</source>
-        <translation type="unfinished"></translation>
+        <translation>Scénaristes</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Cast</source>
-        <translation type="unfinished"></translation>
+        <translation>Distribution</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Genres</source>
-        <translation type="unfinished"></translation>
+        <translation>Genres</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Age rating</source>
-        <translation type="unfinished"></translation>
+        <translation>Classification d'âge</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Year: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Année : %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Length: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Durée : %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Rating: ★ %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Note : ★ %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>About</source>
-        <translation type="unfinished"></translation>
+        <translation>À propos</translation>
     </message>
     <message>
         <location line="+139"/>
         <location line="+12"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Retour</translation>
     </message>
 </context>
 <context>
@@ -9118,80 +9119,80 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/VodDetails.qml" line="+99"/>
         <source>Added to the queue: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouté à la file : %1</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Already in the queue</source>
-        <translation type="unfinished"></translation>
+        <translation>Déjà dans la file</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Marked as not watched</source>
-        <translation type="unfinished"></translation>
+        <translation>Marqué comme non vu</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Marked as watched</source>
-        <translation type="unfinished"></translation>
+        <translation>Marqué comme vu</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+12"/>
         <source>Not for me</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas pour moi</translation>
     </message>
     <message>
         <location line="-11"/>
         <location line="+11"/>
         <source>I like this</source>
-        <translation type="unfinished"></translation>
+        <translation>J'aime</translation>
     </message>
     <message>
         <location line="-10"/>
         <location line="+10"/>
         <source>Love this!</source>
-        <translation type="unfinished"></translation>
+        <translation>J'adore !</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Rating taken off</source>
-        <translation type="unfinished"></translation>
+        <translation>Note retirée</translation>
     </message>
     <message>
         <location line="+1"/>
         <source> · rated on Trakt</source>
-        <translation type="unfinished"></translation>
+        <translation> · noté sur Trakt</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Added to favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouté aux favoris</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Removed from favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Retiré des favoris</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Added to My List · and your Trakt watchlist</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouté à Ma liste · et à votre liste de souhaits Trakt</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Added to My List</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouté à Ma liste</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Removed from My List</source>
-        <translation type="unfinished"></translation>
+        <translation>Retiré de Ma liste</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Loading…</source>
-        <translation type="unfinished"></translation>
+        <translation>Chargement…</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -9200,217 +9201,217 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location line="+319"/>
         <location line="+12"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Retour</translation>
     </message>
     <message>
         <location line="-905"/>
         <location line="+8"/>
         <location line="+607"/>
         <source>Play</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecture</translation>
     </message>
     <message>
         <location line="-615"/>
         <location line="+8"/>
         <source>Resume from %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Reprendre à %1</translation>
     </message>
     <message>
         <location line="-8"/>
         <source>Play %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Lire %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+7"/>
         <location line="+606"/>
         <source>Play from the beginning</source>
-        <translation type="unfinished"></translation>
+        <translation>Lire depuis le début</translation>
     </message>
     <message>
         <location line="-612"/>
         <source>Episodes</source>
-        <translation type="unfinished"></translation>
+        <translation>Épisodes</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Source: %1 (%2 in all)</source>
-        <translation type="unfinished"></translation>
+        <translation>Source : %1 (%2 au total)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Watch the trailer</source>
-        <translation type="unfinished"></translation>
+        <translation>Voir la bande-annonce</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Watch a preview</source>
-        <translation type="unfinished"></translation>
+        <translation>Voir un aperçu</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Add %1 to the queue</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter %1 à la file</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>the next episode</source>
-        <translation type="unfinished"></translation>
+        <translation>l'épisode suivant</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+598"/>
         <source>Add to the queue</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter à la file</translation>
     </message>
     <message>
         <location line="-596"/>
         <source>On My List</source>
-        <translation type="unfinished"></translation>
+        <translation>Dans Ma liste</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Add to My List</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter à Ma liste</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>In your favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Dans vos favoris</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Add to favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter aux favoris</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+590"/>
         <source>Mark as not watched</source>
-        <translation type="unfinished"></translation>
+        <translation>Marquer comme non vu</translation>
     </message>
     <message>
         <location line="-590"/>
         <location line="+590"/>
         <source>Mark as watched</source>
-        <translation type="unfinished"></translation>
+        <translation>Marquer comme vu</translation>
     </message>
     <message>
         <location line="-589"/>
         <source>Watch in multi-view</source>
-        <translation type="unfinished"></translation>
+        <translation>Regarder en multi-écran</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Credits &amp; more info</source>
-        <translation type="unfinished"></translation>
+        <translation>Générique et plus d'infos</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Play from</source>
-        <translation type="unfinished"></translation>
+        <translation>Lire à partir de</translation>
     </message>
     <message>
         <location line="+36"/>
         <source>opened in the browser</source>
-        <translation type="unfinished"></translation>
+        <translation>ouvert dans le navigateur</translation>
     </message>
     <message>
         <location line="+163"/>
         <source>1 season</source>
-        <translation type="unfinished"></translation>
+        <translation>1 saison</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>%1 seasons</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 saisons</translation>
     </message>
     <message>
         <location line="+69"/>
         <source>Cast: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Distribution : %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Created by: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Créé par : %1</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Director: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Réalisateur : %1</translation>
     </message>
     <message>
         <location line="+160"/>
         <source>We think you&apos;ll love this!</source>
-        <translation type="unfinished"></translation>
+        <translation>Nous pensons que vous allez adorer !</translation>
     </message>
     <message>
         <location line="+110"/>
         <source>↑ ↓ choose   ·   Enter: do it   ·   E: episodes   ·   M: trailer sound   ·   Esc: back</source>
-        <translation type="unfinished"></translation>
+        <translation>↑ ↓ choisir   ·   Entrée : valider   ·   E : épisodes   ·   M : son de la bande-annonce   ·   Échap : retour</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>↑ ↓ choose   ·   Enter: do it   ·   M: trailer sound   ·   Esc: back</source>
-        <translation type="unfinished"></translation>
+        <translation>↑ ↓ choisir   ·   Entrée : valider   ·   M : son de la bande-annonce   ·   Échap : retour</translation>
     </message>
     <message>
         <location line="+233"/>
         <source>Episode %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Épisode %1</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>✓ Watched</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ Vu</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 left</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 restantes</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>  ·  → from the beginning</source>
-        <translation type="unfinished"></translation>
+        <translation>  ·  → depuis le début</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Up next</source>
-        <translation type="unfinished"></translation>
+        <translation>À suivre</translation>
     </message>
     <message>
         <location line="+54"/>
         <source>OK: play   ·   Hold OK: options (watched, queue)   ·   ← seasons   ·   Back</source>
-        <translation type="unfinished"></translation>
+        <translation>OK : lire   ·   Maintenez OK : options (vu, file)   ·   ← saisons   ·   Retour</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Enter: play   ·   Q: add to queue   ·   ← seasons   ·   W: watched   ·   Esc: back</source>
-        <translation type="unfinished"></translation>
+        <translation>Entrée : lire   ·   Q : ajouter à la file   ·   ← saisons   ·   W : vu   ·   Échap : retour</translation>
     </message>
     <message>
         <location line="+81"/>
         <location line="+17"/>
         <source>Close the preview</source>
-        <translation type="unfinished"></translation>
+        <translation>Fermer l'aperçu</translation>
     </message>
     <message>
         <location line="-17"/>
         <location line="+17"/>
         <source>Close the trailer</source>
-        <translation type="unfinished"></translation>
+        <translation>Fermer la bande-annonce</translation>
     </message>
     <message>
         <location line="-11"/>
         <source>Preview</source>
-        <translation type="unfinished"></translation>
+        <translation>Aperçu</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Trailer</source>
-        <translation type="unfinished"></translation>
+        <translation>Bande-annonce</translation>
     </message>
 </context>
 <context>
@@ -9418,130 +9419,130 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/VodHome.qml" line="+63"/>
         <source>Surprise me</source>
-        <translation type="unfinished"></translation>
+        <translation>Surprenez-moi</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Coming up</source>
-        <translation type="unfinished"></translation>
+        <translation>Bientôt</translation>
     </message>
     <message>
         <location line="+34"/>
         <location line="+166"/>
         <source>Live TV</source>
-        <translation type="unfinished"></translation>
+        <translation>TV en direct</translation>
     </message>
     <message>
         <location line="-165"/>
         <location line="+166"/>
         <source>Series</source>
-        <translation type="unfinished"></translation>
+        <translation>Séries</translation>
     </message>
     <message>
         <location line="-166"/>
         <location line="+166"/>
         <source>Movie</source>
-        <translation type="unfinished"></translation>
+        <translation>Film</translation>
     </message>
     <message>
         <location line="-121"/>
         <source>On now for you</source>
-        <translation type="unfinished"></translation>
+        <translation>En ce moment pour vous</translation>
     </message>
     <message>
         <location line="+113"/>
         <source>Added to favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouté aux favoris</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Removed from favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Retiré des favoris</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>until %1</source>
-        <translation type="unfinished"></translation>
+        <translation>jusqu'au %1</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>1 season</source>
-        <translation type="unfinished"></translation>
+        <translation>1 saison</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>%1 seasons</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 saisons</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Recently added</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajoutés récemment</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Top rated</source>
-        <translation type="unfinished"></translation>
+        <translation>Les mieux notés</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>In favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Dans les favoris</translation>
     </message>
     <message>
         <location line="+311"/>
         <source>Loading…</source>
-        <translation type="unfinished"></translation>
+        <translation>Chargement…</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Checking age ratings…</source>
-        <translation type="unfinished"></translation>
+        <translation>Vérification des classifications d'âge…</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>No titles yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas encore de titres</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Try again</source>
-        <translation type="unfinished"></translation>
+        <translation>Réessayer</translation>
     </message>
     <message>
         <location line="+142"/>
         <source>Episodes</source>
-        <translation type="unfinished"></translation>
+        <translation>Épisodes</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Play</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecture</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>More info</source>
-        <translation type="unfinished"></translation>
+        <translation>Plus d'infos</translation>
     </message>
     <message>
         <location line="+211"/>
         <source>See all ›</source>
-        <translation type="unfinished"></translation>
+        <translation>Tout voir ›</translation>
     </message>
     <message>
         <location line="+274"/>
         <source>See all</source>
-        <translation type="unfinished"></translation>
+        <translation>Tout voir</translation>
     </message>
     <message>
         <location line="+59"/>
         <source>Resume</source>
-        <translation type="unfinished"></translation>
+        <translation>Reprendre</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Start next episode</source>
-        <translation type="unfinished"></translation>
+        <translation>Lancer l'épisode suivant</translation>
     </message>
 </context>
 <context>
@@ -9549,167 +9550,167 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/VodOsd.qml" line="+123"/>
         <source>%1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 s</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 min %2 s</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 min %2 s</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>%1 min</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 min</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Only one audio track</source>
-        <translation type="unfinished"></translation>
+        <translation>Une seule piste audio</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>No audio tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune piste audio</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No subtitles</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas de sous-titres</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Subtitles off</source>
-        <translation type="unfinished"></translation>
+        <translation>Sous-titres désactivés</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Subtitles: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Sous-titres : %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Audio: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Audio : %1</translation>
     </message>
     <message>
         <location line="+52"/>
         <location line="+10"/>
         <source>Back to live</source>
-        <translation type="unfinished"></translation>
+        <translation>Retour au direct</translation>
     </message>
     <message>
         <location line="-10"/>
         <location line="+10"/>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>Arrêter</translation>
     </message>
     <message>
         <location line="+159"/>
         <source>Back 10 seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>Reculer de 10 secondes</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Play</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecture</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Pause</source>
-        <translation type="unfinished"></translation>
+        <translation>Pause</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Forward 10 seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>Avancer de 10 secondes</translation>
     </message>
     <message>
         <location line="+22"/>
         <location line="+0"/>
         <source>Audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Audio</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Subtitles</source>
-        <translation type="unfinished"></translation>
+        <translation>Sous-titres</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Subs</source>
-        <translation type="unfinished"></translation>
+        <translation>ST</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>What did they say?</source>
-        <translation type="unfinished"></translation>
+        <translation>Qu'est-ce qu'ils ont dit ?</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Replay</source>
-        <translation type="unfinished"></translation>
+        <translation>Rejouer</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Picture &amp; sound</source>
-        <translation type="unfinished"></translation>
+        <translation>Image et son</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Image</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Source: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Source : %1</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Source</source>
-        <translation type="unfinished"></translation>
+        <translation>Source</translation>
     </message>
     <message>
         <location line="+0"/>
         <location line="+0"/>
         <source>Next ▸</source>
-        <translation type="unfinished"></translation>
+        <translation>Suivant ▸</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+0"/>
         <source>Live ⇥</source>
-        <translation type="unfinished"></translation>
+        <translation>Direct ⇥</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>Multi-view (back to live TV)</source>
-        <translation type="unfinished"></translation>
+        <translation>Multi-écran (retour à la TV en direct)</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Casting · stop or move it</source>
-        <translation type="unfinished"></translation>
+        <translation>Diffusion · arrêter ou déplacer</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Cast to a TV or Chromecast</source>
-        <translation type="unfinished"></translation>
+        <translation>Diffuser vers un téléviseur ou un Chromecast</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Leave full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Quitter le plein écran</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Plein écran</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Off</source>
-        <translation type="unfinished"></translation>
+        <translation>Désactivés</translation>
     </message>
 </context>
 <context>
@@ -9717,39 +9718,39 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../src/vod/VodService.cpp" line="+102"/>
         <source>%1 min in</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 min écoulées</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 min left</source>
-        <translation type="unfinished"></translation>
+        <translation>Il reste %1 min</translation>
     </message>
     <message>
         <location line="+602"/>
         <source>Default order</source>
-        <translation type="unfinished"></translation>
+        <translation>Ordre par défaut</translation>
     </message>
     <message>
         <location line="+0"/>
         <location line="+1715"/>
         <source>Recently added</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajoutés récemment</translation>
     </message>
     <message>
         <location line="-1715"/>
         <source>A–Z</source>
-        <translation type="unfinished"></translation>
+        <translation>A–Z</translation>
     </message>
     <message>
         <location line="+0"/>
         <location line="+1718"/>
         <source>Top rated</source>
-        <translation type="unfinished"></translation>
+        <translation>Les mieux notés</translation>
     </message>
     <message>
         <location line="-1718"/>
         <source>Newest</source>
-        <translation type="unfinished"></translation>
+        <translation>Plus récents</translation>
     </message>
     <message>
         <location line="+260"/>
@@ -9757,206 +9758,206 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <location line="+56"/>
         <location line="+214"/>
         <source>Loading movies and series…</source>
-        <translation type="unfinished"></translation>
+        <translation>Chargement des films et séries…</translation>
     </message>
     <message>
         <location line="-192"/>
         <source>Loading movies and series… %1 MB</source>
-        <translation type="unfinished"></translation>
+        <translation>Chargement des films et séries… %1 Mo</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>the server responded with HTTP %1</source>
-        <translation type="unfinished"></translation>
+        <translation>le serveur a répondu par HTTP %1</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>the server didn&apos;t send a list</source>
-        <translation type="unfinished"></translation>
+        <translation>le serveur n'a pas envoyé de liste</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+60"/>
         <source>Reading movies and series…</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecture des films et séries…</translation>
     </message>
     <message>
         <location line="-21"/>
         <source>Couldn&apos;t load movies and series: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de charger les films et séries : %1.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>the server&apos;s lists are empty</source>
-        <translation type="unfinished"></translation>
+        <translation>les listes du serveur sont vides</translation>
     </message>
     <message>
         <location line="+122"/>
         <source>The portal isn&apos;t signed in yet. Reload the playlist.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le portail n'est pas encore connecté. Rechargez la liste de lecture.</translation>
     </message>
     <message>
         <location line="+58"/>
         <source>Loading movies and series… %1%</source>
-        <translation type="unfinished"></translation>
+        <translation>Chargement des films et séries… %1%</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>This portal has no movies or series.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce portail n'a ni films ni séries.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Couldn&apos;t load movies and series: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de charger les films et séries : %1</translation>
     </message>
     <message>
         <location line="+41"/>
         <location line="+31"/>
         <location line="+1439"/>
         <source>Season %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Saison %1</translation>
     </message>
     <message>
         <location line="-1464"/>
         <location line="+10"/>
         <source>The portal has no episodes listed for this series.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le portail n'a aucun épisode listé pour cette série.</translation>
     </message>
     <message>
         <location line="+38"/>
         <location line="+1429"/>
         <source>Couldn&apos;t load the episodes: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de charger les épisodes : %1</translation>
     </message>
     <message>
         <location line="-1262"/>
         <location line="+755"/>
         <source>My List</source>
-        <translation type="unfinished"></translation>
+        <translation>Ma liste</translation>
     </message>
     <message>
         <location line="-754"/>
         <location line="+753"/>
         <location line="+96"/>
         <source>Continue watching</source>
-        <translation type="unfinished"></translation>
+        <translation>Reprendre la lecture</translation>
     </message>
     <message>
         <location line="-848"/>
         <location line="+793"/>
         <source>Favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Favoris</translation>
     </message>
     <message>
         <location line="-792"/>
         <source>All movies</source>
-        <translation type="unfinished"></translation>
+        <translation>Tous les films</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>All series</source>
-        <translation type="unfinished"></translation>
+        <translation>Toutes les séries</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Other</source>
-        <translation type="unfinished"></translation>
+        <translation>Autres</translation>
     </message>
     <message>
         <location line="+91"/>
         <source>Next episode</source>
-        <translation type="unfinished"></translation>
+        <translation>Épisode suivant</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Next: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Suivant : %1</translation>
     </message>
     <message>
         <location line="+237"/>
         <source>OpenSubtitles didn&apos;t accept the key. Check it in Settings → Movies &amp; series.</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenSubtitles n'a pas accepté la clé. Vérifiez-la dans Réglages → Films et séries.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>OpenSubtitles&apos; limit for today is reached. Try again tomorrow.</source>
-        <translation type="unfinished"></translation>
+        <translation>La limite d'OpenSubtitles pour aujourd'hui est atteinte. Réessayez demain.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Can&apos;t reach OpenSubtitles.</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de joindre OpenSubtitles.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>OpenSubtitles answered with an error (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenSubtitles a répondu par une erreur (%1).</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Subtitle search is for movies and episodes.</source>
-        <translation type="unfinished"></translation>
+        <translation>La recherche de sous-titres concerne les films et les épisodes.</translation>
     </message>
     <message>
         <location line="+87"/>
         <source>That subtitle file didn&apos;t load.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce fichier de sous-titres ne s'est pas chargé.</translation>
     </message>
     <message>
         <location line="+347"/>
         <source>via JustWatch</source>
-        <translation type="unfinished"></translation>
+        <translation>via JustWatch</translation>
     </message>
     <message>
         <location line="+113"/>
         <source>Documentaries</source>
-        <translation type="unfinished"></translation>
+        <translation>Documentaires</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stand-up and specials</source>
-        <translation type="unfinished"></translation>
+        <translation>Stand-up et spectacles</translation>
     </message>
     <message>
         <location line="+249"/>
         <source>That playlist&apos;s movies and series aren&apos;t loaded</source>
-        <translation type="unfinished"></translation>
+        <translation>Les films et séries de cette liste de lecture ne sont pas chargés</translation>
     </message>
     <message>
         <location line="+115"/>
         <source>The server has no episodes listed for this series.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le serveur n'a aucun épisode listé pour cette série.</translation>
     </message>
     <message>
         <location line="+241"/>
         <source>New episode</source>
-        <translation type="unfinished"></translation>
+        <translation>Nouvel épisode</translation>
     </message>
     <message>
         <location line="+814"/>
         <source>There&apos;s nothing to play</source>
-        <translation type="unfinished"></translation>
+        <translation>Il n'y a rien à lire</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>%1 couldn&apos;t give this movie&apos;s address</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 n'a pas pu donner l'adresse de ce film</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 doesn&apos;t have this episode</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 n'a pas cet épisode</translation>
     </message>
     <message>
         <location line="+64"/>
         <source>This can&apos;t switch source</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de changer de source</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The title&apos;s details didn&apos;t load</source>
-        <translation type="unfinished"></translation>
+        <translation>Les détails du titre ne se sont pas chargés</translation>
     </message>
 </context>
 <context>
@@ -9964,27 +9965,27 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/VodTabs.qml" line="+15"/>
         <source>For you</source>
-        <translation type="unfinished"></translation>
+        <translation>Pour vous</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Movies</source>
-        <translation type="unfinished"></translation>
+        <translation>Films</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Series</source>
-        <translation type="unfinished"></translation>
+        <translation>Séries</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Recordings</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrements</translation>
     </message>
     <message>
         <location line="+44"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Retour</translation>
     </message>
 </context>
 <context>
@@ -9992,27 +9993,27 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     <message>
         <location filename="../qml/YoureWatching.qml" line="+23"/>
         <source>%1 h %2 min left</source>
-        <translation type="unfinished"></translation>
+        <translation>Il reste %1 h %2 min</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>%1 min left</source>
-        <translation type="unfinished"></translation>
+        <translation>Il reste %1 min</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>You&apos;re watching</source>
-        <translation type="unfinished"></translation>
+        <translation>Vous regardez</translation>
     </message>
     <message>
         <location line="+34"/>
         <source>Press OK to carry on</source>
-        <translation type="unfinished"></translation>
+        <translation>Appuyez sur OK pour continuer</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Press Space to carry on</source>
-        <translation type="unfinished"></translation>
+        <translation>Appuyez sur Espace pour continuer</translation>
     </message>
 </context>
 </TS>

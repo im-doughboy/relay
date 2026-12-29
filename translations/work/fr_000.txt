@@ -1,0 +1,400 @@
+0|Chargement…
+1|Vérification de la clé…
+2|Connecté à %1.
+3|Clé supprimée.
+4|Ollama répond, mais n'a pas encore de modèles (ollama pull, sur cet ordinateur).
+5|Connecté à Ollama.
+6|Question en cours…
+7|Réponse : %1
+8|La clé n'a pas été acceptée.
+9|Trop de requêtes, ou le compte n'a plus de crédit.
+10|Il a répondu par une erreur (%1).
+11|Impossible de le joindre (%1).
+12|La traduction de l'IA ne correspondait pas aux sous-titres.
+13|L'IA n'a pas dit quoi chercher.
+14|L'IA n'est pas connectée.
+15|Il a refusé de répondre.
+16|Sa réponse n'a pas pu être lue.
+17|Ma liste de lecture
+18|Impossible d'ouvrir ce fichier.
+19|Ce fichier est trop gros pour être une sauvegarde Relay.
+20|Cette sauvegarde est verrouillée. Saisissez sa phrase secrète.
+21|Cette phrase secrète n'ouvre pas cette sauvegarde.
+22|Ce n'est pas un fichier de sauvegarde Relay.
+23|Aucun fichier choisi.
+24|Relay n'a pas pu verrouiller la sauvegarde.
+25|Impossible d'écrire à cet emplacement.
+26|Impossible de préparer la restauration.
+27|Choisissez une phrase secrète d'au moins %1 caractères ; quelques mots, c'est l'idéal.
+28|Sauvegarde enregistrée sur votre téléphone
+29|Mettre la sauvegarde sur votre téléphone
+30|Pas encore de sauvegarde
+31|Faire une sauvegarde
+32|Vos chaînes sont en place. Faire une sauvegarde ?
+33|Un fichier avec vos listes de lecture (et leurs identifiants), vos favoris et vos réglages. Restaurez-le sur un autre ordinateur ou téléviseur et tout est prêt en une étape. Il est verrouillé par une phrase secrète : sans elle, la sauvegarde ne peut pas être ouverte, et Relay ne peut pas la récupérer.
+34|Phrase secrète
+35|Au moins %1 caractères
+36|La même à nouveau
+37|La même que la première
+38|Enregistrer sur cet ordinateur…
+39|Les deux phrases secrètes ne sont pas identiques.
+40|La télécharger sur mon téléphone
+41|Pas maintenant
+42|Scannez le code avec l'appareil photo de votre téléphone, choisissez une phrase secrète sur la page de Relay et touchez Télécharger la sauvegarde. La page de Relay est déjà ouverte sur votre téléphone ? Elle y est maintenant.
+43|Ce téléviseur n'est pas sur un réseau domestique pour le moment.
+44|Cet ordinateur n'est pas sur un réseau domestique pour le moment.
+45|Fermer
+46|Enregistrer une sauvegarde de Relay
+47|Sauvegardes Relay (*.relaybackup)
+48|Sauvegarde enregistrée
+49|Notifications, %1 nouvelles
+50|Bientôt
+51|Ajoutez une clé TMDB dans Réglages pour voir quand arrivent les nouveaux épisodes.
+52|Recherche des séries que vous regardez…
+53|Aucun nouvel épisode n'est annoncé pour les séries que vous regardez ou avez dans Ma liste.
+54|S%1 E%2
+55|Retour pour fermer
+56|Échap pour fermer
+57|Démarrage sur %1…
+58|Lecture sur %1
+59|Les chaînes en direct mettent quelques secondes à démarrer sur un Chromecast.
+60|Le téléviseur peut mettre quelques secondes à démarrer.
+61|Reculer de 10 secondes
+62|Lecture
+63|Pause
+64|Avancer de 30 secondes
+65|Lire le suivant de la file
+66|Épisode suivant
+67|Diffuser ailleurs
+68|Arrêter la diffusion
+69|À suivre : %1
+70|(+%1 de plus)
+71|← → reculer et avancer   ·   ↑ ↓ une minute   ·   Espace pause   ·   Menu : parcourir pendant la lecture
+72|↑ ↓ et la liste des chaînes changent la chaîne sur le téléviseur
+73|Saisissez une adresse comme 192.168.1.20
+74|Chromecast sur %1
+75|En pause sur %1
+76|%n à suivre||%n à suivre
+77|Pause / lecture
+78|Écran de diffusion
+79|Diffuser vers…
+80|Diffusion vers %1
+81|Ajouter un appareil par son adresse…
+82|Chromecast
+83|Smart TV / DLNA
+84|Recherche de Chromecast et de téléviseurs connectés sur votre réseau…
+85|Rien trouvé. Le téléviseur ou le Chromecast doit être allumé et sur le même réseau que cet ordinateur. Si Windows demande si Relay peut utiliser le réseau, autorisez les réseaux privés.
+86|F5 relance la recherche · A ajoute un appareil par son adresse · Suppr en retire un de la liste
+87|Adresse IP du Chromecast, ou adresse de description d'un téléviseur
+88|Ajouter
+89|Annuler
+90|Cet appareil n'est plus là · relancez la recherche
+91|Rien à diffuser
+92|Impossible de démarrer le partage du flux sur cet ordinateur
+93|Modifier les chaînes depuis un téléphone ou un ordinateur
+94|Scannez le code avec l'appareil photo de votre téléphone, ou ouvrez l'adresse dans un navigateur sur un ordinateur du même réseau. Choisissez plusieurs chaînes et masquez-les, renommez-les, ajoutez-les à une liste ou triez-les, puis envoyez les modifications à Relay.
+95|Relay n'est pas sur un réseau domestique pour le moment, l'éditeur est donc inaccessible.
+96|Terminé
+97|Favoris
+98|Regardées récemment
+99|Toutes les chaînes
+100|Ajoutée aux Favoris
+101|Retirée des Favoris
+102|Chaîne masquée · réaffichez-la dans les réglages de la liste de lecture
+103|Chaîne masquée · réaffichez-la dans les réglages de la liste de lecture (S)
+104|Rétablie
+105|Retirée de %1
+106|Nouvelle liste de favoris
+107|Sport, Enfants, Infos…
+108|Ajoutez-y des chaînes depuis les options d'une chaîne.
+109|Ajoutez-y des chaînes avec Maj+F, ou clic droit sur une chaîne.
+110|Seules vos propres listes peuvent être supprimées
+111|Seules vos propres listes peuvent être supprimées · H masque un groupe de la liste de lecture
+112|Choisissez Supprimer la liste à nouveau pour supprimer « %1 » (ses chaînes restent dans la liste de lecture)
+113|Appuyez à nouveau sur Suppr pour supprimer la liste « %1 » (ses chaînes restent dans la liste de lecture)
+114|Liste « %1 » supprimée
+115|Vos propres listes sont supprimées, pas masquées
+116|Appuyez sur Suppr pour supprimer une de vos listes
+117|Groupe « %1 » masqué · réaffichez-le dans les réglages de la liste de lecture
+118|Groupe « %1 » masqué · réaffichez-le dans les réglages de la liste de lecture (S)
+119|Renommer la chaîne
+120|Favoris et Toutes les chaînes ne peuvent pas être renommés
+121|Renommer la liste
+122|Renommer le groupe
+123|Regardées récemment est dans l'ordre où vous avez regardé
+124|Toutes les chaînes garde l'ordre de la liste de lecture · déplacez les chaînes dans un groupe ou dans Favoris
+125|Favoris et Toutes les chaînes restent toujours en haut
+126|Définissez d'abord un code parental dans Réglages
+127|Définissez d'abord un code parental dans Réglages (S)
+128|Saisissez le code pour modifier les verrous
+129|Chaîne verrouillée · le code est nécessaire pour la lire
+130|Chaîne déverrouillée
+131|Verrouiller des chaînes ou des groupes de la liste de lecture
+132|Groupe verrouillé · ses chaînes nécessitent le code pour être lues
+133|Groupe déverrouillé
+134|Retirer des Favoris
+135|Ajouter aux Favoris
+136|Listes de favoris…
+137|Retirer de cette liste
+138|Masquer la chaîne
+139|Déverrouiller la chaîne
+140|Verrouiller la chaîne (code)
+141|Renommer…
+142|Programmes du guide…
+143|Monter
+144|Descendre
+145|Regarder
+146|Regarder en multi-écran
+147|Nouvelle liste de favoris…
+148|Supprimer la liste
+149|Masquer le groupe
+150|Déverrouiller le groupe
+151|Verrouiller le groupe (code)
+152|Arrêter la vérification des chaînes
+153|Vérifier les chaînes
+154|Masquer les chaînes mortes (%1)
+155|%1 chaînes masquées · réaffichez-les dans les réglages de la liste de lecture
+156|%1 chaînes masquées · réaffichez-les dans les réglages de la liste de lecture (S)
+157|Trier les chaînes de A à Z
+158|Rétablir l'ordre des chaînes
+159|Groupes
+160|Ne fonctionnait pas lors de la vérification
+161|Lente lors de la vérification
+162|Pas encore de favoris.\nAjoutez-en un depuis les options d'une chaîne.
+163|Pas encore de favoris.\nSélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.
+164|Les chaînes que vous regardez apparaissent ici, les plus récentes en premier.
+165|Aucune chaîne dans ce groupe
+166|%1 · OK pour annuler
+167|Maintenez OK ou Rouge : options du groupe
+168|Maintenez OK : options du groupe
+169|Maintenez OK ou Rouge : options de la chaîne
+170|Maintenez OK : options de la chaîne
+171|N nouvelle liste  ·  E renommer  ·  Ctrl+↑↓ déplacer  ·  H masquer  ·  C vérifier  ·  / chercher  ·  clic droit pour plus
+172|F favori  ·  Maj+F listes  ·  E renommer  ·  Ctrl+↑↓ déplacer  ·  H masquer  ·  K verrouiller  ·  / chercher
+173|Liste « %1 » créée · ajoutez-y des chaînes depuis leurs options
+174|Liste « %1 » créée · ajoutez-y des chaînes avec Maj+F
+175|Liste renommée en « %1 »
+176|Renommée en « %1 »
+177|Nom d'origine rétabli
+178|Groupe renommé en « %1 »
+179|Nom d'origine du groupe rétabli
+180|Cet appareil ne répond pas comme un Chromecast. Les appareils Fire TV et Roku ne prennent pas en charge la diffusion Chromecast (un Fire TV le peut, avec une application réceptrice comme AirScreen).
+181|Rien n'a répondu à %1. Vérifiez l'adresse, et que l'appareil est allumé et sur ce réseau.
+182|Impossible de parler au Chromecast : %1
+183|Le Chromecast n'a pas pu démarrer son lecteur
+184|Le Chromecast n'a pas pu lire ce flux
+185|Le Chromecast s'est arrêté sur une erreur
+186|La chaîne s'est arrêtée sur le téléviseur
+187|Chaînes
+188|Guide
+189|Films et séries
+190|Enregistrements
+191|Multi-écran
+192|Recherche
+193|Sous-titres
+194|Image et son
+195|Diffusion · arrêter ou déplacer
+196|Diffuser vers un téléviseur ou un Chromecast
+197|Fermer l'image dans l'image
+198|Image dans l'image
+199|Son activé
+200|Couper le son (molette pour le volume)
+201|Quitter le plein écran
+202|Plein écran
+203|Réglages
+204|Raccourcis clavier
+205|%1 est lié à %2
+206|%1 ne sera pas utilisé pour %2
+207|cette chaîne
+208|en lecture
+209|lié par vous
+210|peut être une autre chaîne
+211|occupée : enregistrement
+212|Lier une chaîne à %1
+213|Autres versions de %1
+214|Nom de la chaîne
+215|Lier une autre chaîne…
+216|Aucune chaîne portant ce nom
+217|OK : la lier   ·   Retour
+218|OK : la lire   ·   ← : ce n'est pas la même chaîne   ·   Retour : fermer
+219|Entrée : la lier   ·   Échap : retour
+220|Entrée : la lire   ·   ← : ce n'est pas la même chaîne   ·   Échap : fermer
+221|Le téléviseur n'a pas accepté le flux
+222|Le téléviseur n'a pas démarré la lecture
+223|Le téléviseur s'est arrêté sur une erreur
+224|Le téléviseur n'a pas pu lire ceci
+225|Cette liste de lecture n'inclut pas d'adresse de guide. Saisissez-en une dans le champ « Adresse du guide (EPG) » des réglages de la liste de lecture (S).
+226| %1 sur %2
+227|Fichier du guide introuvable : %1
+228|Impossible de créer un fichier temporaire pour le guide.
+229|Téléchargement du guide%1…
+230|Téléchargement du guide%1… %2 Mo
+231|Échec du téléchargement du guide (HTTP %1).
+232|Échec du téléchargement du guide : %1
+233|Mise à jour du guide…
+234|Mise à jour du guide… %1%
+235|Impossible d'écrire la base de données du guide : %1
+236|Impossible de lire le fichier du guide.
+237|Mise à jour du guide annulée.
+238|Le guide a été chargé, mais aucune de ses chaînes ne correspond à cette liste de lecture.
+239|Le fichier du guide ne contient aucune émission.
+240|Impossible d'enregistrer le guide : %1
+241|Aucun événement
+242|Masquer
+243|Afficher
+244|Nos choix pour vous
+245|Hors des sentiers battus
+246|Parce que vous avez adoré %1
+247|Parce que vous avez aimé %1
+248|Parce que vous avez terminé %1
+249|Parce que vous avez regardé %1
+250|%1 et %2
+251|%1, comme %2
+252|Trakt vous le recommande
+253|Dans la même catégorie que %1
+254| et
+255|Quelque chose de différent : %1
+256|Films gratuits
+257|Aujourd'hui
+258|Demain
+259|Hier
+260|Pas de replay pour cette émission · la chaîne s'affiche en direct
+261|Enregistrement arrêté · il est dans Enregistrements
+262|Enregistrement annulé
+263|Cette émission est terminée · appuyez sur OK pour la regarder en replay
+264|Cette émission est terminée · appuyez sur Entrée pour la regarder en replay
+265|Cette émission est terminée
+266|Enregistrement de %1 en cours
+267|%1 sera enregistrée
+268|%1 n'est plus enregistrée à chaque épisode
+269|Enregistrer une série nécessite les programmes du guide pour cette chaîne
+270|Tous les épisodes de %1 seront enregistrés sur cette chaîne
+271|Rappel supprimé
+272|Les rappels nécessitent les programmes du guide pour cette chaîne
+273|Les rappels concernent les émissions qui n'ont pas commencé
+274|Je vous préviendrai quand %1 commencera
+275|Pas de replay pour cette émission
+276|Regarder depuis le début
+277|Annuler l'enregistrement
+278|Enregistrer
+279|Arrêter d'enregistrer chaque épisode
+280|Enregistrer chaque épisode
+281|Supprimer le rappel
+282|Me le rappeler
+283|Groupes de chaînes
+284|Regarder en replay
+285|Depuis le début
+286|Arrêter d'enregistrer la série
+287|Enregistrer la série
+288|Maintenez OK ou Rouge : enregistrer, rappeler, favori, masquer…
+289|Maintenez OK : enregistrer, rappeler, favori, masquer…
+290|Maintenant
+291|Fermer le guide
+292|🔒 Chaîne verrouillée
+293|Aucune information de guide
+294|Aucun programme du guide
+295|● Chaque épisode est enregistré
+296|● Enregistrement · Maintenez OK : options
+297|● Enregistrement (R pour annuler)
+298|◷ Rappel défini · Maintenez OK : options
+299|◷ Rappel défini (M pour supprimer)
+300|↺ Replay · OK pour regarder
+301|↺ Replay · Entrée pour regarder
+302|↺ Maintenez OK : regarder depuis le début
+303|↺ B : regarder depuis le début
+304|🔒 Verrouillée · OK puis saisissez le code pour regarder
+305|🔒 Verrouillée · Entrée puis saisissez le code pour regarder
+306|Automatique
+307|Faire correspondre par l'identifiant de guide de la liste de lecture ou le nom de la chaîne
+308|Aucun programme
+309|Afficher cette chaîne sans guide
+310|Programmes du guide : automatique
+311|Programmes du guide désactivés pour %1
+312|%1 utilise maintenant les programmes de %2
+313|Non décalé
+314|%1 plus tard
+315|%1 plus tôt
+316|Programmes du guide pour %1
+317|Trouver une chaîne du guide
+318|Saisissez un nom, par ex. bbc one
+319|Aucune chaîne du guide ne correspond
+320|La liste des chaînes du guide se remplit à la prochaine mise à jour du guide (Réglages → Mettre à jour le guide).
+321|Programmes affichés :
+322|30 min plus tôt
+323|Groupe · 1 chaîne
+324|Groupe · %L1 chaînes
+325|Chaîne
+326|Groupes et chaînes masqués
+327|Les éléments masqués n'apparaissent pas dans la liste des chaînes, le guide ni le changement de chaîne +/-. Sélectionnez-en un et appuyez sur OK pour le réafficher.
+328|Les éléments masqués n'apparaissent pas dans la liste des chaînes, le guide ni le changement de chaîne +/-. Sélectionnez-en un et appuyez sur Entrée pour le réafficher.
+329|Rien n'est masqué. Choisissez Masquer dans les options d'une chaîne ou d'un groupe dans la liste des chaînes.
+330|Rien n'est masqué. Appuyez sur H sur une chaîne ou un groupe dans la liste des chaînes pour le masquer.
+331|Sûr ?
+332|Maintien…
+333|Maintenez OK
+334|Maintenez
+335|Il reste %1 h %2 min
+336|Il reste %1 min
+337|↺  B : regarder depuis %1
+338|↺  B : depuis le début
+339|Suivant
+340|I  plus d'infos
+341|Guide TV
+342|Films, séries et enregistrements
+343|Échanger l'image dans l'image
+344|Changer de liste de lecture
+345|En ce moment
+346|Dernière chaîne regardée
+347|Regarder l'émission depuis le début
+348|Couper le son
+349|Sous-titres
+350|Piste audio
+351|Format de l'image
+352|Ouvrir dans le lecteur externe
+353|Reconnecter la chaîne
+354|Touche %1
+355|%1 fait déjà autre chose pendant la lecture. Choisissez une autre touche.
+356|%1 est déjà utilisée pour « %2 ». Modifiez d'abord celle-là, ou choisissez une autre touche.
+357|%1 : %2
+358|%1 est maintenant utilisée pour « %2 ». Modifiez d'abord celle-là.
+359|%1 : retour à %2
+360|Touches pendant la lecture
+361|Appuyez sur la nouvelle touche pour « %1 » · Échap pour garder l'actuelle
+362|Entrée (ou un clic) puis la nouvelle touche · Suppr remet la touche habituelle. Les flèches, Entrée, Échap, les chiffres et les touches de volume restent tels quels.
+363|était %1
+364|appuyez sur une touche…
+365|Remettre toutes les touches
+366|Toutes les touches sont revenues aux touches habituelles
+367|Bonjour, %1 !
+368|Films
+369|Séries
+370|OK pour ouvrir
+371|Ajouté à %1
+372|%1 ajoutée à la nouvelle liste %2
+373|Listes de favoris
+374|Nouvelle liste…
+375|Nom de la nouvelle liste
+376|Créer la liste
+377|Les listes apparaissent comme des groupes sous Toutes les chaînes. Renommez, déplacez ou supprimez une liste depuis la colonne des groupes.
+378|Les réglages sont verrouillés
+379|Le multi-écran nécessite un ordinateur : le téléviseur affiche une image à la fois
+380|Cette chaîne est verrouillée
+381|Image dans l'image fermée
+382|L'image dans l'image nécessite un ordinateur : le téléviseur affiche une image à la fois
+383|%1 dans le coin · W la ferme
+384|%1 dans le coin · choisissez une chaîne à regarder · Échanger les images est dans le menu rapide
+385|%1 dans le coin · choisissez une chaîne à regarder · X échange
+386|W met une chaîne dans le coin
+387|L'échange fonctionne pendant la télévision en direct
+388|Enregistrement de %1 jusqu'à la fin
+389|Enregistrement pendant une heure
+390|Pas de programmes du guide pour cette chaîne
+391|Cette chaîne n'a pas de replay
+392|Lecture de %1
+393|C'était le dernier épisode
+394|Aucune chaîne nommée « %1 »
+395|Volume %1%
+396|%1 ne l'a pas lu. Essayez une autre source :
+397|Cette source
+398|Le décodeur vidéo de la carte graphique a échoué · Relay est passé au décodage logiciel jusqu'au redémarrage
+399|Retour au direct
