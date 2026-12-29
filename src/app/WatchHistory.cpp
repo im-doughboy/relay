@@ -1,3 +1,4 @@
+#include "app/Profiles.h"
 #include "WatchHistory.h"
 
 #include "vod/Tmdb.h"
@@ -104,6 +105,7 @@ QJsonObject WatchHistory::fresh(const QVariantMap &d, const QString &key) const
 
 void WatchHistory::record(const QVariantMap &d, double position, double duration, bool finished)
 {
+    if (Profiles::privateNow()) return;   // a private session keeps nothing
     const QString key = keyOf(d);
     if (key.isEmpty() || position < 0) return;
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
@@ -158,6 +160,7 @@ void WatchHistory::record(const QVariantMap &d, double position, double duration
 
 void WatchHistory::markWatched(const QVariantMap &d, bool watched)
 {
+    if (Profiles::privateNow()) return;
     const QString key = keyOf(d);
     if (key.isEmpty()) return;
     if (watched) { record(d, 1, 1, true); return; }   // as by hand
@@ -222,6 +225,7 @@ int WatchHistory::thumb(const QVariantMap &d) const
 
 void WatchHistory::setThumb(const QVariantMap &d, int value)
 {
+    if (Profiles::privateNow()) return;
     const QString key = keyOf(d);
     value = qBound(-1, value, 2);
     if (key.isEmpty() || thumb(d) == value) return;

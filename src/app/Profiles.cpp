@@ -1,3 +1,4 @@
+#include "vod/ThemeBlocks.h"
 #include "Profiles.h"
 
 #include "Parental.h"
@@ -315,14 +316,54 @@ bool Profiles::checkPin(const QString &id, const QString &pin) const
     return Parental::hash(pin, salt) == s.value(key(id, "pin")).toString();
 }
 
+void Profiles::setPrivateSession(bool on)
+{
+    if (on == s_private) return;
+    s_private = on;
+    qInfo().noquote() << "Profiles: private session" << (on ? "on" : "off");
+    emit privateChanged();
+}
+
 void Profiles::switchTo(const QString &id)
 {
     if (id == m_current || !ids().contains(id)) return;
     m_current = id;
+    setPrivateSession(false);
     QSettings().setValue(QStringLiteral("profiles/last"), id);
     qInfo().noquote() << "Profiles: switched" << (isKids(id) ? "to a kids profile" : "");
     emit lookChanged();   // first: the screens are dressed before they're shown
     emit currentChanged();
+}
+
+QVariantList Profiles::themes() const { return ThemeBlocks::themes(); }
+
+QStringList Profiles::hiddenThemes(const QString &id) const
+{
+    // Asked for every title of a catalogue: kept.
+    const auto found = m_hiddenCache.constFind(id);
+    if (found != m_hiddenCache.cend()) return found.value();
+    const QStringList list = QSettings().value(QStringLiteral("profiles/%1/hiddenThemes").arg(id)).toStringList();
+    m_hiddenCache.insert(id, list);
+    return list;
+}
+
+void Profiles::setThemeHidden(const QString &id, const QString &theme, bool hidden)
+{
+    QStringList list = hiddenThemes(id);
+    if (hidden == list.contains(theme)) return;
+    if (hidden) list << theme; else list.removeAll(theme);
+    QSettings().setValue(QStringLiteral("profiles/%1/hiddenThemes").arg(id), list);
+    m_hiddenCache.insert(id, list);
+    emit hiddenChanged();
+}
+
+QStringList Profiles::allHiddenThemes() const
+{
+    QStringList all;
+    for (const QString &id : ids())
+        for (const QString &t : hiddenThemes(id))
+            if (!all.contains(t)) all << t;
+    return all;
 }
 
 QStringList Profiles::allowed(const QString &id, const QString &playlistId) const

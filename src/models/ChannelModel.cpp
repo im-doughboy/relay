@@ -1,3 +1,4 @@
+#include "app/Profiles.h"
 #include "ChannelModel.h"
 #include <QJsonArray>
 #include <QSet>
@@ -402,7 +403,7 @@ void ChannelModel::computeGroups(QStringList *namesOut, QVector<QVector<int>> *m
 
 void ChannelModel::noteWatched(int globalIndex, bool keepOrder)
 {
-    if (!m_library || globalIndex < 0 || globalIndex >= m_keys.size()) return;
+    if (!m_library || globalIndex < 0 || globalIndex >= m_keys.size() || Profiles::privateNow()) return;
     m_library->addRecent(m_keys[globalIndex]);
     if (!keepOrder) refreshRecent();
 }

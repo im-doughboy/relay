@@ -18,6 +18,7 @@
 #include "app/Servers.h"
 #include "app/Subscriptions.h"
 #include "vod/AgeRatings.h"
+#include "vod/ThemeBlocks.h"
 #include "vod/Previews.h"
 #include "vod/Trailers.h"
 #include "cast/CastService.h"
@@ -407,8 +408,17 @@ int main(int argc, char *argv[])
         const QStringList ids = profiles->ids();
         return std::any_of(ids.begin(), ids.end(), [profiles](const QString &id) { return profiles->limit(id) > 0; });
     };
-    vod->setAgeCheck([profiles] { return profiles->limit(profiles->current()) > 0; },
-                     [profiles, settings, ages](int section, const VodItem &item) {
+    // Hidden themes: what TMDB lists under them, read for the themes any profile hides.
+    auto *themes = new ThemeBlocks(dataDir + QStringLiteral("/vod"), vod->tmdb(), &app);
+    auto readThemes = [themes, profiles] { themes->setWanted(profiles->allHiddenThemes()); };
+    QObject::connect(profiles, &Profiles::hiddenChanged, themes, readThemes);
+    QObject::connect(profiles, &Profiles::listChanged, themes, readThemes);
+    QTimer::singleShot(15000, themes, readThemes);
+    QObject::connect(themes, &ThemeBlocks::changed, vod, [vod] { vod->refreshAges(); });
+    QObject::connect(profiles, &Profiles::hiddenChanged, vod, [vod] { vod->refreshAges(); });
+    vod->setAgeCheck([profiles] { return profiles->limit(profiles->current()) > 0 || !profiles->hiddenThemes(profiles->current()).isEmpty(); },
+                     [profiles, settings, ages, themes](int section, const VodItem &item) {
+        if (themes->hides(section, item, profiles->hiddenThemes(profiles->current()))) return true;
         if (profiles->limit(profiles->current()) <= 0) return false;
         const int age = ages->ageOf(section, item);
         if (age == AgeRatings::kNotReady) return true;

@@ -63,6 +63,9 @@ FocusScope {
                                          value: (revision, Profiles.experience(profileId)) ? qsTr("On") : qsTr("Off") })
         if (!creating) out.push({ id: "watching", label: qsTr("Sound, subtitles and autoplay") })
         if (!creating) out.push({ id: "limit", label: qsTr("Age limit"), value: limitName(limit) })
+        if (!creating) for (const t of Profiles.themes)
+            out.push({ id: "theme:" + t.id, label: qsTr("Hide %1").arg(t.label),
+                       value: (revision, Profiles.hiddenThemes(profileId).indexOf(t.id) >= 0) ? qsTr("On") : qsTr("Off") })
         if (!creating && (kids || limit > 0)) out.push({ id: "content", label: qsTr("What it shows") })
         if (!creating && !kids) out.push({ id: "pin", label: hasPin ? qsTr("Remove PIN") : qsTr("Set PIN") })
         if (!creating && !main && profileId !== Profiles.current) out.push({ id: "remove", label: qsTr("Remove profile") })
@@ -172,6 +175,16 @@ FocusScope {
             break
         case "remove": break    // held, not pressed (the Remove row's HoldFill)
         case "done": finish(); break
+        default:
+            if (r.id.indexOf("theme:") === 0) {
+                const theme = r.id.slice(6)
+                const hide = Profiles.hiddenThemes(id).indexOf(theme) < 0
+                const apply = () => Profiles.setThemeHidden(id, theme, hide)
+                // Showing more is the parent's to do.
+                if (!hide && Parental.hasPin && !Parental.unlocked)
+                    root.pinRequested("verify", qsTr("Enter the parental PIN to show more."), apply, id)
+                else apply()
+            }
         }
     }
     onRowsChanged: at = Math.min(at, rows.length - 1)
@@ -183,6 +196,7 @@ FocusScope {
         target: Profiles
         enabled: root.opened
         function onListChanged() { root.revision++ }
+        function onHiddenChanged() { root.revision++ }
     }
 
     Keys.onPressed: (e) => {

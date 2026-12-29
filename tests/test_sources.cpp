@@ -14,6 +14,7 @@
 #include "app/ProfileSettings.h"
 #include "player/MpvItem.h"
 #include "vod/AgeRatings.h"
+#include "vod/ThemeBlocks.h"
 #include <mpv/client.h>
 #include "app/Profiles.h"
 #include "app/WatchHistory.h"
@@ -3127,6 +3128,82 @@ private slots:
         qunsetenv("RELAY_TMDB_URL");
     }
 
+    // A profile can hide whole themes, whatever the rating: TMDB's lists for the
+    // theme (a genre or a keyword) are read, kept, and matched by id or by name.
+    void hidden_themes()
+    {
+        QSettings().remove(QStringLiteral("profiles"));
+        QTemporaryDir dir;
+        int requests = 0;
+        QTcpServer server;
+        server.listen(QHostAddress::LocalHost);
+        connect(&server, &QTcpServer::newConnection, &server, [&] {
+            QTcpSocket *sock = server.nextPendingConnection();
+            connect(sock, &QTcpSocket::disconnected, sock, &QObject::deleteLater);
+            connect(sock, &QTcpSocket::readyRead, sock, [&, sock] {
+                const QByteArray path = sock->readAll().split(' ').value(1);
+                ++requests;
+                QJsonObject reply{{"total_pages", 1}, {"results", QJsonArray{}}};
+                if (path.startsWith("/search/keyword?query=gore"))
+                    reply = {{"results", QJsonArray{QJsonObject{{"id", 99}, {"name", "gore"}}}}};
+                else if (path.startsWith("/discover/movie") && path.contains("with_genres=27"))
+                    reply["results"] = QJsonArray{QJsonObject{{"id", 11}, {"title", "Night Hollow"}, {"original_title", "Night Hollow"}, {"release_date", "2019-10-31"}}};
+                else if (path.startsWith("/discover/movie") && path.contains("with_keywords=99"))
+                    reply["results"] = QJsonArray{QJsonObject{{"id", 12}, {"title", "Red Cabin"}, {"original_title", "Red Cabin"}, {"release_date", "2015-03-01"}}};
+                else if (path.startsWith("/discover/tv") && path.contains("with_keywords=99"))
+                    reply["results"] = QJsonArray{QJsonObject{{"id", 21}, {"name", "Dark Ward"}, {"original_name", "Dark Ward"}, {"first_air_date", "2020-01-01"}}};
+                else if (path.startsWith("/discover/tv"))
+                    reply["results"] = QJsonArray{QJsonObject{{"id", 22}, {"name", "Haunted Lane"}, {"original_name", "Haunted Lane"}, {"first_air_date", "2018-01-01"}}};
+                const QByteArray body = QJsonDocument(reply).toJson(QJsonDocument::Compact);
+                sock->write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: "
+                            + QByteArray::number(body.size()) + "\r\nConnection: close\r\n\r\n" + body);
+                sock->disconnectFromHost();
+            });
+        });
+        qputenv("RELAY_TMDB_URL", QStringLiteral("http://127.0.0.1:%1").arg(server.serverPort()).toUtf8());
+        auto item = [](const QString &id, const QString &title, const QString &year, int tmdb = 0) {
+            VodItem it;
+            it.id = id; it.title = title; it.year = year; it.tmdb = tmdb;
+            return it;
+        };
+        Profiles profiles;
+        const QString kid = profiles.add(QStringLiteral("Kid"), false);
+        QVERIFY(profiles.hiddenThemes(kid).isEmpty());
+        QSignalSpy hiddenChanged(&profiles, &Profiles::hiddenChanged);
+        profiles.setThemeHidden(kid, QStringLiteral("horror"), true);
+        profiles.setThemeHidden(kid, QStringLiteral("gore"), true);
+        profiles.setThemeHidden(kid, QStringLiteral("gore"), true);   // already
+        QCOMPARE(hiddenChanged.count(), 2);
+        QCOMPARE(profiles.allHiddenThemes().size(), 2);
+        {
+            TmdbClient tmdb(dir.path());
+            tmdb.setKey(QStringLiteral("k"));
+            ThemeBlocks blocks(dir.path(), &tmdb);
+            QSignalSpy changed(&blocks, &ThemeBlocks::changed);
+            blocks.setWanted(profiles.allHiddenThemes());
+            QTRY_VERIFY_WITH_TIMEOUT(blocks.loaded("horror") && blocks.loaded("gore") && !blocks.busy(), 20000);
+            const QStringList both = profiles.hiddenThemes(kid);
+            QVERIFY(blocks.hides(0, item("a", "Night Hollow", "2019"), both));        // by name and year
+            QVERIFY(blocks.hides(0, item("b", "NIGHT HOLLOW (HD)", "2020"), {"horror"}) == false);   // not the same name
+            QVERIFY(blocks.hides(0, item("c", "Whatever", "2000", 11), both));       // by TMDB's id
+            QVERIFY(blocks.hides(0, item("d", "Red Cabin", "2014"), both));          // a year either way, gore
+            QVERIFY(!blocks.hides(0, item("d", "Red Cabin", "2014"), {"horror"}));   // only the themes asked
+            QVERIFY(blocks.hides(1, item("e", "Dark Ward", "2020"), both));          // a series
+            QVERIFY(!blocks.hides(0, item("e", "Dark Ward", "2020"), both));         // not a film
+            QVERIFY(!blocks.hides(0, item("f", "Sunny Days", "2020"), both));
+            QVERIFY(!blocks.hides(0, item("a", "Night Hollow", "2019"), {}));
+        }
+        const int asked = requests;
+        TmdbClient tmdb(dir.path());
+        tmdb.setKey(QStringLiteral("k"));
+        ThemeBlocks again(dir.path(), &tmdb);                      // kept: not asked again this week
+        again.setWanted(profiles.allHiddenThemes());
+        QTest::qWait(300);
+        QCOMPARE(requests, asked);
+        QVERIFY(again.hides(0, item("a", "Night Hollow", "2019"), {"horror"}));
+        qunsetenv("RELAY_TMDB_URL");
+    }
+
     // Ratings are looked up in the background (TMDB's lists by rating, then one
     // by one), and known at once the next start.
     void age_ratings_background()
@@ -3493,6 +3570,12 @@ private slots:
         QCOMPARE(d.value("url").toString(), QStringLiteral("http://cdn/a.mp4"));
         QVariantMap play = vod.playback(d);
         QCOMPARE(play.value("start").toDouble(), 0.0);
+        {   // A private session keeps nothing: no progress, so no Continue watching.
+            Profiles::setPrivateSessionForTest(true);
+            vod.saveProgress(play, 600, 6000);
+            Profiles::setPrivateSessionForTest(false);
+            QVERIFY(lib.vodProgress(play.value("key").toString()).isEmpty());
+        }
         vod.saveProgress(play, 600, 6000);
         bool hasContinue = false;
         for (const QVariant &c : vod.categories())
@@ -8408,6 +8491,36 @@ private slots:
     }
 
     // The watch history: per profile, finished or left early, episodes, thumbs, Trakt's.
+    // A private session keeps nothing until Relay closes: not the history
+    // For you reads, not Trakt, not the recent channels; and choosing another
+    // profile ends it.
+    void private_session_keeps_nothing()
+    {
+        QSettings().remove(QStringLiteral("profiles"));
+        QTemporaryDir dir;
+        Profiles profiles;
+        const QString other = profiles.add(QStringLiteral("Other"), false);
+        QVERIFY(!profiles.privateSession());
+        const QVariantMap movie{{"kind", "movie"}, {"title", "Harbor Lights"}, {"year", "2024"}};
+        WatchHistory h(dir.path());
+        QSignalSpy privateChanged(&profiles, &Profiles::privateChanged);
+        profiles.setPrivateSession(true);
+        QCOMPARE(privateChanged.count(), 1);
+        h.record(movie, 5800, 6000, true);
+        h.markWatched(movie, true);
+        h.setThumb(movie, 2);
+        QVERIFY(h.entries().isEmpty());
+        QCOMPARE(h.thumb(movie), 0);
+        profiles.switchTo(other);                               // another profile: private is over
+        QVERIFY(!profiles.privateSession());
+        h.record(movie, 5800, 6000, true);
+        QCOMPARE(h.entries().size(), 1);
+        profiles.setPrivateSession(true);
+        profiles.setPrivateSession(false);                      // ended by hand: recording again
+        h.setThumb(movie, 2);
+        QCOMPARE(h.thumb(movie), 2);
+    }
+
     void watch_history()
     {
         QTemporaryDir dir;

@@ -1,3 +1,4 @@
+#include "app/Profiles.h"
 #include "app/AppSettings.h"
 #include "VodService.h"
 #include "models/Parallel.h"
@@ -3018,7 +3019,7 @@ void VodService::findNextEpisode(const QVariantMap &descriptor, std::function<vo
 void VodService::saveProgress(const QVariantMap &descriptor, double position, double duration)
 {
     const QString key = descriptor.value(QStringLiteral("key")).toString();
-    if (key.isEmpty() || position < 0) return;
+    if (key.isEmpty() || position < 0 || Profiles::privateNow()) return;   // a private session keeps nothing
     const bool watched = duration > 0 && position / duration >= m_watchedAt / 100.0;
     if (position < 15 && !watched) return;   // just a peek
     emit progressSaved(descriptor, position, duration, watched);
@@ -3092,7 +3093,7 @@ void VodService::forgetProgress(const QString &key)
 void VodService::setWatched(const QVariantMap &descriptor, bool watched)
 {
     const QString key = descriptor.value(QStringLiteral("key")).toString();
-    if (key.isEmpty()) return;
+    if (key.isEmpty() || (watched && Profiles::privateNow())) return;
     emit watchedByHand(descriptor, watched);
     if (!watched) { forgetProgress(key); return; }
     saveProgress(descriptor, 1, 1);   // 100 %

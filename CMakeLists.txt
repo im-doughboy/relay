@@ -79,6 +79,7 @@ add_library(relay_core STATIC
     src/sources/ChannelLogos.h     src/sources/ChannelLogos.cpp
     src/player/MpvItem.h           src/player/MpvItem.cpp
     src/vod/AgeRatings.h           src/vod/AgeRatings.cpp
+    src/vod/ThemeBlocks.h          src/vod/ThemeBlocks.cpp
     src/app/AppSettings.h          src/app/AppSettings.cpp
     src/app/Session.h              src/app/Session.cpp
     src/app/Trakt.h               src/app/Trakt.cpp

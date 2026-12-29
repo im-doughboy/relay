@@ -2238,7 +2238,7 @@ FocusScope {
             Text {
                 width: parent.width
                 wrapMode: Text.Wrap
-                text: qsTr("Watching now: %1. Each profile has its own favourites, Continue watching, lists, recently watched channels and Trakt account. A kids profile shows only the groups and categories you choose, and leaving it asks for the parental PIN.").arg(Profiles.currentName)
+                text: qsTr("Watching now: %1. Each profile has its own favourites, Continue watching, lists, recently watched channels and Trakt account. A kids profile shows only the groups and categories you choose, and leaving it asks for the parental PIN. A private session keeps nothing you watch: no history, Continue watching, recent channels, For you or Trakt, until you end it, choose another profile or close Relay.").arg(Profiles.currentName)
                 color: Theme.textSecondary
                 font.pixelSize: Theme.fontSmall
             }
@@ -2254,6 +2254,10 @@ FocusScope {
                 ActionButton {
                     text: qsTr("Manage profiles…")
                     onClicked: root.profileManageRequested()
+                }
+                ActionButton {
+                    text: Profiles.privateSession ? qsTr("End private session") : qsTr("Start private session")
+                    onClicked: Profiles.privateSession = !Profiles.privateSession
                 }
                 ActionButton {
                     text: qsTr("Add profile…")

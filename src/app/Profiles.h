@@ -38,9 +38,22 @@ class Profiles : public QObject
     // [{name, kids}], heard with their Continue watching. Only names and
     // whether it's a kids profile go between Relays, never PINs.
     Q_PROPERTY(QVariantList elsewhere READ elsewhere NOTIFY elsewhereChanged)
+    // A private session keeps nothing until Relay closes: no watch history,
+    // Continue watching, recent channels, For you or Trakt. Never saved, and
+    // off again when another profile is chosen.
+    // The themes a profile can hide: [{id, label}].
+    Q_PROPERTY(QVariantList themes READ themes CONSTANT)
+    Q_PROPERTY(bool privateSession READ privateSession WRITE setPrivateSession NOTIFY privateChanged)
 
 public:
     explicit Profiles(QObject *parent = nullptr);
+
+    QVariantList themes() const;
+    bool privateSession() const { return s_private; }
+    void setPrivateSession(bool on);
+    // For the places that record what was watched.
+    static bool privateNow() { return s_private; }
+    static void setPrivateSessionForTest(bool on) { s_private = on; }
 
     QVariantList list() const;
     QStringList ids() const;
@@ -98,6 +111,14 @@ public:
     // the watcher's limit?
     bool overLimit(const QString &playlistId, int section, const QString &categoryId, int age) const;
 
+    // ---- hidden themes ----
+    // Themes (horror, violence, gore…: ThemeBlocks::themes) a profile hides
+    // whatever a title's rating.
+    Q_INVOKABLE QStringList hiddenThemes(const QString &id) const;
+    Q_INVOKABLE void setThemeHidden(const QString &id, const QString &theme, bool hidden);
+    // Every theme any profile hides: what has to be read from TMDB.
+    QStringList allHiddenThemes() const;
+
     // ---- a kids profile's allowed categories, per playlist ----
     // Live channel groups (the playlist's own names), and movie and series
     // categories ("0:<id>" movies, "1:<id>" series).
@@ -116,9 +137,12 @@ signals:
     void currentChanged();
     void lookChanged();
     void allowedChanged();
+    void hiddenChanged();
     void elsewhereChanged();
+    void privateChanged();
 
 private:
+    static inline bool s_private = false;
     QString m_current;
     struct Heard { QString name; bool kids = false; bool main = false; QString picture; QJsonObject settings; int limit = -1; };
     void giveLimits();
@@ -126,6 +150,7 @@ private:
     QHash<QString, QVector<Heard>> m_heard;   // another Relay's id -> its profiles
     mutable QHash<QString, bool> m_kidsCache;
     mutable QHash<QString, int> m_limitCache;
+    mutable QHash<QString, QStringList> m_hiddenCache;
     mutable QHash<QString, QSet<QString>> m_allowCache;   // "profile|playlist"
     // overLimit()'s answer for unrated titles, by category: asked once per title
     // of 100,000, and working it out each time held a TV up for a second.

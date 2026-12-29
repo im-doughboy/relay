@@ -17,6 +17,19 @@ Item {
         name: Profiles.currentName
         Accessible.name: qsTr("Who's watching: %1").arg(Profiles.currentName)
     }
+    Rectangle {   // a private session is on: nothing watched is kept
+        visible: Profiles.privateSession
+        width: 14
+        height: width
+        radius: width / 2
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: -3
+        color: Theme.accent
+        border.width: 2
+        border.color: Theme.background
+        Accessible.name: qsTr("Private session")
+    }
     Rectangle {   // the ring
         visible: root.lit || mouse.containsMouse
         anchors.fill: parent

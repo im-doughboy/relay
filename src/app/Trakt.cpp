@@ -1,3 +1,4 @@
+#include "app/Profiles.h"
 #include "Trakt.h"
 
 #include "SecretStore.h"
@@ -446,7 +447,7 @@ void TraktService::identify(const QVariantMap &d, std::function<void(const QJson
 
 void TraktService::scrobble(const QString &action, const QVariantMap &d, double progress)
 {
-    if (!connected() || !m_scrobble) return;
+    if (!connected() || !m_scrobble || Profiles::privateNow()) return;
     const QString kind = d.value(QStringLiteral("kind")).toString();
     if (kind != QLatin1String("movie") && kind != QLatin1String("episode")) return;
     const QString key = d.value(QStringLiteral("key")).toString();
@@ -475,7 +476,7 @@ void TraktService::scrobble(const QString &action, const QVariantMap &d, double 
 
 void TraktService::markWatched(const QVariantMap &d, bool watched)
 {
-    if (!connected()) return;
+    if (!connected() || Profiles::privateNow()) return;
     identify(d, [=](const QJsonObject &what) {
         if (what.isEmpty()) return;
         QJsonObject body;
@@ -539,7 +540,7 @@ QVariantList TraktService::parseWatchlist(const QJsonArray &movies, const QJsonA
 
 void TraktService::rate(const QVariantMap &d, int thumb)
 {
-    if (!connected()) return;
+    if (!connected() || Profiles::privateNow()) return;
     const bool show = d.value(QStringLiteral("kind")).toString() != QLatin1String("movie");
     QVariantMap q = d;
     if (show) {
