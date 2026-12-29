@@ -5,7 +5,7 @@ under **What's new** when it offers the update. Write it for the people using Re
 
 ## 1.0.0
 
-- **Relay in Spanish.** Each profile chooses the language Relay is shown in under **Manage profiles → the profile → Sound, subtitles and autoplay → Language Relay is shown in** (or **Settings → Watching** for the one watching); "As the system" follows the computer's or TV's language. Spanish is in; Portuguese, French, German, Turkish and Arabic (which reads right to left) follow.
+- **Relay in Spanish, Portuguese, French, German, Turkish and Arabic.** Each profile chooses the language Relay is shown in under **Manage profiles → the profile → Sound, subtitles and autoplay → Language Relay is shown in** (or **Settings → Watching** for the one watching); "As the system" follows the computer's or TV's language. Arabic reads right to left, so the screens flip. The words were translated by machine and haven't yet been read by native speakers: if something sounds wrong, tell us.
 - **Closing Relay no longer risks a crash at the very end.** Two parts of Movies & series (For you and Top lists) touched the movie list after it had been closed; the TV could stop Relay with an error message instead of closing it cleanly.
 - **Settings opened from a movie no longer has the playback bar drawn over it.**
 - **Two subtitles show together on the TV, and on the computer when the first set is also found by search.** The second set used to replace the first; the two are now kept apart, the second above. On the TV, Second subtitles no longer throws an error.
