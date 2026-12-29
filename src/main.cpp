@@ -64,6 +64,10 @@
 #include "sources/CatchupService.h"
 #include "record/ScheduleService.h"
 
+#include <openssl/opensslv.h>
+#if OPENSSL_VERSION_MAJOR >= 3
+#include <openssl/provider.h>
+#endif
 #include <QCommandLineParser>
 #include <QNetworkAccessManager>
 #include <QNetworkDiskCache>
@@ -179,6 +183,17 @@ QObject *buildScreens(QQmlEngine &engine, const QVariantMap &initial)
 
 int main(int argc, char *argv[])
 {
+#if OPENSSL_VERSION_MAJOR >= 3
+    // Qt's QCryptographicHash (used by the picture disk cache on several threads) loads
+    // OpenSSL's "default" provider for every hash and unloads it again. Each unload that
+    // takes the last reference tears the provider's algorithms out of the shared method
+    // store while another thread may be walking it (TLS handshake, decoder setup): the
+    // rare TV crash in libcrypto on "QNetworkAccessM". Holding one reference for the whole
+    // run means those unloads only drop a count. retain_fallbacks keeps OpenSSL's own
+    // automatic loading of the default provider, as Qt does.
+    static OSSL_PROVIDER *const keepDefaultProvider = OSSL_PROVIDER_try_load(nullptr, "default", 1);
+    Q_UNUSED(keepDefaultProvider);
+#endif
     QElapsedTimer startup;   // where the time goes before the first picture, for the log
     startup.start();
 #ifdef RELAY_WEBOS
