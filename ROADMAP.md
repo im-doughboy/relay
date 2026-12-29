@@ -226,7 +226,7 @@ Done when:
 - [ ] A title added to My List shows on the profile's Trakt watchlist, and one added on Trakt shows in My List.
 - [ ] Top 10, Trending and the streaming-service rows show only titles the playlists have, with JustWatch credited.
 - [ ] The calendar shows the next episodes of the series a profile watches, and covers carry new-episode and 4K badges.
-- [ ] Search suggests before a key is pressed and finds a past programme that plays from catch-up.
+- [x] Search suggests before a key is pressed and finds a past programme that plays from catch-up.
 - [ ] Pausing a movie for a while shows **You're watching**, and a version without the profile's language offers one that has it, at the same moment.
 - [ ] A public-domain movie plays with no playlist added.
 - [x] An audio-only channel shows its station screen, not a black picture.
