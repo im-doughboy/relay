@@ -229,7 +229,7 @@ Done when:
 - [ ] Search suggests before a key is pressed and finds a past programme that plays from catch-up.
 - [ ] Pausing a movie for a while shows **You're watching**, and a version without the profile's language offers one that has it, at the same moment.
 - [ ] A public-domain movie plays with no playlist added.
-- [ ] An audio-only channel shows its station screen, not a black picture.
+- [x] An audio-only channel shows its station screen, not a black picture.
 - [x] In the Movies & series player on the TV, Down reaches the buttons under the seek bar, OK presses them and Up returns to seeking.
 - [ ] Every screen was walked through on the TV with LG's 2025 Magic Remote, by the arrows and by the pointer: every button is reachable with the arrows, the focus always shows, Back always goes back, and no hint or help names a keyboard key.
 - [x] Holding OK on a show, channel, group, recording or episode opens its options, Undo works with OK, and nothing in Relay needs a colour, number or playback button.
