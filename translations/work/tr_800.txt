@@ -1,0 +1,400 @@
+800|Taşı
+801|Kayıt dosyası oluşturulamadı: %1
+802|Kanaldan hiçbir şey alınmadı.
+803|Kayıt yazılamadı: %1
+804|sunucu HTTP %1 ile yanıt verdi
+805|yayın sona erdi
+806|sunucu bir oynatma listesi göndermedi
+807|oynatma listesinde yayın yok
+808|Bu kanal şifreli ve kaydedilemez.
+809|Bu kanalın biçimi henüz kaydedilemiyor.
+810|Kaydedildi
+811|Zamanlandı
+812|Hatırlatıcılar
+813|● Kaydediliyor · yeniden bağlanılıyor… · %1
+814|● Kaydediliyor · %1
+815|Başarısız
+816|Kaçırıldı (Relay çalışmıyordu)
+817|Bir dakika önce hatırlatıcı
+818|Kaydedilecek
+819|Kayıt durduruldu
+820|Bu kaydı silmek için Delete'e yeniden basın
+821|Kayıt silindi
+822|%1 konumuna kaydedildi
+823|1 bölüm zamanlandı
+824|%1 bölüm zamanlandı
+825|sonraki: %1
+826|Şu anda rehberde bölüm yok
+827|Kaydedilecek (dizi)
+828|Henüz kayıt yok. Rehberde bir programda OK'e basılı tutun, sonra Kaydet'i seçin.
+829|Zamanlanmış bir şey yok. Rehberde gelecekteki bir programda OK'e basılı tutun, sonra Kaydet'i seçin.
+830|Dizi yok. Rehberde bir programda OK'e basılı tutun, sonra Her bölümü kaydet'i seçin.
+831|Hatırlatıcı yok. Rehberde gelecekteki bir programda OK'e basılı tutun, sonra Bana hatırlat'ı seçin.
+832|Henüz kayıt yok. Rehberde bir programı kaydetmek için R'ye basın ya da izlerken Ctrl+R'ye basın.
+833|Zamanlanmış bir şey yok. Rehberde gelecekteki bir programda R'ye basın.
+834|Dizi yok. Rehberde, o kanaldaki her bölümü kaydetmek için bir programda Shift+R'ye basın.
+835|Hatırlatıcı yok. Rehberde gelecekteki bir programda M'ye basın.
+836|OK oynat   ·   OK'e basılı tutun: seçenekler (kaldır)   ·   TV'ye dön
+837|Enter oynat   ·   Delete kaldır (kayıt için iki kez)   ·   Tab Filmler   ·   Esc TV'ye dön
+838|Sil
+839|◷  Şimdi başlıyor
+840|◷  Bir dakika içinde başlıyor
+841|İzle  (OK)
+842|İzle  (Enter)
+843|Kapat
+844|Özgün: %1 · geri yüklemek için boş bırakın
+845|Kaydet
+846|15 saniye geri
+847|15 saniye geri · altyazı aranıyor…
+848|15 saniye geri · bu kanalda altyazı yok
+849|15 saniye geri · bu video için altyazı yok
+850|Bu video için hiçbir yerde altyazı yok
+851|Rapor oraya kaydedilemedi (%1).
+852|Sorun bildir
+853|Rapor Relay'in sürümünü, bu sistemi, birkaç ayarı ve günlüğü içerir. Giriş bilgileri, sunucular ve adlar maskelenir ama hangi kanalların ve yapımların oynatıldığını söyler ve GitHub'daki sorunlar herkese açıktır: eklemeden önce gözden geçirin. Relay kendiliğinden hiçbir şey göndermez.
+854|Yeniden kaydet…
+855|1. Raporu kaydet…
+856|Gözden geçir
+857|2. Bir GitHub sorunu açıp raporu ekle
+858|Kodu telefonunuzun kamerasıyla tarayın. Oradaki Relay sayfasında indirilecek rapor ve açılacak GitHub sorunu var. Sayfa telefonunuzda zaten açık mı? Şimdi orada.
+859|Kaydedildi.
+860|Raporu kaydet
+861|Metin dosyaları (*.txt)
+862|Relay kapatıldığı için erken durduruldu.
+863|Kanal artık oynatma listesinde değil.
+864|Kayıt başarısız: %1
+865|%1 kaydediliyor
+866|Kayıt tamamlandı: %1
+867|Başka bir oynatma listesi açıktı.
+868|%1 kaydedilemedi: oynatma listesi açık olan değil
+869|Son aramalar
+870|Gündemde
+871|Saate göre programlar
+872|Programlar
+873|Geriye dönük
+874|Kendi sözlerinizle
+875|Yapay zekâya soruluyor…
+876|Oynatma listelerinizde buna uyan bir şey yok.
+877|Şu an yayında · %1 saatine kadar
+878|Kanalları, programları, filmleri ve dizileri ara
+879|Kanalları ve programları ara
+880|OK: izle · OK'e basılı tutun: Favorilere ekle ya da kaldır · Geri: kapat
+881|"%1" için hiçbir şey bulunamadı
+882|Film
+883|Şimdi:
+884|✦  Yapay zekâya sor: “%1”
+885|Yapay zekâya yalnızca bu sözcükler ve saat gider; Relay oynatma listelerinizde kendisi arar.
+886|Ara: %1
+887|Önce Ayarlar'dan ikinci altyazı dili seçin
+888|Onlarla gösterilecek başka altyazı yok
+889|%1 dilinde altyazı aranıyor…
+890|İkinci altyazılar kapalı
+891|%1 canlı kanal
+892| · sunucudaki filmler ve diziler
+893| · %1 film ve %2 bölüm
+894|Kanal listesi yenilenemedi: %1
+895|Ayarlarda ara
+896|Ayarın adından bir sözcük yazın
+897|Ayarlarda bu sözcükleri içeren bir şey yok.
+898|Aramayı kapat
+899|İzleniyor
+900|Kendi medyanız
+901|TV ve kumanda
+902|Gizlilik ve yapay zekâ
+903|Yedekler
+904|Telefonunuzdan yedek geri yükleyin
+905|Telefonunuzdan oynatma listesi ekleyin
+906|"%1" öğesini telefonunuzdan değiştirin
+907|Ekleniyor…
+908|Eklendi: 1 kanal
+909|Eklendi: %1 kanal
+910|Henüz rehber yüklenmedi.
+911|%L1 program · %2 güncellendi
+912|Bir oynatma listesi dosyası seçin
+913|Oynatma listeleri (*.m3u *.m3u8)
+914|Tüm dosyalar (*)
+915|İzlemeye başlamak için oynatma listenizi ekleyin
+916|Başka bir oynatma listesi ekle
+917|Ayarlar · %1
+918|Henüz Relay yedeği yok. Bir yedekle başka bir bilgisayar ya da televizyon tek adımda hazır olur ve bu cihaz sıfırlanırsa hiçbir şey kaybolmaz.
+919|Telefonun kodunu gizle
+920|Telefonunuzu eşleştirin, sonra adresi üzerine yazın: turuncu çerçeveli kutuya girer.
+921|Adres uzun mu? Onu telefonunuza yazın: yüklenecek uygulama yok, aynı Wi-Fi'daki telefonun tarayıcısında açılır.
+922|Telefon kumandası: açık
+923|Telefonumla yaz
+924|Oynatma listesi
+925|izleniyor
+926|Geç
+927|+  Başka bir oynatma listesi ekle
+928|Telefonunuzdan bir tane ekleyin
+929|Bunu telefonunuzdan değiştirin
+930|Bu oynatma listesinin adı
+931|Ad (isteğe bağlı)
+932|örn. Ana sağlayıcı
+933|M3U oynatma listesi
+934|Xtream Codes
+935|Portal (MAC)
+936|Oynatma listesi URL'si ya da dosyası
+937|http:// ya da https:// ile başlar ya da bir dosyadır
+938|Bir sunucu adı var
+939|Dosya seç…
+940|Portal adresi
+941|http:// ya da https:// ile başlar
+942|MAC adresi (sağlayıcınıza kayıtlı olan)
+943|00:1A:79:00:00:00 gibi altı harf ve rakam çifti
+944|Stalker / Ministra portalları için: canlı TV, rehber, geriye dönük izleme, filmler ve diziler.
+945|Sunucu adresi · ya da sağlayıcının get.php bağlantısının tamamını yapıştırın
+946|Kullanıcı adı
+947|Parola
+948|Değişmedi
+949|MPEG-TS yerine HLS (.m3u8) kullan
+950|Rehber (EPG) adresi — isteğe bağlı; birden çoğunu virgülle ayırın
+951|Oynatma listesinin kendi rehberini kullanmak için boş bırakın
+952|Oynatma listesinin kendi rehberini de kullan: açık
+953|Oynatma listesinin kendi rehberini de kullan: kapalı
+954|Kullanıcı aracısı — isteğe bağlı
+955|Sağlayıcınız belirli bir tane istemedikçe boş bırakın
+956|Yedek sunucu adresleri — isteğe bağlı, virgülle ayrılmış
+957|Sağlayıcınızın bu adres yanıt vermediğinde kullanılan diğer adresleri
+958|%1 yedek adresi kullanılıyor: oynatma listesinin kendi adresi yanıt vermedi.
+959|Kaydet ve yeniden yükle
+960|Oynatma listesini yükle
+961|Oynatma listesi ekle
+962|TV'ye dön
+963|Oynatma listesi:
+964|Gizli (%1)
+965|Kanallarımı düzenle…
+966|Kanalları telefonda düzenle…
+967|Relay açıkken oynatma listesini (yeni ve değişen kanallar) yenile
+968|Yalnızca Relay başladığında
+969|6 saatte bir
+970|12 saatte bir
+971|Her gün
+972|Rehber:
+973|Güncelleniyor…
+974|Rehberi güncelle
+975|Rehberi şu sıklıkla güncelle
+976|6 saat
+977|12 saat
+978|Gün
+979|2 gün
+980|Rehber programlarını şu kadar sakla (bir sonraki güncellemeden itibaren; daha az gün daha hızlı güncellenir)
+981|3 gün
+982|8 gün
+983|14 gün
+984|Rehberi olmayan kanalları ücretsiz herkese açık rehberlerle doldur: açık
+985|Rehberi olmayan kanalları ücretsiz herkese açık rehberlerle doldur: kapalı
+986|Bu oynatma listesinin tamamında rehber saatleri yanlış mı? Tüm programları kaydırın (tek kanal: kanal listesindeki seçenekleri).
+987|Bu oynatma listesinin tamamında rehber saatleri yanlış mı? Tüm programları kaydırın (tek kanal: kanal listesinde U).
+988|Relay rehberin saatlerinin kaydığını gördü ve herkese açık bir rehberle karşılaştırarak %1 kaydırdı.
+989|Geri al
+990|− 30 dk
+991|+ 30 dk
+992|Geriye dönük: %1 kanal geçmiş programları saklıyor · rehberde bir ↺ programında OK'e basın
+993|Geriye dönük: %1 kanal geçmiş programları saklıyor · rehberde bir ↺ programında Enter'a basın
+994|Geriye dönük: geçmiş programı olan kanal yok
+995|Oynatma ve kayıt
+996|Canlı TV'yi duraklat: canlı arabellek için disk alanı. Daha fazla alan daha uzun duraklatmanıza ve geri sarmanıza izin verir (GB başına yaklaşık 25 dakika HD).
+997|Ses ve altyazı dili, altyazıların görünümü, diyalog güçlendirme ve kendiliğinden oynayanlar %1 kişisine aittir: her profilin kendi ayarı vardır.
+998|Ses dili: filmler, diziler ve kanallar, varsa bu dilde başlar. İzlerken yine de değiştirebilirsiniz.
+999|Filmlerde ve dizilerde altyazılar
+1000|İkinci altyazılar, birlikte izleyen iki kişi için: Altyazı aramasının izlerken aradığı dil (Görüntü ve ses → İkinci altyazılar)
+1001|Bir bölüm bittiğinde
+1002|Sonrakini oynat
+1003|Dur
+1004|Görünüm: Relay'in kendi görünümü, OLED ekranlar için gerçek siyah ya da yüksek karşıtlık
+1005|Vurgu rengi: odak, vurgu ve ana düğmeler
+1006|Çapraz taramayı giderme (bazı 1080i spor ve haber kanallarındaki tarak görünümünü yumuşatır)
+1007|Video çözme (görüntüde bozulma varsa ya da siyah kalıyorsa Yazılım'a geçin)
+1008|Ekran kartı
+1009|Yazılım
+1010|Kayıtların kaydedileceği yer: %1
+1011|Değiştir…
+1012|Kayıtların nereye kaydedileceğini seçin
+1013|Filmler ve diziler:
+1014|yükleniyor…
+1015|%1 film · %2 dizi · gezinmek için Geri, sonra Filmler ve diziler
+1016|%1 film · %2 dizi · gezinmek için V'ye basın
+1017|henüz yüklenmedi
+1018|Filmleri güncelle
+1019|Kaydedildi. Afişler gezindikçe dolar.
+1020|TMDB kayıtlı anahtarı artık kabul etmiyor. Yeniden girin ya da kaldırın.
+1021|TMDB'den afişler ve ayrıntılar: açık. Afişi, konusu, oyuncu kadrosu ya da bölüm adları olmadan gelen filmler ve diziler bunları TMDB'den alır.
+1022|TMDB'den afişler ve ayrıntılar: kapalı. Kendi ücretsiz TMDB anahtarınızla (themoviedb.org → Ayarlar → API), afişi, konusu, oyuncu kadrosu ya da bölüm adları olmadan gelen filmler ve diziler bunları TMDB'den alır. Aramak için başlıkları TMDB'ye gönderilir.
+1023|Anahtarı değiştir
+1024|TMDB API anahtarı ya da okuma erişim belirteci
+1025|Kaydedildi
+1026|Denetleniyor…
+1027|Anahtarı kaydet
+1028|Kaldırıldı. Zaten gösterilen afişler Relay yeniden başlayana kadar kalır.
+1029|Bu ürün TMDB API'sini kullanır ancak TMDB tarafından onaylanmamış ya da sertifikalandırılmamıştır.
+1030|Fragmanlar: Filmler ve Diziler, bir an sonra bir yapımın fragmanını (sağlayıcınızdan ya da TMDB'den) arkada sessizce oynatır. Daha fazla bilgi → Fragman onu sesle oynatır.
+1031|yt-dlp yüklü değil, bu yüzden YouTube fragmanları tarayıcıda açılır.
+1032|Fragmanlar kendiliğinden oynar: açık
+1033|Fragmanlar kendiliğinden oynar: kapalı
+1034|Önizlemeler: Relay'in oynatabildiği fragmanı olmayan bir yapım, bunun yerine kendisinden yarım dakika gösterir ve Önizleme diye işaretlenir. Sağlayıcınızla bir bağlantı kullanır, bu yüzden Filmler ve Diziler açıkken canlı TV durur ve çıkınca geri gelir; hesabınızın boş bağlantısı yoksa önizleme olmaz. İzlenmiş sayılmaz.
+1035|Önizlemeler: açık
+1036|Önizlemeler: kapalı
+1037|İzlenmiş sayılma noktası: bir filmin ya da bölümün ne kadarı geçilince izlenmiş sayılır (ve İzlemeye devam et'ten çıkar).
+1038|%1% geçilince izlenmiş
+1039|Girişi, özeti ve jeneriği atla: onlar oynarken basılacak bir düğme ya da kendiliğinden atlama. Süreler dosyanın bölümlerinden, sonra TheIntroDB ve IntroDB'den gelir (bir TMDB anahtarıyla).
+1040|Girişi atla: bir düğme
+1041|Girişi atla: kendiliğinden
+1042|Girişi atla: kapalı
+1043|Altyazı araması: açık. Bir film ya da bölüm oynarken Altyazı bul (oynatıcının seçeneklerinde) altyazıları altyazı dilinizde OpenSubtitles'tan yükler.
+1044|Altyazı araması: açık. Bir film ya da bölüm oynarken Altyazı bul (oynatıcının seçeneklerinde ya da S) altyazıları altyazı dilinizde OpenSubtitles'tan yükler.
+1045|Altyazı araması: kapalı. Kendi ücretsiz OpenSubtitles API anahtarınızla (opensubtitles.com → profiliniz → API consumers), Altyazı bul altyazıları altyazı dilinizde yükler. Aramak için başlık, sezon ve bölüm OpenSubtitles'a gönderilir.
+1046|OpenSubtitles API anahtarı
+1047|Anahtarı kaldır
+1048|İzlemeye devam et, evdeki Relay'ler arasında sizi takip eder: bir filmi televizyonda durdurun ve bilgisayarda, aynı ada sahip profilde bitirin. Aralarında yalnızca başlıklar ve nereye geldiğiniz, ev ağınızda gider. Trakt bağlıyken, Trakt'e bildiren herhangi bir uygulamada nerede durduğunuz da burada görünür.
+1049|Evdeki Relay'lerle paylaş: açık
+1050|Evdeki Relay'lerle paylaş: kapalı
+1051|Kanal adlarını temizle: gördüğünüz adlardan ülke etiketlerini (US |, [DE]), kalite etiketlerini (HD, FHD, 4K), simgeleri ve emojileri kaldırır. Yalnızca görünen değişir: rehber, favoriler, kilitler ve kopyalar oynatma listesinin kendi adlarıyla çalışmaya devam eder ve kendi yazdığınız ad olduğu gibi kalır. Yalnızca etiketle ayrılan iki kanal etiketini korur.
+1052|Kanal adlarını temizle: açık
+1053|Kanal adlarını temizle: kapalı
+1054|Kanal adlarından kaldırılacak metin — virgülle ayırın
+1055|Örneğin: VIP, PPV, ★ — sonra kaydetmek için klavyede OK
+1056|Örneğin: VIP, PPV, ★ — kaydetmek için Enter'a basın
+1057|Açık logo projelerinden logolar: oynatma listesi logo vermeyen ya da yüklenmeyen bir logo veren kanallar iptv-org ve tv-logos projelerinden bir logo alır. Relay herkese açık listelerini (GitHub'dan) haftada bir kadar indirir ve kanallarınızla bu cihazda eşleştirir; hiçbir kanal adı hiçbir yere gönderilmez. Resimler GitHub gibi herkese açık sunuculardan yüklenir. Oynatma listenizin verdiği logo asla değiştirilmez ve birkaç ülkeye ait olabilecek kanala dokunulmaz.
+1058|Açık logo projelerinden logolar: açık
+1059|Açık logo projelerinden logolar: kapalı
+1060|Bir kanal, film ya da bölüm çalışmayı bıraktığında Relay başka bir kopyadan devam eder: başka bir kalite ya da onu içeren başka bir oynatma listesi. Kopyaları kendiniz değiştirmek ya da bağlamak için bir kanalın resmine sağ tıklayın (TV kumandasında Geri) ve Diğer sürümler'i seçin.
+1061|Çalışan bir kopyaya geç: açık
+1062|Çalışan bir kopyaya geç: kapalı
+1063|Diziler sonraki bölümü kendiliğinden oynatır, sonraki sezona da geçer. Kimse hiçbir şeye basmadan üç bölüm üst üste oynadıktan sonra Relay hâlâ izleyip izlemediğinizi sorar.
+1064|Ücretsiz filmler: Internet Archive'dan kamu malı filmler, Filmler ve diziler'de sağlayıcınızınkilerin yanında listelenir ve hiç sağlayıcı olmadan da oynatılabilir. Relay listeyi kendisi oluşturur ve her filmin oynadığını denetler.
+1065|Ücretsiz filmler: açık
+1066|Ücretsiz filmler: kapalı
+1067|"Hâlâ izliyor musunuz?" diye sor: açık
+1068|"Hâlâ izliyor musunuz?" diye sor: kapalı
+1069|Kimse hiçbir tuşa basmadan dört saat geçtikten sonra da sorar. Kimse zamanında yanıt vermezse ya da uyku zamanlayıcısı dolarsa:
+1070|O zaman: Relay'i kapat
+1071|O zaman: dur ve öyle bırak
+1072|O zaman: televizyonu kapat
+1073|O zaman: dur ve bilgisayar kendi ayarlarına göre uykuya geçsin
+1074|Relay televizyonu kapatabilir.
+1075|Televizyonu kapatmak için Relay'in bir kez televizyonun iznine ihtiyacı var: televizyon ekranda sorar. İzin olmadan Relay bunun yerine kapanır.
+1076|Televizyonun iznini unut
+1077|Televizyon bekleniyor…
+1078|Relay'in televizyonu kapatmasına izin ver
+1079|Yanıt için %1 dk bekler
+1080|Tüm oynatma listeleri bir arada: her oynatma listesinin filmleri ve dizileri tek liste olarak görünür, her yapım bir kez. En iyi kaynaktan oynatılır (4K, FHD'den, FHD de HD'den önce); bir yapımın sayfası ve oynatıcı başka bir kaynağa geçebilir ve biri oynamazsa Relay diğerlerini sunar.
+1081|Tüm oynatma listelerinden filmler ve diziler: açık
+1082|Tüm oynatma listelerinden filmler ve diziler: kapalı
+1083|Plex, Jellyfin ya da Emby filmleriniz ve dizileriniz sağlayıcınınkilerin yanında, aynı ekranlarda. Doğrudan sunucunuzdan oynarlar ve izlendi işaretleri ile kaldığınız yer onunla eşgüdümde kalır.
+1084|SMB paylaşımları, WebDAV klasörleri ve DLNA sunucuları da çalışır: Relay filmleri ve bölümleri dosya ve klasör adlarından ayırt eder ("Dizi/Sezon 1/Dizi S01E02.mkv", "Film (2020).mkv") ve izlendi işaretleri Relay'de kalır.
+1085|%1 film · %2 bölüm
+1086|Plex'te oturum aç
+1087|Jellyfin ekle
+1088|Emby ekle
+1089|SMB paylaşımı ekle
+1090|WebDAV klasörü ekle
+1091|DLNA sunucularını bul
+1092|Şimdi güncelle
+1093|Emby sunucunuzun adresi
+1094|WebDAV klasörünün adresi
+1095|Paylaşımın adresi
+1096|Jellyfin sunucunuzun adresi
+1097|Bul
+1098|Kumandayla adres ya da parola yazmak yavaştır: telefon kumandasını açın (Denetimler) ve telefonunuza yazın.
+1099|Yapay zekâ
+1100|İsteğe bağlı: geri kalan her şey onsuz da çalışır. Claude, ChatGPT ya da Gemini'yi şirketin geliştirici sitesinden alınan bir API anahtarıyla bağlayın (sohbet aboneliği bir tane içermez ve şirket kullanılanı ücretlendirir) ya da evdeki bir bilgisayardaki bir modeli Ollama ile bağlayın. Sizin için bölümünde kullanılır, daha sonra altyazı çevirisi ve kendi sözlerinizle arama için.
+1101|Hangi yapay zekâ
+1102|Evde Ollama
+1103|%1: anahtar kaydedildi.
+1104|platform.claude.com adresinden (API keys) bir anahtar alın.
+1105|platform.openai.com adresinden (API keys) bir anahtar alın.
+1106|aistudio.google.com adresinden (Get API key) bir anahtar alın.
+1107|API anahtarı
+1108|Anahtarı telefonunuza yapıştırın: turuncu çerçeveli kutuya girer.
+1109|Anahtar uzundur: telefon kumandasını açın (Denetimler) ve telefonunuza yapıştırın.
+1110|Ollama çalıştıran bilgisayar
+1111|Model
+1112|Dene
+1113|Gönderileni gizle
+1114|En son gönderileni göster
+1115|Gönderilenler: başlıklar, puanlarınız ve nereye kadar izlediğiniz ya da çevrilen altyazı satırları. Asla giriş bilgileriniz, sunucu adresleriniz ya da yayın bağlantılarınız: Relay bunları gitmeden önce her şeyden çıkarır.
+1116|Trakt
+1117|Trakt: %1 olarak oturum açıldı.
+1118|Trakt: oturum açıldı.
+1119|İzlediğiniz filmler ve bölümler Trakt geçmişinize eklenir ve Trakt'te izlediğiniz şeyler burada izlendi olarak görünür.
+1120|Son eşgüdüm %1.
+1121|Trakt: kapalı. Trakt geçmişinizi güncel tutun ve Trakt'te izlediklerinizi görün. Trakt'i bağla'yı seçin, sonra Relay'in gösterdiği kodu telefonunuzda ya da bilgisayarınızda trakt.tv/activate adresinde girin.
+1122|Trakt: kapalı. Trakt geçmişinizi güncel tutun ve Trakt'te izlediklerinizi görün. Kendi Trakt uygulamanızı kullanmak için: developer.trakt.tv adresinde Create an App'i seçin (Trakt önce bir GitHub hesabı bağlamanızı ister), sonra aşağıya onun Client ID'sini girin. Yeni Trakt uygulamalarının Client Secret'ı yoktur: uygulamanızda yoksa boş bırakın.
+1123|Trakt'i bağla
+1124|Kendi Trakt uygulamamı kullan…
+1125|Client ID
+1126|Client Secret (eski uygulamalar)
+1127|Relay'in uygulamasını kullan
+1128|Kodu telefonunuzla tarayın ya da telefonunuzda ya da bilgisayarınızda %1 adresine gidip şunu girin:
+1129|Telefonunuzda ya da bilgisayarınızda %1 adresine gidip bu kodu girin:
+1130|trakt.tv/activate adresini aç
+1131|İzlediklerimi gönder: açık
+1132|İzlediklerimi gönder: kapalı
+1133|Şimdi eşgüdümle
+1134|Oturumu kapat
+1135|Denetimler
+1136|Kumandalar ve oyun kolları: TV tarzı PC kumandaları ve medya tuşları olduğu gibi çalışır (OK, Geri, Ana sayfa, Menü, Rehber…).
+1137|Relay'in bu kopyası oyun kolu desteği olmadan derlendi.
+1138|Oyun kolu bağlandı: %1.
+1139|Oyun kolları (Xbox, PlayStation, Switch) kabloyla ya da Bluetooth ile bağlandığında çalışır.
+1140|Oyun kolu: A OK · B geri · X menü · Y rehber · LB/RB 30 sn geri/ileri · LT/RT sayfa · sağ çubuk ses · Start oynat/duraklat · View şu an ne var · Xbox/PS düğmesi ana sayfa
+1141|Telefon kumandası: kapalı
+1142|Eşleştirilmiş telefonları unut (%1)
+1143|Aynı Wi-Fi'daki bir telefonu kumanda olarak kullanın: yüklenecek uygulama yok, telefonun tarayıcısında açılır.
+1144|Yalnızca ev ağınızdaki bu kodu bilen telefonlar kullanabilir.
+1145|Yalnızca ev ağınızdaki bu kodu bilen telefonlar kullanabilir. Windows Relay'in ağı kullanıp kullanamayacağını sorarsa özel ağlara izin verin.
+1146|Arayüz boyutu (metin, listeler ve düğmeler)
+1147|Hareketi azalt: açık
+1148|Hareketi azalt: kapalı
+1149|Hareketi azalt her animasyonu kapatır: basışlar, kaymalar ve solmalar. Relay bu televizyonda yavaş geliyorsa kullanın.
+1150|Kumandamda renkli düğmeler var: açık
+1151|Kumandamda renkli düğmeler var: kapalı
+1152|Açık: ipuçları Kırmızı, Yeşil, Sarı ve Mavi düğmeleri kısayol olarak adlandırır. OK'e basılı tutmak her durumda bir satırın seçeneklerini açar. Relay bir renkli düğmeye ilk basıldığında bunu kendiliğinden açar.
+1153|Yeni boyut Relay'in bir sonraki başlayışında kullanılır.
+1154|Relay'i şimdi yeniden başlat
+1155|İzlerken kullanılan tuşlar: olağan olanlar (H gösterir).
+1156|İzlerken kullanılan tuşlar: 1 değişti.
+1157|İzlerken kullanılan tuşlar: %1 değişti.
+1158|Tuşları değiştir…
+1159|Harici oynatıcı: %1 · kanalı ya da filmi onda açmak için izlerken %2 tuşuna basın.
+1160|Harici oynatıcı: yok. Bir kanalı ya da filmi %1 ile onda açmak için başka bir oynatıcının programını (VLC, mpv, MPC…) seçin.
+1161|Oynatıcı seç…
+1162|Kullanma
+1163|Diğer oynatıcının programını seçin
+1164|Programlar (*.exe)
+1165|Şu an izleyen: %1. Her profilin kendi favorileri, İzlemeye devam et'i, listeleri, son izlenen kanalları ve Trakt hesabı vardır. Çocuk profili yalnızca seçtiğiniz grupları ve kategorileri gösterir ve ondan çıkmak ebeveyn PIN'ini ister.
+1166|Profil değiştir…
+1167|Profilleri yönet…
+1168|Profil ekle…
+1169|Çocuk profili ekle…
+1170|Önce bir ebeveyn PIN'i belirleyin (Ebeveyn denetimi): çocuk profilinden çıkarken bu istenir.
+1171|Evdeki başka bir Relay'de: %1. Onları buraya ekleyin, İzlemeye devam et ikisi arasında her birini takip eder. PIN'ler ve çocuk profilinin gösterdikleri her Relay'de ayrı ayarlanır.
+1172|çocuk
+1173|Onları ekle
+1174|Bu adlar burada alınmış.
+1175|Ebeveyn denetimi
+1176|Ebeveyn PIN'i: kapalı. Bir PIN'le kanalları ve grupları (kanal listesindeki seçeneklerinden) ve film kategorilerini (bir kategorinin seçeneklerinden) kilitleyebilirsiniz.
+1177|Ebeveyn PIN'i: kapalı. Bir PIN'le kanalları ve grupları (kanal listesinde K) ve film kategorilerini (bir kategoride K) kilitleyebilirsiniz.
+1178|Ebeveyn PIN'i: açık · %1 kilitli · %2
+1179|Relay kapanana kadar kilidi açık
+1180|kilitli
+1181|PIN belirle…
+1182|Kilitli kanalları izlemek için buna ihtiyacınız olacak
+1183|PIN'i değiştir…
+1184|PIN'i kaldır…
+1185|Kilitler korunur ama hiçbir şey PIN istemez
+1186|Şimdi kilitle
+1187|Ayarlar PIN ister: açık
+1188|Ayarlar PIN ister: kapalı
+1189|Güncellemeler, yedek ve yardım
+1190|Güncellemeler: bu Relay %1.
+1191|Relay %1 kullanılabilir.
+1192|Relay başlarken ve altı saatte bir yeni sürüm arar ve yüklemeden önce sorar.
+1193|Yeni sürüm denetimi kapalı.
+1194|Beta: yeni sürümler herkesten birkaç gün önce. Daha az sınanmıştır. Yeniden Kararlı'yı seçmek elinizdekini korur ve bir sonraki kararlı sürümü bekler.
+1195|Kararlı: herkesin aldığı sürümler. Yeni sürümleri birkaç gün erken almak için Beta'yı seçin.
+1196|%1 sürümüne güncelle
+1197|%1 al
+1198|Şimdi denetle
+1199|Otomatik denetle: açık

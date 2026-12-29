@@ -1,0 +1,383 @@
+1200|Otomatik denetle: kapalı
+1201|Güncellemeler: Beta
+1202|Güncellemeler: Kararlı
+1203|Notları gizle
+1204|Yenilikler
+1205|GitHub belirteci (Relay deposunun özel bir kopyası için)
+1206|Yedek: oynatma listeleriniz (giriş bilgileriyle), favorileriniz, gizli ve kilitli kanallarınız, adlarınız, sıralamanız, İzlemeye devam et, hatırlatıcılarınız ve ayarlarınız tek dosyada, bir parolayla kilitli ve telefonunuza indirilmiş.
+1207|Telefonuma yedekle…
+1208|Telefonumdan geri yükle…
+1209|Yedek: oynatma listelerinizi (giriş bilgileriyle), favorilerinizi, gizli ve kilitli kanallarınızı, adlarınızı, sıralamanızı, İzlemeye devam et'i, hatırlatıcılarınızı ve ayarlarınızı bir parolayla kilitli tek dosyaya kaydeder.
+1210|Parolası
+1211|Yedekle…
+1212|Geri yükle…
+1213|Telefonumdan…
+1214|Geri yükle ve Relay'i yeniden başlat
+1215|Bir sorun mu var? Telefonunuza bir rapor alın (giriş bilgileri ve sunucular maskeli) ve orada doldurulmuş bir GitHub sorunu açın.
+1216|Bir sorun mu var? Bir rapor kaydedin (giriş bilgileri ve sunucular maskeli) ve ekleyeceğiniz doldurulmuş bir GitHub sorunu açın.
+1217|Sorun bildir…
+1218|Bir Relay yedeği seçin
+1219|Relay yedekleri (*.relaybackup *.relay-backup)
+1220|%1 tarihli kilitli yedek geri yüklensin mi? Relay'in şu an sahip olduğu oynatma listelerinin, favorilerin ve ayarların yerini alır.
+1221|%1 tarihli yedek (%2) geri yüklensin mi? Relay'in şu an sahip olduğu oynatma listelerinin, favorilerin ve ayarların yerini alır.
+1222|oynatma listesi yok
+1223|Relay yalnızca bir oynatıcıdır. Abone olduğunuz bir sağlayıcının ya da kendi tuner'ınızın oynatma listelerini kullanın.
+1224|↑ ↓ seç · girmek için → ya da OK · Geri buraya döndürür
+1225|Ayarları kapat
+1226|%1 kanal gizlendi. Geri istediklerinizi Ayarlar'da bulabilirsiniz.
+1227|Gizlenecek bir şey yok
+1228|Kanallarınızı düzenleyin
+1229|Adım %1 / %2. Uygula'yı seçene kadar hiçbir şey değişmez.
+1230|Kanallarınıza bakılıyor…
+1231|Oynatma listenizde bu ülkelerden kanallar var. Hiç izlemediklerinizin işaretini kaldırın, Relay onları gizlesin (Ayarlar'dan geri getirebilirsiniz).
+1232|Hangi ülkeden olduğunu belirtmeyen kanallar her zaman korunur.
+1233|Şehriniz ya da posta kodunuz yerel kanallarınızı bulur ve Doğu'yu Batı'dan ayırır. Bu cihazda kalır.
+1234|Şehir (örn. "Harrisburg, PA") ya da posta kodu
+1235|%2 için %1 yerel kanal bulundu.
+1236|Oynatma listenizdeki hiçbir kanal bu yeri anmıyor. Yerel kanallar çoğu zaman şehri ya da çağrı harflerini taşır.
+1237|%1 kanal Doğu ve Batı yayını olarak gelir. Bölgeniz için yerel saatinizde yayınlanan %2 yayınıdır.
+1238|Doğu
+1239|Batı
+1240|%1 kanal Doğu ve Batı yayını olarak gelir. Bölgenizi söyleyin, bir tane önerelim.
+1241|Doğu'yu koru
+1242|Batı'yı koru
+1243|İkisini de koru
+1244|%1 kanal, daha iyi kalitede sahip olduğunuz bir kanalın başka bir kopyası (aynı ad HD, FHD ya da 4K olarak). Relay her birinin en iyi kopyasını tutar.
+1245|Yinelenen bulunamadı.
+1246|Fazla kopyaları gizle: evet
+1247|Fazla kopyaları gizle: hayır
+1248|Toplamda Uygula, %2 kanalınızdan %1'ini gizler.
+1249|Kodu telefonunuzun kamerasıyla tarayın ve Relay sayfasında yanıtlayın. Seçtiğiniz burada da görünür.
+1250|Bunun yerine burada yanıtla
+1251|Uygula
+1252|Atla
+1253|Telefonumu kullan
+1254|Korunacak ülkeler
+1255|Bölgeniz
+1256|Yinelenenler
+1257|Canlı TV izlerken
+1258|Önceki / sonraki kanal (CH + − de)
+1259|Bir kanal numarasına git
+1260|Şu an ne var (yeniden: daha fazla ayrıntı)
+1261|Hızlı menü (Filmler, rehber, ayarlar…)
+1262|Çoklu görünüm · resim içinde resim
+1263|Vurgulanan kanalın ya da grubun seçenekleri
+1264|Bir kaldırmadan hemen sonra: geri al
+1265|Dolaş
+1266|İzle (geçmiş programlar: geriye dönük)
+1267|Seçenekler: kaydet, hatırlat, favori, gizle, kanal grupları
+1268|Bir kaydı ya da hatırlatıcıyı iptal ettikten hemen sonra: geri al
+1269|Şimdiye dön
+1270|Dolaş · aç
+1271|Filmler · diziler · kayıtlar · sizin için
+1272|Bir kaydın ya da bölümün seçenekleri: kaldır, izlendi, sıra
+1273|Bir adım geri
+1274|Bir film ya da bölüm oynatma
+1275|10 saniye geri / ileri
+1276|30 saniye geri / ileri
+1277|Denetimleri göster ya da gizle
+1278|Arama çubuğunun altındaki düğmeler
+1279|Durdur ve geri dön
+1280|Renkli düğmeler (kısayollar)
+1281|Rehber ve kanal listelerinde seçenekler · bir kaydı kaldır · bir bölümü izlendi olarak işaretle
+1282|Sıraya bir bölüm ekle · resim içinde resim
+1283|Az önce sildiğinizi geri alın
+1284|Önceki / sonraki kanal
+1285|Şu an yayındaki programı kaydet
+1286|Ses parçası (dil)
+1287|Görüntü ve ses, dudak eşleşmesi, uyku zamanlayıcısı
+1288|Harici oynatıcıda aç (Ayarlar)
+1289|Sessiz · ses
+1290|Şuraya git
+1291|Çoklu görünüm (en fazla dört kanal)
+1292|Değiştir · resim içinde resmi taşı
+1293|Ayarlar (ayrıca: bu tuşları değiştir)
+1294|Bu liste
+1295|Kapat · geri git
+1296|Bir sayfa yukarı / aşağı
+1297|Her bölümü kaydet (dizi)
+1298|Favori · kanalı gizle
+1299|Favori
+1300|Kendi listeleriniz: ekle, çıkar
+1301|Yeni liste (gruplar sütununda)
+1302|Yeniden adlandır
+1303|PIN ile kilitle
+1304|Rehber programları: elle seç, saatlerini kaydır
+1305|Kanalı ya da grubu taşı
+1306|Sağ tık
+1307|Yukarıdakilerin hepsi
+1308|Filmler ve diziler
+1309|Filmler · diziler · kayıtlar
+1310|Sırala
+1311|İzlemeye devam et'ten kaldır
+1312|Bölüm izlendi / izlenmedi
+1313|1 dakika geri / ileri
+1314|10 dakika geri / ileri
+1315|Baştan başla
+1316|Ses · altyazılar
+1317|Görüntü biçimi · görüntü ve ses, hız
+1318|Bir döşeme seç
+1319|Kanalını değiştir
+1320|Kanal ekle · kaldır
+1321|Döşemedeki sonraki / önceki kanal
+1322|Düzen
+1323|Seçileni tam ekran izle
+1324|Magic Remote'ta işaretçi de çalışır: işaret edip tıklayın, ses için kaydırın. Geri her zaman bir adım geri gider.
+1325|Fareyle: menü çubuğu için görüntünün üzerine getirin · kanal listesi için görüntüye tıklayın · tam ekran için çift tıklayın · şu an ne var için sağ tıklayın · ses için kaydırın
+1326|en iyi
+1327|oynamadı
+1328|Kaynak %1
+1329|↑ ↓ seç   ·   OK: oradan oynat   ·   Geri: kapat
+1330|↑ ↓ seç   ·   Enter: oradan oynat   ·   Esc: kapat
+1331|%1 saatine kadar
+1332|Sonraki: %1
+1333|Radyo
+1334|Relay kapanır
+1335|Durur
+1336|Televizyon kapanır
+1337|Hâlâ %1 izliyor musunuz?
+1338|Hâlâ izliyor musunuz?
+1339|Kimse yanıt vermezse %2:%3 içinde %1.
+1340|Daha sonra yeniden sor
+1341|Yeniden sormadan oynat
+1342|Bitirdim
+1343|Sonra ne olur ve televizyonun izni…
+1344|"%1" aboneliğiniz sona erdi
+1345|"%1" aboneliğiniz bugün sona eriyor
+1346|"%1" aboneliğiniz yarın sona eriyor
+1347|"%1" aboneliğiniz %2 gün içinde sona eriyor
+1348|Sağlayıcınızla yenilenene kadar kanalları ve filmleri oynamaz.
+1349|%1 tarihinde. İzlemeye devam etmek için sağlayıcınızla yenileyin.
+1350|İzlemeye devam etmek için sağlayıcınızla yenileyin.
+1351|Geri: bugün yeniden gösterme
+1352|Bugün yeniden gösterme
+1353|Hesap sona erdi
+1354|Hesap %1 tarihinde sona erdi
+1355|%1 tarihine kadar (bugün sona eriyor)
+1356|%1 tarihine kadar (yarın sona eriyor)
+1357|%1 tarihine kadar (%2 gün içinde)
+1358|Geri sarmak için Ayarlar'da "Canlı TV'yi duraklat"ı açın
+1359|Zaten canlı
+1360|Canlının %1 gerisinde
+1361|· %1 kaydedildi
+1362|10 saniye ileri
+1363|Önizleme oynamadı
+1364|Fragman oynamadı
+1365|Anahtar çalışıyor.
+1366|TMDB bu anahtarı kabul etmedi.
+1367|TMDB'ye ulaşılamadı. İnternet bağlantısını denetleyin.
+1368|TMDB HTTP %1 ile yanıt verdi.
+1369|Geri al · Yeşil
+1370|Geri al · Ctrl+Z
+1371|Bugünün ilk 10'u
+1372|Bu hafta gündemde
+1373|İlk 100
+1374|%1 üzerinde
+1375|Klasik filmler
+1376|Klasik diziler
+1377|Fragman yok
+1378|Fragmanlar için yt-dlp gerekir
+1379|Fragman kullanılamıyor
+1380|yt-dlp çalıştırılamadı
+1381|Trakt uygulamanızın Client ID'sini girin.
+1382|Trakt'ten kod isteniyor…
+1383|Trakt'e ulaşılamadı. İnternet bağlantısını denetleyin.
+1384|Trakt bu Client ID'yi kabul etmedi.
+1385|Trakt HTTP %1 ile yanıt verdi.
+1386|Kodu Trakt'te girmeniz bekleniyor…
+1387|Kodun süresi doldu. Baştan başlayın.
+1388|Oturum açma Trakt'te reddedildi.
+1389|Trakt oturum açmayı geri çevirdi. Daha sonra yeniden deneyin.
+1390|Trakt Client Secret'ı kabul etmedi. Yeni Trakt uygulamalarında yoktur: boş bırakın.
+1391|Trakt Relay'in oturumunu kapattı · Ayarlar'dan yeniden oturum açın
+1392|Trakt geçmişinize eklendi
+1393|Relay televizyonun oynatıcısına ulaşamadı.
+1394|Televizyon Relay'e video penceresi vermedi.
+1395|Bu kanal, Relay'in henüz oynatamadığı %1 ile korunuyor.
+1396|Bu kanal korumalı ve bu Relay şifresini çözemiyor.
+1397|Kanal yayın göndermeyi bıraktı.
+1398|Relay'in yayın aktarıcısı başlamadı.
+1399|Televizyonun oynatıcısı yanıt vermedi (%1).
+1400|Televizyonun oynatıcısı bu yayını reddetti.
+1401|Televizyonun oynatıcısı bu yayını reddetti (%1).
+1402|Televizyonun oynatıcısı durdu (hata %1).
+1403|Televizyonun oynatıcısı durdu: %1 (%2).
+1404|Televizyon yanıt vermedi. Yeniden deneyin ve televizyonda Kabul et'i seçin.
+1405|Televizyon yanıt vermedi.
+1406|Televizyona soruluyor… ekranda Kabul et'i seçin.
+1407|Televizyonun kumanda hizmeti Relay'i geri çevirdi.
+1408|Televizyon bağlantıyı kapattı.
+1409|Televizyonun kumanda hizmetine ulaşılamıyor.
+1410|Televizyon hayır dedi.
+1411|Televizyon kapanmadı: %1
+1412|Kanal açılmadı.
+1413|Relay bu kanalı televizyonda küçük resimde gösteremiyor.
+1414|Önizleme sahnesine ulaşamadı.
+1415|Relay %1 yükleniyor…
+1416|Relay %1 kullanılabilir
+1417|%1 sürümündesiniz. Güncelleme oynatma listelerinizi ve ayarlarınızı korur; Relay kapanır ve yeniden açılır.
+1418|Yeniden dene
+1419|İndir
+1420|Sonra
+1421|Geri: şimdi değil
+1422|Güncellemeler denetleniyor…
+1423|Relay'in sürümleri görülemedi. Depo özel olduğu sürece Relay'in bir GitHub belirtecine ihtiyacı var (aşağıda).
+1424|Henüz sürüm yok ya da belirteç depoyu okuyamıyor.
+1425|GitHub belirteci kabul etmedi.
+1426|GitHub'a ulaşılamadı. İnternet bağlantısını denetleyin.
+1427|GitHub HTTP %1 ile yanıt verdi.
+1428|Sürüm bulunamadı.
+1429|Relay güncel (%1).
+1430|Relay güncel
+1431|Sürüm sayfası açılıyor
+1432|Güncelleme kaydedilemedi: %1
+1433|Relay %1 indiriliyor…
+1434|İndirme başarısız oldu (%1). Daha sonra yeniden deneyin.
+1435|İndirme eksik kaldı.
+1436|İndirme sürümle uyuşmadı (sağlama toplamı).
+1437|Relay %1 yükleniyor · Relay birazdan yeniden açılacak
+1438|Yükleyici başlatılamadı. %1 içinde
+1439|Bu sürümde %1 ses yok. %2 sürümünde var.
+1440|Buradan geç
+1441|Henüz önerilecek bir şey yok
+1442|Yalnızca sağlayıcınızın kategorileri kilitlenebilir
+1443|Kategori kilitlendi
+1444|Kategorinin kilidi açıldı
+1445|Sıra: %1
+1446|Favorilere eklendi
+1447|Favorilerden kaldırıldı
+1448|İzlemeye devam et'ten kaldırıldı
+1449|Filmlerde ve dizilerde ara
+1450|Favorilerden kaldır
+1451|Favorilere ekle
+1452|Bu oynatma listesinde film ya da dizi yok.
+1453|Devam eden bir şey yok. Başladığınız filmler ve bölümler burada görünür.
+1454|Listem'de henüz bir şey yok. Bir yapım açın ve Listeme ekle'yi seçin.
+1455|Henüz favori yok. Bir yapım açın ve Favorilere ekle'yi seçin.
+1456|Henüz favori yok. Eklemek için bir afişte F'ye basın.
+1457|Yaş dereceleri denetleniyor…
+1458|Burada bir şey yok.
+1459|Yaratıcı
+1460|Yönetmen
+1461|Senaristler
+1462|Oyuncular
+1463|Türler
+1464|Yaş derecesi
+1465|Yıl: %1
+1466|Süre: %1
+1467|Puan: ★ %1
+1468|Hakkında
+1469|Sıraya eklendi: %1
+1470|Zaten sırada
+1471|İzlenmedi olarak işaretlendi
+1472|İzlendi olarak işaretlendi
+1473|Bana göre değil
+1474|Beğendim
+1475|Çok sevdim!
+1476|Puan kaldırıldı
+1477| · Trakt'te puanlandı
+1478|Listem'e ve Trakt izleme listenize eklendi
+1479|Listem'e eklendi
+1480|Listem'den kaldırıldı
+1481|%1 anından devam et
+1482|%1 oynat
+1483|Baştan oynat
+1484|Bölümler
+1485|Kaynak: %1 (toplam %2)
+1486|Fragmanı izle
+1487|Bir önizleme izle
+1488|%1 sıraya ekle
+1489|sonraki bölüm
+1490|Sıraya ekle
+1491|Listem'de
+1492|Listeme ekle
+1493|Favorilerinizde
+1494|İzlenmedi olarak işaretle
+1495|İzlendi olarak işaretle
+1496|Jenerik ve daha fazla bilgi
+1497|tarayıcıda açıldı
+1498|1 sezon
+1499|%1 sezon
+1500|Oyuncular: %1
+1501|Yaratıcı: %1
+1502|Yönetmen: %1
+1503|Bunu çok seveceğinizi düşünüyoruz!
+1504|↑ ↓ seç   ·   Enter: yap   ·   E: bölümler   ·   M: fragman sesi   ·   Esc: geri
+1505|↑ ↓ seç   ·   Enter: yap   ·   M: fragman sesi   ·   Esc: geri
+1506|Bölüm %1
+1507|✓ İzlendi
+1508|%1 kaldı
+1509|  ·  → baştan
+1510|Sırada
+1511|OK: oynat   ·   OK'e basılı tutun: seçenekler (izlendi, sıra)   ·   ← sezonlar   ·   Geri
+1512|Enter: oynat   ·   Q: sıraya ekle   ·   ← sezonlar   ·   W: izlendi   ·   Esc: geri
+1513|Önizlemeyi kapat
+1514|Fragmanı kapat
+1515|Fragman
+1516|Şaşırt beni
+1517|Canlı TV
+1518|Şu an sizin için yayında
+1519|Son eklenenler
+1520|En yüksek puanlılar
+1521|Favorilerde
+1522|Henüz yapım yok
+1523|Daha fazla bilgi
+1524|Tümünü gör ›
+1525|Tümünü gör
+1526|Devam et
+1527|Sonraki bölümü başlat
+1528|%1 sn
+1529|%1 dk %2 sn
+1530|Ses
+1531|Altyazılar
+1532|Alt.
+1533|Tekrar
+1534|Görüntü
+1535|Kaynak: %1
+1536|Kaynak
+1537|Sonraki ▸
+1538|Canlı ⇥
+1539|Çoklu görünüm (canlı TV'ye dön)
+1540|%1 dk geçti
+1541|Varsayılan sıra
+1542|A–Z
+1543|En yeni
+1544|Filmler ve diziler yükleniyor…
+1545|Filmler ve diziler yükleniyor… %1 MB
+1546|sunucu bir liste göndermedi
+1547|Filmler ve diziler okunuyor…
+1548|Filmler ve diziler yüklenemedi: %1.
+1549|sunucunun listeleri boş
+1550|Portalda henüz oturum açılmadı. Oynatma listesini yeniden yükleyin.
+1551|Filmler ve diziler yükleniyor… %1%
+1552|Bu portalda film ya da dizi yok.
+1553|Filmler ve diziler yüklenemedi: %1
+1554|Sezon %1
+1555|Portalda bu dizi için listelenmiş bölüm yok.
+1556|Bölümler yüklenemedi: %1
+1557|Listem
+1558|İzlemeye devam et
+1559|Tüm filmler
+1560|Tüm diziler
+1561|Diğer
+1562|OpenSubtitles anahtarı kabul etmedi. Ayarlar → Filmler ve diziler'den denetleyin.
+1563|OpenSubtitles'ın bugünkü sınırına ulaşıldı. Yarın yeniden deneyin.
+1564|OpenSubtitles'a ulaşılamıyor.
+1565|OpenSubtitles bir hatayla yanıt verdi (%1).
+1566|Altyazı araması filmler ve bölümler içindir.
+1567|Bu altyazı dosyası yüklenmedi.
+1568|JustWatch aracılığıyla
+1569|Belgeseller
+1570|Stand-up ve özel gösteriler
+1571|O oynatma listesinin filmleri ve dizileri yüklenmedi
+1572|Sunucuda bu dizi için listelenmiş bölüm yok.
+1573|Yeni bölüm
+1574|Oynatılacak bir şey yok
+1575|%1 bu filmin adresini veremedi
+1576|%1 bu bölüme sahip değil
+1577|Bu kaynak değiştirilemez
+1578|Yapımın ayrıntıları yüklenmedi
+1579|Sizin için
+1580|İzliyorsunuz
+1581|Devam etmek için OK'e basın
+1582|Devam etmek için Boşluk'a basın

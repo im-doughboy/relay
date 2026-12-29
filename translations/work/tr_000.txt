@@ -1,0 +1,400 @@
+0|Yükleniyor…
+1|Anahtar denetleniyor…
+2|%1 ile bağlantı kuruldu.
+3|Anahtar kaldırıldı.
+4|Ollama yanıt veriyor ama henüz modeli yok (o bilgisayarda ollama pull).
+5|Ollama ile bağlantı kuruldu.
+6|Soruluyor…
+7|Yanıt verdi: %1
+8|Anahtar kabul edilmedi.
+9|Çok fazla istek var ya da hesabın kredisi kalmadı.
+10|Bir hatayla yanıt verdi (%1).
+11|Ulaşılamadı (%1).
+12|Yapay zekânın çevirisi altyazılarla uyuşmadı.
+13|Yapay zekâ neyin aranacağını söylemedi.
+14|Yapay zekâ bağlı değil.
+15|Yanıt vermeyi reddetti.
+16|Yanıtı okunamadı.
+17|Oynatma listem
+18|Bu dosya açılamadı.
+19|Bu dosya bir Relay yedeği olamayacak kadar büyük.
+20|Bu yedek kilitli. Parolasını girin.
+21|Bu parola bu yedeği açmıyor.
+22|Bu bir Relay yedek dosyası değil.
+23|Dosya seçilmedi.
+24|Relay yedeği kilitleyemedi.
+25|Bu konuma yazılamadı.
+26|Geri yükleme hazırlanamadı.
+27|En az %1 karakterlik bir parola seçin; birkaç sözcük en iyisidir.
+28|Yedek telefonunuza kaydedildi
+29|Yedeği telefonunuza alın
+30|Henüz yedek yok
+31|Yedek al
+32|Kanallarınız hazır. Yedek alınsın mı?
+33|Oynatma listelerinizi (ve giriş bilgilerini), favorilerinizi ve ayarlarınızı içeren tek bir dosya. Başka bir bilgisayarda ya da televizyonda geri yükleyin, tek adımda hazır olsun. Bir parolayla kilitlidir: parola olmadan yedek açılamaz ve Relay onu kurtaramaz.
+34|Parola
+35|En az %1 karakter
+36|Aynısını tekrar girin
+37|İlkiyle aynı
+38|Bu bilgisayara kaydet…
+39|İki parola aynı değil.
+40|Telefonuma indir
+41|Şimdi değil
+42|Kodu telefonunuzun kamerasıyla tarayın, Relay sayfasında bir parola seçin ve Yedeği indir'e dokunun. Relay sayfası telefonunuzda zaten açık mı? Şimdi orada.
+43|Bu televizyon şu anda bir ev ağında değil.
+44|Bu bilgisayar şu anda bir ev ağında değil.
+45|Kapat
+46|Relay yedeğini kaydet
+47|Relay yedekleri (*.relaybackup)
+48|Yedek kaydedildi
+49|Bildirimler, %1 yeni
+50|Yakında
+51|Yeni bölümlerin ne zaman geldiğini görmek için Ayarlar'dan bir TMDB anahtarı ekleyin.
+52|İzlediğiniz diziler aranıyor…
+53|İzlediğiniz ya da Listem'de olan diziler için duyurulmuş yeni bölüm yok.
+54|S%1 B%2
+55|Kapatmak için Geri
+56|Kapatmak için Esc
+57|%1 üzerinde başlatılıyor…
+58|%1 üzerinde oynatılıyor
+59|Canlı kanalların Chromecast'te başlaması birkaç saniye sürer.
+60|Televizyonun başlaması birkaç saniye sürebilir.
+61|10 saniye geri
+62|Oynat
+63|Duraklat
+64|30 saniye ileri
+65|Sıradakini oynat
+66|Sonraki bölüm
+67|Başka yere yayınla
+68|Yayını durdur
+69|Sırada: %1
+70|(+%1 daha)
+71|← → geri ve ileri sar   ·   ↑ ↓ bir dakika   ·   Boşluk duraklat   ·   Menü: oynarken gözat
+72|↑ ↓ ve kanal listesi televizyondaki kanalı değiştirir
+73|192.168.1.20 gibi bir adres girin
+74|%1 adresindeki Chromecast
+75|%1 üzerinde duraklatıldı
+76|%n sırada||%n sırada
+77|Duraklat / oynat
+78|Yayın ekranı
+79|Şuraya yayınla…
+80|%1 cihazına yayınlanıyor
+81|Adresle cihaz ekle…
+82|Chromecast
+83|Akıllı TV / DLNA
+84|Ağınızdaki Chromecast'ler ve akıllı televizyonlar aranıyor…
+85|Hiçbir şey bulunamadı. Televizyon ya da Chromecast açık olmalı ve bu bilgisayarla aynı ağda olmalı. Windows Relay'in ağı kullanıp kullanamayacağını sorarsa özel ağlara izin verin.
+86|F5 yeniden arar · A adresle cihaz ekler · Delete listeden birini kaldırır
+87|Chromecast'in IP adresi ya da bir televizyonun açıklama adresi
+88|Ekle
+89|İptal
+90|Bu cihaz artık ortada yok · yeniden arayın
+91|Yayınlanacak bir şey yok
+92|Yayının bu bilgisayarda paylaşımı başlatılamadı
+93|Kanalları telefonda ya da bilgisayarda düzenle
+94|Kodu telefonunuzun kamerasıyla tarayın ya da adresi aynı ağdaki bir bilgisayarın tarayıcısında açın. Birçok kanal seçip gizleyin, yeniden adlandırın, bir listeye ekleyin ya da sıralayın, sonra değişiklikleri Relay'e gönderin.
+95|Relay şu anda bir ev ağında değil, bu yüzden düzenleyiciye ulaşılamıyor.
+96|Bitti
+97|Favoriler
+98|Son izlenenler
+99|Tüm kanallar
+100|Favorilere eklendi
+101|Favorilerden kaldırıldı
+102|Kanal gizlendi · oynatma listesi ayarlarından yeniden gösterin
+103|Kanal gizlendi · oynatma listesi ayarlarından yeniden gösterin (S)
+104|Geri getirildi
+105|%1 listesinden kaldırıldı
+106|Yeni favori listesi
+107|Spor, Çocuk, Haberler…
+108|Bir kanalın seçeneklerinden ona kanal ekleyin.
+109|Shift+F ile ona kanal ekleyin ya da bir kanala sağ tıklayın.
+110|Yalnızca kendi listeleriniz silinebilir
+111|Yalnızca kendi listeleriniz silinebilir · H bir oynatma listesi grubunu gizler
+112|"%1" listesini silmek için Listeyi sil'i yeniden seçin (kanalları oynatma listesinde kalır)
+113|"%1" listesini silmek için Delete'e yeniden basın (kanalları oynatma listesinde kalır)
+114|"%1" listesi silindi
+115|Kendi listeleriniz gizlenmez, silinir
+116|Listelerinizden birini silmek için Delete'e basın
+117|"%1" grubu gizlendi · oynatma listesi ayarlarından yeniden gösterin
+118|"%1" grubu gizlendi · oynatma listesi ayarlarından yeniden gösterin (S)
+119|Kanalı yeniden adlandır
+120|Favoriler ve Tüm kanallar yeniden adlandırılamaz
+121|Listeyi yeniden adlandır
+122|Grubu yeniden adlandır
+123|Son izlenenler izleme sırasındadır
+124|Tüm kanallar oynatma listesinin sırasını korur · kanalları bir grubun ya da Favoriler'in içinde taşıyın
+125|Favoriler ve Tüm kanallar her zaman en üstte kalır
+126|Önce Ayarlar'dan bir ebeveyn PIN'i belirleyin
+127|Önce Ayarlar'dan (S) bir ebeveyn PIN'i belirleyin
+128|Kilitleri değiştirmek için PIN'i girin
+129|Kanal kilitli · oynatmak için PIN gerekir
+130|Kanalın kilidi açıldı
+131|Kanalları ya da oynatma listesi gruplarını kilitle
+132|Grup kilitli · kanallarını oynatmak için PIN gerekir
+133|Grubun kilidi açıldı
+134|Favorilerden kaldır
+135|Favorilere ekle
+136|Favori listeleri…
+137|Bu listeden kaldır
+138|Kanalı gizle
+139|Kanalın kilidini aç
+140|Kanalı kilitle (PIN)
+141|Yeniden adlandır…
+142|Rehber programları…
+143|Yukarı taşı
+144|Aşağı taşı
+145|İzle
+146|Çoklu görünümde izle
+147|Yeni favori listesi…
+148|Listeyi sil
+149|Grubu gizle
+150|Grubun kilidini aç
+151|Grubu kilitle (PIN)
+152|Kanal denetimini durdur
+153|Kanalları denetle
+154|Çalışmayan kanalları gizle (%1)
+155|%1 kanal gizlendi · oynatma listesi ayarlarından yeniden gösterin
+156|%1 kanal gizlendi · oynatma listesi ayarlarından yeniden gösterin (S)
+157|Kanalları A–Z sırala
+158|Kanal sırasını sıfırla
+159|Gruplar
+160|Denetlendiğinde çalışmıyordu
+161|Denetlendiğinde yavaştı
+162|Henüz favori yok.\nBir kanalın seçeneklerinden bir tane ekleyin.
+163|Henüz favori yok.\nBir kanal seçip F'ye basın ya da ona sağ tıklayın.
+164|İzlediğiniz kanallar burada, en yenisi başta olacak şekilde görünür.
+165|Bu grupta kanal yok
+166|%1 · geri almak için OK
+167|OK ya da Kırmızı'ya basılı tutun: grup seçenekleri
+168|OK'e basılı tutun: grup seçenekleri
+169|OK ya da Kırmızı'ya basılı tutun: kanal seçenekleri
+170|OK'e basılı tutun: kanal seçenekleri
+171|N yeni liste  ·  E yeniden adlandır  ·  Ctrl+↑↓ taşı  ·  H gizle  ·  C denetle  ·  / ara  ·  daha fazlası için sağ tık
+172|F favori  ·  Shift+F listeler  ·  E yeniden adlandır  ·  Ctrl+↑↓ taşı  ·  H gizle  ·  K kilitle  ·  / ara
+173|"%1" listesi oluşturuldu · kanalları seçeneklerinden ekleyin
+174|"%1" listesi oluşturuldu · kanalları Shift+F ile ekleyin
+175|Liste "%1" olarak yeniden adlandırıldı
+176|"%1" olarak yeniden adlandırıldı
+177|Özgün ad geri yüklendi
+178|Grup "%1" olarak yeniden adlandırıldı
+179|Özgün grup adı geri yüklendi
+180|Bu cihaz bir Chromecast gibi yanıt vermiyor. Fire TV ve Roku cihazları Chromecast yayınını desteklemez (Fire TV, AirScreen gibi bir alıcı uygulamayla yapabilir).
+181|%1 adresinde hiçbir şey yanıt vermedi. Adresi ve cihazın açık ve bu ağda olduğunu denetleyin.
+182|Chromecast ile konuşulamadı: %1
+183|Chromecast oynatıcısını başlatamadı
+184|Chromecast bu yayını oynatamadı
+185|Chromecast bir hatayla durdu
+186|Kanal televizyonda durdu
+187|Kanallar
+188|Rehber
+189|Filmler ve Diziler
+190|Kayıtlar
+191|Çoklu görünüm
+192|Ara
+193|Altyazılar
+194|Görüntü ve ses
+195|Yayın · durdur ya da taşı
+196|Bir televizyona ya da Chromecast'e yayınla
+197|Resim içinde resmi kapat
+198|Resim içinde resim
+199|Ses açık
+200|Sesi kapat (ses için kaydırın)
+201|Tam ekrandan çık
+202|Tam ekran
+203|Ayarlar
+204|Klavye kısayolları
+205|%1, %2 ile bağlantılı
+206|%1, %2 için kullanılmayacak
+207|bu kanal
+208|oynuyor
+209|sizin bağladığınız
+210|farklı bir kanal olabilir
+211|meşgul: kayıt yapıyor
+212|Bir kanalı %1 ile bağla
+213|%1 için diğer sürümler
+214|Kanal adı
+215|Başka bir kanal bağla…
+216|Bu ada sahip kanal yok
+217|OK: bağla   ·   Geri
+218|OK: oynat   ·   ←: aynı kanal değil   ·   Geri: kapat
+219|Enter: bağla   ·   Esc: geri
+220|Enter: oynat   ·   ←: aynı kanal değil   ·   Esc: kapat
+221|Televizyon yayını kabul etmedi
+222|Televizyon oynatmayı başlatmadı
+223|Televizyon bir hatayla durdu
+224|Televizyon bunu oynatamadı
+225|Bu oynatma listesinde bir rehber adresi yok. Oynatma listesi ayarlarındaki (S) "Rehber (EPG) adresi" alanına bir tane girin.
+226| %1 / %2
+227|Rehber dosyası bulunamadı: %1
+228|Rehber için geçici dosya oluşturulamadı.
+229|Rehber indiriliyor%1…
+230|Rehber indiriliyor%1… %2 MB
+231|Rehber indirilemedi (HTTP %1).
+232|Rehber indirilemedi: %1
+233|Rehber güncelleniyor…
+234|Rehber güncelleniyor… %1%
+235|Rehber veritabanı yazılamadı: %1
+236|Rehber dosyası okunamadı.
+237|Rehber güncellemesi iptal edildi.
+238|Rehber yüklendi ama kanallarından hiçbiri bu oynatma listesiyle eşleşmiyor.
+239|Rehber dosyasında program yok.
+240|Rehber kaydedilemedi: %1
+241|Program yok
+242|Gizle
+243|Göster
+244|Sizin için en iyi seçimler
+245|Alışılmış yolunuzun dışında
+246|%1 filmini çok sevdiğiniz için
+247|%1 filmini beğendiğiniz için
+248|%1 yapımını bitirdiğiniz için
+249|%1 yapımını izlediğiniz için
+250|%1 ve %2
+251|%1, tıpkı %2 gibi
+252|Trakt bunu size öneriyor
+253|%1 ile aynı kategoride
+254| ve
+255|Farklı bir şey: %1
+256|Ücretsiz filmler
+257|Bugün
+258|Yarın
+259|Dün
+260|Bu program için geriye dönük izleme yok · kanal canlı gösteriliyor
+261|Kayıt durduruldu · Kayıtlar'da
+262|Kayıt iptal edildi
+263|Bu program bitti · geriye dönük izlemek için OK'e basın
+264|Bu program bitti · geriye dönük izlemek için Enter'a basın
+265|Bu program bitti
+266|%1 şimdi kaydediliyor
+267|%1 kaydedilecek
+268|%1 dizisinin her bölümü artık kaydedilmiyor
+269|Dizi kaydetmek için bu kanalın rehber programları gerekir
+270|%1 dizisinin her bölümü bu kanalda kaydedilecek
+271|Hatırlatıcı kaldırıldı
+272|Hatırlatıcılar için bu kanalın rehber programları gerekir
+273|Hatırlatıcılar henüz başlamamış programlar içindir
+274|%1 başladığında size hatırlatacağım
+275|Bu program için geriye dönük izleme yok
+276|Baştan izle
+277|Kaydı iptal et
+278|Kaydet
+279|Her bölümü kaydetmeyi durdur
+280|Her bölümü kaydet
+281|Hatırlatıcıyı kaldır
+282|Bana hatırlat
+283|Kanal grupları
+284|Geriye dönük izle
+285|Baştan
+286|Dizi kaydını durdur
+287|Diziyi kaydet
+288|OK ya da Kırmızı'ya basılı tutun: kaydet, hatırlat, favori, gizle…
+289|OK'e basılı tutun: kaydet, hatırlat, favori, gizle…
+290|Şimdi
+291|Rehberi kapat
+292|🔒 Kilitli kanal
+293|Rehber bilgisi yok
+294|Rehber programı yok
+295|● Her bölüm kaydediliyor
+296|● Kaydediliyor · OK'e basılı tutun: seçenekler
+297|● Kaydediliyor (iptal için R)
+298|◷ Hatırlatıcı ayarlandı · OK'e basılı tutun: seçenekler
+299|◷ Hatırlatıcı ayarlandı (kaldırmak için M)
+300|↺ Geriye dönük · izlemek için OK
+301|↺ Geriye dönük · izlemek için Enter
+302|↺ OK'e basılı tutun: baştan izle
+303|↺ B: baştan izle
+304|🔒 Kilitli · izlemek için OK'e basıp PIN'i girin
+305|🔒 Kilitli · izlemek için Enter'a basıp PIN'i girin
+306|Otomatik
+307|Oynatma listesinin rehber kimliğine ya da kanalın adına göre eşleştir
+308|Program yok
+309|Bu kanalı rehbersiz göster
+310|Rehber programları: otomatik
+311|%1 için rehber programları kapatıldı
+312|%1 artık %2 kanalının programlarını kullanıyor
+313|Kaydırılmadı
+314|%1 sonra
+315|%1 önce
+316|%1 için rehber programları
+317|Bir rehber kanalı bul
+318|Bir ad yazın, örn. bbc one
+319|Hiçbir rehber kanalı buna uymuyor
+320|Rehber kanallarının listesi rehber bir sonraki güncellendiğinde dolar (Ayarlar → Rehberi güncelle).
+321|Gösterilen programlar:
+322|30 dk önce
+323|Grup · 1 kanal
+324|Grup · %L1 kanal
+325|Kanal
+326|Gizli gruplar ve kanallar
+327|Gizli öğeler kanal listesinde, rehberde ya da kanal yukarı/aşağıda görünmez. Birini seçip yeniden göstermek için OK'e basın.
+328|Gizli öğeler kanal listesinde, rehberde ya da kanal yukarı/aşağıda görünmez. Birini seçip yeniden göstermek için Enter'a basın.
+329|Hiçbir şey gizli değil. Kanal listesinde bir kanalın ya da grubun seçeneklerinden Gizle'yi seçin.
+330|Hiçbir şey gizli değil. Kanal listesinde bir kanalı ya da grubu gizlemek için H'ye basın.
+331|Emin misiniz?
+332|Basılı tutuluyor…
+333|OK'e basılı tutun
+334|Basılı tutun
+335|%1 sa %2 dk kaldı
+336|%1 dk kaldı
+337|↺  B: %1 anından izle
+338|↺  B: baştan
+339|Sonraki
+340|I  daha fazla bilgi
+341|TV rehberi
+342|Filmler, diziler ve kayıtlar
+343|Resim içinde resmi değiştir
+344|Oynatma listesini değiştir
+345|Şu an ne var
+346|Son izlenen kanal
+347|Programı baştan izle
+348|Sesi kapat
+349|Altyazılar
+350|Ses parçası
+351|Görüntü biçimi
+352|Harici oynatıcıda aç
+353|Kanalı yeniden bağla
+354|%1 tuşu
+355|%1 izlerken zaten başka bir iş yapıyor. Başka bir tuş seçin.
+356|%1 zaten "%2" için kullanılıyor. Önce onu değiştirin ya da başka bir tuş seçin.
+357|%1: %2
+358|%1 artık "%2" için kullanılıyor. Önce onu değiştirin.
+359|%1: %2 olarak geri döndü
+360|İzlerken kullanılan tuşlar
+361|"%1" için yeni tuşa basın · mevcut tuşu korumak için Esc
+362|Enter (ya da bir tık), sonra yeni tuş · Delete olağan tuşu geri getirir. Oklar, Enter, Esc, sayılar ve ses tuşları olduğu gibi kalır.
+363|önceki: %1
+364|bir tuşa basın…
+365|Tüm tuşları geri getir
+366|Tüm tuşlar olağan hâline döndü
+367|Merhaba, %1!
+368|Filmler
+369|Diziler
+370|Açmak için OK
+371|%1 listesine eklendi
+372|%1, yeni %2 listesine eklendi
+373|Favori listeleri
+374|Yeni liste…
+375|Yeni listenin adı
+376|Liste oluştur
+377|Listeler Tüm kanallar altında grup olarak görünür. Bir listeyi gruplar sütunundan yeniden adlandırın, taşıyın ya da silin.
+378|Ayarlar kilitli
+379|Çoklu görünüm için bir bilgisayar gerekir: televizyon aynı anda tek görüntü gösterir
+380|Bu kanal kilitli
+381|Resim içinde resim kapatıldı
+382|Resim içinde resim için bir bilgisayar gerekir: televizyon aynı anda tek görüntü gösterir
+383|%1 köşede · W kapatır
+384|%1 köşede · izlemek için bir kanal seçin · Görüntüleri değiştir hızlı menüde
+385|%1 köşede · izlemek için bir kanal seçin · X değiştirir
+386|W bir kanalı köşeye koyar
+387|Değiştirme canlı televizyon izlerken çalışır
+388|%1 bitene kadar kaydediliyor
+389|Bir saat boyunca kaydediliyor
+390|Bu kanal için rehber programı yok
+391|Bu kanalda geriye dönük izleme yok
+392|%1 oynatılıyor
+393|Son bölümdü
+394|"%1" adında kanal yok
+395|Ses %1%
+396|%1 bunu oynatmadı. Başka bir kaynak deneyin:
+397|O kaynak
+398|Ekran kartının video çözücüsü başarısız oldu · Relay yeniden başlatılana kadar yazılımla çözmeye geçti
+399|Canlıya dön

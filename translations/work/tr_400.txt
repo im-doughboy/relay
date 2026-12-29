@@ -1,0 +1,400 @@
+400|Kanal denetimi için resim içinde resim kapatıldı
+401|%1 yeniden kendi adresinden yanıt veriyor
+402|%1 adresi yanıt vermiyor · %2 yedek adresi kullanılıyor
+403|%1 kanal denetleniyor · canlı TV bitene kadar duraklatıldı
+404|Denetim durdu: sağlayıcınızın boş bağlantısı yok
+405|Denetim %2 kanaldan %1'inde durdu: %3 çalışıyor, %4 yavaş, %5 çalışmıyor
+406|Denetlendi: %1 çalışıyor, %2 yavaş, %3 çalışmıyor
+407|%1 durdu · %2 üzerinden oynatılıyor
+408|%1 durdu · %2 oynatılıyor
+409|Bu kanalın başka bir kopyası aranıyor…
+410|Hiçbir kopya oynamıyor · kanal yeniden deneniyor…
+411|%1 durdu · %2 üzerinden devam ediliyor
+412|başka bir kaynak
+413|Hiçbir şey oynamıyor
+414|Bitti
+415|burada devam ediliyor
+416|Yayın durdu · burada devam ediliyor
+417|Boşluk burada oynatır
+418|yeniden burada izleniyor
+419|Yayın durdu · %1
+420|%1 kanalı yok
+421|%1 içinde açıldı · burada duraklatıldı
+422|%1 içinde açıldı · yeniden burada izlemek için %2 tuşuna basın
+423|%1 izleniyor
+424|Bağlantı koptu · yeniden bağlanılıyor…
+425|Yeniden denemek için OK  ·  Canlı TV için Geri
+426|Yeniden denemek için OK  ·  Geri dönmek için Geri
+427|Yeniden denemek için OK  ·  Kanal değiştirmek için ↑ ↓
+428|Yeniden denemek için R  ·  Canlı TV için Esc
+429|Yeniden denemek için R  ·  Geri dönmek için Esc
+430|Yeniden denemek için R  ·  Kanal değiştirmek için ↑ ↓
+431|Sessiz
+432|Geri sarmak için henüz kaydedilmiş bir şey yok
+433|Canlı
+434|Aralarında geçiş yapmak için Ayarlar'dan (S) başka bir oynatma listesi ekleyin
+435|Şuradan oynat
+436|Girişi atla
+437|Özeti atla
+438|Jeneriği atla
+439|Aranıyor…
+440| (çevriliyor…)
+441|İkinci altyazılar: %1
+442|Altyazılar: %1
+443|Kapalı
+444|Altyazılar kapalı
+445|Dilinizde yok: İngilizce olanlar yapay zekâyla çevriliyor
+446|Bulunamadı
+447|Bu dilde altyazı bulunamadı
+448|Çeviri durdu: %1
+449|Önce bir film ya da bölüm oynatın, sonra altyazılarını gönderin
+450|Telefondan
+451|"%1" kilitli
+452|Telefon eşleştirildi · artık bir kumanda
+453|Bu kanal
+454|Relay
+455|Filmler ve diziler
+456|Aç
+457|Bu kanalda yok
+458|Görüntü ve ses
+459|Açık
+460|Görüntüleri değiştir
+461|Köşe ve büyük görüntü
+462|Ses açık
+463|Kaydı durdur
+464|Diğer sürümler
+465|Denetimi durdur
+466|Çalışmayan kanalları gizle
+467|Uyku zamanlayıcısı
+468|Ayarla
+469|%1 dk
+470|Profiller
+471|Bildirimler
+472|%1 yeni
+473|Uzaktan yardım
+474|Relay'den çık
+475|Altyazılar henüz televizyonun oynatıcısında yok
+476|Bu kanalda altyazı yok
+477|Kanal bilgisi
+478|Kanal listesi
+479|Diğer sürümler…
+480|Bu grubun kanallarını denetle
+481|Görüntü, ses ve uyku zamanlayıcısı (%1 dk kaldı)
+482|Görüntü, ses ve uyku zamanlayıcısı
+483|Çoklu görünüm (mavi)
+484| (sarı)
+485|Yayınlanıyor…
+486|Bir televizyona yayınla…
+487|Bu kanal artık oynatma listesinde değil
+488|KAYIT %1
+489|KAYIT
+490|Oynayanın altyazıları
+491|Altyazılar (*.srt *.vtt)
+492|Bu dosyada altyazı yok
+493|Uyku zamanlayıcısı: 30 dakika daha
+494|Uyku zamanlayıcısı tarafından durduruldu.
+495|Durduruldu: kimse izlemiyordu.
+496|Uyku zamanlayıcısı: %1 sn içinde duruyor
+497|İzlemeye devam et
+498|Tam ekran izle
+499|OK  TV rehberi   ·   ←  kanal listesi   ·   ∧ ∨  kanallar   ·   →  şu an ne var   ·   Geri  ana ekran
+500|OK  TV rehberi   ·   ←  kanal listesi   ·   ∧ ∨  kanallar   ·   →  şu an ne var   ·   Geri  hızlı menü
+501|Hiçbir şey kendiliğinden oynamadı. Başka bir kaynak deneyin:
+502|Evdeki başka bir Relay'de profiller var: bunları Ayarlar → Profiller'den ekleyin.
+503|Gösterilecek sahne bulunamadı.
+504|İşitme engelliler için altyazı
+505|Parça %1
+506|AY
+507| · harici
+508|Bu kanal korumalı ve oynatma listesi anahtarlarını vermiyor.
+509|Bu kanal, Relay'in bir bilgisayarda oynatamadığı %1 ile korunuyor.
+510|Bu videoyla bağlantı kesildi.
+511|Bu video şu anda oynatılamıyor.
+512|Bu kanalla bağlantı kesildi.
+513|Bu kanal şu anda oynamıyor.
+514|Sağlayıcı reddetti: giriş bilgilerinizle izlemesine izin verilen en fazla cihaz zaten izliyor. Diğer cihazda (örneğin televizyonda) durdurup yeniden deneyin.
+515|Sağlayıcı girişi reddetti. Süresinin dolmadığını denetleyin.
+516|Sağlayıcıda şu anda bu yok.
+517|Sağlayıcı %1 hatasıyla yanıt verdi.
+518|Televizyonda çoklu görünüm iki kanal gösterir
+519|Çoklu görünüm en fazla dört kanal gösterir
+520|Bu kanal zaten gösteriliyor
+521|Geri çoklu görünümden çıkar
+522|Esc çoklu görünümden çıkar
+523|Otomatik
+524|Üst üste
+525|Yan yana
+526|Izgara
+527|Odak
+528|Düzen: %1
+529|Duraklatıldı
+530|Oynuyor
+531|🔒 Kilitli · seçip PIN için OK'e basın
+532|🔒 Kilitli · seçip PIN için Enter'a basın
+533|%1 yükleniyor…
+534|%1 yüklenemedi: %2
+535|Bu kanal artık oynatma listesinde değil
+536|(Birçok sağlayıcı aynı anda yalnızca bir ya da iki yayına izin verir.)
+537|+  Kanal ekle
+538|Önceki kanal
+539|Sonraki kanal
+540|Kanalı değiştir
+541|Kaldır
+542|OK: kanalı değiştir   ·   OK'e basılı tutun: seçenekler   ·   Geri: tam ekran izle
+543|30 saniye geri
+544|30 saniye ileri
+545|Kanal ekle
+546|Bu görüntüyü kaldır
+547|Favoriler kullanılan oynatma listesi için saklanır
+548|%1 Favorilere eklendi
+549|%1 Favorilerden kaldırıldı
+550|Bir kanal adı ya da numarası yazın
+551|%1 kanalları yükleniyor…
+552|Hiçbir şey bulunamadı
+553|Bu grupta hiçbir şey yok
+554|◀ ▶ gruplar ve kanallar   ·   OK seç   ·   OK'e basılı tutun: Favoriler   ·   Yukarı: arama ve oynatma listeleri   ·   Geri
+555|Tab: diğer oynatma listesi
+556|Şu an yayında
+557|Temizle
+558|Relay %1 hazır
+559|Sonra'yı seçtiniz
+560|Güncelle
+561|Oturum aç
+562|Ayarları aç
+563|1 yeni bölüm
+564|%1 yeni bölüm
+565|Aç
+566|Tümünü temizle
+567|Trakt Relay'in oturumunu kapattı
+568|TMDB anahtarı kabul etmedi
+569|OpenSubtitles anahtarı kabul etmedi
+570|Yapay zekâ anahtarı kabul edilmedi
+571|GitHub güncelleme belirtecini kabul etmedi
+572|%1 oturum açmayı kabul etmedi
+573|Bir medya sunucusu oturum açmayı kabul etmedi
+574|%1 girişi reddetti
+575|Bir oynatma listesi girişi reddetti
+576|Bir oturum açma ilginizi bekliyor
+577|İzlediklerinizin eşgüdümde kalması için yeniden oturum açın
+578|Afişler ve ayrıntılar için çalışan bir anahtar gerekir
+579|Altyazı araması için çalışan bir anahtar gerekir
+580|Öneriler ve çeviri için çalışan bir anahtar gerekir
+581|Relay değiştirilene ya da kaldırılana kadar yeni sürümleri arayamaz
+582|Kendi medyanız bölümünde yeniden oturum açın
+583|Ad ya da parola yanlış, ya da sağlayıcı hesabı engelledi
+584|Yeni bir şey yok
+585|Seçmek için OK  ·  Kapatmak için Geri
+586|Seçmek için Enter  ·  Kapatmak için Esc
+587|%1 kaldırıldı.
+588|Plex'ten kod isteniyor…
+589|Telefonunuzda ya da bilgisayarınızda plex.tv/link adresine gidip kodu girin.
+590|Kodun süresi doldu. Yeniden deneyin.
+591|Plex'te oturum açıldı. Sunucularınız aranıyor…
+592|Oturum açıldı ama Plex sunucularınızdan hiçbiri yanıt vermedi.
+593|%1 eklendi.
+594|Oturum açıldı ama bu hesapta Plex sunucusu yok.
+595|Paylaşımın adresini yazın, örneğin smb://nas/video.
+596|Paylaşım aranıyor…
+597|Klasör aranıyor…
+598|Sunucu aranıyor…
+599|%1 bulundu. Adınız ve parolanızla oturum açın.
+600|%1 bulundu. Üzerinde Quick Connect kapalı: adınız ve parolanızla oturum açın.
+601|Quick Connect başlamadı: adınız ve parolanızla oturum açın.
+602|Jellyfin: profiliniz, sonra Quick Connect
+603|Telefonunuzdaki ya da bilgisayarınızdaki Jellyfin'de profilinizi açın, Quick Connect'i seçin ve kodu girin. Ya da adınız ve parolanızla oturum açın.
+604|Quick Connect durdu. Yeniden deneyin.
+605|Oturum açılıyor…
+606|Bu ad ve parola çalışmadı.
+607|Sunucunun yanıtında oturum bilgisi yoktu.
+608|Bulundu. Klasör ad ve parola istiyor.
+609|Bu adres bir WebDAV klasörü değil.
+610|Bulundu. Paylaşım ad ve parola istiyor.
+611|Paylaşım açılmadı. Adresi ve bilgisayarın ya da NAS'ın açık olduğunu denetleyin.
+612|Paylaşım oturum açmayı kabul etmedi.
+613|Paylaşım açılmadı. Bilgisayarın ya da NAS'ın açık olduğunu denetleyin.
+614|Relay ev ağında arama yapamadı.
+615|DLNA sunucuları aranıyor…
+616|Hiçbir DLNA sunucusu yanıt vermedi. Sunucuda paylaşımın açık olduğunu ve aynı ağda olduğunu denetleyin.
+617|Kodu telefonun kamerasıyla tarayın ya da tarayıcısında %1 adresini açın.
+618|Eşleştirme kodu
+619|adres
+620|Telefonunuzdan kurun
+621|Telefonunuzdan: yüklenmedi. %1
+622|Sağlayıcı telefonunuzdan ekleniyor… %1
+623|Kodu telefonunuzun kamerasıyla tarayın. Relay sayfası telefonda, zaten eşleştirilmiş olarak açılır: Yedek geri yükle altından yedek dosyasını seçin.
+624|Kodu telefonunuzun kamerasıyla tarayın. Relay sayfası telefonda, zaten eşleştirilmiş olarak açılır: orada yazdığınız şey turuncu çerçeveli kutuya girer.
+625|Bir bilgisayarda <b>%1</b> adresini açın ve <b>%2</b> kodunu girin.
+626|Yalnızca ev ağınızdaki cihazlar açabilir. QR kodu bir telefonu eşleştirir ve her 15 dakikada bir değişir.
+627|Relay ekibi
+628|Hayvanlar
+629|Uzay
+630|Fantezi
+631|Dost canavarlar
+632|Gündelik kahramanlar
+633|Spor
+634|Kötüler
+635|Bir resim seçin
+636|%1 için PIN'i girin
+637|PIN'inizi girin
+638|Kaldırmak için PIN'inizi girin
+639|Geçerli PIN'inizi girin
+640|4 haneli yeni bir PIN seçin
+641|Yeni PIN'i yeniden girin
+642|Yanlış PIN
+643|Çok fazla deneme. %1 sn bekleyin.
+644|PIN'ler eşleşmedi. Yeniden deneyin.
+645|PIN kaydedilemedi
+646|Önce Ayarlar'dan (S) diğer oynatıcıyı seçin
+647|Harici oynatıcı artık %1 konumunda değil
+648|%1 başlatılamadı
+649|Özgün
+650|16:9
+651|4:3
+652|Pencereyi doldur (kırp)
+653|Uzat
+654|Her zaman
+655|Görüntü: %1
+656|Yalnızca bir ses parçası
+657|Ses parçası yok
+658|Ses: %1
+659|Altyazı yok
+660|Düşük
+661|Yüksek
+662|Yok
+663|Ses %1 ms geç
+664|Ses %1 ms erken
+665|Dudak eşleşmesi
+666|Altyazılar
+667|Bu videoda yok
+668|Çapraz taramayı giderme
+669|Diyalog güçlendirme
+670|Gece modu
+671|Altyazı bul
+672|OpenSubtitles'ta ara
+673|Ne dediler?
+674|15 saniye geri, altyazılarla
+675|İkinci altyazılar
+676|Altyazı dosyası
+677|Bir .srt dosyası aç…
+678|Hız
+679|Normal
+680|Ses ve altyazı ayarları
+681|Ayarları aç…
+682|Girişi ve jeneriği atlama ayarları
+683|%1 dk sonra duruyor
+684|Geri
+685|↑ ↓ seç  ·  ← → değiştir  ·  Geri kapat\nGörüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
+686|↑ ↓ seç  ·  ← → değiştir  ·  Esc kapat\nGörüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
+687|Oynatma listeleri
+688|Şu an izleniyor
+689|OK değiştir  ·  1–9 hızlı seçim  ·  Geri kapat
+690|Enter değiştir  ·  1–9 hızlı seçim  ·  S Ayarlar'da yönet  ·  Esc kapat
+691|Önizleme
+692|Şu anda önizleme yok: sağlayıcınızın boş bağlantısı yok
+693|Kim izliyor: %1
+694|%1 neleri izleyebilir
+695|Bu oynatma listesi için. Çocuk profilinde yalnızca işaretli kanal grupları olur. Filmler ve diziler: yaş sınırı varsa işaretler yaş derecesi olmayan yapımlar içindir; Tümü ile her şey gösterilir. ← → Kanallar, Filmler, Diziler · OK işaretler · Geri bitirir.
+696|Kanal grubu yok: oynatma listesinin yüklenmesini bekleyin.
+697|Bu oynatma listesinin %1 bölümünde kategori yok.
+698|Kaldırmak için yeniden OK
+699|Yalnızca işaretli kategoriler
+700|Tümü
+701|%1+
+702|Daha fazlasını göstermek için ebeveyn PIN'ini girin.
+703|Resmi değiştir
+704|Ad
+705|Çocuk profili
+706|Çocuk deneyimi
+707|Ses, altyazılar ve otomatik oynatma
+708|Yaş sınırı
+709|Ne gösterir
+710|PIN'i kaldır
+711|PIN belirle
+712|Profili kaldır
+713|Devam
+714|Profil ekle
+715|Bu ad boş ya da alınmış.
+716|Profilinize bir ad verin.
+717|Önce bir ebeveyn PIN'i belirleyin (Ayarlar > Ebeveyn denetimi): çocuk profilinden çıkarken bu istenir.
+718|Profilin adı
+719|Çocuk deneyimini kapatmak için ebeveyn PIN'ini girin.
+720|Neyi göstereceğini seçmek için ebeveyn PIN'ini girin.
+721|Profilinizi oluşturun
+722|Bir profil ekle
+723|Profil değiştir
+724|Profil ekleme ve değiştirme
+725|Çocuk profilinden çıkma
+726|Profilleri yönet
+727|Kim izliyor?
+728|Çocuklar
+729|Videonun dediği gibi
+730|Ses dili
+731|Altyazı dili
+732|Altyazı boyutu
+733|Küçük
+734|Büyük
+735|Çok büyük
+736|Altyazıların arkası
+737|Yalnızca bir kontur
+738|Koyu bir kutu
+739|Güçlü
+740|Sonraki bölümü oynat
+741|Fragmanlar ve önizlemeler kendiliğinden
+742|Relay'in gösterildiği dil
+743|Sistemin dili
+744|Görünüm
+745|Gerçek siyah
+746|Yüksek karşıtlık
+747|Vurgu rengi
+748|Kehribar
+749|Mavi
+750|Yeşil
+751|Pembe
+752|Mor
+753|Kırmızı
+754|%1 ayarları
+755|Ben
+756|Hesabın süresi doldu.
+757|Bu adres yanıt verdi ama bir Xtream Codes sunucusu gibi değil. Sunucu adresini denetleyin.
+758|Kullanıcı adı ya da parola yanlış.
+759|Hesabın süresi %1 tarihinde doldu.
+760|Sağlayıcı bu hesabı engelledi.
+761|Sağlayıcı bu hesabı kapattı.
+762|Hesap etkin değil (sunucu "%1" diyor).
+763|Sunucu girişi reddetti. Kullanıcı adını ve parolayı ya da hesabın hâlâ etkin olup olmadığını denetleyin.
+764|Bu adreste hiçbir şey bulunamadı. Adresi ve bağlantı noktasını denetleyin.
+765|Sunucu meşgul ya da bağlantıları sınırlıyor, belki hesabı başka bir cihaz kullandığı için. Bir dakika sonra yeniden deneyin.
+766|Relay bu sunucuyu bulamıyor. Adresi denetleyin.
+767|Sunucu bağlantıyı reddetti. Adresi ve bağlantı noktasını denetleyin.
+768|Sunucu yanıt vermiyor. Adresi denetleyin ya da daha sonra yeniden deneyin.
+769|Sunucunun güvenli bağlantısı başarısız oldu. Adresi https:// yerine http:// ile deneyin.
+770|Sunucu yanıt vermeden bağlantıyı kapattı. Bir dakika sonra yeniden deneyin.
+771|Sunucu bir hatayla yanıt verdi (HTTP %1).
+772|Relay sunucuya ulaşamadı. Adresi ve ağı denetleyin.
+773|1 kanal
+774|%1 kanal
+775|1 film
+776|%1 film
+777|%1 dizi
+778|rehber bulundu
+779|rehber yok
+780|%1 tarihine kadar
+781|Aynı anda 1 ekran
+782|Aynı anda %1 ekran
+783|Oturum açıldı: %1
+784|Xtream Codes, M3U bağlantısı ya da Portal (MAC) seçin.
+785|Sunucuyu, kullanıcı adını ve parolayı doldurun.
+786|Oynatma listesi bağlantısını doldurun.
+787|Bu bir web adresi değil.
+788|Bu bağlantı bir oynatma listesi vermedi. Sağlayıcıdan gelen M3U bağlantısı olduğunu denetleyin.
+789|Bir oynatma listesi bulundu: %1.
+790|1 kanal ya da video
+791|%1 kanal ve video
+792|Arapça
+793|Latin Amerika
+794|Sunucu oturum açmayı kabul etmedi.
+795|Sunucu yanıt vermedi. Adresi ve açık olduğunu denetleyin.
+796|Sunucu bir hatayla yanıt verdi (%1).
+797|Seç
+798|Tamam
+799|Satıra dön
