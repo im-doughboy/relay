@@ -106,7 +106,7 @@ ForYou::ForYou(const QString &dir, VodService *vod, WatchHistory *history, Trakt
 
 ForYou::~ForYou()
 {
-    m_vod->setPicks({});
+    if (m_vod) m_vod->setPicks({});
 }
 
 QString ForYou::path() const

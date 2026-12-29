@@ -3,6 +3,7 @@
 #include "VodService.h"
 
 #include <QObject>
+#include <QPointer>
 #include <QStringList>
 #include <QVector>
 
@@ -61,7 +62,7 @@ private:
     void match();
 
     QString m_dir;
-    VodService *m_vod;
+    QPointer<VodService> m_vod;   // gone before ~TopLists runs when Relay closes (children go in the order they were made)
     TmdbClient *m_tmdb;
     QVector<List> m_lists;
     QString m_region;

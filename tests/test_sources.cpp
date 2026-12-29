@@ -96,6 +96,7 @@ extern "C" {
 #include <QJsonObject>
 #include <QSignalSpy>
 #include <QTemporaryDir>
+#include <cstring>
 #include <QElapsedTimer>
 #include <QtTest>
 #include <QProcess>
@@ -7473,6 +7474,29 @@ private slots:
 
         for (const char *p : {"claude", "openai", "gemini"}) { ai.setProvider(p); ai.removeKey(); }
         QSettings().remove("ai");
+    }
+
+    // Closing Relay: its pieces are children of the application and go in the
+    // order they were made, so the movie service is already deleted when the
+    // For you rows are. The For you rows used to write into it then (a crash on
+    // the TV, where freed memory is overwritten). Here the freed memory is
+    // overwritten the same way.
+    void for_you_closing()
+    {
+        struct Poisoned : VodService {
+            using VodService::VodService;
+            static void operator delete(void *p, std::size_t n) { std::memset(p, 0xa5, n); ::operator delete(p); }
+        };
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        UserLibrary lib(dir.filePath("library.json"));
+        WatchHistory history(dir.path());
+        AiService ai;
+        auto *app = new QObject;
+        auto *vod = new Poisoned(&lib, dir.filePath("vod"), app);
+        new ForYou(dir.path(), vod, &history, nullptr, &ai, app);
+        new TopLists(dir.path(), vod, vod->tmdb(), app);
+        delete app;   // must not crash
     }
 
     // For you: similar titles and threads from TMDB, only what the catalogue

@@ -101,7 +101,7 @@ TopLists::TopLists(const QString &dir, VodService *vod, TmdbClient *tmdb, QObjec
 
 TopLists::~TopLists()
 {
-    m_vod->setTopShelves({});
+    if (m_vod) m_vod->setTopShelves({});
 }
 
 QString TopLists::path() const

@@ -6,6 +6,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QObject>
+#include <QPointer>
 #include <QSet>
 #include <QStringList>
 
@@ -103,7 +104,7 @@ private:
 
     QString m_dir;
     QString m_suffix;
-    VodService *m_vod;
+    QPointer<VodService> m_vod;   // Relay deletes its pieces in the order they were made, so this one is gone before ~ForYou runs
     WatchHistory *m_history;
     TraktService *m_trakt;
     AiService *m_ai;
