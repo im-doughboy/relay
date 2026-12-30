@@ -8,6 +8,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRegularExpression>
 #include <QSaveFile>
 #include <QTimer>
 #include <QUrlQuery>
@@ -54,6 +55,25 @@ QString ThemeBlocks::plain(const QString &title)
     QString out;
     for (const QChar c : title)
         if (c.isLetterOrNumber()) out += c.toLower();
+    return out;
+}
+
+QStringList ThemeBlocks::plainNames(const QString &title)
+{
+    QStringList out;
+    const QString whole = plain(title);
+    if (!whole.isEmpty()) out << whole;
+    QString clean = title;
+    clean.remove(QRegularExpression(QStringLiteral("\\[[^\\]]*\\]|\\([^)]*\\)|\\{[^}]*\\}")));
+    const QStringList parts = clean.split(QRegularExpression(QStringLiteral("\\s+[-\u2013\u2014|]\\s+")), Qt::SkipEmptyParts);
+    for (const QString &part : parts) {
+        const QString p = plain(part);
+        if (p.size() >= 3 && !out.contains(p)) out << p;
+    }
+    if (parts.size() == 1) {   // no separator: the title without its tags
+        const QString p = plain(parts.first());
+        if (p.size() >= 3 && !out.contains(p)) out << p;
+    }
     return out;
 }
 
@@ -169,14 +189,15 @@ void ThemeBlocks::finish(const QString &theme)
 bool ThemeBlocks::hides(int section, const VodItem &item, const QStringList &themes) const
 {
     if (themes.isEmpty() || (section != 0 && section != 1)) return false;
-    const QString name = plain(item.title);
+    const QStringList candidates = plainNames(item.title);
     const int year = item.year.left(4).toInt();
     for (const QString &t : themes) {
         if (item.tmdb > 0 && m_ids[section].value(t).contains(item.tmdb)) return true;
-        if (name.isEmpty() || !year) continue;
+        if (candidates.isEmpty() || !year) continue;
         const QSet<QString> &names = m_names[section].value(t);
-        for (const int y : {year - 1, year, year + 1})
-            if (names.contains(name + QLatin1Char('|') + QString::number(y))) return true;
+        for (const QString &name : candidates)
+            for (const int y : {year - 1, year, year + 1})
+                if (names.contains(name + QLatin1Char('|') + QString::number(y))) return true;
     }
     return false;
 }

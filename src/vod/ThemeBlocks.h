@@ -50,6 +50,11 @@ private:
     void read();
     void save();
     static QString plain(const QString &title);
+public:
+    // The names a playlist title may be known by: the whole of it, and each part between " - " or " | "
+    // once the [tags] and (brackets) are gone ("DE - Smile - Siehst du es auch? (2022) [4K]" -> Smile).
+    static QStringList plainNames(const QString &title);
+private:
 
     QString m_dir;
     TmdbClient *m_tmdb;

@@ -3266,7 +3266,13 @@ private slots:
             QTRY_VERIFY_WITH_TIMEOUT(blocks.loaded("horror") && blocks.loaded("gore") && !blocks.busy(), 20000);
             const QStringList both = profiles.hiddenThemes(kid);
             QVERIFY(blocks.hides(0, item("a", "Night Hollow", "2019"), both));        // by name and year
-            QVERIFY(blocks.hides(0, item("b", "NIGHT HOLLOW (HD)", "2020"), {"horror"}) == false);   // not the same name
+            QVERIFY(blocks.hides(0, item("b", "NIGHT HOLLOW (HD)", "2020"), {"horror"}));            // tags don't hide it
+            QVERIFY(blocks.hides(0, item("b2", "DE - Night Hollow - Das Haus der Angst [4K]", "2019"), {"horror"}));   // prefix, translated tail, tag
+            QVERIFY(blocks.hides(0, item("b3", "[ES] Night Hollow (2019)", "2019"), {"horror"}));
+            QVERIFY(!blocks.hides(0, item("b4", "Night Hollow Returns", "2019"), {"horror"}));          // another title
+            QVERIFY(!blocks.hides(0, item("b5", "DE - Sunny Days - Night Hollow", "2005"), {"horror"})); // the year must fit
+            QCOMPARE(ThemeBlocks::plainNames(QStringLiteral("DE - Smile - Siehst du es auch? (2022)")),
+                     (QStringList{QStringLiteral("desmilesiehstduesauch2022"), QStringLiteral("smile"), QStringLiteral("siehstduesauch")}));
             QVERIFY(blocks.hides(0, item("c", "Whatever", "2000", 11), both));       // by TMDB's id
             QVERIFY(blocks.hides(0, item("d", "Red Cabin", "2014"), both));          // a year either way, gore
             QVERIFY(!blocks.hides(0, item("d", "Red Cabin", "2014"), {"horror"}));   // only the themes asked
