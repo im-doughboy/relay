@@ -138,8 +138,12 @@ void ThemeBlocks::page(const QString &theme, int index, const QString &keywordId
             if (const int id = o.value(QLatin1String("id")).toInt(); id > 0) m_ids[section][theme].insert(id);
             const QString year = o.value(QLatin1String(tv ? "first_air_date" : "release_date")).toString().left(4);
             if (year.isEmpty()) continue;
-            for (const char *field : tv ? std::initializer_list<const char *>{"name", "original_name"}
-                                        : std::initializer_list<const char *>{"title", "original_title"}) {
+            // Two plain arrays: a std::initializer_list picked with ?: would be gone before the loop runs.
+            static const char *const kTv[] = {"name", "original_name"};
+            static const char *const kMovie[] = {"title", "original_title"};
+            const char *const *fields = tv ? kTv : kMovie;
+            for (int f = 0; f < 2; ++f) {
+                const char *field = fields[f];
                 const QString name = plain(o.value(QLatin1String(field)).toString());
                 if (!name.isEmpty()) m_names[section][theme].insert(name + QLatin1Char('|') + year);
             }
