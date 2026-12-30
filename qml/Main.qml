@@ -2092,7 +2092,7 @@ Window {
         onSleepRequested: (minutes) => win.setSleepTimer(minutes)
         foundSubtitles: extSubs.status
         onFindSubtitlesRequested: (dir) => extSubs.find(dir)
-        secondStatus: { playerOptions.subTracks; extSubs.cues2; return secondSubs.status() }   // tracks and sets change: read again
+        secondStatus: { playerOptions.subTracks; extSubs.cues2; secondSubs.changes; return secondSubs.status() }   // tracks and sets change: read again
         onSecondSubtitlesRequested: (dir) => toast.show(secondSubs.next(dir))
         onReplayRequested: replay.go()
         onSettingsRequested: (words) => win.openSetupAt(words)

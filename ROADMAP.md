@@ -222,7 +222,7 @@ Done when:
 - [x] A chosen accent colour shows on every screen, and a menu left still on an OLED screen gets the screen saver.
 - [ ] A profile that hides a theme (horror, say) shows no title with it, whatever the rating.
 - [ ] Nothing watched in a private session shows afterwards in history, Continue watching, For you or Trakt.
-- [ ] Two subtitles show at once, one above the other, and each turns off on its own.
+- [x] Two subtitles show at once, one above the other, and each turns off on its own.
 - [ ] A title added to My List shows on the profile's Trakt watchlist, and one added on Trakt shows in My List.
 - [ ] Top 10, Trending and the streaming-service rows show only titles the playlists have, with JustWatch credited.
 - [ ] The calendar shows the next episodes of the series a profile watches, and covers carry new-episode and 4K badges.
