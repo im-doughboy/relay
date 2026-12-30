@@ -3292,6 +3292,52 @@ private slots:
         qunsetenv("RELAY_TMDB_URL");
     }
 
+    // One discover query stops at 10,000 titles, most popular first: each list is read
+    // in release-year bands, each capped, so older and quieter titles are reached too.
+    void hidden_themes_year_bands()
+    {
+        QSettings().remove(QStringLiteral("profiles"));
+        QTemporaryDir dir;
+        int movieRequests = 0, maxPage = 0;
+        QTcpServer server;
+        server.listen(QHostAddress::LocalHost);
+        connect(&server, &QTcpServer::newConnection, &server, [&] {
+            QTcpSocket *sock = server.nextPendingConnection();
+            connect(sock, &QTcpSocket::disconnected, sock, &QObject::deleteLater);
+            connect(sock, &QTcpSocket::readyRead, sock, [&, sock] {
+                const QByteArray path = sock->readAll().split(' ').value(1);
+                QJsonObject reply{{"total_pages", 500}, {"results", QJsonArray{}}};   // TMDB's cap
+                if (path.startsWith("/discover/movie") && path.contains("with_genres=27")) {
+                    ++movieRequests;
+                    const QUrlQuery q{QString::fromLatin1(path.mid(path.indexOf('?') + 1))};
+                    maxPage = qMax(maxPage, q.queryItemValue("page").toInt());
+                    // Only the 2010-2014 band holds this one, far down the popularity order.
+                    if (q.queryItemValue("primary_release_date.gte") == "2010-01-01"
+                        && q.queryItemValue("primary_release_date.lte") == "2014-12-31" && q.queryItemValue("page") == "30")
+                        reply["results"] = QJsonArray{QJsonObject{{"id", 77}, {"title", "Quiet Cellar"}, {"original_title", "Quiet Cellar"}, {"release_date", "2012-05-05"}}};
+                }
+                const QByteArray body = QJsonDocument(reply).toJson(QJsonDocument::Compact);
+                sock->write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: "
+                            + QByteArray::number(body.size()) + "\r\nConnection: close\r\n\r\n" + body);
+                sock->disconnectFromHost();
+            });
+        });
+        qputenv("RELAY_TMDB_URL", QStringLiteral("http://127.0.0.1:%1").arg(server.serverPort()).toUtf8());
+        TmdbClient tmdb(dir.path());
+        tmdb.setKey(QStringLiteral("k"));
+        ThemeBlocks blocks(dir.path(), &tmdb);
+        blocks.setWanted({QStringLiteral("horror")});
+        QTRY_VERIFY_WITH_TIMEOUT(blocks.loaded("horror") && !blocks.busy(), 30000);
+        VodItem it;
+        it.title = QStringLiteral("ES - Quiet Cellar [HD]"); it.year = QStringLiteral("2012");
+        QVERIFY(blocks.hides(0, it, {"horror"}));
+        it.year = QStringLiteral("1990");
+        QVERIFY(!blocks.hides(0, it, {"horror"}));
+        QCOMPARE(maxPage, 40);                    // a band stops at its cap, not at TMDB's 500
+        QCOMPARE(movieRequests, 7 * 40);          // 7 bands, and not more
+        qunsetenv("RELAY_TMDB_URL");
+    }
+
     // Ratings are looked up in the background (TMDB's lists by rating, then one
     // by one), and known at once the next start.
     void age_ratings_background()

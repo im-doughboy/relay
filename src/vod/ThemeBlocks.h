@@ -17,8 +17,10 @@ class TmdbClient;
 // is matched to them by TMDB's id where the server gives one, else by name and
 // year (one either way), as age ratings are.
 //
-// The lists go as far as TMDB's most popular titles of a theme (kPages of 20),
-// so a very obscure title can still get through; its rating still applies.
+// Each list is read in release-year bands, the most popular titles of each (up to
+// 40 pages of 20 a band), as one discover query stops at 10,000 titles and a
+// popularity order alone leaves the obscure ones out. A title below even that
+// can still get through; its rating still applies.
 class ThemeBlocks : public QObject
 {
     Q_OBJECT
@@ -45,7 +47,7 @@ private:
     static QList<Query> queriesOf(const QString &theme);
     void load();
     void run(const QString &theme, int index);
-    void page(const QString &theme, int index, const QString &keywordIds, int page);
+    void page(const QString &theme, int index, const QString &keywordId, int band, int page);
     void finish(const QString &theme);
     void read();
     void save();

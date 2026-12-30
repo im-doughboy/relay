@@ -14,7 +14,14 @@
 #include <QUrlQuery>
 
 namespace {
-constexpr int kPages = 60;                       // 1,200 titles a list
+// TMDB's discover stops at 500 pages of 20 whatever the query, and the most popular
+// titles come first. One list of the top 1,200 left the obscure titles out, so each
+// list is read in release-year bands, the most popular titles of each band:
+// 7 bands of up to 40 pages is up to 5,600 titles a list, 280 requests at most.
+constexpr int kBandPages = 40;
+struct Band { int from; int to; };               // release years, inclusive; 0 = open
+const Band kBands[] = {{0, 1979}, {1980, 1999}, {2000, 2009}, {2010, 2014}, {2015, 2019}, {2020, 2022}, {2023, 0}};
+constexpr int kBandCount = int(sizeof(kBands) / sizeof(kBands[0]));
 constexpr qint64 kWeek = 7LL * 24 * 3600;
 
 struct Theme { const char *id; const char *label; };
@@ -116,7 +123,7 @@ void ThemeBlocks::run(const QString &theme, int index)
     const QList<Query> queries = queriesOf(theme);
     if (index >= queries.size()) { finish(theme); return; }
     const Query &q = queries[index];
-    if (q.keyword.isEmpty()) { page(theme, index, QString(), 1); return; }
+    if (q.keyword.isEmpty()) { page(theme, index, QString(), 0, 1); return; }
     QUrlQuery query;
     query.addQueryItem(QStringLiteral("query"), q.keyword);
     m_tmdb->fetchFresh(QStringLiteral("/search/keyword"), query, this, [this, theme, index, q](int http, const QJsonObject &body) {
@@ -130,11 +137,11 @@ void ThemeBlocks::run(const QString &theme, int index)
         }
         if (http != 200) { m_running = false; m_queue.removeAll(theme); QTimer::singleShot(60000, this, &ThemeBlocks::load); return; }   // asked again
         if (id.isEmpty()) { run(theme, index + 1); return; }
-        page(theme, index, id, 1);
+        page(theme, index, id, 0, 1);
     });
 }
 
-void ThemeBlocks::page(const QString &theme, int index, const QString &keywordId, int pageNo)
+void ThemeBlocks::page(const QString &theme, int index, const QString &keywordId, int band, int pageNo)
 {
     const Query q = queriesOf(theme)[index];
     const bool tv = q.kind == QLatin1String("tv");
@@ -144,8 +151,11 @@ void ThemeBlocks::page(const QString &theme, int index, const QString &keywordId
     query.addQueryItem(QStringLiteral("sort_by"), QStringLiteral("popularity.desc"));
     query.addQueryItem(QStringLiteral("include_adult"), QStringLiteral("false"));
     query.addQueryItem(QStringLiteral("page"), QString::number(pageNo));
+    const QString dateField = QLatin1String(tv ? "first_air_date" : "primary_release_date");
+    if (kBands[band].from) query.addQueryItem(dateField + QStringLiteral(".gte"), QString::number(kBands[band].from) + QStringLiteral("-01-01"));
+    if (kBands[band].to) query.addQueryItem(dateField + QStringLiteral(".lte"), QString::number(kBands[band].to) + QStringLiteral("-12-31"));
     m_tmdb->fetchFresh(QStringLiteral("/discover/") + q.kind, query, this,
-                       [this, theme, index, keywordId, pageNo, tv](int http, const QJsonObject &body) {
+                       [this, theme, index, keywordId, band, pageNo, tv](int http, const QJsonObject &body) {
         if (http != 200) {   // not half a list: dropped, and asked for again in a minute
             m_running = false;
             m_queue.removeAll(theme);
@@ -172,8 +182,9 @@ void ThemeBlocks::page(const QString &theme, int index, const QString &keywordId
                 if (!name.isEmpty()) m_names[section][theme].insert(name + QLatin1Char('|') + year);
             }
         }
-        const int pages = qMin(kPages, body.value(QLatin1String("total_pages")).toInt());
-        if (pageNo < pages) page(theme, index, keywordId, pageNo + 1);
+        const int pages = qMin(kBandPages, body.value(QLatin1String("total_pages")).toInt());
+        if (pageNo < pages) page(theme, index, keywordId, band, pageNo + 1);
+        else if (band + 1 < kBandCount) page(theme, index, keywordId, band + 1, 1);
         else run(theme, index + 1);
     });
 }
