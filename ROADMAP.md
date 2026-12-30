@@ -227,7 +227,7 @@ Done when:
 - [ ] Top 10, Trending and the streaming-service rows show only titles the playlists have, with JustWatch credited.
 - [ ] The calendar shows the next episodes of the series a profile watches, and covers carry new-episode and 4K badges.
 - [x] Search suggests before a key is pressed and finds a past programme that plays from catch-up.
-- [ ] Pausing a movie for a while shows **You're watching**, and a version without the profile's language offers one that has it, at the same moment.
+- [x] Pausing a movie for a while shows **You're watching**, and a version without the profile's language offers one that has it, at the same moment.
 - [ ] A public-domain movie plays with no playlist added.
 - [x] An audio-only channel shows its station screen, not a black picture.
 - [x] In the Movies & series player on the TV, Down reaches the buttons under the seek bar, OK presses them and Up returns to seeking.

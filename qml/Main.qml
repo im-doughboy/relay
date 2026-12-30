@@ -2370,7 +2370,8 @@ Window {
             const list = Vod.sources(Player.vod.detailsKind, Player.vod.detailsId)
             if (!list[i]) return
             win.offeredVersion = i
-            const lang = Qt.locale(code).nativeLanguageName
+            // Qt names a bare language after its main country ("español de España"): just the language.
+            const lang = Qt.locale(code).nativeLanguageName.replace(/ (de|do|du|di|of) [A-ZÀ-Ý].*$/, "")
             versionOffer.open(lang.charAt(0).toUpperCase() + lang.slice(1), list[i].name)
         }
     }
