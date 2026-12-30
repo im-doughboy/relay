@@ -2635,7 +2635,7 @@ QVariantList VodService::search(const QString &text, int limit) const
 {
     QVariantList out;
     const QStringList tokens = tokensOf(text);
-    if (tokens.isEmpty() || !m_loaded) return out;
+    if (tokens.isEmpty() || !loaded()) return out;
     for (int pass = 0; pass < 2; ++pass) {
         const QVector<VodItem> &items = pass == 0 ? m_movies : m_series;
         const QStringList &folded = pass == 0 ? m_movieFolded : m_seriesFolded;
@@ -2659,7 +2659,7 @@ QVariantList VodService::searchAny(const QVariantMap &filter, int limit) const
         if (f.size() >= 2 && !words.contains(f)) words << f;
     }
     const QStringList kinds = filter.value(QStringLiteral("kinds")).toStringList();
-    if (words.isEmpty() || !m_loaded) return out;
+    if (words.isEmpty() || !loaded()) return out;
     for (int pass = 0; pass < 2; ++pass) {
         const QString kind = pass == 0 ? QStringLiteral("movie") : QStringLiteral("series");
         if (!kinds.isEmpty() && !kinds.contains(kind)) continue;
@@ -3366,7 +3366,17 @@ void VodService::addExtraSource(const QString &playlistId, const QString &name, 
     qInfo().noquote() << "VOD: adding the movies and series of" << name;
     // Only once Movies & series wants it: not at start, before this
     // playlist's own source is even set.
-    if ((m_combine || always) && (m_loaded || m_loading || m_wanted)) svc->ensureLoaded();
+    if ((m_combine || always) && (m_loaded || m_loading || m_wanted || (always && m_standalone))) svc->ensureLoaded();
+}
+
+void VodService::setStandalone(bool on)
+{
+    const bool was = available();
+    m_standalone = on;
+    if (was != available()) { emit availableChanged(); emit stateChanged(); }
+    if (!on) return;
+    for (const Extra &e : std::as_const(m_extras)) if (e.always) e.svc->ensureLoaded();
+    m_mergeTimer->start();   // after the last playlist went, what's left is shown again
 }
 
 void VodService::removeExtraSource(const QString &playlistId)
@@ -3647,6 +3657,7 @@ bool VodService::none() const
 bool VodService::merge()
 {
     const quint64 gen = ++m_mergeGeneration;
+    const bool wasAvailable = available();
     bool always = false;
     for (const Extra &e : std::as_const(m_extras)) always = always || e.always;
     const bool combining = !m_isExtra && (m_combine || always);
@@ -3662,6 +3673,7 @@ bool VodService::merge()
         ++m_catalogueSerial;
         m_movieIndex = m_ownMovieIndex;
         m_seriesIndex = m_ownSeriesIndex;
+        if (wasAvailable != available()) emit availableChanged();
     }
     if (!combining) return true;
     // Not while this playlist's own titles are still loading: they're
@@ -3683,7 +3695,8 @@ bool VodService::merge()
     }
     const int playlists = int(sources.size());
     const quint64 load = m_generation;
-    QtConcurrent::run([sources] { return combined(sources); }).then(this, [this, gen, load, playlists](Merged m) {
+    const bool had = available();
+    QtConcurrent::run([sources] { return combined(sources); }).then(this, [this, gen, load, playlists, had](Merged m) {
         if (gen != m_mergeGeneration || load != m_generation) return;   // something newer, or let go
         StepTimes times(QStringLiteral("VOD: showing the combined lists"));
         letGo(std::move(m_movies), std::move(m_series), std::move(m_movieFolded), std::move(m_seriesFolded),
@@ -3702,6 +3715,7 @@ bool VodService::merge()
             qInfo().noquote() << QStringLiteral("VOD: %1 movies and %2 series from %3 playlists, %4 titles on more than one source")
                                      .arg(m_movies.size()).arg(m_series.size()).arg(playlists).arg(m.shared);
         times.done("index");
+        if (had != available()) emit availableChanged();
         emit stateChanged();
         times.done("screen");
         inTurns({[this] { rebuildCategories(); },

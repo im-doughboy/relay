@@ -2933,6 +2933,44 @@ private slots:
         QTRY_COMPARE(vod.movieCount(), 0);
     }
 
+    // With no playlist at all, free films are loaded, available and found by search, and stay
+    // (or come back) after the last playlist goes.
+    void free_films_without_a_playlist()
+    {
+        QTemporaryDir dir;
+        UserLibrary lib(dir.filePath("library.json"));
+        VodService vod(&lib, dir.filePath("vod"));
+        vod.setStandalone(true);
+        QSignalSpy available(&vod, &VodService::availableChanged);
+        PlaylistResult films;
+        Channel film;
+        film.group = QStringLiteral("Free films");
+        film.name = QStringLiteral("Nosferatu (1922)");
+        film.url = QStringLiteral("http://127.0.0.1:9/nosferatu.mp4");
+        films.vodMovies << film;
+        // Nothing opens Movies & series first: they are there for the first screen's button.
+        vod.addExtraSource(QStringLiteral("free-films"), QStringLiteral("Free films"), films, true);
+        QTRY_VERIFY(vod.available());
+        QVERIFY(vod.loaded());
+        QVERIFY(available.count() >= 1);
+        QCOMPARE(vod.search(QStringLiteral("nosfer"), 10).size(), 1);
+        // A playlist of channels alone: as before, it has no movies and series.
+        vod.setStandalone(false);
+        QVERIFY(!vod.available());
+        QVERIFY(!vod.loaded());
+        vod.setStandalone(true);
+        QVERIFY(vod.available());
+        // The last playlist is removed (Session clears, main sets standalone again).
+        vod.clear();
+        QVERIFY(!vod.available());
+        vod.setStandalone(true);
+        QTRY_COMPARE(vod.movieCount(), 1);
+        QCOMPARE(vod.search(QStringLiteral("nosfer"), 10).size(), 1);
+        // Turned off: nothing left to offer.
+        vod.removeExtraSource(QStringLiteral("free-films"));
+        QTRY_VERIFY(!vod.available());
+    }
+
     // What was searched for is remembered: latest first, once each, eight at most.
     void recent_searches()
     {

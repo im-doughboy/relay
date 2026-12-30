@@ -598,6 +598,11 @@ int main(int argc, char *argv[])
     QObject::connect(settings, &AppSettings::playlistsChanged, vod, refreshVodExtras);
     QObject::connect(settings, &AppSettings::sourceChanged, vod, refreshVodExtras);
     QObject::connect(session, &Session::readyChanged, vod, refreshVodExtras);
+    // With no playlist, free films are read at once (the first screen offers them).
+    auto standalone = [vod, settings] { vod->setStandalone(!settings->hasSource()); };
+    QObject::connect(settings, &AppSettings::playlistsChanged, vod, standalone);
+    QObject::connect(settings, &AppSettings::sourceChanged, vod, standalone);
+    standalone();
     refreshVodExtras();
 
     qmlRegisterType<MpvItem>("Relay.Video", 1, 0, "MpvVideo");

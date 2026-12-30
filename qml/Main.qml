@@ -143,6 +143,20 @@ Window {
     }
     function openSetupAt(words) { openSetupGuarded(words) }
     function openSetup() { channelPanel.close(); guide.close(); search.close(); vodBrowser.close(); recordings.close(); showSetup = true }
+    // Movies & series with no playlist: the free films, from the first screen.
+    function watchFreeFilms() {
+        // Not the end of a first start: no backup offer and no progress line until a playlist is in.
+        setupScreen.firstRun = false
+        firstRunFlow = false
+        showSetup = false
+        openVod(0, true)
+    }
+    // No playlist, and nothing left over the empty picture: back to the first screen. (After Movies & series
+    // closes, or the last playlist is removed.)
+    readonly property bool nowhere: !Settings.hasSource && !showSetup && !vodBrowser.opened && !recordings.opened
+                                    && !multiView.opened && !search.opened && !Player.vodActive
+                                    && !Profiles.kidsLook      // there are no Settings there
+    onNowhereChanged: if (nowhere) Qt.callLater(() => { if (win.nowhere) win.openSetup() })
     function openRecordings(section) {
         channelPanel.close()
         guide.close()
@@ -2467,6 +2481,7 @@ Window {
     Connections {
         target: setupLoader.item
         function onCloseRequested() { win.showSetup = false; win.returnFocus() }
+        function onFreeFilmsRequested() { win.watchFreeFilms() }
         function onBackupRequested() { backupOffer.open(Backup.reminderDue, true) }
         function onTourRequested() { setupTour.open() }
         function onEditorRequested() { channelEditor.open() }

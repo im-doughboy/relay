@@ -117,9 +117,12 @@ class VodService : public QObject
 public:
     VodService(UserLibrary *library, const QString &cacheDir, QObject *parent = nullptr);
 
-    bool available() const { return m_mode != Mode::None; }
+    bool available() const { return m_mode != Mode::None || extrasOnly(); }
     bool loading() const { return m_loading; }
-    bool loaded() const { return m_loaded; }
+    bool loaded() const { return m_loaded || extrasOnly(); }
+    // No playlist at all: the sources that are always there (free films, your own media) are read at
+    // once, so Movies & series has something to offer before a playlist is added.
+    void setStandalone(bool on);
     QString status() const { return m_status; }
     QString error() const { return m_error; }
     // Everything that's shown is in, and there's not one movie or series.
@@ -572,6 +575,10 @@ private:
 
     bool m_loading = false;
     bool m_loaded = false;
+    bool m_standalone = false;
+    // No movies or series of this playlist's own, only the other sources' titles.
+    // (Only with no playlist: a playlist of channels alone stays without movies, as a kids profile expects.)
+    bool extrasOnly() const { return m_standalone && m_mode == Mode::None && (!m_movies.isEmpty() || !m_series.isEmpty()); }
     bool m_wanted = false;   // Movies & series asked for the catalogue (until let go)
     QString m_status, m_error;
 

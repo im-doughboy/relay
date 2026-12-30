@@ -3794,6 +3794,25 @@ private slots:
         QVERIFY(cmake.contains(QStringLiteral("qml/VersionOffer.qml")));
     }
 
+    void first_screen_offers_free_films_and_is_returned_to()
+    {
+        auto read = [](const char *file) {
+            QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + QLatin1String(file));
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()).remove(QLatin1Char('\r')) : QString();
+        };
+        const QString setup = read("qml/SetupScreen.qml");
+        QVERIFY(setup.contains(QStringLiteral("visible: !Settings.hasSource && Settings.freeFilms && Vod.available")));
+        QVERIFY(setup.contains(QStringLiteral("qsTr(\"Watch free films\")")));
+        QVERIFY(setup.contains(QStringLiteral("onClicked: root.freeFilmsRequested()")));
+        const QString main = read("qml/Main.qml");
+        QVERIFY(main.contains(QStringLiteral("function onFreeFilmsRequested() { win.watchFreeFilms() }")));
+        QVERIFY(main.contains(QStringLiteral("if (win.nowhere) win.openSetup()")));
+        const QString nowhere = main.mid(main.indexOf(QStringLiteral("readonly property bool nowhere:")), 400);
+        for (const char *unless : {"!Settings.hasSource", "!vodBrowser.opened", "!search.opened", "!Player.vodActive", "!Profiles.kidsLook"})
+            QVERIFY2(nowhere.contains(QLatin1String(unless)), unless);
+        QVERIFY(read("src/main.cpp").contains(QStringLiteral("vod->setStandalone(!settings->hasSource())")));
+    }
+
     void free_films_can_be_turned_off()
     {
         const auto read = [](const QString &name) { QFile f(QStringLiteral(RELAY_SOURCE_DIR "/") + name); return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString(); };

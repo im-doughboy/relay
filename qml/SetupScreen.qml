@@ -59,6 +59,7 @@ FocusScope {
     // Each language in its own name, so it's easy to find.
     readonly property var languageChoices: Profiles.languages
     signal closeRequested()
+    signal freeFilmsRequested()
     signal pinRequested(string mode, string reason, var onOk)
     signal backupRequested()   // the backup offer (Main shows it)
     signal tourRequested()
@@ -946,6 +947,24 @@ FocusScope {
                     onClicked: root.closeRequested()
                 }
 
+            }
+
+            // No playlist yet: the free films can be watched meanwhile.
+            Column {
+                visible: !Settings.hasSource && Settings.freeFilms && Vod.available
+                width: card.width
+                spacing: 10
+                Text {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: qsTr("No playlist yet? Watch public-domain films meanwhile. Back brings you here again.")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall
+                }
+                ActionButton {
+                    text: qsTr("Watch free films")
+                    onClicked: root.freeFilmsRequested()
+                }
             }
 
             // What was loaded, and what the user has hidden
