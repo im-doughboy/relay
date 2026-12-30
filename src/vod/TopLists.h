@@ -69,7 +69,8 @@ private:
     qint64 m_at = 0;
     bool m_busy = false;
     bool m_waiting = false;   // asked before the catalogue (or the key) was there
-    int m_generation = 0;
+    int m_generation = 0;        // of fetches
+    int m_matchGeneration = 0;   // of matches: one made while TMDB answers doesn't drop the fetch
     int m_revision = 0;
     int m_matchedMovies = -1, m_matchedSeries = -1;   // the catalogue's size when matched
 };

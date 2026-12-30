@@ -18,6 +18,8 @@
 #include <QUrlQuery>
 #include <QtDebug>
 
+#include <algorithm>
+
 namespace {
 constexpr qint64 kFreshFor = 7 * 24 * 3600;
 constexpr int kAsk = 80;          // films asked about
@@ -177,6 +179,7 @@ void FreeFilms::build()
         if (generation != m_generation) return;
         if (reply->error() != QNetworkReply::NoError) { m_busy = false; qInfo().noquote() << "Free films: the Archive said" << reply->errorString(); return; }
         m_todo = parseSearch(QJsonDocument::fromJson(reply->readAll()).object(), m_base);
+        for (int i = 0; i < m_todo.size(); ++i) m_todo[i].rank = i;
         m_made.clear();
         m_inFlight = 0;
         next();
@@ -199,9 +202,10 @@ void FreeFilms::next()
                 if (good) m_made.append(*good);
                 if (!m_todo.isEmpty() && m_made.size() < kKeep) { next(); return; }
                 if (m_inFlight > 0) return;
-                // Finished: in the Archive's order (most watched first).
+                // Finished. The checks end in any order: back into the Archive's (most watched first).
                 m_busy = false;
                 if (m_made.isEmpty()) { qInfo().noquote() << "Free films: nothing playable found"; return; }
+                std::sort(m_made.begin(), m_made.end(), [](const Film &a, const Film &b) { return a.rank < b.rank; });
                 m_films = m_made;
                 if (m_films.size() > kKeep) m_films.resize(kKeep);
                 m_at = QDateTime::currentSecsSinceEpoch();

@@ -119,6 +119,7 @@ void SeriesCalendar::refresh(bool force)
     const QVariantList watched = m_vod->watchedSeries(kSeries);
     QStringList ids;
     for (const QVariant &v : watched) ids << v.toMap().value("id").toString();
+    ids.sort();   // the same series watched in another order need no asking
     const QString signature = ids.join(QLatin1Char(','));
     const qint64 now = QDateTime::currentSecsSinceEpoch();
     if (!force && signature == m_signature && now - m_at < kFreshFor) return;
@@ -135,19 +136,29 @@ void SeriesCalendar::start()
     auto pending = std::make_shared<int>(watched.size());
     QStringList ids;
     for (const QVariant &v : watched) ids << v.toMap().value("id").toString();
-    const QString signature = ids.join(QLatin1Char(','));
+    QStringList sortedIds = ids;
+    sortedIds.sort();
+    const QString signature = sortedIds.join(QLatin1Char(','));
     auto finish = [this, found, pending, generation, signature, ids] {
         if (--*pending > 0) return;
         if (generation != m_generation) return;
         m_busy = false;
-        // In the order the series were asked for.
+        // In the order the series were asked for. One TMDB gave no answer for
+        // (offline, a refused key) keeps what was known about it.
         QVector<Entry> sorted;
-        for (const QString &id : ids)
-            for (const Entry &e : *found)
-                if (e.id == id) { sorted.append(e); break; }
+        for (const QString &id : ids) {
+            const auto is = [&id](const Entry &e) { return e.id == id; };
+            const auto fresh = std::find_if(found->cbegin(), found->cend(), is);
+            if (fresh != found->cend()) { sorted.append(*fresh); continue; }
+            const auto known = std::find_if(m_entries.cbegin(), m_entries.cend(), is);
+            if (known != m_entries.cend()) sorted.append(*known);
+        }
         m_entries = sorted;
-        m_signature = signature;
-        m_at = QDateTime::currentSecsSinceEpoch();
+        // Nothing at all answered: ask again next time.
+        if (!found->isEmpty() || ids.isEmpty()) {
+            m_signature = signature;
+            m_at = QDateTime::currentSecsSinceEpoch();
+        }
         save();
         qInfo().noquote() << QStringLiteral("Calendar: %1 series").arg(m_entries.size());
         publish();
@@ -170,7 +181,14 @@ void SeriesCalendar::start()
     }
 }
 
-QVariantList SeriesCalendar::days() const { return buildDays(m_entries, QDate::currentDate()); }
+QVariantList SeriesCalendar::days() const
+{
+    // Not what this profile may not see now (a lock or a limit set since it was watched).
+    QVector<Entry> shown;
+    for (const Entry &e : m_entries)
+        if (!m_vod->loaded() || !m_vod->titleBlocked(QStringLiteral("series"), e.id)) shown.append(e);
+    return buildDays(shown, QDate::currentDate());
+}
 
 QVariantList SeriesCalendar::buildDays(const QVector<Entry> &entries, const QDate &today, int ahead)
 {

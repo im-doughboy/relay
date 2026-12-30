@@ -150,7 +150,7 @@ FocusScope {
         const parts = []
         for (const s of list) {
             parts.push(s.id, s.label, s.count)
-            for (const i of s.items) parts.push(i.id, i.title, i.poster, i.subtitle, i.progress, i.watched, i.upNext, i.favorite)
+            for (const i of s.items) parts.push(i.id, i.title, i.poster, i.subtitle, i.progress, i.watched, i.upNext, i.favorite, i.badge)
         }
         const key = parts.join("
 ")
@@ -349,6 +349,7 @@ FocusScope {
         reload()
         ForYou.refresh()
         TopLists.refresh()
+        SeriesCalendar.refresh()   // the covers' New episode
         Previews.prepare()
         if (selected) detailsTimer.restart()
     }

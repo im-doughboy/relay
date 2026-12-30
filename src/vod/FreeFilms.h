@@ -22,7 +22,7 @@ class FreeFilms : public QObject
     Q_PROPERTY(int count READ count NOTIFY changed)
 
 public:
-    struct Film { QString id, title, year, url, poster; qint64 size = 0; };
+    struct Film { QString id, title, year, url, poster; qint64 size = 0; int rank = 0; };   // rank: place in the Archive's answer
 
     FreeFilms(const QString &dir, VodService *vod, QObject *parent = nullptr,
               const QString &base = QStringLiteral("https://archive.org"));

@@ -3682,10 +3682,81 @@ private slots:
         const QString home = read(QStringLiteral("qml/VodHome.qml"));
         QVERIFY(home.contains(QStringLiteral("text: shelf.data_.credit || \"\"")));   // JustWatch, named on a service's row
         QVERIFY(home.contains(QStringLiteral("target: TopLists")));
+        // The rows are made again when only a cover's badge changed, and showing them asks the calendar.
+        QVERIFY(home.contains(QStringLiteral("i.favorite, i.badge)")));
+        QVERIFY(home.contains(QStringLiteral("SeriesCalendar.refresh()")));
         QVERIFY(home.contains(QStringLiteral("qsTr(\"Surprise me\")")));
         QVERIFY(read(QStringLiteral("qml/VodBrowser.qml")).contains(QStringLiteral("Vod.surprise()")));
         QVERIFY(read(QStringLiteral("src/main.cpp")).contains(QStringLiteral("\"TopLists\", topLists")));
         QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("src/vod/TopLists.cpp")));
+    }
+
+    // Coming up with the remote alone: the highlight is there however the list
+    // arrives, and OK opens the series under it.
+    void series_calendar_by_remote()
+    {
+        static QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString src = QStringLiteral(RELAY_SOURCE_DIR "/qml/");
+        QVERIFY(QDir().mkpath(dir.filePath(QStringLiteral("Relay/Core"))));
+        for (const char *f : {"Theme.qml", "CalendarScreen.qml"})
+            QVERIFY(QFile::copy(src + QLatin1String(f), dir.filePath(QLatin1String(f))));
+        auto write = [&](const QString &name, const char *text) {
+            QFile f(dir.filePath(name));
+            return f.open(QIODevice::WriteOnly) && f.write(text) > 0;
+        };
+        QVERIFY(write(QStringLiteral("qmldir"), "singleton Theme 1.0 Theme.qml\nCalendarScreen 1.0 CalendarScreen.qml\n"));
+        QVERIFY(write(QStringLiteral("Relay/Core/Settings.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool tv: true }\n"));
+        QVERIFY(write(QStringLiteral("Relay/Core/SeriesCalendar.qml"), "pragma Singleton\nimport QtQuick\n"
+                      "QtObject { property int revision; property bool busy: true; property bool available: true; property int count\n"
+                      "  function refresh() {}\n"
+                      "  function days() { const items = []; for (let i = 0; i < count; ++i) items.push({ seriesId: 's' + i, title: 'T' + i, poster: '', season: 1, episode: 1, name: '' })\n"
+                      "    return count ? [{ label: 'Today', items: items }] : [] }\n"
+                      "  function give(n) { count = n; busy = false; revision++ } }\n"));
+        QVERIFY(write(QStringLiteral("Relay/Core/qmldir"), "module Relay.Core\nsingleton Settings 1.0 Settings.qml\nsingleton SeriesCalendar 1.0 SeriesCalendar.qml\n"));
+
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Unable to assign|TypeError|ReferenceError")));
+        QQmlEngine engine;
+        engine.addImportPath(dir.path());
+        QQmlComponent c(&engine);
+        c.setData("import QtQuick\nimport Relay.Core\nimport \".\"\n"
+                  "Window { width: 1280; height: 720; visible: true\n"
+                  "  property alias screen: s; property string got\n"
+                  "  function give(n) { SeriesCalendar.give(n) }\n"
+                  "  CalendarScreen { id: s; anchors.fill: parent; onOpenSeries: (id) => got = id } }",
+                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness.qml"))));
+        std::unique_ptr<QObject> w(c.create());
+        QVERIFY2(w, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(w.get());
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QObject *screen = w->property("screen").value<QObject *>();
+        auto give = [&w](int n) { QMetaObject::invokeMethod(w.get(), "give", Q_ARG(QVariant, n)); };
+
+        QVERIFY(QMetaObject::invokeMethod(screen, "open"));
+        QTest::keyClick(window, Qt::Key_Down);   // still looking up
+        give(3);
+        QCOMPARE(screen->property("at").toInt(), 0);
+        QTest::keyClick(window, Qt::Key_Down);
+        QTest::keyClick(window, Qt::Key_Down);
+        give(2);                                 // a newer answer with less in it
+        QCOMPARE(screen->property("at").toInt(), 1);
+        QTest::keyClick(window, Qt::Key_Return);
+        QCOMPARE(w->property("got").toString(), QStringLiteral("s1"));
+
+        // A newer answer while the list is scrolled: the highlight stays in view.
+        QVERIFY(QMetaObject::invokeMethod(screen, "open"));
+        give(30);
+        for (int i = 0; i < 20; ++i) QTest::keyClick(window, Qt::Key_Down);
+        auto *list = screen->findChild<QQuickItem *>(QStringLiteral("calendarList"));
+        QVERIFY(list);
+        QTRY_VERIFY(list->property("contentY").toReal() > 0);
+        QTest::qWait(600);
+        const qreal at = list->property("contentY").toReal();
+        give(30);
+        QTest::qWait(600);
+        QCOMPARE(screen->property("at").toInt(), 20);
+        QCOMPARE(list->property("contentY").toReal(), at);
     }
 
     void series_calendar_is_on_the_series_page()

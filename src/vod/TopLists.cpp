@@ -205,7 +205,7 @@ void TopLists::fetchAll()
 // Which of each list's titles the catalogue has.
 void TopLists::match()
 {
-    const int generation = ++m_generation;
+    const int generation = ++m_matchGeneration;
     m_matchedMovies = m_vod->movieCount();
     m_matchedSeries = m_vod->seriesCount();
     QVector<List> lists = m_lists;
@@ -243,7 +243,7 @@ void TopLists::match()
         }
         return lists;
     }).then(this, [self, generation](const QVector<List> &done) {
-        if (!self || generation != self->m_generation) return;
+        if (!self || generation != self->m_matchGeneration) return;
         self->m_lists = done;
         ++self->m_revision;
         emit self->changed();

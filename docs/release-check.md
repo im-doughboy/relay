@@ -64,7 +64,9 @@ Everything from 0.9 and earlier was released and used; walk it again at the end 
   Magic Remote on the profile screens.
 - Each profile's own settings: subtitle size and box, and dialogue boost, are only unit tested.
   Check them by eye on the computer. A profile added from another Relay at home should bring its
-  settings (unit tested, not yet tried between two Relays). Settings → Watching, Movies & series, Your own media, TV and remote, Privacy and AI,
+  settings (unit tested, not yet tried between two Relays). On the PC, 29 Dec (current build, two profiles): one set Español sound, subtitles Off and
+  episodes to Stop; after switching, the other showed its own As the video says, As the video says and Play the next one. Found while trying it: with the active
+  playlist failed to load (its server down), Settings → Watching and others show only their title (their blocks wait for the session): by design, but blank. Settings → Watching, Movies & series, Your own media, TV and remote, Privacy and AI,
   Backups and Playlists all viewed on the TV on 27 Dec: text fits, nothing cut off, focus ring shows
   (also For you, Series with its New episode badge, Recordings and its empty state, Notices and the
   profile chooser: fine, hints name the remote's buttons)

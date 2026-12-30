@@ -2886,20 +2886,23 @@ private slots:
                 const QByteArray method = line.value(0), path = line.value(1);
                 QByteArray status = "200 OK", body, extra;
                 if (path.startsWith("/advancedsearch.php"))
-                    body = js("{'response':{'docs':[{'identifier':'good','title':'Good Film','year':1922},{'identifier':'dead','title':'Dead Link','year':1925},{'identifier':'tiny','title':'No Video','year':1927}]}}");
+                    body = js("{'response':{'docs':[{'identifier':'slow','title':'Slow Film','year':1921},{'identifier':'good','title':'Good Film','year':1922},{'identifier':'dead','title':'Dead Link','year':1925},{'identifier':'tiny','title':'No Video','year':1927}]}}");
+                else if (path.startsWith("/metadata/slow"))
+                    body = js("{'files':[{'name':'slow.mp4','format':'h.264','size':'50000000'}]}");
                 else if (path.startsWith("/metadata/good"))
                     body = js("{'files':[{'name':'good.mp4','format':'h.264','size':'50000000'}]}");
                 else if (path.startsWith("/metadata/dead"))
                     body = js("{'files':[{'name':'dead.mp4','format':'h.264','size':'50000000'}]}");
                 else if (path.startsWith("/metadata/tiny"))
                     body = js("{'files':[{'name':'readme.txt','size':'50000000'}]}");
-                else if (method == "HEAD" && path.startsWith("/download/good/")) { ++heads; extra = "Content-Length: 50000000\r\n"; }
+                else if (method == "HEAD" && (path.startsWith("/download/good/") || path.startsWith("/download/slow/"))) { ++heads; extra = "Content-Length: 50000000\r\n"; }
                 else if (method == "HEAD") { ++heads; status = "404 Not Found"; }
                 else status = "404 Not Found";
-                if (method == "HEAD") sock->write("HTTP/1.1 " + status + "\r\n" + extra + "Connection: close\r\n\r\n");
-                else sock->write("HTTP/1.1 " + status + "\r\nContent-Type: application/json\r\nContent-Length: "
-                                 + QByteArray::number(body.size()) + "\r\nConnection: close\r\n\r\n" + body);
-                sock->disconnectFromHost();
+                const QByteArray reply = method == "HEAD" ? "HTTP/1.1 " + status + "\r\n" + extra + "Connection: close\r\n\r\n"
+                    : "HTTP/1.1 " + status + "\r\nContent-Type: application/json\r\nContent-Length: "
+                      + QByteArray::number(body.size()) + "\r\nConnection: close\r\n\r\n" + body;
+                // The most watched film's answer comes last.
+                QTimer::singleShot(path.startsWith("/metadata/slow") ? 300 : 0, sock, [sock, reply] { sock->write(reply); sock->disconnectFromHost(); });
             });
         });
         UserLibrary lib(dir.filePath("library.json"));
@@ -2909,19 +2912,20 @@ private slots:
             FreeFilms films(dir.path(), &vod, nullptr, base);
             films.refresh(true);
             QTRY_VERIFY_WITH_TIMEOUT(films.count() > 0, 20000);
-            QCOMPARE(films.count(), 1);                        // the dead link and the film with no video are left out
-            QCOMPARE(films.films()[0].title, QString("Good Film"));
-            QVERIFY(films.films()[0].url.endsWith("/download/good/good.mp4"));
-            QVERIFY(films.films()[0].poster.contains("/services/img/good"));
+            QCOMPARE(films.count(), 2);                        // the dead link and the film with no video are left out
+            QCOMPARE(films.films()[0].title, QString("Slow Film"));   // the Archive's order, not the order the checks finished
+            QCOMPARE(films.films()[1].title, QString("Good Film"));
+            QVERIFY(films.films()[1].url.endsWith("/download/good/good.mp4"));
+            QVERIFY(films.films()[1].poster.contains("/services/img/good"));
             QVERIFY(heads >= 1);
             // They are in Movies & series, as the source "Free films", with no playlist.
             vod.ensureLoaded();
-            QTRY_COMPARE(vod.movieCount(), 1);
+            QTRY_COMPARE(vod.movieCount(), 2);
         }
         // Next start: the saved list is there at once, nothing is asked again within the week.
         const int asked = heads;
         FreeFilms again(dir.path(), &vod, nullptr, base);
-        QCOMPARE(again.count(), 1);
+        QCOMPARE(again.count(), 2);
         again.refresh();
         QTest::qWait(300);
         QCOMPARE(heads, asked);
@@ -2982,11 +2986,19 @@ private slots:
         server.listen(QHostAddress::LocalHost);
         const QString soon = QDate::currentDate().addDays(1).toString(Qt::ISODate);
         const QString before = QDate::currentDate().addDays(-2).toString(Qt::ISODate);
+        bool down = false;
+        int asked = 0;
         connect(&server, &QTcpServer::newConnection, &server, [&] {
             QTcpSocket *sock = server.nextPendingConnection();
             connect(sock, &QTcpSocket::disconnected, sock, &QObject::deleteLater);
             connect(sock, &QTcpSocket::readyRead, sock, [&, sock] {
                 const QByteArray path = sock->readAll().split(' ').value(1);
+                ++asked;
+                if (down) {
+                    sock->write("HTTP/1.1 500 Down\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                    sock->disconnectFromHost();
+                    return;
+                }
                 QJsonObject reply{{"results", QJsonArray{}}};
                 if (path.startsWith("/search/tv"))
                     reply = {{"results", QJsonArray{QJsonObject{{"id", 55}, {"name", "Harbor Lights"}, {"first_air_date", "2022-09-09"}}}}};
@@ -3004,11 +3016,14 @@ private slots:
         VodService vod(&lib, dir.filePath("vod"));
         vod.setSource(M3uParser::parse(
             "#EXTM3U\n#EXTINF:-1,Live\nhttp://h/live/u/p/1.ts\n"
-            "#EXTINF:-1 tvg-logo=\"http://l/a.png\" group-title=\"Drama\",Harbor Lights (2022) [4K]\nhttp://one/a.mp4\n"));
+            "#EXTINF:-1 tvg-logo=\"http://l/a.png\" group-title=\"Drama\",Harbor Lights (2022) [4K]\nhttp://one/a.mp4\n"
+            "#EXTINF:-1 group-title=\"Shows\",Harbor Lights S01E01\nhttp://one/series/1.mp4\n"));
         vod.ensureLoaded();
         QTRY_VERIFY(vod.loaded());
         vod.tmdb()->setKey(QStringLiteral("k"));
-        QVariantMap watched{{"kind", "episode"}, {"id", "e1"}, {"title", "Pilot"}, {"seriesId", "s1"}, {"seriesTitle", "Harbor Lights"},
+        QCOMPARE(vod.catalogue(1).size(), 1);
+        const QString show = vod.catalogue(1)[0].id;
+        QVariantMap watched{{"kind", "episode"}, {"id", "e1"}, {"title", "Pilot"}, {"seriesId", show}, {"seriesTitle", "Harbor Lights"},
                             {"seriesPoster", "http://l/p.png"}, {"key", "episode:s1:1:1"}, {"season", 1}, {"episode", 1}};
         vod.saveProgress(watched, 100, 120);
         QCOMPARE(vod.watchedSeries().size(), 1);
@@ -3025,15 +3040,38 @@ private slots:
         // Next start: the calendar is there at once, without asking.
         SeriesCalendar again(dir.path(), &vod, vod.tmdb());
         QCOMPARE(again.days().size(), 1);
+        // A category this profile may not see: its series isn't named here either.
+        vod.setBlockedCategoryCheck([](int section, const QString &) { return section == 1; });
+        QVERIFY(again.days().isEmpty());
+        vod.setBlockedCategoryCheck({});
+        QCOMPARE(again.days().size(), 1);
         // A cover says 4K from the title, and a new episode from the calendar.
         VodItem four; four.id = "x"; four.title = "Harbor Lights (2022) [4K]";
         QCOMPARE(vod.badgeOf("movie", four), QString("4K"));
-        VodItem plain; plain.id = "s1"; plain.title = "Harbor Lights";
+        VodItem plain; plain.id = show; plain.title = "Harbor Lights";
         QCOMPARE(vod.badgeOf("series", plain), QString("New episode"));   // its last one aired two days ago
         vod.setNewEpisodes({});
         QCOMPARE(vod.badgeOf("series", plain), QString());
-        vod.setNewEpisodes({QStringLiteral("s1")});
+        vod.setNewEpisodes({show});
         QCOMPARE(vod.badgeOf("series", plain), QString("New episode"));
+
+        // TMDB can't be reached: what was known stays, on screen and on disk.
+        down = true;
+        again.refresh(true);
+        QVERIFY(again.busy());
+        QTRY_VERIFY_WITH_TIMEOUT(!again.busy(), 20000);
+        QCOMPARE(again.days().size(), 1);
+        QCOMPARE(vod.badgeOf("series", plain), QString("New episode"));
+        QCOMPARE(SeriesCalendar(dir.path(), &vod, vod.tmdb()).days().size(), 1);
+
+        // No key: the calendar says so, and asks nothing.
+        vod.tmdb()->setKey(QString());
+        QVERIFY(!again.available());
+        const int before2 = asked;
+        again.refresh(true);
+        QTest::qWait(200);
+        QVERIFY(!again.busy());
+        QCOMPARE(asked, before2);
         qunsetenv("RELAY_TMDB_URL");
     }
 
@@ -3093,8 +3131,14 @@ private slots:
         QTRY_COMPARE(vod.movieCount(), 3);
         vod.tmdb()->setKey(QStringLiteral("k"));
         {
+            // No key: no rows, and nothing asked.
+            vod.tmdb()->setKey(QString());
             TopLists top(dir.path(), &vod, vod.tmdb());
             top.refresh(true);
+            QVERIFY(top.shelves(0).isEmpty());
+            vod.tmdb()->setKey(QStringLiteral("k"));
+            top.refresh(true);
+            emit vod.stateChanged();   // the catalogue says something while TMDB is still answering
             QTRY_VERIFY_WITH_TIMEOUT(!top.shelves(0).isEmpty(), 20000);
             const QVector<VodService::TopShelf> shelves = top.shelves(0);
             QCOMPARE(shelves.size(), 2);                       // Top 10 today, On Netflix; Prime Video had too few

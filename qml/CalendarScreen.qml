@@ -7,12 +7,14 @@ FocusScope {
     id: root
     property bool opened: false
     property int at: 0
+    property int shown: 0   // times opened: what may be seen can have changed since
     signal closed()
     signal openSeries(string id, var preview)
 
     // One list for the remote: a heading, then its episodes.
     readonly property var rows: {
         SeriesCalendar.revision
+        root.shown
         const out = []
         for (const d of SeriesCalendar.days()) {
             out.push({ head: true, label: d.label })
@@ -22,9 +24,13 @@ FocusScope {
     }
     readonly property var episodes: rows.map((r, i) => r.head ? -1 : i).filter(i => i >= 0)
 
+    // A newer answer may hold fewer: the highlight stays on the list.
+    onEpisodesChanged: at = Math.max(0, Math.min(at, episodes.length - 1))
+
     function open() {
         SeriesCalendar.refresh()
         at = 0
+        ++shown
         opened = true
         forceActiveFocus()
     }
@@ -44,7 +50,7 @@ FocusScope {
     Keys.onPressed: (e) => {
         switch (e.key) {
         case Qt.Key_Up: at = Math.max(0, at - 1); break
-        case Qt.Key_Down: at = Math.min(episodes.length - 1, at + 1); break
+        case Qt.Key_Down: at = Math.max(0, Math.min(episodes.length - 1, at + 1)); break
         case Qt.Key_Return:
         case Qt.Key_Enter:
         case Qt.Key_Select: choose(at); break
@@ -92,6 +98,7 @@ FocusScope {
 
     Flickable {
         id: list
+        objectName: "calendarList"
         x: root.side
         y: heading.y + heading.height + root.font1
         width: parent.width - 2 * root.side
@@ -101,8 +108,10 @@ FocusScope {
         boundsBehavior: Flickable.StopAtBounds
         Behavior on contentY { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.animNormal } }
         function follow(item) {
-            if (item.y < contentY) contentY = item.y - root.rowH
-            else if (item.y + item.height > contentY + height) contentY = item.y + item.height - height + root.rowH
+            let to = contentY
+            if (item.y - root.rowH < to) to = item.y - root.rowH
+            else if (item.y + item.height + root.rowH > to + height) to = item.y + item.height - height + root.rowH
+            contentY = Math.max(0, Math.min(to, contentHeight - height))
         }
         Column {
             id: column
@@ -186,5 +195,6 @@ FocusScope {
         text: Settings.tv ? qsTr("Back to close") : qsTr("Esc to close")
         color: Theme.textMuted
         font.pixelSize: root.font1 - 4
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.close() }
     }
 }
