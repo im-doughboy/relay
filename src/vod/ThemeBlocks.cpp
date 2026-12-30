@@ -63,15 +63,19 @@ QStringList ThemeBlocks::plainNames(const QString &title)
     QStringList out;
     const QString whole = plain(title);
     if (!whole.isEmpty()) out << whole;
+    // Most titles have nothing to strip: no regular expression for them (this runs for every title of a catalogue).
+    bool plainTitle = true;
+    for (const QChar c : title)
+        if (c == QLatin1Char('[') || c == QLatin1Char('(') || c == QLatin1Char('{') || c == QLatin1Char('|')
+            || c == QLatin1Char('-') || c == QChar(0x2013) || c == QChar(0x2014)) { plainTitle = false; break; }
+    if (plainTitle) return out;
+    static const QRegularExpression tags(QStringLiteral("\\[[^\\]]*\\]|\\([^)]*\\)|\\{[^}]*\\}"));
+    static const QRegularExpression separator(QStringLiteral("\\s+[-\u2013\u2014|]\\s+"));
     QString clean = title;
-    clean.remove(QRegularExpression(QStringLiteral("\\[[^\\]]*\\]|\\([^)]*\\)|\\{[^}]*\\}")));
-    const QStringList parts = clean.split(QRegularExpression(QStringLiteral("\\s+[-\u2013\u2014|]\\s+")), Qt::SkipEmptyParts);
+    clean.remove(tags);
+    const QStringList parts = clean.split(separator, Qt::SkipEmptyParts);
     for (const QString &part : parts) {
         const QString p = plain(part);
-        if (p.size() >= 3 && !out.contains(p)) out << p;
-    }
-    if (parts.size() == 1) {   // no separator: the title without its tags
-        const QString p = plain(parts.first());
         if (p.size() >= 3 && !out.contains(p)) out << p;
     }
     return out;
