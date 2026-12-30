@@ -274,7 +274,7 @@
 <context>
     <name>CalendarScreen</name>
     <message>
-        <location filename="../qml/CalendarScreen.qml" line="+74"/>
+        <location filename="../qml/CalendarScreen.qml" line="+80"/>
         <source>Coming up</source>
         <translation>قريبًا</translation>
     </message>
@@ -294,7 +294,7 @@
         <translation>لا توجد حلقات جديدة معلنة للمسلسلات التي تشاهدها أو الموجودة في قائمتي.</translation>
     </message>
     <message>
-        <location line="+75"/>
+        <location line="+78"/>
         <source>S%1 E%2</source>
         <translation>م%1 ح%2</translation>
     </message>
@@ -1436,7 +1436,7 @@ Select a channel and press F, or right-click it.</source>
 <context>
     <name>FreeFilms</name>
     <message>
-        <location filename="../src/vod/FreeFilms.cpp" line="+144"/>
+        <location filename="../src/vod/FreeFilms.cpp" line="+146"/>
         <location line="+6"/>
         <source>Free films</source>
         <translation>أفلام مجانية</translation>
@@ -2235,7 +2235,7 @@ Select a channel and press F, or right-click it.</source>
         <translation>الإعدادات مقفلة</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+32"/>
         <source>Multi-view needs a computer: the TV shows one picture at a time</source>
         <translation>العرض المتعدد يحتاج إلى كمبيوتر: يعرض التلفاز صورة واحدة في كل مرة</translation>
     </message>
@@ -3014,7 +3014,7 @@ Select a channel and press F, or right-click it.</source>
         <translation>لم يشغّله شيء من تلقاء نفسه. جرّب مصدرًا آخر:</translation>
     </message>
     <message>
-        <location line="+228"/>
+        <location line="+230"/>
         <source>Another Relay at home has profiles: add them in Settings → Profiles.</source>
         <translation>لدى Relay آخر في المنزل ملفات شخصية: أضفها من الإعدادات ← الملفات الشخصية.</translation>
     </message>
@@ -5504,7 +5504,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
 <context>
     <name>SecondSubtitles</name>
     <message>
-        <location filename="../qml/SecondSubtitles.qml" line="+20"/>
+        <location filename="../qml/SecondSubtitles.qml" line="+24"/>
         <location line="+3"/>
         <source>Off</source>
         <translation>متوقف</translation>
@@ -5515,7 +5515,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <translation>بحث: %1</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+12"/>
         <source>Choose a second subtitle language in Settings first</source>
         <translation>اختر لغة للترجمة النصية الثانية في الإعدادات أولًا</translation>
     </message>
@@ -5548,7 +5548,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
 <context>
     <name>SeriesCalendar</name>
     <message>
-        <location filename="../src/vod/SeriesCalendar.cpp" line="+191"/>
+        <location filename="../src/vod/SeriesCalendar.cpp" line="+209"/>
         <source>Today</source>
         <translation>اليوم</translation>
     </message>
@@ -5622,36 +5622,36 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <translation>%1 أبكر</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+27"/>
         <location line="+539"/>
         <source>Playlists</source>
         <translation>قوائم التشغيل</translation>
     </message>
     <message>
         <location line="-538"/>
-        <location line="+2149"/>
+        <location line="+2167"/>
         <source>Profiles</source>
         <translation>الملفات الشخصية</translation>
     </message>
     <message>
-        <location line="-2148"/>
+        <location line="-2166"/>
         <source>Watching</source>
         <translation>يُشاهد</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1196"/>
+        <location line="+1214"/>
         <source>Movies &amp; series</source>
         <translation>الأفلام والمسلسلات</translation>
     </message>
     <message>
-        <location line="-1195"/>
-        <location line="+1535"/>
+        <location line="-1213"/>
+        <location line="+1553"/>
         <source>Your own media</source>
         <translation>وسائطك الخاصة</translation>
     </message>
     <message>
-        <location line="-1534"/>
+        <location line="-1552"/>
         <source>TV and remote</source>
         <translation>التلفاز وجهاز التحكم</translation>
     </message>
@@ -5723,14 +5723,14 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+1768"/>
+        <location line="+1786"/>
         <location line="+0"/>
         <location line="+383"/>
         <source>All files (*)</source>
         <translation>كل الملفات (*)</translation>
     </message>
     <message>
-        <location line="-2080"/>
+        <location line="-2098"/>
         <source>Add your playlist to start watching</source>
         <translation>أضف قائمة التشغيل لتبدأ المشاهدة</translation>
     </message>
@@ -5777,12 +5777,12 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+1522"/>
+        <location line="+1540"/>
         <source>Phone remote: on</source>
         <translation>التحكم بالهاتف: قيد التشغيل</translation>
     </message>
     <message>
-        <location line="-1522"/>
+        <location line="-1540"/>
         <source>Type with my phone</source>
         <translation>اكتب بهاتفي</translation>
     </message>
@@ -5803,7 +5803,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     </message>
     <message>
         <location line="+13"/>
-        <location line="+688"/>
+        <location line="+706"/>
         <location line="+294"/>
         <location line="+179"/>
         <location line="+648"/>
@@ -5811,7 +5811,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <translation>إزالة</translation>
     </message>
     <message>
-        <location line="-1797"/>
+        <location line="-1815"/>
         <source>+  Add another playlist</source>
         <translation>+  إضافة قائمة تشغيل أخرى</translation>
     </message>
@@ -5915,12 +5915,12 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+897"/>
+        <location line="+915"/>
         <source>Password</source>
         <translation>كلمة المرور</translation>
     </message>
     <message>
-        <location line="-895"/>
+        <location line="-913"/>
         <source>Unchanged</source>
         <translation>دون تغيير</translation>
     </message>
@@ -5991,7 +5991,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+767"/>
+        <location line="+785"/>
         <location line="+46"/>
         <location line="+297"/>
         <location line="+523"/>
@@ -5999,12 +5999,22 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <translation>إلغاء</translation>
     </message>
     <message>
-        <location line="-1628"/>
+        <location line="-1646"/>
         <source>Back to TV</source>
         <translation>رجوع إلى التلفاز</translation>
     </message>
     <message>
         <location line="+14"/>
+        <source>No playlist yet? Watch public-domain films meanwhile. Back brings you here again.</source>
+        <translation>ليس لديك قائمة بعد؟ شاهد أفلامًا من الملكية العامة في هذه الأثناء. يعيدك زر الرجوع إلى هنا.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Watch free films</source>
+        <translation>شاهد أفلامًا مجانية</translation>
+    </message>
+    <message>
+        <location line="+13"/>
         <source>Playlist: </source>
         <translation>قائمة التشغيل:</translation>
     </message>
@@ -8391,7 +8401,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
 <context>
     <name>ThemeBlocks</name>
     <message>
-        <location filename="../src/vod/ThemeBlocks.cpp" line="+21"/>
+        <location filename="../src/vod/ThemeBlocks.cpp" line="+22"/>
         <source>Horror</source>
         <translation>الرعب</translation>
     </message>
@@ -9536,7 +9546,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <translation>في المفضلة</translation>
     </message>
     <message>
-        <location line="+311"/>
+        <location line="+312"/>
         <source>Loading…</source>
         <translation>جارٍ التحميل…</translation>
     </message>
@@ -9981,7 +9991,7 @@ Picture shape, lip-sync and deinterlacing are remembered.</source>
         <translation>حلقة جديدة</translation>
     </message>
     <message>
-        <location line="+814"/>
+        <location line="+828"/>
         <source>There&apos;s nothing to play</source>
         <translation>لا شيء للتشغيل</translation>
     </message>

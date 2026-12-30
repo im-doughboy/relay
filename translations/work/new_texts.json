@@ -86,5 +86,21 @@
   "de": "Nacktheit",
   "tr": "Çıplaklık",
   "ar": "العري"
+ },
+ "No playlist yet? Watch public-domain films meanwhile. Back brings you here again.": {
+  "es": "¿Aún no tienes lista? Mientras tanto, mira películas de dominio público. Atrás te trae de vuelta aquí.",
+  "pt": "Ainda sem lista? Veja filmes de domínio público enquanto isso. Voltar traz você de novo para cá.",
+  "fr": "Pas encore de liste ? Regardez des films du domaine public en attendant. Retour vous ramène ici.",
+  "de": "Noch keine Liste? Sieh dir solange gemeinfreie Filme an. Zurück bringt dich wieder hierher.",
+  "tr": "Henüz listeniz yok mu? Bu arada kamu malı filmleri izleyin. Geri sizi tekrar buraya getirir.",
+  "ar": "ليس لديك قائمة بعد؟ شاهد أفلامًا من الملكية العامة في هذه الأثناء. يعيدك زر الرجوع إلى هنا."
+ },
+ "Watch free films": {
+  "es": "Ver películas gratis",
+  "pt": "Ver filmes grátis",
+  "fr": "Regarder des films gratuits",
+  "de": "Gratis-Filme ansehen",
+  "tr": "Ücretsiz filmleri izle",
+  "ar": "شاهد أفلامًا مجانية"
  }
 }

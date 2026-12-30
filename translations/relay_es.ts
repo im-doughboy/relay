@@ -274,7 +274,7 @@
 <context>
     <name>CalendarScreen</name>
     <message>
-        <location filename="../qml/CalendarScreen.qml" line="+74"/>
+        <location filename="../qml/CalendarScreen.qml" line="+80"/>
         <source>Coming up</source>
         <translation>Próximamente</translation>
     </message>
@@ -294,7 +294,7 @@
         <translation>No hay episodios nuevos anunciados para las series que ves o tienes en Mi lista.</translation>
     </message>
     <message>
-        <location line="+75"/>
+        <location line="+78"/>
         <source>S%1 E%2</source>
         <translation>T%1 E%2</translation>
     </message>
@@ -1432,7 +1432,7 @@ Elige un canal y pulsa F, o haz clic derecho en él.</translation>
 <context>
     <name>FreeFilms</name>
     <message>
-        <location filename="../src/vod/FreeFilms.cpp" line="+144"/>
+        <location filename="../src/vod/FreeFilms.cpp" line="+146"/>
         <location line="+6"/>
         <source>Free films</source>
         <translation>Películas gratis</translation>
@@ -2231,7 +2231,7 @@ Elige un canal y pulsa F, o haz clic derecho en él.</translation>
         <translation>Los ajustes están bloqueados</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+32"/>
         <source>Multi-view needs a computer: the TV shows one picture at a time</source>
         <translation>La multivista necesita un ordenador: el televisor muestra una imagen a la vez</translation>
     </message>
@@ -3010,7 +3010,7 @@ Elige un canal y pulsa F, o haz clic derecho en él.</translation>
         <translation>Nada lo reprodujo por sí solo. Prueba otra fuente:</translation>
     </message>
     <message>
-        <location line="+228"/>
+        <location line="+230"/>
         <source>Another Relay at home has profiles: add them in Settings → Profiles.</source>
         <translation>Otro Relay en casa tiene perfiles: añádelos en Ajustes → Perfiles.</translation>
     </message>
@@ -5500,7 +5500,7 @@ La forma de la imagen, la sincronización labial y el desentrelazado se recuerda
 <context>
     <name>SecondSubtitles</name>
     <message>
-        <location filename="../qml/SecondSubtitles.qml" line="+20"/>
+        <location filename="../qml/SecondSubtitles.qml" line="+24"/>
         <location line="+3"/>
         <source>Off</source>
         <translation>Desactivados</translation>
@@ -5511,7 +5511,7 @@ La forma de la imagen, la sincronización labial y el desentrelazado se recuerda
         <translation>Buscar: %1</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+12"/>
         <source>Choose a second subtitle language in Settings first</source>
         <translation>Primero elige un idioma de segundos subtítulos en Ajustes</translation>
     </message>
@@ -5544,7 +5544,7 @@ La forma de la imagen, la sincronización labial y el desentrelazado se recuerda
 <context>
     <name>SeriesCalendar</name>
     <message>
-        <location filename="../src/vod/SeriesCalendar.cpp" line="+191"/>
+        <location filename="../src/vod/SeriesCalendar.cpp" line="+209"/>
         <source>Today</source>
         <translation>Hoy</translation>
     </message>
@@ -5618,36 +5618,36 @@ La forma de la imagen, la sincronización labial y el desentrelazado se recuerda
         <translation>%1 antes</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+27"/>
         <location line="+539"/>
         <source>Playlists</source>
         <translation>Listas de canales</translation>
     </message>
     <message>
         <location line="-538"/>
-        <location line="+2149"/>
+        <location line="+2167"/>
         <source>Profiles</source>
         <translation>Perfiles</translation>
     </message>
     <message>
-        <location line="-2148"/>
+        <location line="-2166"/>
         <source>Watching</source>
         <translation>Viendo</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1196"/>
+        <location line="+1214"/>
         <source>Movies &amp; series</source>
         <translation>Películas y series</translation>
     </message>
     <message>
-        <location line="-1195"/>
-        <location line="+1535"/>
+        <location line="-1213"/>
+        <location line="+1553"/>
         <source>Your own media</source>
         <translation>Tus propios archivos</translation>
     </message>
     <message>
-        <location line="-1534"/>
+        <location line="-1552"/>
         <source>TV and remote</source>
         <translation>TV y mando</translation>
     </message>
@@ -5719,14 +5719,14 @@ La forma de la imagen, la sincronización labial y el desentrelazado se recuerda
     </message>
     <message>
         <location line="+0"/>
-        <location line="+1768"/>
+        <location line="+1786"/>
         <location line="+0"/>
         <location line="+383"/>
         <source>All files (*)</source>
         <translation>Todos los archivos (*)</translation>
     </message>
     <message>
-        <location line="-2080"/>
+        <location line="-2098"/>
         <source>Add your playlist to start watching</source>
         <translation>Añade tu lista de canales para empezar a ver</translation>
     </message>
@@ -5773,12 +5773,12 @@ La forma de la imagen, la sincronización labial y el desentrelazado se recuerda
     </message>
     <message>
         <location line="+5"/>
-        <location line="+1522"/>
+        <location line="+1540"/>
         <source>Phone remote: on</source>
         <translation>Mando en el teléfono: activado</translation>
     </message>
     <message>
-        <location line="-1522"/>
+        <location line="-1540"/>
         <source>Type with my phone</source>
         <translation>Escribir con mi teléfono</translation>
     </message>
@@ -5799,7 +5799,7 @@ La forma de la imagen, la sincronización labial y el desentrelazado se recuerda
     </message>
     <message>
         <location line="+13"/>
-        <location line="+688"/>
+        <location line="+706"/>
         <location line="+294"/>
         <location line="+179"/>
         <location line="+648"/>
@@ -5807,7 +5807,7 @@ La forma de la imagen, la sincronización labial y el desentrelazado se recuerda
         <translation>Quitar</translation>
     </message>
     <message>
-        <location line="-1797"/>
+        <location line="-1815"/>
         <source>+  Add another playlist</source>
         <translation>+  Añadir otra lista de canales</translation>
     </message>
@@ -5911,12 +5911,12 @@ La forma de la imagen, la sincronización labial y el desentrelazado se recuerda
     </message>
     <message>
         <location line="+7"/>
-        <location line="+897"/>
+        <location line="+915"/>
         <source>Password</source>
         <translation>Contraseña</translation>
     </message>
     <message>
-        <location line="-895"/>
+        <location line="-913"/>
         <source>Unchanged</source>
         <translation>Sin cambios</translation>
     </message>
@@ -5987,7 +5987,7 @@ La forma de la imagen, la sincronización labial y el desentrelazado se recuerda
     </message>
     <message>
         <location line="+5"/>
-        <location line="+767"/>
+        <location line="+785"/>
         <location line="+46"/>
         <location line="+297"/>
         <location line="+523"/>
@@ -5995,12 +5995,22 @@ La forma de la imagen, la sincronización labial y el desentrelazado se recuerda
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location line="-1628"/>
+        <location line="-1646"/>
         <source>Back to TV</source>
         <translation>Volver a la TV</translation>
     </message>
     <message>
         <location line="+14"/>
+        <source>No playlist yet? Watch public-domain films meanwhile. Back brings you here again.</source>
+        <translation>¿Aún no tienes lista? Mientras tanto, mira películas de dominio público. Atrás te trae de vuelta aquí.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Watch free films</source>
+        <translation>Ver películas gratis</translation>
+    </message>
+    <message>
+        <location line="+13"/>
         <source>Playlist: </source>
         <translation>Lista de canales: </translation>
     </message>
@@ -8387,7 +8397,7 @@ La forma de la imagen, la sincronización labial y el desentrelazado se recuerda
 <context>
     <name>ThemeBlocks</name>
     <message>
-        <location filename="../src/vod/ThemeBlocks.cpp" line="+21"/>
+        <location filename="../src/vod/ThemeBlocks.cpp" line="+22"/>
         <source>Horror</source>
         <translation>Terror</translation>
     </message>
@@ -9532,7 +9542,7 @@ La forma de la imagen, la sincronización labial y el desentrelazado se recuerda
         <translation>En favoritos</translation>
     </message>
     <message>
-        <location line="+311"/>
+        <location line="+312"/>
         <source>Loading…</source>
         <translation>Cargando…</translation>
     </message>
@@ -9977,7 +9987,7 @@ La forma de la imagen, la sincronización labial y el desentrelazado se recuerda
         <translation>Episodio nuevo</translation>
     </message>
     <message>
-        <location line="+814"/>
+        <location line="+828"/>
         <source>There&apos;s nothing to play</source>
         <translation>No hay nada que reproducir</translation>
     </message>

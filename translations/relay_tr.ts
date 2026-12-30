@@ -274,7 +274,7 @@
 <context>
     <name>CalendarScreen</name>
     <message>
-        <location filename="../qml/CalendarScreen.qml" line="+74"/>
+        <location filename="../qml/CalendarScreen.qml" line="+80"/>
         <source>Coming up</source>
         <translation>Yakında</translation>
     </message>
@@ -294,7 +294,7 @@
         <translation>İzlediğiniz ya da Listem&apos;de olan diziler için duyurulmuş yeni bölüm yok.</translation>
     </message>
     <message>
-        <location line="+75"/>
+        <location line="+78"/>
         <source>S%1 E%2</source>
         <translation>S%1 B%2</translation>
     </message>
@@ -1431,7 +1431,7 @@ Bir kanal seçip F&apos;ye basın ya da ona sağ tıklayın.</translation>
 <context>
     <name>FreeFilms</name>
     <message>
-        <location filename="../src/vod/FreeFilms.cpp" line="+144"/>
+        <location filename="../src/vod/FreeFilms.cpp" line="+146"/>
         <location line="+6"/>
         <source>Free films</source>
         <translation>Ücretsiz filmler</translation>
@@ -2230,7 +2230,7 @@ Bir kanal seçip F&apos;ye basın ya da ona sağ tıklayın.</translation>
         <translation>Ayarlar kilitli</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+32"/>
         <source>Multi-view needs a computer: the TV shows one picture at a time</source>
         <translation>Çoklu görünüm için bir bilgisayar gerekir: televizyon aynı anda tek görüntü gösterir</translation>
     </message>
@@ -3009,7 +3009,7 @@ Bir kanal seçip F&apos;ye basın ya da ona sağ tıklayın.</translation>
         <translation>Hiçbir şey kendiliğinden oynamadı. Başka bir kaynak deneyin:</translation>
     </message>
     <message>
-        <location line="+228"/>
+        <location line="+230"/>
         <source>Another Relay at home has profiles: add them in Settings → Profiles.</source>
         <translation>Evdeki başka bir Relay&apos;de profiller var: bunları Ayarlar → Profiller&apos;den ekleyin.</translation>
     </message>
@@ -5499,7 +5499,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
 <context>
     <name>SecondSubtitles</name>
     <message>
-        <location filename="../qml/SecondSubtitles.qml" line="+20"/>
+        <location filename="../qml/SecondSubtitles.qml" line="+24"/>
         <location line="+3"/>
         <source>Off</source>
         <translation>Kapalı</translation>
@@ -5510,7 +5510,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
         <translation>Ara: %1</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+12"/>
         <source>Choose a second subtitle language in Settings first</source>
         <translation>Önce Ayarlar&apos;dan ikinci altyazı dili seçin</translation>
     </message>
@@ -5543,7 +5543,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
 <context>
     <name>SeriesCalendar</name>
     <message>
-        <location filename="../src/vod/SeriesCalendar.cpp" line="+191"/>
+        <location filename="../src/vod/SeriesCalendar.cpp" line="+209"/>
         <source>Today</source>
         <translation>Bugün</translation>
     </message>
@@ -5617,36 +5617,36 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
         <translation>%1 önce</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+27"/>
         <location line="+539"/>
         <source>Playlists</source>
         <translation>Oynatma listeleri</translation>
     </message>
     <message>
         <location line="-538"/>
-        <location line="+2149"/>
+        <location line="+2167"/>
         <source>Profiles</source>
         <translation>Profiller</translation>
     </message>
     <message>
-        <location line="-2148"/>
+        <location line="-2166"/>
         <source>Watching</source>
         <translation>İzleniyor</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1196"/>
+        <location line="+1214"/>
         <source>Movies &amp; series</source>
         <translation>Filmler ve diziler</translation>
     </message>
     <message>
-        <location line="-1195"/>
-        <location line="+1535"/>
+        <location line="-1213"/>
+        <location line="+1553"/>
         <source>Your own media</source>
         <translation>Kendi medyanız</translation>
     </message>
     <message>
-        <location line="-1534"/>
+        <location line="-1552"/>
         <source>TV and remote</source>
         <translation>TV ve kumanda</translation>
     </message>
@@ -5718,14 +5718,14 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     </message>
     <message>
         <location line="+0"/>
-        <location line="+1768"/>
+        <location line="+1786"/>
         <location line="+0"/>
         <location line="+383"/>
         <source>All files (*)</source>
         <translation>Tüm dosyalar (*)</translation>
     </message>
     <message>
-        <location line="-2080"/>
+        <location line="-2098"/>
         <source>Add your playlist to start watching</source>
         <translation>İzlemeye başlamak için oynatma listenizi ekleyin</translation>
     </message>
@@ -5772,12 +5772,12 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     </message>
     <message>
         <location line="+5"/>
-        <location line="+1522"/>
+        <location line="+1540"/>
         <source>Phone remote: on</source>
         <translation>Telefon kumandası: açık</translation>
     </message>
     <message>
-        <location line="-1522"/>
+        <location line="-1540"/>
         <source>Type with my phone</source>
         <translation>Telefonumla yaz</translation>
     </message>
@@ -5798,7 +5798,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     </message>
     <message>
         <location line="+13"/>
-        <location line="+688"/>
+        <location line="+706"/>
         <location line="+294"/>
         <location line="+179"/>
         <location line="+648"/>
@@ -5806,7 +5806,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
         <translation>Kaldır</translation>
     </message>
     <message>
-        <location line="-1797"/>
+        <location line="-1815"/>
         <source>+  Add another playlist</source>
         <translation>+  Başka bir oynatma listesi ekle</translation>
     </message>
@@ -5910,12 +5910,12 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     </message>
     <message>
         <location line="+7"/>
-        <location line="+897"/>
+        <location line="+915"/>
         <source>Password</source>
         <translation>Parola</translation>
     </message>
     <message>
-        <location line="-895"/>
+        <location line="-913"/>
         <source>Unchanged</source>
         <translation>Değişmedi</translation>
     </message>
@@ -5986,7 +5986,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
     </message>
     <message>
         <location line="+5"/>
-        <location line="+767"/>
+        <location line="+785"/>
         <location line="+46"/>
         <location line="+297"/>
         <location line="+523"/>
@@ -5994,12 +5994,22 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
         <translation>İptal</translation>
     </message>
     <message>
-        <location line="-1628"/>
+        <location line="-1646"/>
         <source>Back to TV</source>
         <translation>TV&apos;ye dön</translation>
     </message>
     <message>
         <location line="+14"/>
+        <source>No playlist yet? Watch public-domain films meanwhile. Back brings you here again.</source>
+        <translation>Henüz listeniz yok mu? Bu arada kamu malı filmleri izleyin. Geri sizi tekrar buraya getirir.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Watch free films</source>
+        <translation>Ücretsiz filmleri izle</translation>
+    </message>
+    <message>
+        <location line="+13"/>
         <source>Playlist: </source>
         <translation>Oynatma listesi:</translation>
     </message>
@@ -8386,7 +8396,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
 <context>
     <name>ThemeBlocks</name>
     <message>
-        <location filename="../src/vod/ThemeBlocks.cpp" line="+21"/>
+        <location filename="../src/vod/ThemeBlocks.cpp" line="+22"/>
         <source>Horror</source>
         <translation>Korku</translation>
     </message>
@@ -9531,7 +9541,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
         <translation>Favorilerde</translation>
     </message>
     <message>
-        <location line="+311"/>
+        <location line="+312"/>
         <source>Loading…</source>
         <translation>Yükleniyor…</translation>
     </message>
@@ -9976,7 +9986,7 @@ Görüntü biçimi, dudak eşleşmesi ve çapraz taramayı giderme hatırlanır.
         <translation>Yeni bölüm</translation>
     </message>
     <message>
-        <location line="+814"/>
+        <location line="+828"/>
         <source>There&apos;s nothing to play</source>
         <translation>Oynatılacak bir şey yok</translation>
     </message>
