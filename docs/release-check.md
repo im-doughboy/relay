@@ -291,3 +291,9 @@ Everything from 0.9 and earlier was released and used; walk it again at the end 
     was probably partly the gaps between lines. Not tried: the button on a fresh film start with
     no J or Off pressed first (the film always started with SPA ticked here). Test's subtitle
     language was set back to Off afterwards.
+- **OpenSSL crash proof on the TV** (31 December, the b108de3 build, which has f38c36f; a webOS 10 TV): the case that
+  crashed Relay on 25 December. 430 channel changes in 5 minutes (430 "Tuned" lines, Relay still running), then five
+  restarts, each opening Movies & series straight away and scrolling hard for 100 s. **No crash: crash.log stayed at
+  961,463 bytes, byte for byte the size from before.** So f38c36f holds in this test; one run of this size does not prove
+  a rare crash is gone (the earlier crashes came as often as once in six cold starts), so keep reading crash.log after
+  each TV round.
