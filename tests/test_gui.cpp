@@ -477,7 +477,7 @@ private slots:
                   "  property alias line: e; property bool reduce: false; property real maxShift: 0\n"
                   "  Binding { target: Theme; property: \"reduceMotion\"; value: reduce }\n"
                   "  ErrorText { id: e; width: 300; text: \"\" }\n"
-                  "  Timer { interval: 5; running: true; repeat: true; onTriggered: { if (Math.abs(e.offset) > maxShift) maxShift = Math.abs(e.offset) } } }",
+                  "  Connections { target: e; function onOffsetChanged() { if (Math.abs(e.offset) > maxShift) maxShift = Math.abs(e.offset) } } }",   // every value it takes, not a timer's samples (a slow Mac runner starves a timer)
                   QUrl::fromLocalFile(dir.filePath(QStringLiteral("Harness4.qml"))));
         std::unique_ptr<QObject> w(c.create());
         QVERIFY2(w, qPrintable(c.errorString()));
