@@ -2412,15 +2412,18 @@ private slots:
         QVERIFY(profiles.overLimit(QStringLiteral("p1"), 0, QStringLiteral("9"), -1));
         profiles.setLimit(kid, 13);
         QVERIFY(!profiles.overLimit(QStringLiteral("p1"), 0, QStringLiteral("9"), 13));
+        QVERIFY(profiles.hidesFreeFilms());                                       // unrated, so not for kids
         // No limit chosen (a kids profile from before): the ticks alone, as it was.
         profiles.setLimit(kid, -1);
         QVERIFY(!profiles.vodCategoryAllowed(QStringLiteral("p1"), 0, QStringLiteral("9")));
         QVERIFY(profiles.vodCategoryAllowed(QStringLiteral("p1"), 0, QStringLiteral("5")));
         profiles.setLimit(kid, 0);
+        QVERIFY(!profiles.hidesFreeFilms());                                      // 'all ages' was chosen
         QVERIFY(profiles.vodCategoryAllowed(QStringLiteral("p1"), 0, QStringLiteral("9")));
         profiles.setLimit(kid, 11);
         QCOMPARE(profiles.limit(kid), 0);
         profiles.switchTo(QStringLiteral("main"));
+        QVERIFY(!profiles.hidesFreeFilms());
         // A kids profile from before age limits starts at 7+; a chosen one stays.
         QSettings().remove(QStringLiteral("profiles/%1/limit").arg(kid));
         const QString older = profiles.add(QStringLiteral("Older"), true);

@@ -967,6 +967,13 @@ FocusScope {
                 }
             }
 
+            // First run with more than one profile: another one may be the one to watch.
+            ActionButton {
+                visible: !Settings.hasSource && Profiles.ask
+                text: qsTr("Switch profile…")
+                onClicked: root.profilesRequested()
+            }
+
             // What was loaded, and what the user has hidden
             Column {
                 visible: Session.ready && Session.summary.length > 0

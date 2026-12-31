@@ -110,6 +110,8 @@ public:
     // Is a title of this category, certified for this age (-1 unknown), over
     // the watcher's limit?
     bool overLimit(const QString &playlistId, int section, const QString &categoryId, int age) const;
+    // Free films carry no age rating: a kids profile doesn't list them (unless its limit is "all ages").
+    bool hidesFreeFilms() const { return kids() && limit(m_current) != 0; }
 
     // ---- hidden themes ----
     // Themes (horror, violence, gore…: ThemeBlocks::themes) a profile hides

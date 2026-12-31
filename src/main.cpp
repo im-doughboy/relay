@@ -431,9 +431,10 @@ int main(int argc, char *argv[])
     QTimer::singleShot(15000, themes, readThemes);
     QObject::connect(themes, &ThemeBlocks::changed, vod, [vod] { vod->refreshAges(); });
     QObject::connect(profiles, &Profiles::hiddenChanged, vod, [vod] { vod->refreshAges(); });
-    vod->setAgeCheck([profiles] { return profiles->limit(profiles->current()) > 0 || !profiles->hiddenThemes(profiles->current()).isEmpty(); },
+    vod->setAgeCheck([profiles] { return profiles->limit(profiles->current()) > 0 || profiles->hidesFreeFilms() || !profiles->hiddenThemes(profiles->current()).isEmpty(); },
                      [profiles, settings, ages, themes](int section, const VodItem &item) {
         if (themes->hides(section, item, profiles->hiddenThemes(profiles->current()))) return true;
+        if (profiles->hidesFreeFilms() && item.id.startsWith(QLatin1String("@free-films:"))) return true;
         if (profiles->limit(profiles->current()) <= 0) return false;
         const int age = ages->ageOf(section, item);
         if (age == AgeRatings::kNotReady) return true;
