@@ -16,9 +16,9 @@ administrator prompt), and Relay then keeps itself up to date.
 The installer isn't code-signed yet, so Windows SmartScreen may say *"Windows protected your PC"*.
 Click **More info → Run anyway**. A portable `.zip` is on the same page if you'd rather not install.
 
-**Mac** (Apple silicon): `Relay-<version>-macos.dmg` on the same page. Open it and drag Relay to
+**Mac** (Apple silicon, macOS 15 or later): `Relay-<version>-macos.dmg` on the same page. Open it and drag Relay to
 Applications. Until the app is signed with an Apple Developer ID, the Mac asks the first time:
-right-click Relay → **Open**, or System Settings → Privacy & Security → **Open Anyway**.
+System Settings → Privacy & Security → **Open Anyway**.
 
 **Linux** (64-bit, Ubuntu 22.04 or newer, or a distribution as recent): `Relay-<version>-linux-x86_64.AppImage`.
 Make it executable (`chmod +x Relay-*.AppImage`, or Properties → Permissions) and open it. To

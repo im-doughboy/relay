@@ -20,8 +20,10 @@ QT_PREFIX=$(brew --prefix qt)
 BUILD=build-release
 DIST=$ROOT/dist
 
+# 15.0: the Homebrew libraries inside are built for it, and it fills Info.plist's LSMinimumSystemVersion.
 # Homebrew's own folder too, where CMake finds libmpv when pkg-config can't give it.
 cmake -S . -B "$BUILD" -DCMAKE_BUILD_TYPE=Release -DRELAY_BUILD_TESTS=OFF \
+      -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
       -DCMAKE_PREFIX_PATH="$QT_PREFIX;$(brew --prefix)" -DOPENSSL_ROOT_DIR="$(brew --prefix openssl@3)"
 # As many files at once as the Mac has cores. A bare -j sets make no limit, and
 # compiling all of Relay at once is more than a small Mac's memory can hold.
@@ -68,7 +70,8 @@ if [ -n "${MACOS_CERTIFICATE:-}" ]; then
         codesign --force --timestamp --options runtime --sign "$IDENTITY" {} \;
     codesign --force --timestamp --options runtime --sign "$IDENTITY" "$DIST/Relay.app"
 else
-    # Ad hoc: fine for your own Macs; others need right-click > Open the first time.
+    # Ad hoc: fine for your own Macs; others need System Settings > Privacy & Security > Open Anyway the first time
+    # (macOS 15 removed right-click > Open).
     codesign --force --deep --sign - "$DIST/Relay.app"
 fi
 

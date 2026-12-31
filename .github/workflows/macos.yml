@@ -124,6 +124,10 @@ jobs:
                     | grep -E '^\s+/(opt/homebrew|usr/local)/' | sort -u || true)
           if [ -n "$outside" ]; then echo "Still loads from Homebrew:"; echo "$outside"; exit 1; fi
           codesign --verify --deep --strict dist/Relay.app
+          # Relay's Mac libraries need macOS 15; an empty value would let an older Mac fail to open it with no reason.
+          min=$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' dist/Relay.app/Contents/Info.plist 2>/dev/null || true)
+          echo "LSMinimumSystemVersion: '$min'"
+          if [ -z "$min" ]; then echo "::error::Info.plist has no LSMinimumSystemVersion."; exit 1; fi
 
       - name: Keep the disk image with this run
         if: ${{ !cancelled() && steps.package.outcome == 'success' }}
