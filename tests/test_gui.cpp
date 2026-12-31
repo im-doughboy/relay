@@ -2580,19 +2580,25 @@ private slots:
         problem = glide(Qt::Key_Up, 1, false);
         QVERIFY2(problem.isEmpty(), qPrintable(problem));
 
-        // Reduce motion: at once, the height too.
+        // Reduce motion: at once, the height too. "At once" is counted in frames: within three drawn after the key (a
+        // fast machine draws them in well under the glide's time; the list and its highlight settle in a frame, and a Mac
+        // runner's timers go off late, macOS lets a background program's go off 75 ms or more late to save power: a flat 30 ms wait failed there every time, in all three tries).
+        auto atOnce = [&](int i) {
+            for (int n = 0; n < 3 && !sameAs(i); ++n) {
+                nextFrame();
+                QTest::qWait(30);
+            }
+            return sameAs(i);
+        };
         w->setProperty("reduce", true);
         key(Qt::Key_Down);
         key(Qt::Key_Down);
-        QTest::qWait(30);
-        QVERIFY(sameAs(3));
+        QVERIFY(atOnce(3));
         key(Qt::Key_Up);
-        QTest::qWait(30);
-        QVERIFY(sameAs(2));
+        QVERIFY(atOnce(2));
         key(Qt::Key_Up);
         key(Qt::Key_Up);
-        QTest::qWait(30);
-        QVERIFY(sameAs(0));
+        QVERIFY(atOnce(0));
         w->setProperty("reduce", false);
         QTest::qWait(30);
 
@@ -3050,13 +3056,13 @@ private slots:
         QVERIFY(!a->property("changing").toBool());
 
         // Play into pause: the shapes move through the points between, then settle on the real icon.
+        QSignalSpy morphs(a, SIGNAL(morphPathChanged()));     // every shape it takes, not what a timer happens to catch
+        QVERIFY(morphs.isValid());
         a->setProperty("path", pause);
         QVERIFY(a->property("changing").toBool());
         QVERIFY(a->property("morphPath").toString().startsWith(QLatin1Char('M')));
         QVERIFY(a->property("morphPath").toString() != QStringLiteral("M0 0"));
-        QString first = a->property("morphPath").toString();
-        QTest::qWait(60);
-        QVERIFY(a->property("morphPath").toString() != first);
+        QTRY_VERIFY_WITH_TIMEOUT(morphs.count() >= 2, 1500);   // the first shape, and at least one after it
         QTRY_VERIFY_WITH_TIMEOUT(!a->property("changing").toBool(), 1500);
         QCOMPARE(a->property("mainPath").toString(), pause);
 

@@ -64,7 +64,8 @@ jobs:
           fi
           awk -v v="$VERSION" '/^## /{on = ($2 == v); next} on' CHANGELOG.md | sed -e '/./,$!d' > release-notes.md
 
-      - name: Build and run the tests
+      - name: Build
+        id: build
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
@@ -73,9 +74,19 @@ jobs:
           cmake -S . -B build-tests -G Ninja -DCMAKE_BUILD_TYPE=Release -DRELAY_BUILD_TESTS=ON \
                 -DCMAKE_PREFIX_PATH="$(brew --prefix qt);$(brew --prefix)" -DOPENSSL_ROOT_DIR="$(brew --prefix openssl@3)"
           cmake --build build-tests
+
+      - name: Run the tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          # To save power, macOS lets a background program's timers go off late (75 ms or more), and
+          # the screen tests time animations. This turns that off on this machine.
+          sudo sysctl -w kern.timer.coalescing_enabled=0 || true
           ctest --test-dir build-tests --output-on-failure --timeout 300 --repeat until-pass:3
 
       - name: Package (app and disk image)
+        id: package
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
           MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
           MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
@@ -85,6 +96,7 @@ jobs:
         run: ./packaging/package-macos.sh
 
       - name: Try the app (it starts, and nothing it loads is outside it)
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
         timeout-minutes: 10
         env:
           # Qt's own messages in this log, not only in the Mac's system log.
@@ -114,6 +126,7 @@ jobs:
           codesign --verify --deep --strict dist/Relay.app
 
       - name: Keep the disk image with this run
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
         uses: actions/upload-artifact@v6
         with:
           name: Relay-${{ steps.version.outputs.version }}-macos
