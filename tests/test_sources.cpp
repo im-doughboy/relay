@@ -98,6 +98,7 @@ extern "C" {
 #include <QJsonObject>
 #include <QSignalSpy>
 #include <QTemporaryDir>
+#include <clocale>
 #include <cstring>
 #include <QElapsedTimer>
 #include <QtTest>
@@ -2361,6 +2362,7 @@ private slots:
     // The subtitle look's mpv properties are ones this mpv has, with values it takes.
     void subtitle_look_options()
     {
+        std::setlocale(LC_NUMERIC, "C");   // mpv refuses to start otherwise (a Mac's locale is not "C"); main.cpp does the same
         mpv_handle *mpv = mpv_create();
         QVERIFY(mpv);
         mpv_set_option_string(mpv, "vo", "null");

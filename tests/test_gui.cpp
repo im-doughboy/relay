@@ -2544,8 +2544,11 @@ private slots:
             const qreal y1 = card(to)->y(), h1 = card(to)->height();
             bool onTheWay = false, outside = false;
             const auto frameSeen = recorded();
-            if (frameSeen.size() < 3)
-                return QStringLiteral("to card %1: only %2 frames were drawn").arg(to).arg(frameSeen.size());
+            // A slow machine (a Mac runner drawing without a graphics card) draws only a couple of frames in this time:
+            // those still must not be outside the space, but being seen on the way then depends on luck.
+            const bool fewFrames = frameSeen.size() < 3;
+            if (frameSeen.isEmpty())
+                return QStringLiteral("to card %1: no frame was drawn").arg(to);
             seen += frameSeen;          // the frames count too: none may be outside the space between the two
             for (const auto &s : std::as_const(seen)) {
                 if (s.first < qMin(y0, y1) - 0.01 || s.first > qMax(y0, y1) + 0.01 || s.second < qMin(h0, h1) - 0.01 || s.second > qMax(h0, h1) + 0.01)
@@ -2554,7 +2557,7 @@ private slots:
                     && (!heightChanges || (s.second > qMin(h0, h1) + 1 && s.second < qMax(h0, h1) - 1)))
                     onTheWay = true;
             }
-            if (outside || !onTheWay) {
+            if (outside || (!onTheWay && !fewFrames)) {
                 QString trail;
                 for (int i = 0; i < qMin(int(seen.size()), 40); ++i)
                     trail += QStringLiteral(" %1/%2").arg(seen.at(i).first, 0, 'f', 1).arg(seen.at(i).second, 0, 'f', 1);

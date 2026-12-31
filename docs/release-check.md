@@ -18,7 +18,7 @@ someone looked at it on the computer or the TV. Nothing here is ticked in ROADMA
 | Portal (MAC address, Stalker) | `portal_parsing`, `portal_movies_and_series`, `portal_catchup` | **Not tried with a real portal** |
 | Guide: XMLTV plain, gzip whole, gzip in 5-byte chunks, from the file, from a link, several links | test_epg (`gzip` rows, guide from `guide.xml.gz`), `splitAddresses` | TV: done (guide of the playlist in use) |
 | Backups: made by 0.6, 0.7, 0.8.1 and 0.9 | `backups_from_older_versions_restore` (each version's format, locked or plain, with and without profiles), `backup_round_trip` | **Not tried with a file a real old Relay wrote** |
-| Plex, Jellyfin, Emby, shared folders (own media) | `own_media`, `own_media_names`, `own_media_smb_live` | **Not tried with a real Plex, Jellyfin or Emby** |
+| Plex, Jellyfin, Emby, shared folders (own media) | `own_media`, `own_media_names`, `own_media_smb_live` | Tried with real servers on 5 Dec (commit 894631d: Plex Media Server 1.43.6, Jellyfin 12.4, Emby 4.10.3; titles joined the provider's and played, watched marks and resume points went both ways; two faults found and fixed). **Needs one more run before 1.0** |
 | Trakt (sign in, watched, ratings, scrobbles, watchlist, a lost sign-in) | `trakt_watched`, `trakt_sign_in_without_secret`, `trakt_sign_in_lost_is_announced`, `trakt_relays_own_app`, `trakt_ratings`, `trakt_scrobbles_once`, `my_list_and_trakt_watchlist` | **Not tried with a real Trakt account** (the My List box, the sign-in refused case) |
 
 ### The CHANGELOG, by area (1.0 part)
@@ -42,7 +42,7 @@ Everything from 0.9 and earlier was released and used; walk it again at the end 
 
 ### Still to do for this item
 
-1. The three "not tried" real services above (portal, Plex or Jellyfin or Emby, Trakt): needs the owner's accounts.
+1. The two "not tried" real services above (portal, Trakt): needs the owner's accounts. Plex, Jellyfin and Emby were tried with real servers on 5 Dec (commit 894631d) and need one more run before 1.0.
 2. A backup written by a real 0.6 and a real 0.8 Relay, restored into this one (a build of each tag, or a file the owner kept).
 3. The two-subtitles and What did they say? boxes, on the TV and the computer.
 4. Launch links on the TV (launch parameters) and `relay://` on Windows.
