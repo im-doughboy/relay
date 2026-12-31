@@ -2272,7 +2272,7 @@ void VodService::rebuild()
     const bool counted = m_updating && m_shownOf == items.constData() && m_shown.size() == items.size();
     auto blocked = [&](const VodItem &it) {
         if (!counted) return ask(it);
-        if (!m_shown[&it - items.constData()]) return true;
+        if (!m_shown.at(&it - items.constData())) return true;
         return barredItem(m_section, it) || (m_catBlocked && !it.categoryId.isEmpty() && m_catBlocked(m_section, it.categoryId));
     };
     QVector<int> idx;
@@ -2406,7 +2406,7 @@ QVariantList VodService::shelves(int perRow) const
     auto ask = perCategory([this](const VodItem &it) { return blockedItem(m_section, it); }, limited);
     auto blocked = [&](const VodItem &it) {
         if (!counted) return ask(it);
-        if (!m_shown[&it - items.constData()]) return true;
+        if (!m_shown.at(&it - items.constData())) return true;
         return barredItem(m_section, it) || (m_catBlocked && !it.categoryId.isEmpty() && m_catBlocked(m_section, it.categoryId));
     };
     auto topBy = [&](auto better, auto keep) {

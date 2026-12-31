@@ -736,7 +736,7 @@ To publish a release:
    changes since the last one. A tag that doesn't match the version in `CMakeLists.txt` stops the
    build instead.
 
-The Linux build (`.github/workflows/linux.yml`) runs the same way. The Mac build
+The Linux build (`.github/workflows/linux.yml`) runs the same way. It also compiles everything with clang, the Mac's kind of compiler, so code a Mac would refuse shows up on the push. The Mac build
 (`.github/workflows/macos.yml`) runs once a night and on version tags while GitHub is short of
 Apple-silicon Macs; if none is free when a tag is pushed, run it again later from the Actions page.
 On a version tag both add their download, the `.dmg` and the AppImage, to the same release. The Mac
