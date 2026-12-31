@@ -47,7 +47,14 @@ Everything from 0.9 and earlier was released and used; walk it again at the end 
 3. The two-subtitles and What did they say? boxes, on the TV and the computer.
 4. Launch links on the TV (launch parameters) and `relay://` on Windows.
 5. A walk through every screen, on the TV and the computer, against CHANGELOG.md.
-6. The macOS nightly's red run was never read.
+6. The macOS nightly (red since 0.9.0) was read on 31 Dec. The build broke on two lines in `VodService.cpp` where Apple's
+   clang found `m_shown[&it - items.constData()]` ambiguous (fixed with `.at()`, and every push is now also compiled
+   with clang on Linux). Behind it were only test problems on the Mac runner: mpv needs the number locale set to C,
+   and its timers go off late (macOS coalesces a background program's timers by 75 ms or more), which the animation
+   tests timed too tightly; the Mac build now turns coalescing off and the tests count frames and values, not
+   milliseconds. Run 81 (commit f2542c2): build, tests (after one retry of `error_text_shakes_once`, since made
+   sturdier), packaging, "Try the app" and the disk image all passed. Still not checked: the packaged app has not been
+   opened and used on a real Mac.
 
 ## Noticed, to check or fix
 

@@ -484,7 +484,10 @@ private slots:
         auto *line = w->property("line").value<QQuickItem *>();
         line->setProperty("text", "That didn't work");
         QTRY_VERIFY(w->property("maxShift").toDouble() > 4.0);     // it moved sideways
-        QTRY_COMPARE(line->property("offset").toDouble(), 0.0);   // and came back
+        // and came back. Not "offset == 0 at some moment": the sideways step crosses 0 on its way, and a frame can land on it
+        // (a Mac runner failed on this once). The shake is time based, so waiting out its three 60 ms steps ends it.
+        QTest::qWait(500);
+        QCOMPARE(line->property("offset").toDouble(), 0.0);
         w->setProperty("maxShift", 0.0);
         w->setProperty("reduce", true);
         line->setProperty("text", "Another problem");
