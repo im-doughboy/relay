@@ -297,3 +297,11 @@ Everything from 0.9 and earlier was released and used; walk it again at the end 
   961,463 bytes, byte for byte the size from before.** So f38c36f holds in this test; one run of this size does not prove
   a rare crash is gone (the earlier crashes came as often as once in six cold starts), so keep reading crash.log after
   each TV round.
+- **What holds Movies & series' memory on the TV** (31 December, the b108de3 build plus the logger and the tracer of blocks over
+  256 KB, kept to a scratch copy; 12 visits that scroll, twice): no crash (crash.log unchanged) and memory climbed again: resident plus swap
+  about 440 MB after the first visit and 835 to 935 MB after the twelfth. The live blocks of 256 KB or more went from 96 (104 MB) to
+  357-391 (458-541 MB) while the screen items (about 7,200-7,800), pictures on them (up to 79) and objects (10,377) stayed level. In the second run
+  one place made 333 of those 391 blocks, 473 MB, about 1.4 MB each: **`QImageData::create`, i.e. decoded pictures (QImage
+  buffers)** that nothing on screen is showing (79 Image items). The other 58 blocks (38 MB and 20 MB from `QArrayData::allocate`,
+  3 MB from Qt's triangulator) are small. Not yet known: who keeps those QImages (Qt's pixmap cache, a scene graph texture waiting to upload,
+  or a Relay screen). The box stays open.
