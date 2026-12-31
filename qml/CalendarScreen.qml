@@ -107,6 +107,10 @@ FocusScope {
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         Behavior on contentY { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.animNormal } }
+        // The row the highlight is on. The column lays its rows out a frame after they appear
+        // (or after a newer answer), so the list follows again once the layout has settled.
+        property Item current: null
+        onContentHeightChanged: if (current) follow(current)
         function follow(item) {
             let to = contentY
             if (item.y - root.rowH < to) to = item.y - root.rowH
@@ -125,7 +129,10 @@ FocusScope {
                     readonly property bool sel: !modelData.head && root.episodes[root.at] === index
                     width: column.width
                     height: modelData.head ? Math.round(root.font1 * 2.6) : root.rowH
-                    onSelChanged: if (sel) list.follow(row)
+                    onSelChanged: if (sel) { list.current = row; list.follow(row) }
+                    onYChanged: if (sel) list.follow(row)
+                    Component.onCompleted: if (sel) list.current = row
+                    Component.onDestruction: if (list.current === row) list.current = null
 
                     Text {
                         visible: row.modelData.head
