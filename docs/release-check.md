@@ -53,7 +53,7 @@ Everything from 0.9 and earlier was released and used; walk it again at the end 
    and its timers go off late (macOS coalesces a background program's timers by 75 ms or more), which the animation
    tests timed too tightly; the Mac build now turns coalescing off and the tests count frames and values, not
    milliseconds. Run 81 (commit f2542c2): build, tests (after one retry of `error_text_shakes_once`, since made
-   sturdier), packaging, "Try the app" and the disk image all passed. Still not checked: the packaged app has not been
+   sturdier), packaging, "Try the app" and the disk image all passed. Run on 1d2be34 (with that fix): all of it passed again, and the tests needed no retry (2 min 18 s). Still not checked: the packaged app has not been
    opened and used on a real Mac.
 
 ## Noticed, to check or fix
