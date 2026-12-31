@@ -3341,6 +3341,54 @@ private slots:
         qunsetenv("RELAY_TMDB_URL");
     }
 
+    // A list saved before the year bands (no "v") hides at once and is read again; one
+    // saved in the new format and still fresh is left alone.
+    void hidden_themes_old_lists_are_read_again()
+    {
+        QSettings().remove(QStringLiteral("profiles"));
+        int movieRequests = 0;
+        QTcpServer server;
+        server.listen(QHostAddress::LocalHost);
+        connect(&server, &QTcpServer::newConnection, &server, [&] {
+            QTcpSocket *sock = server.nextPendingConnection();
+            connect(sock, &QTcpSocket::disconnected, sock, &QObject::deleteLater);
+            connect(sock, &QTcpSocket::readyRead, sock, [&, sock] {
+                const QByteArray path = sock->readAll().split(' ').value(1);
+                if (path.startsWith("/discover/movie")) ++movieRequests;
+                const QByteArray body = QJsonDocument(QJsonObject{{"total_pages", 1}, {"results", QJsonArray{}}}).toJson(QJsonDocument::Compact);
+                sock->write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: "
+                            + QByteArray::number(body.size()) + "\r\nConnection: close\r\n\r\n" + body);
+                sock->disconnectFromHost();
+            });
+        });
+        qputenv("RELAY_TMDB_URL", QStringLiteral("http://127.0.0.1:%1").arg(server.serverPort()).toUtf8());
+        auto run = [&](bool banded) {
+            QTemporaryDir dir;
+            QJsonObject o{{"at", double(QDateTime::currentSecsSinceEpoch())}, {"ids0", QJsonArray{5}}, {"ids1", QJsonArray{}},
+                          {"names0", QJsonArray{}}, {"names1", QJsonArray{}}};
+            if (banded) o.insert(QStringLiteral("v"), 2);
+            QFile f(dir.filePath(QStringLiteral("themes.json")));
+            if (!f.open(QIODevice::WriteOnly)) return -1;
+            f.write(QJsonDocument(QJsonObject{{"horror", o}}).toJson(QJsonDocument::Compact));
+            f.close();
+            movieRequests = 0;
+            TmdbClient tmdb(dir.path());
+            tmdb.setKey(QStringLiteral("k"));
+            ThemeBlocks blocks(dir.path(), &tmdb);
+            blocks.setWanted({QStringLiteral("horror")});
+            QTest::qWait(1500);
+            for (int i = 0; i < 600 && blocks.busy(); ++i) QTest::qWait(50);
+            if (blocks.busy()) return -3;
+            VodItem it;
+            it.tmdb = 5;
+            if (!blocks.hides(0, it, {"horror"})) return -2;   // the old list keeps hiding
+            return movieRequests;
+        };
+        QVERIFY(run(false) > 0);
+        QCOMPARE(run(true), 0);
+        qunsetenv("RELAY_TMDB_URL");
+    }
+
     // Ratings are looked up in the background (TMDB's lists by rating, then one
     // by one), and known at once the next start.
     void age_ratings_background()

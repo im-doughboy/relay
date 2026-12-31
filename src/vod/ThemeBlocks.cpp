@@ -227,7 +227,8 @@ void ThemeBlocks::read()
         const QJsonObject o = it.value().toObject();
         const QString theme = it.key();
         if (queriesOf(theme).isEmpty()) continue;
-        m_at.insert(theme, qint64(o.value(QLatin1String("at")).toDouble()));
+        // A list saved before the year bands still hides, but counts as old: it is read again at once.
+        m_at.insert(theme, o.value(QLatin1String("v")).toInt() >= kFormat ? qint64(o.value(QLatin1String("at")).toDouble()) : 0);
         for (int s = 0; s < 2; ++s) {
             for (const QJsonValue &v : o.value(QLatin1String(s ? "ids1" : "ids0")).toArray()) m_ids[s][theme].insert(v.toInt());
             for (const QJsonValue &v : o.value(QLatin1String(s ? "names1" : "names0")).toArray()) m_names[s][theme].insert(v.toString());
