@@ -2581,18 +2581,24 @@ private slots:
         QVERIFY2(problem.isEmpty(), qPrintable(problem));
 
         // Reduce motion: at once, the height too.
+        // "At once" is counted in frames: within three drawn after the key (a fast machine draws them in well under the
+        // glide's time; a Mac runner without a graphics card draws one in a few hundred milliseconds).
+        auto atOnce = [&](int i) {
+            for (int n = 0; n < 3 && !sameAs(i); ++n) {
+                nextFrame();
+                QTest::qWait(30);
+            }
+            return sameAs(i);
+        };
         w->setProperty("reduce", true);
         key(Qt::Key_Down);
         key(Qt::Key_Down);
-        QTest::qWait(30);
-        QVERIFY(sameAs(3));
+        QVERIFY(atOnce(3));
         key(Qt::Key_Up);
-        QTest::qWait(30);
-        QVERIFY(sameAs(2));
+        QVERIFY(atOnce(2));
         key(Qt::Key_Up);
         key(Qt::Key_Up);
-        QTest::qWait(30);
-        QVERIFY(sameAs(0));
+        QVERIFY(atOnce(0));
         w->setProperty("reduce", false);
         QTest::qWait(30);
 
