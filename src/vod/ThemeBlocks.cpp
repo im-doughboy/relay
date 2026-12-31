@@ -23,6 +23,7 @@ struct Band { int from; int to; };               // release years, inclusive; 0 
 const Band kBands[] = {{0, 1979}, {1980, 1999}, {2000, 2009}, {2010, 2014}, {2015, 2019}, {2020, 2022}, {2023, 0}};
 constexpr int kBandCount = int(sizeof(kBands) / sizeof(kBands[0]));
 constexpr qint64 kWeek = 7LL * 24 * 3600;
+constexpr int kFormat = 2;                       // 1: the top 1,200 of a list; 2: release-year bands
 
 struct Theme { const char *id; const char *label; };
 const Theme kThemes[] = {
@@ -239,7 +240,7 @@ void ThemeBlocks::save()
 {
     QJsonObject all;
     for (const QString &theme : std::as_const(m_done)) {
-        QJsonObject o{{"at", double(m_at.value(theme))}};
+        QJsonObject o{{"at", double(m_at.value(theme))}, {"v", kFormat}};
         for (int s = 0; s < 2; ++s) {
             QJsonArray ids, names;
             for (const int id : m_ids[s].value(theme)) ids.append(id);

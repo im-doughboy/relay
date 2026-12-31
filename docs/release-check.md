@@ -253,3 +253,34 @@ Everything from 0.9 and earlier was released and used; walk it again at the end 
   gets none). Only the PC tests have turned each one away: none was tried with a real refused key.
   Not covered: a stream's 401 ("Host requires authentication" is the provider's connection limit,
   not a sign-out), and Cast.
+- **What did they say? and Free films first run, PC dev build (30 December):**
+  - Profile Test (audio Español, subtitles Off): J went back 15 s and showed **English** lines ("ENGLISH LINE 16"),
+    not Spanish; they were gone again by the next look 8-16 s later. The player's **What did they say?**
+    button went back 15 s too (the "Back 15 seconds" toast shows) but **no subtitles appeared** in
+    3 tries (screenshots 0-3 s after the click), while J at the same spot showed them at once. So the button
+    and J do not do the same thing, and the profile's subtitle language was not used by either.
+  - Profile Second: J went back 15 s and showed English lines ("ENGLISH LINE 3"), off again within 8 s.
+    Second's subtitle setting was not opened, so whether that matches its setting is not checked.
+  - Free films: the list loads over the internet; "The Phantom of the Opera (1925)" played with
+    picture and sound (relay.exe's audio session peak 0.33 via Core Audio, 0.00 for the first ~15 s
+    while the old test card and a spinner showed during loading).
+  - Kids profile (needed a parental PIN first, set in Settings > Profiles; "Add kids profile" works after that):
+    with the only playlist removed (hold Remove 4 s) a non-kids profile (Second) gets the first-run
+    setup with **Watch free films**; the kids profile Kidtest went to the kids home (Movies, Series,
+    Channels), not the setup screen, and has no Watch free films button there. Its Movies still lists a
+    Free films row. The setup screen has no way back to the profile picker (only Watch free films or
+    restarting). Leaving a kids profile asks for the PIN.
+  - **Follow-up, Test with subtitles set to Español (30 December):** the film then starts with the
+    **Spanish track ticked** (Subtitles menu: Off / ENG · SUBRIP / SPA · SUBRIP ✓ / Closed captions) and
+    Spanish lines show ("LINEA ESPANOLA 12"); the lines come in gaps, so a frame can show none.
+    Order: (1) with SPA ticked, the button went back 15 s (0:31 to 0:15) and Spanish lines went on showing.
+    (2) Menu set to **Off** (Off ticked), then the button: back 15 s, the toast only at first, and
+    "LINEA ESPANOLA 11" showed about 1 s later; then J: Spanish line again, and the menu then
+    showed **SPA ticked again** (it is not clear which of the two presses ticked it).
+    (3) Off again, wait, button alone: menu still Off ticked right after; with the menu left open
+    no line showed for 17 s; a repeat (Off, button, menu closed) showed no line for 4 s and
+    "LINEA ESPANOLA 15" after about 6 s. So with Off the button seems to show the Spanish lines late
+    (or only from the next cue), where J shows them at once. The earlier "no subtitles from the button"
+    was probably partly the gaps between lines. Not tried: the button on a fresh film start with
+    no J or Off pressed first (the film always started with SPA ticked here). Test's subtitle
+    language was set back to Off afterwards.
