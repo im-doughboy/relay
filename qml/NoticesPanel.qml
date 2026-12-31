@@ -115,14 +115,19 @@ FocusScope {
         }
     }
 
+    function step(by) {
+        at = Math.max(0, Math.min(rows.length - 1, at + by))
+        list.forceLayout()   // the list closes up now, not with the next frame: the highlight heads for the card's new place
+    }
+
     visible: opened
     anchors.fill: parent
 
     Keys.onPressed: (e) => {
         e.accepted = true   // keep keys from reaching the screen underneath
         switch (e.key) {
-        case Qt.Key_Up: at = Math.max(0, at - 1); break
-        case Qt.Key_Down: at = Math.min(rows.length - 1, at + 1); break
+        case Qt.Key_Up: step(-1); break
+        case Qt.Key_Down: step(1); break
         case Qt.Key_Return:
         case Qt.Key_Enter:
         case Qt.Key_Select: if (!e.isAutoRepeat) press(at); break
