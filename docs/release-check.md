@@ -324,4 +324,10 @@ Everything from 0.9 and earlier was released and used; walk it again at the end 
   (about 22:11, 22:12 and 22:35, 137 channel changes each, 411 in all) the first OK reached the playing channel instead of the channel list and the
   Down presses changed channels, as with the lapsed phone pairing on 25 December (the pairing itself was not checked first); the rest of the run
   was as planned. **The box stays open:** memory passes; scrolling is what's left to decide (the slower gaps, and the three stray bursts of
-  channel changes in the numbers).
+  channel changes in the numbers). The memory box is ticked; the scrolling box was split off (see the next entry).
+- **What the "Screen:" line counts, and why the soak's scrolling numbers can't decide the scrolling box** (read in
+  `platform/webos/qpa-sdl/qsdlintegration.cpp`, 1 January): (1) "frame gaps while moving" counts every pair of frames less than 200 ms
+  apart, so the pause between one press's animation and the next press's counts as a slow gap; (2) a press is timed to the next frame
+  of any kind, for up to 3 s, so a press that changes nothing (the end of a list) can look slow. Both may explain the 27 windows a run
+  with a press over 300 ms that 25 December left "unexplained". The scrolling box is decided by a scroll-only test instead: Down held 40 s,
+  then Up 40 s, in the guide, the channel list and a Movies category, using only the "Screen:" lines that fall completely inside a hold.

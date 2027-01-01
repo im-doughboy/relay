@@ -238,7 +238,8 @@ Done when:
 - [ ] Buttons press and spring back, the tab highlight slides, screens slide in from the side they lead to, and any animation gives way at once to the next press.
 - [ ] Loading shows skeletons that fade into the content, an error shakes once and says what's wrong, and a deleted item leaves and comes back to its place with Undo.
 - [ ] On the owner's LG TV (webOS 25) every animation keeps the full frame rate or is left out, and **Reduce motion** turns them all off.
-- [ ] On the owner's LG TV (webOS 25), Movies & series with 20,000 titles and the guide with 10,000 channels scroll at full speed, and Relay's memory doesn't keep climbing through half an hour of browsing.
+- [x] On the owner's LG TV (webOS 25), Relay's memory doesn't keep climbing through half an hour of browsing.
+- [ ] On the owner's LG TV (webOS 25), Movies & series with 20,000 titles and the guide with 10,000 channels scroll at full speed.
 - [ ] Movies & series opens with its first rows at once, from last time, while the rest loads, and no screen freezes while lists are filtered or new ratings arrive.
 - [ ] Two languages are complete and checked by native speakers.
 - [ ] The TV version passes a week of daily use on the owner's LG TV and a friend's setup.
