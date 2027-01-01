@@ -331,3 +331,19 @@ Everything from 0.9 and earlier was released and used; walk it again at the end 
   of any kind, for up to 3 s, so a press that changes nothing (the end of a list) can look slow. Both may explain the 27 windows a run
   with a press over 300 ms that 25 December left "unexplained". The scrolling box is decided by a scroll-only test instead: Down held 40 s,
   then Up 40 s, in the guide, the channel list and a Movies category, using only the "Screen:" lines that fall completely inside a hold.
+- **Scroll-only test on the TV, GitHub's package** (1 January; the phone pairing checked first, the screen checked with a capture before each
+  hold; a hold is a held Down, then a held Up, and only the 10-second "Screen:" lines completely inside it count; full speed = at least
+  95 % of gaps at 60/s and no press over 150 ms). **The box stays open.**
+  - *Channel list, All channels (5,703), Down 40 s then Up 40 s, not near either end:* 3 windows down, 4 up; 96.3 % and 96.7 % of the gaps at
+    60/s (1,741 of 1,807, 2,264 of 2,342), slowest press 25 ms, no frame over 33 ms. **Passes.**
+  - *Movies & series, All movies (68,284), started after a 15 s scroll down, Down 40 s then Up 40 s:* 3 windows each way; **83.3 % at 60/s going down**
+    (1,293 of 1,553 gaps; the windows went 549, 421, 323 at 60/s of about 600 frames each, as the posters arrived behind the scrolling, with 17 frames over
+    33 ms and one main-thread hold-up of 159 ms) and **89.2 % going up** (1,502 of 1,683; slowest press 55 ms). Slowest press 108 ms down. **Fails the 95 %.**
+  - *Guide, USA FULL HD (182 channels), Down 20 s then Up 20 s:* no group of the guide is big enough for 40 s (the biggest, 24/7 CHANNELS, 1,995
+    in the channel list, could not be reached: the group chips move about one group every few seconds), so the holds were 20 s from the top of the
+    group, and only one full window fits in each: **79.7 % at 60/s going down** (409 of 513, slowest press 42 ms) and **55.1 % going up** (two windows,
+    386 of 701; the second also held the end of the list: a press that changed nothing took 793 ms, as in the second counting note). Down reached the
+    group's last channel (YAHOO FINANCE) near the end of its hold. One window each way with the TV playing the picture in the corner, so weak: **fails**, and needs a
+    longer group (or the guide's All channels) to decide properly.
+  - crash.log unchanged (961,463 bytes). Before the test the TV had closed Relay in the background ("memoryReclaim", 01:03, after the window
+    went to the background at 00:46) and Relay was started again; not part of the soak.
