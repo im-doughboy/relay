@@ -310,4 +310,18 @@ Everything from 0.9 and earlier was released and used; walk it again at the end 
   **With the patch** (31 December, Qt 6.12.1 remade with it on this computer, Relay built on 50e33de's sources, no tracer; the same 12
   scrolling visits): memory **levels off**. Resident plus swap was about 650 MB in visit 1, 690-700 MB from visit 4 and stayed at
   700 MB (resident about 430 MB, swap about 272 MB) through visit 12; it no longer climbs to 835-935 MB. crash.log unchanged (961,463 bytes).
-  Not yet done: the half-hour run and a check that scrolling is still as fast. The box stays open until then.
+  Qt's report for it: QTBUG-154226.
+- **The half hour on the TV with the patched package GitHub built** (31 December, artifact relay-0.9.0-webos of run 53059829295, checksum
+  bfe056ca0bf5f37637df7aae1db9afdc72105b06911c4548b72513b37d5f2558; the owner's libraries as on 25 December; the run of 25 December: 20 rounds
+  of the guide, the channel list and Movies & series, 22:10:55 to 22:42:56). Relay started and settled at about 278 MB (resident plus swap)
+  before the run (it peaks near 585 MB at start-up, then falls). **Memory passes:** resident plus swap averaged about 493 MB over the first
+  ten minutes, 540 MB in the middle and 545 MB over the last ten (a rise of about 4 MB from the middle to the end; 25 December: 535, 625, 730 MB),
+  peaking at 558 MB (25 December: 778 MB), with the TV's free memory never below 250 MB (25 December: 145 MB). The TV did not close Relay, no "asked to close"
+  in the log, and crash.log did not change (961,463 bytes). **Scrolling, against 25 December:** of 45,120 frames 23 were over 33 ms (151 of 44,401);
+  while moving 80 % of the frame gaps were at 60/s (75 %), 13 % at 30/s (20 %) and 7 % slower (5 %); a key press showed in 24 ms on average (26 ms);
+  27 of the 187 ten-second windows had a press that took over 300 ms (26 of 194); the main thread was held up 17 times, longest 480 ms
+  (25 December: up to 1.2 s). Better or equal except the share of slower gaps, 7 % against about 5 %. The run was not clean: three times
+  (about 22:11, 22:12 and 22:35, 137 channel changes each, 411 in all) the first OK reached the playing channel instead of the channel list and the
+  Down presses changed channels, as with the lapsed phone pairing on 25 December (the pairing itself was not checked first); the rest of the run
+  was as planned. **The box stays open:** memory passes; scrolling is what's left to decide (the slower gaps, and the three stray bursts of
+  channel changes in the numbers).

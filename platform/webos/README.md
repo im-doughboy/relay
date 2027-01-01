@@ -222,7 +222,7 @@ Patches to Qt are in `qt-patches/<version>/`, applied by `build-qt.sh`. One of t
 `qtdeclarative-0001-free-dropped-pictures.patch`, fixes a leak in Qt itself: a picture that is let go of while
 it is being decoded is never deleted, and scrolling Movies & series left hundreds of them behind. **When the
 MSYS2 Qt moves to a new version, copy this patch into the new version's folder** until Qt's own code has
-the fix (it didn't on 27 December 2026, in Qt's dev branch either). The patch changes the cache key, so the
+the fix (it didn't on 27 December 2026, in Qt's dev branch either); Qt's report is QTBUG-154226. The patch changes the cache key, so the
 GitHub build makes Qt for the TV again, which takes much longer than usual.
 
 Left out because Relay doesn't use them: Particles, the Material, Fusion,
