@@ -347,3 +347,15 @@ Everything from 0.9 and earlier was released and used; walk it again at the end 
     longer group (or the guide's All channels) to decide properly.
   - crash.log unchanged (961,463 bytes). Before the test the TV had closed Relay in the background ("memoryReclaim", 01:03, after the window
     went to the background at 00:46) and Relay was started again; not part of the soak.
+- **Scroll-only test again on the TV, with the smooth-scroll fix** (1 January, GitHub's package of 43713a0, installed from the downloaded artifact
+  (SHA-256 matches GitHub's); the phone pairing checked first; Relay freshly started, the screen checked with a capture before each hold; same
+  marks: at least 95 % of gaps at 60/s and no press over 150 ms). **The box stays open.**
+  - *Movies & series, All movies (68,284), after a 15 s scroll down, Down 40 s then Up 40 s:* going down **91.7 %** at 60/s (1,473 of 1,607 gaps);
+    by window 546 of 579 frames (94.3 %), 491 of 538 (91.3 %), 436 of 491 (88.8 %), 26 frames over 33 ms in all, slowest press 109 ms.
+    Going up **99.1 %** (1,832 of 1,848; windows 617, 614, 601 of about 620), no frame over 33 ms, slowest press 24 ms. Up passes, Down does not
+    (the third window is the worst: posters arriving). Opening a title right after a hold worked at once. (A first try was lost: a phone-remote
+    "home" sent in the middle of the run took the TV to live TV, so it was repeated.)
+  - *Guide, All channels (5,703), Down 40 s then Up 40 s, from about the middle:* going down **94.7 %** (1,667 of 1,760; windows 565 of 594,
+    550 of 585, 552 of 581; 1 frame over 33 ms; one main-thread hold-up of 173 ms; slowest press 41 ms). Going up **92.2 %** (1,611 of 1,748;
+    windows 553 of 591, 495 of 566, 563 of 591; no frame over 33 ms; slowest press 27 ms; the middle window had 69 gaps at 30/s). No press over
+    150 ms anywhere. Just under the 95 %.
