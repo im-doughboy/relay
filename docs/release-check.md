@@ -304,4 +304,10 @@ Everything from 0.9 and earlier was released and used; walk it again at the end 
   one place made 333 of those 391 blocks, 473 MB, about 1.4 MB each: **`QImageData::create`, i.e. decoded pictures (QImage
   buffers)** that nothing on screen is showing (79 Image items). The other 58 blocks (38 MB and 20 MB from `QArrayData::allocate`,
   3 MB from Qt's triangulator) are small. Not yet known: who keeps those QImages (Qt's pixmap cache, a scene graph texture waiting to upload,
-  or a Relay screen). The box stays open.
+  or a Relay screen). The cause is in Qt 6.12.1, not in Relay: `QQuickPixmapReader::networkRequestDone()` decodes a downloaded picture
+  and hands it on only if the request was not cancelled meanwhile; a picture that scrolled past while being prepared was never deleted.
+  `platform/webos/qt-patches/6.12.1/qtdeclarative-0001-free-dropped-pictures.patch` adds the missing `delete`.
+  **With the patch** (31 December, Qt 6.12.1 remade with it on this computer, Relay built on 50e33de's sources, no tracer; the same 12
+  scrolling visits): memory **levels off**. Resident plus swap was about 650 MB in visit 1, 690-700 MB from visit 4 and stayed at
+  700 MB (resident about 430 MB, swap about 272 MB) through visit 12; it no longer climbs to 835-935 MB. crash.log unchanged (961,463 bytes).
+  Not yet done: the half-hour run and a check that scrolling is still as fast. The box stays open until then.
