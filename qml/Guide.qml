@@ -738,6 +738,7 @@ FocusScope {
     }
 
     readonly property int channelColumn: 300
+    readonly property var noProgramme: ({ start: 0, stop: 0, title: "", placeholder: false })    // a spare box: no width, so hidden
 
     // ---- Channel rows ------------------------------------------------------------
     ListView {
@@ -758,6 +759,7 @@ FocusScope {
         highlight: RowHighlight { listView: list; litColor: Theme.panelSolid; radius: 0; lit: !guide.groupFocused; quiet: false }
         boundsBehavior: Flickable.StopAtBounds
         cacheBuffer: rowHeight * 4
+        reuseItems: true
         keyNavigationEnabled: false
 
         EdgeGive { id: rowsGive; list: list }
@@ -766,8 +768,12 @@ FocusScope {
             case Qt.Key_Up:
                 if (currentIndex === 0) { guide.groupFocused = true; groupChip.forceActiveFocus() }
                 else currentIndex -= 1
-                break
-            case Qt.Key_Down: if (currentIndex < count - 1) currentIndex += 1; else rowsGive.give(1); break
+                e.accepted = true
+                return          // the list glides after its highlight, as the channel list does (no jump: see below)
+            case Qt.Key_Down:
+                if (currentIndex < count - 1) currentIndex += 1; else rowsGive.give(1)
+                e.accepted = true
+                return
             // The controller's LB / RB, the phone's ⏪ ⏩: the group before / after.
             case Qt.Key_AudioRewind: guide.stepGroup(-1); break
             case Qt.Key_AudioForward: guide.stepGroup(1); break
@@ -818,6 +824,7 @@ FocusScope {
             // Locked channel, PIN not entered: no programme details.
             readonly property bool hidden: model.locked && !Parental.unlocked
             property var progs: []
+            property int cells: 0           // boxes made so far: they stay for the next channel, spare ones hide
             // The cells come once the row is on show: at once when the guide isn't opening, else in turn, the rows
             // nearest the playing one first (a binding to `opening` would fill every row at the moment it ends).
             property bool filled: false
@@ -832,8 +839,14 @@ FocusScope {
                 if (hidden) { progs = []; return }
                 const real = epgId.length ? Epg.programmes(epgId, guide.windowStart, guide.windowEnd) : []
                 progs = guide.withPlaceholders(real, guide.windowStart, guide.windowEnd, name)
+                if (progs.length > cells) cells = progs.length
             }
-            onHiddenChanged: load()
+            // A row that scrolls out comes back for another channel (reuseItems): everything about it has changed by
+            // onReused, so it loads once there and not for each part as it changes.
+            property bool pooled: false
+            ListView.onPooled: pooled = true
+            ListView.onReused: { pooled = false; filled = true; load() }
+            onHiddenChanged: if (!pooled) load()
             function programmeAt(t) {
                 for (let i = 0; i < progs.length; ++i)
                     if (progs[i].start <= t && t < progs[i].stop) return progs[i]
@@ -844,13 +857,15 @@ FocusScope {
             // the second ask would only repeat the same guide query (on a TV about 3 ms a row, 15 rows as it opens).
             property bool loadedOnce: false
             Component.onCompleted: { if (!guide.opening) filled = true; if (!loadedOnce) load() }
-            onEpgIdChanged: load()
+            onEpgIdChanged: if (!pooled) load()
             Connections {
                 target: guide
+                enabled: !row.pooled
                 function onWindowStartChanged() { row.load() }
             }
             Connections {
                 target: Epg
+                enabled: !row.pooled
                 function onGuideUpdated() { row.load() }
             }
 
@@ -926,9 +941,9 @@ FocusScope {
                 }
 
                 Repeater {
-                    model: row.filled ? row.progs : []
+                    model: row.filled ? row.cells : 0
                     delegate: Rectangle {
-                        readonly property var p: modelData
+                        readonly property var p: index < row.progs.length ? row.progs[index] : guide.noProgramme
                         readonly property real x0: Math.max(0, (p.start - guide.windowStart) * guide.pxPerMs)
                         readonly property real x1: Math.min(parent.width, (p.stop - guide.windowStart) * guide.pxPerMs)
                         readonly property bool sel: row.isCurrent && !guide.groupFocused

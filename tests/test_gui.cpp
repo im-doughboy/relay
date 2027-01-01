@@ -2826,11 +2826,11 @@ private slots:
         QVERIFY(guideText.contains("import Relay.Core"));
         guideText.replace("import Relay.Core", "import GuideStandIns");
         // A programme cell counts itself when it is made and when it is destroyed.
-        const QByteArray cellStart = "readonly property var p: modelData\n";
-        const QByteArray cellStartCrlf = "readonly property var p: modelData\r\n";
+        const QByteArray cellStart = "readonly property var p: index < row.progs.length ? row.progs[index] : guide.noProgramme\n";
+        const QByteArray cellStartCrlf = "readonly property var p: index < row.progs.length ? row.progs[index] : guide.noProgramme\r\n";
         QVERIFY(guideText.count(cellStart) + guideText.count(cellStartCrlf) == 1);
         guideText.replace(guideText.contains(cellStartCrlf) ? cellStartCrlf : cellStart,
-                          "readonly property var p: modelData\n Component.onCompleted: Counts.c.cells++\n Component.onDestruction: Counts.c.gone++\n");
+                          cellStart + " Component.onCompleted: Counts.c.cells++\n Component.onDestruction: Counts.c.gone++\n");
         QVERIFY(write("Guide.qml", guideText));
         // Stand-ins for what the guide asks of Relay. `Counts` counts the rows made (a row's logo is made with it) and the cells
         // made and destroyed.
@@ -2953,6 +2953,31 @@ private slots:
         QCOMPARE(guide->property("placing").toBool(), false);
         QVERIFY(qobject_cast<QQuickItem *>(list)->height() > 100);
         QCOMPARE(list->property("currentIndex").toInt(), 200);          // back on the playing row (the Down above had moved off it)
+
+        // Holding an arrow: a row that scrolls out comes back for the one coming in, both ways. (A step up used to jump, which threw
+        // the rows kept below the screen away and made them again: five rows a step, and the TV drew half its frames late.)
+        auto hold = [&](Qt::Key key, int steps) {
+            for (int i = 0; i < steps; ++i) {
+                QTest::keyClick(window, key);
+                QTest::qWait(40);
+            }
+            QTest::qWait(400);
+        };
+        for (const auto &[key, name] : {std::pair(Qt::Key_Down, "down"), std::pair(Qt::Key_Up, "up")}) {
+            hold(key, 20);                      // past the rows made as it opened, and the spare ones filled
+            QMetaObject::invokeMethod(w.get(), "reset");
+            const int from = list->property("currentIndex").toInt();
+            hold(key, 30);
+            QCOMPARE(list->property("currentIndex").toInt(), from + (key == Qt::Key_Down ? 30 : -30));
+            QVERIFY2(get("rows") <= 6, qPrintable(QStringLiteral("rows made for 30 steps %1: %2").arg(QLatin1String(name)).arg(get("rows"))));
+            QVERIFY2(get("gone") <= 24, qPrintable(QStringLiteral("cells thrown away in 30 steps %1: %2").arg(QLatin1String(name)).arg(get("gone"))));
+            // The row the remote is on shows its own channel and programmes, not those of the channel it was made for.
+            QQuickItem *row = qvariant_cast<QQuickItem *>(list->property("currentItem"));
+            QVERIFY(row);
+            const int n = list->property("currentIndex").toInt();
+            QCOMPARE(row->property("name").toString(), channels.data(channels.index(n), channels.roleNames().key("name")).toString());
+            QVERIFY(guide->property("selected").toMap().value(QStringLiteral("stop")).toDouble() > 0);
+        }
     }
 
     void first_start_steps_share_one_line()

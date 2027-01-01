@@ -438,6 +438,7 @@ FocusScope {
         keyNavigationEnabled: false
         highlightMoveDuration: 0
         cacheBuffer: cellHeight * 2
+        reuseItems: true            // cards that scroll out come back for the rows coming in
         boundsBehavior: Flickable.StopAtBounds
         topMargin: 8
         bottomMargin: 24
@@ -446,10 +447,25 @@ FocusScope {
         // After the list changes (new category, search, section) start at the first poster.
         onCountChanged: if (count > 0 && (currentIndex < 0 || currentIndex >= count)) currentIndex = 0
 
+        // On a TV, while an arrow is held the rows rush past: the cards coming in show their letter and title, and ask for
+        // their posters once it rests. (Fetching, decoding and fading in posters nobody sees cost a TV its full speed.)
+        property bool rushing: false
+        property double movedAt: 0
+        Timer { id: restTimer; interval: 220; onTriggered: grid.rushing = false }
+
         function move(to) {
             if (to < 0 || to >= count) return
+            const t = Date.now()
+            if (Settings.tv && t - movedAt < 200) rushing = true
+            movedAt = t
+            if (rushing) restTimer.restart()
+            // To the next row the grid glides after the highlight, and Qt makes the rows ahead bit by bit in the
+            // direction it moves; a jump (page, start, end) goes there at once, and so does anything else that moves it.
+            const near = Math.abs(to - currentIndex) <= root.columns
+            highlightMoveDuration = near ? Theme.animFast : 0
             currentIndex = to
-            positionViewAtIndex(to, GridView.Contain)
+            highlightMoveDuration = 0
+            if (!near || Theme.reduceMotion) positionViewAtIndex(to, GridView.Contain)
         }
 
         Keys.onPressed: (e) => {
@@ -504,6 +520,15 @@ FocusScope {
             height: grid.cellHeight
             readonly property bool sel: GridView.isCurrentItem && grid.activeFocus
             property alias picture: poster.picture
+            readonly property string wanted: model.poster
+            property string asked: ""
+            property bool pooled: false
+            function ask() { if (!pooled && !grid.rushing) asked = wanted }
+            Component.onCompleted: ask()
+            GridView.onPooled: { pooled = true; asked = "" }
+            GridView.onReused: { pooled = false; ask() }
+            onWantedChanged: if (!pooled) { asked = ""; ask() }
+            Connections { target: grid; function onRushingChanged() { ask() } }
 
             Poster {
                 id: poster
@@ -511,7 +536,7 @@ FocusScope {
                 y: 8
                 width: parent.width - 20
                 height: Math.round(width * 1.5)
-                source: model.poster
+                source: parent.asked
                 title: model.title
                 progress: model.progress
                 watched: model.watched
