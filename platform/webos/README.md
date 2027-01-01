@@ -218,6 +218,13 @@ Qt (built by `build-qt.sh`, the same version as MSYS2):
 | Dialogs (five file pickers in Setup) | qtdeclarative | built; the pickers can be hidden |
 | OpenGL (only for mpv) | qtbase | built, not needed |
 
+Patches to Qt are in `qt-patches/<version>/`, applied by `build-qt.sh`. One of them,
+`qtdeclarative-0001-free-dropped-pictures.patch`, fixes a leak in Qt itself: a picture that is let go of while
+it is being decoded is never deleted, and scrolling Movies & series left hundreds of them behind. **When the
+MSYS2 Qt moves to a new version, copy this patch into the new version's folder** until Qt's own code has
+the fix (it didn't on 27 December 2026, in Qt's dev branch either). The patch changes the cache key, so the
+GitHub build makes Qt for the TV again, which takes much longer than usual.
+
 Left out because Relay doesn't use them: Particles, the Material, Fusion,
 Universal, Imagine and FluentWinUI3 styles, XmlListModel, the QML design and
 preview tools, and the test libraries.
