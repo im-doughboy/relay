@@ -3004,6 +3004,14 @@ private slots:
         QCOMPARE(guide->property("opened").toBool(), true);         // the guide itself stays
         QCOMPARE(channels.currentGroup(), groupBefore);
         QCOMPARE(guide->property("groupFocused").toBool(), true);   // the focus is back on the name
+        QTest::keyClick(window, Qt::Key_Return);                    // a click beside the list (the remote's pointer) closes it too
+        QTest::qWait(300);
+        QCOMPARE(guide->property("groupListOpen").toBool(), true);
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, QPoint(window->width() - 60, window->height() - 60));
+        QCOMPARE(guide->property("groupListOpen").toBool(), false);
+        QCOMPARE(guide->property("opened").toBool(), true);
+        QCOMPARE(channels.currentGroup(), groupBefore);
+        QCOMPARE(guide->property("groupFocused").toBool(), true);
         QTest::keyClick(window, Qt::Key_Return);
         QCOMPARE(groups->property("currentIndex").toInt(), groupBefore);
         QTest::keyClick(window, Qt::Key_Down);

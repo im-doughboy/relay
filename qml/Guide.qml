@@ -360,8 +360,8 @@ FocusScope {
     function chooseGroup(index) {
         groupListOpen = false
         showGroup(index)
-        groupFocused = false
-        list.forceActiveFocus()
+        if (list.count > 0) { groupFocused = false; list.forceActiveFocus() }
+        else groupChip.forceActiveFocus()       // nothing in it (Favorites before the first one): the focus stays on the name
     }
 
     visible: opened
@@ -722,6 +722,7 @@ FocusScope {
                 case Qt.Key_Right:
                 case Qt.Key_AudioForward: guide.stepGroup(1); break
                 case Qt.Key_Up: profileButton.forceActiveFocus(); break
+                case Qt.Key_Guide:          // the TV's OK, held a little long
                 case Qt.Key_Return:
                 case Qt.Key_Enter: guide.openGroupList(); break
                 case Qt.Key_Down:
@@ -772,15 +773,34 @@ FocusScope {
     readonly property var noProgramme: ({ start: 0, stop: 0, title: "", placeholder: false })    // a spare box: no width, so hidden
 
     // ---- The list of all the groups ------------------------------------------------
+    // The guide dims behind it, as behind the other pickers, and a click there closes it (the Magic Remote has a pointer).
+    Rectangle {
+        anchors.fill: parent
+        z: 19
+        color: "#A0000000"
+        opacity: groupPanel.opacity
+        visible: groupPanel.visible
+        MouseArea {
+            anchors.fill: parent
+            enabled: guide.groupListOpen
+            acceptedButtons: Qt.AllButtons
+            hoverEnabled: true
+            onClicked: guide.closeGroupList()
+            onWheel: (w) => w.accepted = true
+        }
+    }
     FocusScope {
         id: groupPanel
+        readonly property bool shown: guide.groupListOpen || opacity > 0       // its rows stay while it fades away
         readonly property int rowH: Settings.tv ? 52 : 44
-        readonly property int hintH: 34
+        readonly property int hintH: Math.ceil(groupHint.implicitHeight) + 16
+        readonly property int rows: Math.max(1, Math.min(groupList.count, Math.floor((guide.height - 40 - hintH) / rowH)))
+        // Under the group's name when they all fit there, else as much higher as they need: a long list gets the whole height.
         x: bar.x + groupChip.x
-        y: bar.y + bar.height + 2
+        y: Math.max(16, Math.min(bar.y + bar.height + 2, guide.height - 16 - height))
         z: 20
-        width: guide.channelColumn + 60
-        height: Math.max(rowH * 3, Math.min(groupList.contentHeight, Math.floor((guide.height - y - hintH - 40) / rowH) * rowH)) + hintH
+        width: Math.min(440, guide.width - 2 * x)
+        height: 8 + rows * rowH + hintH
         opacity: guide.groupListOpen ? 1 : 0
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
@@ -791,6 +811,7 @@ FocusScope {
             color: Theme.panelSolid
             border.width: 1
             border.color: Theme.border
+            MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }     // the hint and the edges: not beside it
         }
         ListView {
             id: groupList
@@ -798,23 +819,25 @@ FocusScope {
             focus: true
             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
             anchors.margins: 4
-            height: parent.height - groupPanel.hintH - 4
+            height: groupPanel.rows * groupPanel.rowH
             clip: true
-            model: guide.groupListOpen ? Channels.groups : []
+            model: groupPanel.shown ? Channels.groups : []
             keyNavigationEnabled: false
             boundsBehavior: Flickable.StopAtBounds
             highlight: RowHighlight { listView: groupList; ring: true; radius: 8; lit: true }
-            function page() { return Math.max(1, Math.floor(height / groupPanel.rowH) - 1) }
+            function page() { return Math.max(1, groupPanel.rows - 1) }
+            EdgeGive { id: groupGive; list: groupList }
             Keys.onPressed: (e) => {
                 switch (e.key) {
-                case Qt.Key_Up: if (currentIndex > 0) currentIndex -= 1; break
-                case Qt.Key_Down: if (currentIndex < count - 1) currentIndex += 1; break
+                case Qt.Key_Up: if (currentIndex > 0) currentIndex -= 1; else groupGive.give(-1); break
+                case Qt.Key_Down: if (currentIndex < count - 1) currentIndex += 1; else groupGive.give(1); break
                 case Qt.Key_Left:
                 case Qt.Key_PageUp: currentIndex = Math.max(0, currentIndex - page()); break
                 case Qt.Key_Right:
                 case Qt.Key_PageDown: currentIndex = Math.min(count - 1, currentIndex + page()); break
                 case Qt.Key_Home: currentIndex = 0; break
                 case Qt.Key_End: currentIndex = count - 1; break
+                case Qt.Key_Guide:          // the TV's OK, held a little long
                 case Qt.Key_Return:
                 case Qt.Key_Enter: guide.chooseGroup(currentIndex); break
                 case Qt.Key_Escape:
@@ -853,12 +876,15 @@ FocusScope {
             }
         }
         Text {
+            id: groupHint
             anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
-            anchors.leftMargin: 14; anchors.rightMargin: 14; anchors.bottomMargin: 8
-            text: Settings.tv ? qsTr("Up, Down: a group   ·   Left, Right: a page   ·   OK: show it   ·   Back: close")
-                              : qsTr("Up, Down: a group   ·   Page Up, Page Down   ·   Enter: show it   ·   Esc: close")
+            anchors.leftMargin: 18; anchors.rightMargin: 18; anchors.bottomMargin: 8      // in line with the names
+            text: Settings.tv ? qsTr("Left, Right: a page   ·   OK: show it   ·   Back: close")
+                              : qsTr("Page Up, Page Down: a page   ·   Enter: show it   ·   Esc: close")
             color: Theme.textMuted
             font.pixelSize: Theme.fontSmall
+            wrapMode: Text.Wrap             // a longer language takes a second line
+            maximumLineCount: 2
             elide: Text.ElideRight
         }
     }
