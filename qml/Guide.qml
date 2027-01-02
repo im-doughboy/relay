@@ -327,19 +327,45 @@ FocusScope {
         }
         RelayMenuItem {
             text: qsTr("Channel groups")
-            onTriggered: guide.focusGroups()
+            onTriggered: guide.openGroupList()
         }
     }
     function stepGroup(delta) {
         const n = Channels.groups.length
-        if (n <= 0) return
+        if (n > 0) showGroup((Channels.currentGroup + delta + n) % n)
+    }
+    function showGroup(index) {
+        if (index < 0 || index >= Channels.groups.length) return
         opening = Settings.tv
         placing = true
-        Channels.currentGroup = (Channels.currentGroup + delta + n) % n
+        Channels.currentGroup = index
         if (placing) place()        // one group only: no change comes, so the list would stay without a height
+    }
+    // The list of all the groups, under the group's name: OK on the name opens it, and it shows nothing else until OK on a row.
+    property bool groupListOpen: false
+    function openGroupList() {
+        if (groupListOpen) { closeGroupList(); return }
+        if (Channels.groups.length <= 0) return
+        groupFocused = true
+        groupListOpen = true
+        groupList.currentIndex = Channels.currentGroup
+        groupList.positionViewAtIndex(groupList.currentIndex, ListView.Center)
+        groupList.forceActiveFocus()
+    }
+    function closeGroupList() {     // Back: the guide as it was, the focus on the name
+        groupListOpen = false
+        groupFocused = true
+        groupChip.forceActiveFocus()
+    }
+    function chooseGroup(index) {
+        groupListOpen = false
+        showGroup(index)
+        groupFocused = false
+        list.forceActiveFocus()
     }
 
     visible: opened
+    onOpenedChanged: if (!opened) groupListOpen = false
     // The group chooser (All channels, Favorites…), from anywhere in the list.
     function focusGroups() {
         guide.groupFocused = true
@@ -681,7 +707,12 @@ FocusScope {
             }
             MouseArea {
                 anchors.fill: parent
-                onClicked: (m) => guide.stepGroup(m.x < width / 2 ? -1 : 1)
+                // The arrows at each end step; the name opens the list of all the groups.
+                onClicked: (m) => {
+                    if (m.x < 36) guide.stepGroup(-1)
+                    else if (m.x > width - 36) guide.stepGroup(1)
+                    else guide.openGroupList()
+                }
             }
 
             Keys.onPressed: (e) => {
@@ -691,9 +722,9 @@ FocusScope {
                 case Qt.Key_Right:
                 case Qt.Key_AudioForward: guide.stepGroup(1); break
                 case Qt.Key_Up: profileButton.forceActiveFocus(); break
-                case Qt.Key_Down:
                 case Qt.Key_Return:
-                case Qt.Key_Enter:
+                case Qt.Key_Enter: guide.openGroupList(); break
+                case Qt.Key_Down:
                     guide.groupFocused = false; list.forceActiveFocus(); break
                 case Qt.Key_Escape:
                 case Qt.Key_G:
@@ -703,7 +734,7 @@ FocusScope {
                 }
                 e.accepted = true
             }
-            onActiveFocusChanged: if (!activeFocus) guide.groupFocused = false
+            onActiveFocusChanged: if (!activeFocus && !guide.groupListOpen) guide.groupFocused = false
         }
 
         // Day + half-hour labels
@@ -739,6 +770,98 @@ FocusScope {
 
     readonly property int channelColumn: 300
     readonly property var noProgramme: ({ start: 0, stop: 0, title: "", placeholder: false })    // a spare box: no width, so hidden
+
+    // ---- The list of all the groups ------------------------------------------------
+    FocusScope {
+        id: groupPanel
+        readonly property int rowH: Settings.tv ? 52 : 44
+        readonly property int hintH: 34
+        x: bar.x + groupChip.x
+        y: bar.y + bar.height + 2
+        z: 20
+        width: guide.channelColumn + 60
+        height: Math.max(rowH * 3, Math.min(groupList.contentHeight, Math.floor((guide.height - y - hintH - 40) / rowH) * rowH)) + hintH
+        opacity: guide.groupListOpen ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
+
+        Rectangle {
+            anchors.fill: parent
+            radius: Theme.radius
+            color: Theme.panelSolid
+            border.width: 1
+            border.color: Theme.border
+        }
+        ListView {
+            id: groupList
+            objectName: "groupList"
+            focus: true
+            anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+            anchors.margins: 4
+            height: parent.height - groupPanel.hintH - 4
+            clip: true
+            model: guide.groupListOpen ? Channels.groups : []
+            keyNavigationEnabled: false
+            boundsBehavior: Flickable.StopAtBounds
+            highlight: RowHighlight { listView: groupList; ring: true; radius: 8; lit: true }
+            function page() { return Math.max(1, Math.floor(height / groupPanel.rowH) - 1) }
+            Keys.onPressed: (e) => {
+                switch (e.key) {
+                case Qt.Key_Up: if (currentIndex > 0) currentIndex -= 1; break
+                case Qt.Key_Down: if (currentIndex < count - 1) currentIndex += 1; break
+                case Qt.Key_Left:
+                case Qt.Key_PageUp: currentIndex = Math.max(0, currentIndex - page()); break
+                case Qt.Key_Right:
+                case Qt.Key_PageDown: currentIndex = Math.min(count - 1, currentIndex + page()); break
+                case Qt.Key_Home: currentIndex = 0; break
+                case Qt.Key_End: currentIndex = count - 1; break
+                case Qt.Key_Return:
+                case Qt.Key_Enter: guide.chooseGroup(currentIndex); break
+                case Qt.Key_Escape:
+                case Qt.Key_Back:
+                case Qt.Key_Backspace: guide.closeGroupList(); break
+                default: return
+                }
+                e.accepted = true
+            }
+            delegate: Item {
+                readonly property bool current: ListView.isCurrentItem
+                width: groupList.width
+                height: groupPanel.rowH
+                Text {
+                    anchors.left: parent.left; anchors.leftMargin: 14
+                    anchors.right: groupCount.left; anchors.rightMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: (modelData.locked ? "🔒 " : "") + (modelData.list ? "★ " : "") + modelData.name
+                    elide: Text.ElideRight
+                    color: parent.current ? Theme.text : Theme.textSecondary
+                    font.pixelSize: Theme.fontBody
+                    font.weight: parent.current || index === Channels.currentGroup ? Font.Medium : Font.Normal
+                }
+                CountText {
+                    id: groupCount
+                    anchors.right: parent.right; anchors.rightMargin: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    value: Channels.groupCounts[index] !== undefined ? Channels.groupCounts[index] : NaN
+                    color: index === Channels.favoritesGroup ? Theme.accent : Theme.textMuted
+                    font.pixelSize: Theme.fontSmall
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: guide.chooseGroup(index)
+                }
+            }
+        }
+        Text {
+            anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+            anchors.leftMargin: 14; anchors.rightMargin: 14; anchors.bottomMargin: 8
+            text: Settings.tv ? qsTr("Up, Down: a group   ·   Left, Right: a page   ·   OK: show it   ·   Back: close")
+                              : qsTr("Up, Down: a group   ·   Page Up, Page Down   ·   Enter: show it   ·   Esc: close")
+            color: Theme.textMuted
+            font.pixelSize: Theme.fontSmall
+            elide: Text.ElideRight
+        }
+    }
 
     // ---- Channel rows ------------------------------------------------------------
     ListView {

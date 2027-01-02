@@ -37,6 +37,7 @@ class GuideChannels : public QAbstractListModel
     Q_PROPERTY(int allGroup READ allGroup CONSTANT)
     Q_PROPERTY(int favoritesGroup READ favoritesGroup CONSTANT)
     Q_PROPERTY(QVariantList groups READ groups CONSTANT)
+    Q_PROPERTY(QVariantList groupCounts READ groupCounts CONSTANT)
     Q_PROPERTY(int count READ count NOTIFY currentGroupChanged)
 public:
     int rowCount(const QModelIndex & = {}) const override { return m_group == 1 ? 400 : 800; }
@@ -74,6 +75,7 @@ public:
     int allGroup() const { return 0; }
     int favoritesGroup() const { return 1; }
     QVariantList groups() const { return {QVariantMap{{"name", "All"}}, QVariantMap{{"name", "Even"}}}; }
+    QVariantList groupCounts() const { return {800, 400}; }
     int count() const { return rowCount(); }
     Q_INVOKABLE int rowOf(int global) const { return m_group == 1 ? (global % 2 ? -1 : global / 2) : global; }
     Q_INVOKABLE int groupOfChannel(int) const { return 0; }
@@ -238,7 +240,7 @@ private slots:
         QVERIFY(remote.contains(QStringLiteral("send(Qt::Key_Context1)")));
         // Each answers Menu, and its menu has what the colours did.
         const QString guide = read("/qml/Guide.qml");
-        QVERIFY(guide.contains(QStringLiteral("guide.focusGroups()")));
+        QVERIFY(guide.contains(QStringLiteral("guide.openGroupList()")));
         QVERIFY(guide.contains(QStringLiteral("case Qt.Key_Context1: guide.openOptions()")));
         const QString recordings = read("/qml/Recordings.qml");
         QVERIFY(recordings.contains(QStringLiteral("case Qt.Key_Context1: root.openOptions()")));
@@ -2814,7 +2816,7 @@ private slots:
     {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
-        for (const char *f : {"Theme.qml", "ProgrammeCursor.qml", "EdgeGive.qml", "RowHighlight.qml", "RelayMenu.qml", "RelayMenuItem.qml"})
+        for (const char *f : {"Theme.qml", "ProgrammeCursor.qml", "EdgeGive.qml", "RowHighlight.qml", "RelayMenu.qml", "RelayMenuItem.qml", "CountText.qml"})
             QVERIFY(QFile::copy(QStringLiteral(RELAY_SOURCE_DIR "/qml/") + QLatin1String(f), dir.filePath(QLatin1String(f))));
         auto write = [&](const char *name, const QByteArray &body) {
             QFile f(dir.filePath(QLatin1String(name)));
@@ -2864,7 +2866,7 @@ private slots:
         QByteArray qmldir = "singleton Theme 1.0 Theme.qml\nsingleton Settings 1.0 Settings.qml\nsingleton Profiles 1.0 Profiles.qml\nsingleton Parental 1.0 Parental.qml\n"
                             "singleton Icons 1.0 Icons.qml\nsingleton Counts 1.0 Counts.qml\nsingleton Player 1.0 Player.qml\nsingleton Schedule 1.0 Schedule.qml\n"
                             "singleton Epg 1.0 Epg.qml\n";
-        for (const char *t : {"BarButton", "Bell", "CloseButton", "ProgrammeCursor", "EdgeGive", "RowHighlight", "ChannelLogo", "RelayMenu", "RelayMenuItem", "Guide"})
+        for (const char *t : {"BarButton", "Bell", "CloseButton", "ProgrammeCursor", "EdgeGive", "RowHighlight", "ChannelLogo", "RelayMenu", "RelayMenuItem", "CountText", "Guide"})
             qmldir += QByteArray(t) + " 1.0 " + t + ".qml\n";
         QVERIFY(write("ProfileButton.qml", "import QtQuick\nItem { width: 40; height: 40; signal clicked() }\n"));
         QVERIFY(write("qmldir", qmldir + "ProfileButton 1.0 ProfileButton.qml\n"));
@@ -2978,6 +2980,44 @@ private slots:
             QCOMPARE(row->property("name").toString(), channels.data(channels.index(n), channels.roleNames().key("name")).toString());
             QVERIFY(guide->property("selected").toMap().value(QStringLiteral("stop")).toDouble() > 0);
         }
+
+        // The list of all the groups: it opens on the group shown, Back changes nothing, OK shows the chosen group.
+        QMetaObject::invokeMethod(guide, "focusGroups");
+        const int groupBefore = channels.currentGroup();
+        QTest::keyClick(window, Qt::Key_Return);                    // OK on the group's name
+        QCOMPARE(guide->property("groupListOpen").toBool(), true);
+        std::function<QQuickItem *(QQuickItem *)> findNamed = [&](QQuickItem *item) -> QQuickItem * {
+            if (item->objectName() == QLatin1String("groupList")) return item;
+            for (QQuickItem *child : item->childItems())
+                if (QQuickItem *hit = findNamed(child)) return hit;
+            return nullptr;
+        };
+        QQuickItem *groups = findNamed(window->contentItem());
+        QVERIFY(groups);
+        QTest::qWait(100);
+        QVERIFY(groups->hasActiveFocus());
+        QCOMPARE(groups->property("currentIndex").toInt(), groupBefore);
+        QTest::keyClick(window, Qt::Key_Down);
+        QCOMPARE(groups->property("currentIndex").toInt(), groupBefore == 0 ? 1 : groupBefore);   // one row, not past the last
+        QTest::keyClick(window, Qt::Key_Escape);                    // Back
+        QCOMPARE(guide->property("groupListOpen").toBool(), false);
+        QCOMPARE(guide->property("opened").toBool(), true);         // the guide itself stays
+        QCOMPARE(channels.currentGroup(), groupBefore);
+        QCOMPARE(guide->property("groupFocused").toBool(), true);   // the focus is back on the name
+        QTest::keyClick(window, Qt::Key_Return);
+        QCOMPARE(groups->property("currentIndex").toInt(), groupBefore);
+        QTest::keyClick(window, Qt::Key_Down);
+        QTest::keyClick(window, Qt::Key_Up);
+        QTest::keyClick(window, Qt::Key_Right);                     // a page: to the last of two
+        QCOMPARE(groups->property("currentIndex").toInt(), 1);
+        QTest::keyClick(window, Qt::Key_Left);
+        QCOMPARE(groups->property("currentIndex").toInt(), 0);
+        QTest::keyClick(window, Qt::Key_Return);                    // OK on the other group
+        QCOMPARE(guide->property("groupListOpen").toBool(), false);
+        QCOMPARE(channels.currentGroup(), 0);
+        QCOMPARE(guide->property("groupFocused").toBool(), false);  // the focus is on the rows
+        QTest::qWait(500);
+        QVERIFY(list->property("activeFocus").toBool());
     }
 
     void first_start_steps_share_one_line()
