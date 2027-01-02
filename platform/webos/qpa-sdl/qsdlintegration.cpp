@@ -3,7 +3,9 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_webOS.h>
 #include <dlfcn.h>
+#include <stdio.h>
 #include <time.h>
+#include <unistd.h>
 
 #include <QCoreApplication>
 #include <QElapsedTimer>
@@ -320,6 +322,28 @@ private:
         SDL_GetWindowSize(g_window, &ww, &wh);
         return QPointF(x * double(g_size.width()) / qMax(1, ww), y * double(g_size.height()) / qMax(1, wh));
     }
+    // Relay's own memory and what the TV has left, in MB, for the responsiveness line.
+    static void memoryMb(long &mine, long &avail, long &swapUsed)
+    {
+        mine = avail = swapUsed = -1;
+        if (FILE *f = fopen("/proc/self/statm", "r")) {
+            long size = 0, res = 0;
+            if (fscanf(f, "%ld %ld", &size, &res) == 2) mine = res * (sysconf(_SC_PAGESIZE) / 1024) / 1024;
+            fclose(f);
+        }
+        if (FILE *f = fopen("/proc/meminfo", "r")) {
+            char line[128];
+            long swapTotal = 0, swapFree = 0;
+            while (fgets(line, sizeof line, f)) {
+                long v = 0;
+                if (sscanf(line, "MemAvailable: %ld kB", &v) == 1) avail = v / 1024;
+                else if (sscanf(line, "SwapTotal: %ld kB", &v) == 1) swapTotal = v;
+                else if (sscanf(line, "SwapFree: %ld kB", &v) == 1) swapFree = v;
+            }
+            fclose(f);
+            swapUsed = (swapTotal - swapFree) / 1024;
+        }
+    }
     // The responsiveness line in the log, every 10 s while the remote is used
     // (or the main thread was held up).
     void measure()
@@ -332,16 +356,20 @@ private:
         m_lastPoll = t;
         if (g_resp.keyAt >= 0 && t - g_resp.keyAt > 3000) { g_resp.keyAt = -1; g_resp.keyStartPending = false; }   // changed nothing
         if (t - g_resp.since < 10000) return;
-        if (g_resp.keys > 0 || g_resp.stallMax > 250)
+        if (g_resp.keys > 0 || g_resp.stallMax > 250) {
+            long memMine, memAvail, memSwap;
+            memoryMb(memMine, memAvail, memSwap);
             qInfo("Screen: %d presses showed in %lld ms on average, slowest %lld ms (their frames began after %lld ms"
                   " on average, slowest %lld) · %d frames drawn, slowest %lld ms (%d over 33 ms) · frame gaps while"
                   " moving: %d at 60/s, %d at 30/s, %d slower · handing frames to the TV: %lld ms on average,"
-                  " slowest %lld, %d over 20 ms · main thread held up %d times, longest %lld ms",
+                  " slowest %lld, %d over 20 ms · main thread held up %d times, longest %lld ms"
+                  " · memory: Relay %ld MB, TV has %ld MB available, %ld MB swapped out",
                   g_resp.keys, g_resp.keys ? g_resp.keySum / g_resp.keys : 0, g_resp.keyMax,
                   g_resp.starts ? g_resp.startSum / g_resp.starts : 0, g_resp.startMax, g_resp.frames,
                   g_resp.frameMax, g_resp.slowFrames, g_resp.gaps60, g_resp.gaps30, g_resp.gapsSlower,
                   g_resp.swaps ? g_resp.swapSum / g_resp.swaps : 0, g_resp.swapMax, g_resp.slowSwaps,
-                  g_resp.stalls, g_resp.stallMax);
+                  g_resp.stalls, g_resp.stallMax, memMine, memAvail, memSwap);
+        }
         g_resp.reset(t);
     }
 
