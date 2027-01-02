@@ -51,7 +51,7 @@ public:
         case Qt::UserRole + 3: return QStringLiteral("e%1").arg(g);
         case Qt::UserRole + 4: return 0;
         case Qt::UserRole + 5: return false;
-        case Qt::UserRole + 6: return QString();
+        case Qt::UserRole + 6: return QStringLiteral("logo%1").arg(g);
         case Qt::UserRole + 7: return QString();
         case Qt::UserRole + 8: return false;
         }
@@ -2395,7 +2395,7 @@ private slots:
         // The guide uses it, with cells that no longer fill themselves for the selection, and both builds know the file.
         const QString guide = read(QStringLiteral("qml/Guide.qml"));
         QVERIFY(guide.contains(QStringLiteral("ProgrammeCursor {")));
-        QVERIFY(guide.contains(QStringLiteral("color: airing ? Theme.raised : Theme.panelSolid")));
+        QVERIFY(guide.contains(QStringLiteral("airing ? Theme.raised : Theme.panelSolid")));
         QVERIFY(!guide.contains(QStringLiteral("sel ? Theme.focus")));
         QVERIFY(read(QStringLiteral("CMakeLists.txt")).contains(QStringLiteral("qml/ProgrammeCursor.qml")));
     }
@@ -2828,8 +2828,8 @@ private slots:
         QVERIFY(guideText.contains("import Relay.Core"));
         guideText.replace("import Relay.Core", "import GuideStandIns");
         // A programme cell counts itself when it is made and when it is destroyed.
-        const QByteArray cellStart = "readonly property var p: index < row.progs.length ? row.progs[index] : guide.noProgramme\n";
-        const QByteArray cellStartCrlf = "readonly property var p: index < row.progs.length ? row.progs[index] : guide.noProgramme\r\n";
+        const QByteArray cellStart = "readonly property bool used: index < row.progs.length\n";
+        const QByteArray cellStartCrlf = "readonly property bool used: index < row.progs.length\r\n";
         QVERIFY(guideText.count(cellStart) + guideText.count(cellStartCrlf) == 1);
         guideText.replace(guideText.contains(cellStartCrlf) ? cellStartCrlf : cellStart,
                           cellStart + " Component.onCompleted: Counts.c.cells++\n Component.onDestruction: Counts.c.gone++\n");
@@ -2855,8 +2855,10 @@ private slots:
                                       "  function seriesFor() { return \"\" }\n  function idFor() { return \"\" }\n  function remove() {}\n  function undo() {}\n"
                                       "  function stopRecording() {}\n  function removeSeries() {}\n  function item() { return null }\n"
                                       "  function addSeries() {}\n  function addReminder() {}\n  function addRecording() {} }\n"));
+        // Each channel's shows carry its id, and every seventh channel has no listings (the guide fills its row with gaps).
         QVERIFY(write("Epg.qml", "pragma Singleton\nimport QtQuick\nQtObject { signal guideUpdated()\n  function programmes(id, from, to) {\n"
-                                 "    const out = []; let t = from\n    while (t < to) { out.push({ start: t, stop: t + 1800000, title: \"Show\", description: \"\", placeholder: false }); t += 1800000 }\n"
+                                 "    const out = []; let t = from\n    if (parseInt(id.substring(1)) % 7 === 3) return out\n"
+                                 "    while (t < to) { out.push({ start: t, stop: t + 1800000, title: \"Show \" + id, desc: \"About \" + id }); t += 1800000 }\n"
                                  "    return out } }\n"));
         // 800 channels; the second group is every other one (400 rows), so the playing channel (400) is row 400 and then row 200.
         static GuideChannels channels;
@@ -2963,7 +2965,36 @@ private slots:
                 QTest::keyClick(window, key);
                 QTest::qWait(40);
             }
-            QTest::qWait(400);
+            // While the rows rush past, the details at the top wait.
+            QCOMPARE(guide->property("rushing").toBool(), true);
+            QVERIFY(guide->property("details").toMap() != guide->property("selected").toMap());
+            QTest::qWait(500);
+        };
+        // Once the arrow rests, every row shows its own channel: its shows or its gaps, its logo, and nothing still waits.
+        auto rowsAreTheirOwn = [&]() {
+            QCOMPARE(guide->property("rushing").toBool(), false);
+            QCOMPARE(guide->property("waiting").toInt(), 0);
+            QCOMPARE(guide->property("details").toMap(), guide->property("selected").toMap());
+            int checked = 0;
+            for (QQuickItem *row : qvariant_cast<QQuickItem *>(list->property("contentItem"))->childItems()) {
+                if (!row->property("epgId").isValid() || row->property("pooled").toBool()) continue;
+                const QString id = row->property("epgId").toString();
+                const bool listed = id.mid(1).toInt() % 7 != 3;
+                const QVariantList shows = row->property("progs").toList();
+                QVERIFY2(!shows.isEmpty(), qPrintable(id));
+                // (The last one: at half past, the row starts with a gap before its first show.)
+                QCOMPARE(shows.last().toMap().value(QStringLiteral("title")).toString(), listed ? QStringLiteral("Show ") + id : QStringLiteral("Channel ") + id.mid(1));
+                QVERIFY2(row->property("written").toBool(), qPrintable(id));
+                QCOMPARE(row->property("logo").toString(), QStringLiteral("logo") + id.mid(1));
+                std::function<void(QQuickItem *)> cells = [&](QQuickItem *item) {
+                    if (item->metaObject()->indexOfProperty("archived") >= 0 && item->property("used").toBool())
+                        QCOMPARE(item->property("faint").toBool(), item->property("p").toMap().value(QStringLiteral("placeholder")).toBool() && !item->property("sel").toBool());
+                    for (QQuickItem *child : item->childItems()) cells(child);
+                };
+                cells(row);
+                ++checked;
+            }
+            QVERIFY2(checked >= 6, qPrintable(QStringLiteral("rows looked at: %1").arg(checked)));
         };
         for (const auto &[key, name] : {std::pair(Qt::Key_Down, "down"), std::pair(Qt::Key_Up, "up")}) {
             hold(key, 20);                      // past the rows made as it opened, and the spare ones filled
@@ -2979,7 +3010,21 @@ private slots:
             const int n = list->property("currentIndex").toInt();
             QCOMPARE(row->property("name").toString(), channels.data(channels.index(n), channels.roleNames().key("name")).toString());
             QVERIFY(guide->property("selected").toMap().value(QStringLiteral("stop")).toDouble() > 0);
+            rowsAreTheirOwn();
         }
+        // A page right after a hold: its rows show at once, so they have their own shows at once.
+        for (int i = 0; i < 6; ++i) { QTest::keyClick(window, Qt::Key_Down); QTest::qWait(40); }
+        QCOMPARE(guide->property("rushing").toBool(), true);
+        QTest::keyClick(window, Qt::Key_PageDown);
+        QCOMPARE(guide->property("rushing").toBool(), false);
+        QTest::qWait(150);
+        rowsAreTheirOwn();
+        QTest::qWait(300);
+        // Two quick taps aren't a hold: the details follow at once.
+        QTest::keyClick(window, Qt::Key_Down);
+        QTest::keyClick(window, Qt::Key_Down);
+        QCOMPARE(guide->property("rushing").toBool(), false);
+        QCOMPARE(guide->property("details").toMap(), guide->property("selected").toMap());
 
         // The list of all the groups: it opens on the group shown, Back changes nothing, OK shows the chosen group.
         QMetaObject::invokeMethod(guide, "focusGroups");

@@ -1,4 +1,5 @@
 import QtQuick
+import Relay.Core
 
 // Channel logo with a lettered fallback when there's no logo or it fails to load.
 Rectangle {
@@ -11,8 +12,8 @@ Rectangle {
     onSourceChanged: usingFallback = false
 
     radius: 6
+    antialiasing: !Settings.tv      // on a TV the tile stays solid, so the words near it are drawn in one go (see the guide's cells)
     color: Theme.raised
-    clip: true
 
     Image {
         id: img

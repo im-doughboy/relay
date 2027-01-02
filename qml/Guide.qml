@@ -48,6 +48,54 @@ FocusScope {
         return p.start <= nowMs ? "now" : ""
     }
 
+    // ---- a held arrow on a TV --------------------------------------------------------------------------------------------
+    // The rows rush past, twenty a second with LG's remote, and a TV has three frames for each. So until the arrow rests
+    // (no press for 0.4 s) the work is cut and spread: the show's details at the top and the channels' logos wait, the
+    // selected row's words don't brighten, and a row that comes in gets its programmes a frame or two after its channel.
+    property bool rushing: false
+    property double steppedAt: 0
+    property int quickSteps: 0          // in a row: a few quick taps aren't a hold
+    Timer { id: restTimer; interval: 400; onTriggered: guide.rushing = false }
+    function step(delta, held) {
+        const t = Date.now()
+        quickSteps = held || t - steppedAt < 200 ? quickSteps + 1 : 0
+        if (Settings.tv && quickSteps >= 3) rushing = true
+        steppedAt = t
+        if (rushing) restTimer.restart()
+        justStepped = true
+        list.currentIndex += delta
+    }
+    // The show whose details are at the top, and its channel: the selected one, once the arrow rests.
+    property var details: null
+    property int detailsChannel: -1
+    function showDetails() {
+        if (rushing) return
+        detailsChannel = list.currentItem ? list.currentItem.globalIndex : -1
+        details = selected
+    }
+    onSelectedChanged: showDetails()
+    onRushingChanged: showDetails()
+    // Rows that came in during a hold and wait for their programmes. They come in four rows before they show, so there is
+    // time: a row's boxes in one frame, their words in the next, and nothing in the frame that follows a press, which has
+    // its own work.
+    property var waitingRows: []
+    property int waiting: 0
+    property bool justStepped: false
+    function fillLater(row) { row.due = 2; waitingRows.push(row); waiting = waitingRows.length }
+    FrameAnimation {
+        running: guide.waiting > 0
+        onTriggered: {
+            const skip = guide.justStepped && guide.waiting < 3
+            guide.justStepped = false
+            if (skip) return
+            const row = guide.waitingRows[0]
+            if (row && row.due === 2) { row.loadBoxes(); row.due = 1; return }
+            if (row && row.due === 1) row.write()
+            guide.waitingRows.shift()
+            guide.waiting = guide.waitingRows.length
+        }
+    }
+
     function floorHalfHour(t) { return t - (t % (30 * 60 * 1000)) }
     function floorHour(t) { const d = new Date(t); d.setMinutes(0, 0, 0); return d.getTime() }
     function nextHour(t) { const d = new Date(floorHour(t)); d.setHours(d.getHours() + 1); return d.getTime() }
@@ -73,8 +121,15 @@ FocusScope {
         gap(to)
         return out
     }
+    // Shows start and stop at the same few times, so each is written out once (and afresh when the guide opens: the
+    // language may have changed).
+    readonly property var clock: ({ texts: ({}), count: 0, format: "" })        // (not properties: a binding that calls timeText would watch them)
     function timeText(ms) {
-        return Qt.formatTime(new Date(ms), Qt.locale().timeFormat(Locale.ShortFormat).replace(":ss", ""))
+        const known = clock.texts[ms]
+        if (known !== undefined) return known
+        if (!clock.format) clock.format = Qt.locale().timeFormat(Locale.ShortFormat).replace(":ss", "")
+        if (++clock.count > 2000) { clock.texts = ({}); clock.count = 1 }
+        return clock.texts[ms] = Qt.formatTime(new Date(ms), clock.format)
     }
     function dayText(ms) {
         const d = new Date(ms), today = new Date()
@@ -90,6 +145,9 @@ FocusScope {
         // An empty group (Favorites in a new profile): the playing channel's group instead.
         if (Channels.count === 0)
             Channels.currentGroup = Player.currentIndex >= 0 ? Channels.groupOfChannel(Player.currentIndex) : Channels.allGroup
+        clock.texts = ({})
+        clock.count = 0
+        clock.format = ""
         nowMs = Date.now()
         windowStart = floorHalfHour(nowMs)
         focusTime = nowMs
@@ -241,6 +299,7 @@ FocusScope {
         focusTime = nowMs
     }
     function page(delta) {
+        rushing = false         // its rows show at once, so they can't wait for their programmes
         const visibleRows = Math.max(1, Math.floor(list.height / list.rowHeight) - 1)
         list.currentIndex = Math.max(0, Math.min(list.count - 1, list.currentIndex + delta * visibleRows))
     }
@@ -460,9 +519,9 @@ FocusScope {
             y: preview.y + preview.height + 16
             height: 40
             spacing: 8
-            readonly property var p: guide.selected
-            readonly property string mark: (Schedule.revision, p && list.currentItem ? Schedule.markFor(list.currentItem.globalIndex, p.start) : "")
-            readonly property bool seriesOn: (Schedule.revision, !!p && !!list.currentItem && Schedule.seriesFor(list.currentItem.globalIndex, p.title) !== "")
+            readonly property var p: guide.details
+            readonly property string mark: (Schedule.revision, p && guide.detailsChannel >= 0 ? Schedule.markFor(guide.detailsChannel, p.start) : "")
+            readonly property bool seriesOn: (Schedule.revision, !!p && guide.detailsChannel >= 0 && Schedule.seriesFor(guide.detailsChannel, p.title) !== "")
             readonly property bool future: !!p && p.start > guide.nowMs
             readonly property bool ended: !!p && p.stop <= guide.nowMs
             BarButton {
@@ -605,28 +664,33 @@ FocusScope {
                 font.pixelSize: Theme.fontBody
                 elide: Text.ElideRight
             }
+            // The details of the show. They fade away while the rows rush past.
+            property real shown: guide.rushing ? 0 : 1
+            Behavior on shown { NumberAnimation { duration: Theme.animFast } }
             Text {
                 width: parent.width
-                text: guide.selected ? guide.selected.title
+                opacity: about.shown
+                text: guide.details ? guide.details.title
                       : list.currentItem && list.currentItem.hidden ? qsTr("🔒 Locked channel") : qsTr("No guide information")
-                color: guide.selected && !guide.selected.placeholder ? Theme.text : Theme.textSecondary
+                color: guide.details && !guide.details.placeholder ? Theme.text : Theme.textSecondary
                 font.pixelSize: Theme.fontTitle + 4
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
             }
             Text {
                 width: parent.width
-                visible: !!guide.selected
+                visible: !!guide.details
+                opacity: about.shown
                 text: {
-                    const p = guide.selected
+                    const p = guide.details
                     if (!p) return ""
                     const parts = [guide.dayText(p.start) + "  " + guide.timeText(p.start) + " – " + guide.timeText(p.stop)]
                     if (guide.undoHere) parts.push(qsTr("%1 · OK to undo").arg(guide.undoText))
                     if (p.placeholder) parts.push(qsTr("No guide listings"))
                     if (p.episode) parts.push(p.episode)
                     if (p.category) parts.push(p.category)
-                    const mark = (Schedule.revision, list.currentItem ? Schedule.markFor(list.currentItem.globalIndex, p.start) : "")
-                    if (list.currentItem && Schedule.seriesFor(list.currentItem.globalIndex, p.title) !== "") parts.push(qsTr("● Every episode is recorded"))
+                    const mark = (Schedule.revision, guide.detailsChannel >= 0 ? Schedule.markFor(guide.detailsChannel, p.start) : "")
+                    if (guide.detailsChannel >= 0 && Schedule.seriesFor(guide.detailsChannel, p.title) !== "") parts.push(qsTr("● Every episode is recorded"))
                     if (mark === "recording") parts.push(Settings.tv ? qsTr("● Recording · Hold OK: options") : qsTr("● Recording (R to cancel)"))
                     else if (mark === "reminder") parts.push(Settings.tv ? qsTr("◷ Reminder set · Hold OK: options") : qsTr("◷ Reminder set (M to remove)"))
                     if (guide.selectedCatchup === "past") parts.push(Settings.tv ? qsTr("↺ Catch-up · OK to watch") : qsTr("↺ Catch-up · Enter to watch"))
@@ -639,9 +703,9 @@ FocusScope {
             }
             Text {
                 width: parent.width
-                visible: !!guide.selected
+                visible: !!guide.details
                 text: {
-                    const p = guide.selected
+                    const p = guide.details
                     if (!p) return ""
                     return [p.subTitle, p.desc].filter(s => !!s).join(" — ")
                 }
@@ -655,7 +719,7 @@ FocusScope {
                 readonly property real room: actions.y - 14 - about.y - y
                 height: Math.max(0, Math.min(implicitHeight, room))
                 clip: true
-                opacity: room >= font.pixelSize * 1.2 ? 1 : 0
+                opacity: room >= font.pixelSize * 1.2 ? about.shown : 0
             }
         }
     }
@@ -770,6 +834,14 @@ FocusScope {
     }
 
     readonly property int channelColumn: 300
+    // A stretch without listings, at six tenths of its strength. Mixed here: an opacity would make it see-through.
+    function faded(c) {
+        const b = Theme.background
+        return Qt.rgba(c.r * 0.6 + b.r * 0.4, c.g * 0.6 + b.g * 0.4, c.b * 0.6 + b.b * 0.4, 1)
+    }
+    readonly property color faintCell: faded(Theme.panelSolid)
+    readonly property color faintAiring: faded(Theme.raised)
+    readonly property color faintText: faded(Theme.textMuted)
     readonly property var noProgramme: ({ start: 0, stop: 0, title: "", placeholder: false })    // a spare box: no width, so hidden
 
     // ---- The list of all the groups ------------------------------------------------
@@ -916,11 +988,11 @@ FocusScope {
             switch (e.key) {
             case Qt.Key_Up:
                 if (currentIndex === 0) { guide.groupFocused = true; groupChip.forceActiveFocus() }
-                else currentIndex -= 1
+                else guide.step(-1, e.isAutoRepeat)
                 e.accepted = true
                 return          // the list glides after its highlight, as the channel list does (no jump: see below)
             case Qt.Key_Down:
-                if (currentIndex < count - 1) currentIndex += 1; else rowsGive.give(1)
+                if (currentIndex < count - 1) guide.step(1, e.isAutoRepeat); else rowsGive.give(1)
                 e.accepted = true
                 return
             // The controller's LB / RB, the phone's ⏪ ⏩: the group before / after.
@@ -965,6 +1037,7 @@ FocusScope {
             height: list.rowHeight
 
             readonly property bool isCurrent: ListView.isCurrentItem
+            readonly property bool lit: isCurrent && !guide.rushing     // brighter, bolder words: new to lay out each time
             readonly property int globalIndex: model.globalIndex
             readonly property int number: model.number
             readonly property string name: model.name
@@ -979,12 +1052,18 @@ FocusScope {
             property bool filled: false
             Timer {
                 running: !row.filled
-                interval: 30 * (1 + 2 * Math.abs(index - list.currentIndex) - (index > list.currentIndex ? 1 : 0))
+                interval: row.filled ? 30 : 30 * (1 + 2 * Math.abs(index - list.currentIndex) - (index > list.currentIndex ? 1 : 0))
                 onTriggered: row.filled = true
             }
 
-            function load() {
+            // First the boxes, then their words: a word laid out in a box that still changes its width is laid out twice.
+            property int due: 0             // what it waits for (see guide.fillLater): 2 the boxes, 1 the words
+            property bool written: false
+            function load() { loadBoxes(); write() }
+            function write() { due = 0; written = true }
+            function loadBoxes() {
                 loadedOnce = true
+                written = false
                 if (hidden) { progs = []; return }
                 const real = epgId.length ? Epg.programmes(epgId, guide.windowStart, guide.windowEnd) : []
                 progs = guide.withPlaceholders(real, guide.windowStart, guide.windowEnd, name)
@@ -993,8 +1072,13 @@ FocusScope {
             // A row that scrolls out comes back for another channel (reuseItems): everything about it has changed by
             // onReused, so it loads once there and not for each part as it changes.
             property bool pooled: false
-            ListView.onPooled: pooled = true
-            ListView.onReused: { pooled = false; filled = true; load() }
+            ListView.onPooled: { pooled = true; due = 0; logo = "" }
+            ListView.onReused: { pooled = false; filled = true; askLogo(); if (guide.rushing) guide.fillLater(row); else load() }
+            // Its logo isn't fetched while the rows rush past: nobody sees it, and it costs a TV its full speed.
+            readonly property string wantedLogo: model.logo
+            property string logo: ""
+            function askLogo() { if (!pooled && !guide.rushing) logo = wantedLogo }
+            onWantedLogoChanged: askLogo()
             onHiddenChanged: if (!pooled) load()
             function programmeAt(t) {
                 for (let i = 0; i < progs.length; ++i)
@@ -1011,6 +1095,7 @@ FocusScope {
                 target: guide
                 enabled: !row.pooled
                 function onWindowStartChanged() { row.load() }
+                function onRushingChanged() { row.askLogo() }
             }
             Connections {
                 target: Epg
@@ -1039,7 +1124,7 @@ FocusScope {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 60
                     height: 40
-                    source: model.logo
+                    source: row.logo
                     fallbackSource: model.logoFallback
                     name: row.name
                 }
@@ -1056,9 +1141,9 @@ FocusScope {
                     width: parent.width - x - 30
                     anchors.verticalCenter: parent.verticalCenter
                     text: row.name
-                    color: row.isCurrent ? Theme.text : Theme.textSecondary
+                    color: row.lit ? Theme.text : Theme.textSecondary
                     font.pixelSize: Theme.fontBody
-                    font.weight: row.isCurrent ? Font.Medium : Font.Normal
+                    font.weight: row.lit ? Font.Medium : Font.Normal
                     elide: Text.ElideRight
                     maximumLineCount: 2
                     wrapMode: Text.Wrap
@@ -1066,12 +1151,13 @@ FocusScope {
                 Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.border }
             }
 
-            // Programme cells
+            // Programme cells. Each ends at the row's edge by itself, so nothing is clipped: a clip makes every row a
+            // drawing of its own. On a TV the boxes' corners aren't smoothed either, which would make the boxes see-through
+            // and each word on them a drawing of its own (Qt joins words only when nothing see-through lies between them).
             Item {
                 x: guide.channelColumn
                 width: parent.width - x
                 height: parent.height
-                clip: true
 
                 Rectangle {   // channel without guide data
                     visible: row.hidden
@@ -1092,10 +1178,12 @@ FocusScope {
                 Repeater {
                     model: row.filled ? row.cells : 0
                     delegate: Rectangle {
-                        readonly property var p: index < row.progs.length ? row.progs[index] : guide.noProgramme
+                        // A spare box looks at nothing until it is needed again.
+                        readonly property bool used: index < row.progs.length
+                        readonly property var p: used ? row.progs[index] : guide.noProgramme
                         readonly property real x0: Math.max(0, (p.start - guide.windowStart) * guide.pxPerMs)
                         readonly property real x1: Math.min(parent.width, (p.stop - guide.windowStart) * guide.pxPerMs)
-                        readonly property bool sel: row.isCurrent && !guide.groupFocused
+                        readonly property bool sel: row.lit && !guide.groupFocused
                                                     && p.start <= guide.focusTime && guide.focusTime < p.stop
                         readonly property bool airing: p.start <= guide.nowMs && guide.nowMs < p.stop
                         readonly property bool past: p.stop <= guide.nowMs
@@ -1108,8 +1196,10 @@ FocusScope {
                         width: x1 - x0 - 4
                         height: parent.height - 8
                         radius: 4
-                        color: airing ? Theme.raised : Theme.panelSolid     // the selected one's lift and ring are the cursor's
-                        opacity: p.placeholder && !sel ? 0.6 : 1
+                        antialiasing: !Settings.tv
+                        readonly property bool faint: !!p.placeholder && !sel
+                        color: faint ? (airing ? guide.faintAiring : guide.faintCell)
+                                     : airing ? Theme.raised : Theme.panelSolid     // the selected one's lift and ring are the cursor's
 
                         Column {
                             x: 12
@@ -1118,8 +1208,8 @@ FocusScope {
                             spacing: 2
                             Text {
                                 width: parent.width
-                                text: (p.start < guide.windowStart ? "‹ " : "") + (archived ? "↺ " : "") + p.title
-                                color: (past && !archived) || (p.placeholder && !sel) ? Theme.textMuted : (sel ? Theme.text : Theme.textSecondary)
+                                text: row.written ? (p.start < guide.windowStart ? "‹ " : "") + (archived ? "↺ " : "") + p.title : ""
+                                color: faint ? guide.faintText : past && !archived ? Theme.textMuted : (sel ? Theme.text : Theme.textSecondary)
                                 font.pixelSize: Theme.fontBody - 1
                                 font.weight: sel ? Font.Medium : Font.Normal
                                 elide: Text.ElideRight
@@ -1127,15 +1217,15 @@ FocusScope {
                             Text {
                                 width: parent.width
                                 visible: parent.width > 90
-                                text: guide.timeText(p.start) + " – " + guide.timeText(p.stop)
-                                color: Theme.textMuted
+                                text: used && row.written ? guide.timeText(p.start) + " – " + guide.timeText(p.stop) : ""
+                                color: faint ? guide.faintText : Theme.textMuted
                                 font.pixelSize: 12
                                 elide: Text.ElideRight
                             }
                         }
 
                         // Scheduled recording (red dot) or reminder (clock)
-                        readonly property string mark: (Schedule.revision, Schedule.markFor(row.globalIndex, p.start))
+                        readonly property string mark: used && row.written ? (Schedule.revision, Schedule.markFor(row.globalIndex, p.start)) : ""
                         Rectangle {
                             visible: parent.mark === "recording"
                             anchors.right: parent.right
