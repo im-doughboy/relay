@@ -359,3 +359,18 @@ Everything from 0.9 and earlier was released and used; walk it again at the end 
     550 of 585, 552 of 581; 1 frame over 33 ms; one main-thread hold-up of 173 ms; slowest press 41 ms). Going up **92.2 %** (1,611 of 1,748;
     windows 553 of 591, 495 of 566, 563 of 591; no frame over 33 ms; slowest press 27 ms; the middle window had 69 gaps at 30/s). No press over
     150 ms anywhere. Just under the 95 %.
+- **Scroll-only test on the TV with the real Magic Remote** (1 January, GitHub's package of 7ce2c46 = smooth-scroll fix + poster patch; the
+  owner held the arrow 40 s each way; about 20 presses a second; only windows with at least 190 presses, i.e. completely inside a hold, count;
+  the full lines are in build/screen-lines.txt). **The box stays open: Movies passes, the guide does not.**
+  - *All movies:* going down **96.8 %** at 60/s (windows 96.0, 98.0, 96.3 %), going up **98.1 %** (97.4, 98.4, 98.4 %); slowest press 116 ms, at most
+    1 frame over 33 ms a window. Passes both ways.
+  - *Guide, All channels:* going down **80.0 %** (windows 80.9, 83.3, 75.6 %; 81 to 126 gaps at 30/s a window; slowest press 93 ms). Going up
+    **77.5 %** over the three full windows (85.1, 60.5, 83.5 %); two of them (ending 21:37:06 and 21:37:16) hold the moment Relay let go of the
+    Movies catalogue (five "freeing old lists" steps of 0.3 to 1.8 s), so the clean figure is the two others, **84 %**. Either way below 95 %.
+    No press over 150 ms.
+  - Not yet known: why the guide is at about 80 % here but was 92-95 % with the phone remote on 1 January (18:51); a fresh guide after Movies,
+    the press rate, and the memory after Movies are all different. The Screen line now also shows Relay's memory, what the TV has available and
+    the swap in use, to tell memory pressure from drawing.
+- **Relay closed by the TV** (1 January 21:23:54): not a crash. The TV sent `close` with reason `memoryReclaim` while Movies & series was loading
+  (about 66,000 titles) over a playing channel: main thread held up 3.3, 3.0 and 2.8 s, the player stopped (error 600), the TV had 36 MB free and
+  341 MB swapped out; Relay started again by itself; crash.log unchanged.
