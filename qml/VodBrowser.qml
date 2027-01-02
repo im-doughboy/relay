@@ -449,14 +449,16 @@ FocusScope {
 
         // On a TV, while an arrow is held the rows rush past: the cards coming in show their letter and title, and ask for
         // their posters once it rests. (Fetching, decoding and fading in posters nobody sees cost a TV its full speed.)
+        // It rests when no press has come for 0.4 s: those of a held arrow can be uneven, the phone remote's above all.
         property bool rushing: false
+        property bool held: false           // the press at hand repeats a held arrow
         property double movedAt: 0
-        Timer { id: restTimer; interval: 220; onTriggered: grid.rushing = false }
+        Timer { id: restTimer; interval: 400; onTriggered: grid.rushing = false }
 
         function move(to) {
             if (to < 0 || to >= count) return
             const t = Date.now()
-            if (Settings.tv && t - movedAt < 200) rushing = true
+            if (Settings.tv && (held || t - movedAt < 200)) rushing = true
             movedAt = t
             if (rushing) restTimer.restart()
             // To the next row the grid glides after the highlight, and Qt makes the rows ahead bit by bit in the
@@ -470,6 +472,7 @@ FocusScope {
 
         Keys.onPressed: (e) => {
             const cols = root.columns
+            held = e.isAutoRepeat
             if (currentIndex < 0 && count > 0) currentIndex = 0
             const i = currentIndex
             switch (e.key) {
@@ -528,7 +531,8 @@ FocusScope {
             GridView.onPooled: { pooled = true; asked = "" }
             GridView.onReused: { pooled = false; ask() }
             onWantedChanged: if (!pooled) { asked = ""; ask() }
-            Connections { target: grid; function onRushingChanged() { ask() } }
+            // Moving on before its poster has come: it isn't fetched after all.
+            Connections { target: grid; function onRushingChanged() { if (!grid.rushing) ask(); else if (!poster.loaded) asked = "" } }
 
             Poster {
                 id: poster

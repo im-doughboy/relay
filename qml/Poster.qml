@@ -12,6 +12,7 @@ Item {
     property bool favorite: false
     property string badge: ""        // "New episode", "4K"
     property bool selected: false
+    readonly property bool loaded: img.status === Image.Ready
     property alias picture: img       // a title's page grows from it (see PictureGrow)
 
     Rectangle {
