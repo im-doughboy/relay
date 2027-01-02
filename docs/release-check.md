@@ -374,3 +374,12 @@ Everything from 0.9 and earlier was released and used; walk it again at the end 
 - **Relay closed by the TV** (1 January 21:23:54): not a crash. The TV sent `close` with reason `memoryReclaim` while Movies & series was loading
   (about 66,000 titles) over a playing channel: main thread held up 3.3, 3.0 and 2.8 s, the player stopped (error 600), the TV had 36 MB free and
   341 MB swapped out; Relay started again by itself; crash.log unchanged.
+- **Scroll-only test with the guide-scroll patch, held by `platform/webos/tools/hold.c`** (2 January, GitHub's package of 7eb7e18; the TV does not
+  repeat an injected key, so each hold was sent with a repeat every 50 ms: 200 presses in 10 s, as the real remote; same marks; windows with at
+  least 190 presses; full lines in build/screen-lines.txt). **The box stays open: the guide and the channel list pass, All movies going down does not.**
+  - *Guide, All channels, from about row 5,600:* Down **97.4 %** (windows 97.0, 97.9, 97.2 %), Up **98.1 %** (99.0, 98.2, 97.2 %); slowest press 31 ms.
+  - *Channel list, All channels:* Down **98.5 %**, Up **97.9 %**; slowest press 73 ms.
+  - *All movies, after a 15 s scroll down:* Up **98.1 %** (97.2, 98.9, 98.4 %), slowest press 47 ms. Down **88.8 %** (87.3, 90.9, 88.2 %): 16, 15 and 6
+    frames over 33 ms in the three windows, presses 184, 179 and 185 (of 200), slowest press 130, 95 and 217 ms. In the first of them Relay's size
+    fell from 430 to 351 MB and the swap grew by 90 MB; "OpenType support missing for Inter" lines (a first title in another script) come in
+    the next windows. Cause not yet found.
