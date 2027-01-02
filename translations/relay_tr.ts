@@ -1744,6 +1744,14 @@ Bir kanal seçip F&apos;ye basın ya da ona sağ tıklayın.</translation>
         <source>🔒 Locked · Enter and type the PIN to watch</source>
         <translation>🔒 Kilitli · izlemek için Enter&apos;a basıp PIN&apos;i girin</translation>
     </message>
+    <message>
+        <source>Left, Right: a page   ·   OK: show it   ·   Back: close</source>
+        <translation>Sol, Sağ: bir sayfa   ·   OK: göster   ·   Geri: kapat</translation>
+    </message>
+    <message>
+        <source>Page Up, Page Down: a page   ·   Enter: show it   ·   Esc: close</source>
+        <translation>Page Up, Page Down: bir sayfa   ·   Enter: göster   ·   Esc: kapat</translation>
+    </message>
 </context>
 <context>
     <name>GuidePicker</name>

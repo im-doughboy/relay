@@ -1745,6 +1745,14 @@ Wählen Sie einen Sender und drücken Sie F, oder klicken Sie mit der rechten Ma
         <source>🔒 Locked · Enter and type the PIN to watch</source>
         <translation>🔒 Gesperrt · Eingabe und PIN eingeben zum Ansehen</translation>
     </message>
+    <message>
+        <source>Left, Right: a page   ·   OK: show it   ·   Back: close</source>
+        <translation>Links, Rechts: eine Seite   ·   OK: anzeigen   ·   Zurück: schließen</translation>
+    </message>
+    <message>
+        <source>Page Up, Page Down: a page   ·   Enter: show it   ·   Esc: close</source>
+        <translation>Bild auf, Bild ab: eine Seite   ·   Eingabe: anzeigen   ·   Esc: schließen</translation>
+    </message>
 </context>
 <context>
     <name>GuidePicker</name>

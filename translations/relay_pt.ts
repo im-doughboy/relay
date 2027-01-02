@@ -1745,6 +1745,14 @@ Selecione um canal e pressione F, ou clique com o botão direito nele.</translat
         <source>🔒 Locked · Enter and type the PIN to watch</source>
         <translation>🔒 Bloqueado · Enter e digite o PIN para assistir</translation>
     </message>
+    <message>
+        <source>Left, Right: a page   ·   OK: show it   ·   Back: close</source>
+        <translation>Esquerda, Direita: uma página   ·   OK: mostrar   ·   Voltar: fechar</translation>
+    </message>
+    <message>
+        <source>Page Up, Page Down: a page   ·   Enter: show it   ·   Esc: close</source>
+        <translation>Page Up, Page Down: uma página   ·   Enter: mostrar   ·   Esc: fechar</translation>
+    </message>
 </context>
 <context>
     <name>GuidePicker</name>

@@ -1745,6 +1745,14 @@ Sélectionnez une chaîne et appuyez sur F, ou faites un clic droit dessus.</tra
         <source>🔒 Locked · Enter and type the PIN to watch</source>
         <translation>🔒 Verrouillée · Entrée puis saisissez le code pour regarder</translation>
     </message>
+    <message>
+        <source>Left, Right: a page   ·   OK: show it   ·   Back: close</source>
+        <translation>Gauche, Droite : une page   ·   OK : l’afficher   ·   Retour : fermer</translation>
+    </message>
+    <message>
+        <source>Page Up, Page Down: a page   ·   Enter: show it   ·   Esc: close</source>
+        <translation>Page précédente, Page suivante : une page   ·   Entrée : l’afficher   ·   Échap : fermer</translation>
+    </message>
 </context>
 <context>
     <name>GuidePicker</name>

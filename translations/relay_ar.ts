@@ -1749,6 +1749,14 @@ Select a channel and press F, or right-click it.</source>
         <source>🔒 Locked · Enter and type the PIN to watch</source>
         <translation>🔒 مقفلة · Enter ثم أدخل الرقم السري للمشاهدة</translation>
     </message>
+    <message>
+        <source>Left, Right: a page   ·   OK: show it   ·   Back: close</source>
+        <translation>يسار، يمين: صفحة   ·   موافق: عرضها   ·   رجوع: إغلاق</translation>
+    </message>
+    <message>
+        <source>Page Up, Page Down: a page   ·   Enter: show it   ·   Esc: close</source>
+        <translation>Page Up وPage Down: صفحة   ·   Enter: عرضها   ·   Esc: إغلاق</translation>
+    </message>
 </context>
 <context>
     <name>GuidePicker</name>
